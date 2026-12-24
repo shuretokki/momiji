@@ -1,0 +1,11 @@
+{
+  "$schema": "https://unpkg.com/knip@6.52.0/schema.json",
+  "entry": [
+    "{src/index,test/**/*.{test,spec}}.{ts,tsx,mts,cts}",
+    ".config/lint/oxlint.config.ts",
+    ".config/lint/oxlint-plugin.mjs"
+  ],
+  "project": ["{src,test}/**/*.{ts,tsx,mts,cts}", ".config/lint/oxlint*"],
+  "commitlint": { "config": [".config/text/commitlint.config.ts"] },
+  "ignoreDependencies": ["@ast-grep/cli", "@commitlint/cli", "dependency-cruiser", "oxfmt"]
+}
