@@ -1,0 +1,38 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Novel",
+  "description": "A novel as every app stores and syncs it.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["path", "sourceId", "title", "status", "chapters"],
+  "properties": {
+    "path": {
+      "type": "string",
+      "description": "Path inside its source."
+    },
+    "sourceId": { "type": "string" },
+    "title": { "type": "string" },
+    "author": { "type": "string" },
+    "status": { "$ref": "#/definitions/NovelStatus" },
+    "chapters": {
+      "type": "array",
+      "items": { "$ref": "#/definitions/Chapter" }
+    }
+  },
+  "definitions": {
+    "NovelStatus": {
+      "type": "string",
+      "enum": ["ongoing", "completed", "paused", "unknown"]
+    },
+    "Chapter": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "title", "read"],
+      "properties": {
+        "path": { "type": "string" },
+        "title": { "type": "string" },
+        "read": { "type": "boolean" }
+      }
+    }
+  }
+}

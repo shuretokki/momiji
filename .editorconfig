@@ -11,3 +11,11 @@ indent_size = 2
 [*.{js,jsx,mjs,cjs,ts,tsx,mts,cts,vue,svelte,css,html}]
 max_line_length = 72
 
+[*.{kt,kts}]
+indent_size = 4
+max_line_length = 72
+ktlint_code_style = android_studio
+ktlint_function_naming_ignore_when_annotated_with = Composable
+
+[**/generated/**]
+ktlint = disabled

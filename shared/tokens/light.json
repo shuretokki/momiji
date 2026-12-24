@@ -1,0 +1,10 @@
+{
+  "color": {
+    "$type": "color",
+    "page": { "$value": "#ffffff" },
+    "card": { "$value": "#f2f2f7" },
+    "text": { "$value": "#1c1c1e" },
+    "textSoft": { "$value": "#5f5f66" },
+    "action": { "$value": "#0a5fd1" }
+  }
+}

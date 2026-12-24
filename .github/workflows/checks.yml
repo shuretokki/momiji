@@ -125,7 +125,7 @@ jobs:
       - uses: cachix/install-nix-action@382a9ed9481c7c1f94f68b72ef105b3417c73877 # v32.1.0
       - name: Install Bun dependencies
         run: nix develop --command bun install --frozen-lockfile
-      - name: Run the shared checks
+      - name: Run TypeScript and shared source checks
         timeout-minutes: 15
         env:
           CHECK_MODE: >-
@@ -136,12 +136,33 @@ jobs:
             inputs.mode ||
             'standard'
             }}
-        run: >-
-          nix develop --command just
-          --shell timeout
-          --shell-arg=--verbose --shell-arg=--kill-after=5s --shell-arg=300s
-          --shell-arg=bash --shell-arg=-euo --shell-arg=pipefail --shell-arg=-c
-          check "$CHECK_MODE" </dev/null
+        run: |
+          tasks=(typecheck lint-ts test knip ast-grep sync-check)
+          if [[ "$CHECK_MODE" == full ]]; then
+            tasks+=(depcruise semgrep)
+          fi
+          nix develop --command just \
+            --shell timeout \
+            --shell-arg=--verbose --shell-arg=--kill-after=5s --shell-arg=300s \
+            --shell-arg=bash --shell-arg=-euo --shell-arg=pipefail --shell-arg=-c \
+            "${tasks[@]}" </dev/null
+
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Check and build Android
+        working-directory: android
+        run: ./gradlew --no-daemon ktlintCheck lintDebug testDebugUnitTest assembleDebug
 
   windows:
     runs-on: windows-latest

@@ -16,11 +16,14 @@
     "noUnusedParameters": true,
     "noUncheckedSideEffectImports": true,
     "verbatimModuleSyntax": true,
+    "allowImportingTsExtensions": true,
+    "resolveJsonModule": true,
     "isolatedModules": true
   },
   "include": [
     "src/**/*.ts",
     "test/**/*.ts",
+    "tools/**/*.ts",
     ".config/text/commitlint.config.ts",
     ".config/lint/oxlint.config.ts"
   ]
