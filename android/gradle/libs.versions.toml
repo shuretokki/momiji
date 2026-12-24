@@ -4,6 +4,7 @@ androidxTestRunner = "1.7.0"
 coroutines = "1.11.0"
 javascriptEngine = "1.1.1"
 okhttp = "5.5.1"
+work = "2.12.0"
 composeLints = "1.6.1"
 detekt = "2.0.0-alpha.8"
 serialization = "1.13.0"
@@ -15,6 +16,7 @@ kotlin = "2.5.0"
 ktlint = "2.0.0"
 
 [libraries]
+androidx-work-runtime = { module = "androidx.work:work-runtime", version.ref = "work" }
 androidx-javascriptengine = { module = "androidx.javascriptengine:javascriptengine", version.ref = "javascriptEngine" }
 androidx-test-ext-junit = { module = "androidx.test.ext:junit", version.ref = "androidxTestExt" }
 androidx-test-runner = { module = "androidx.test:runner", version.ref = "androidxTestRunner" }

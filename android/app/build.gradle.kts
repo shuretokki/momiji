@@ -80,6 +80,7 @@ dependencies {
     implementation(libs.kotlinx.coroutines.guava)
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.okhttp)
+    debugImplementation(libs.androidx.work.runtime)
     lintChecks(libs.compose.lint.checks)
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.test.ext.junit)
