@@ -2,7 +2,7 @@ package io.github.shuretokki.sonnet.plugin
 
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.TimeUnit
-import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.runInterruptible
 import okhttp3.Cookie
 import okhttp3.CookieJar
@@ -31,8 +31,12 @@ private class MemoryCookies : CookieJar {
  * Load web pages for plugins.
  *
  * @param userAgent Browser name that sites receive.
+ * @param io Dispatcher for blocking network calls.
  */
-class PageLoader(private val userAgent: String) {
+class PageLoader(
+    private val userAgent: String,
+    private val io: CoroutineDispatcher
+) {
     private val client =
         OkHttpClient
             .Builder()
@@ -48,7 +52,7 @@ class PageLoader(private val userAgent: String) {
      *   network fails.
      */
     suspend fun load(request: PluginMessage.Fetch): Result<Page> =
-        runInterruptible(Dispatchers.IO) {
+        runInterruptible(io) {
             runCatching { client.newCall(build(request)).execute() }
                 .mapCatching { response ->
                     response.use {

@@ -8,7 +8,6 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.guava.await
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeout
-import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonElement
 
@@ -27,7 +26,7 @@ class PluginRunner internal constructor(
     private val pages: PageLoader
 ) : AutoCloseable {
     internal suspend fun load(code: String) {
-        evaluate(
+        execute(
             "sonnet.load(function(require,module,exports){$code\n})"
         )
     }
@@ -42,7 +41,7 @@ class PluginRunner internal constructor(
     suspend fun run(call: PluginCall): JsonElement =
         withTimeout(CALL_TIMEOUT_MS) {
             val text = calls.encodeToString(call)
-            evaluate("sonnet.start(${quote(text)})")
+            execute("sonnet.start(${quote(text)})")
             coroutineScope {
                 val value = receive()
                 coroutineContext.cancelChildren()
@@ -75,12 +74,16 @@ class PluginRunner internal constructor(
                 { Json.encodeToString(it) },
                 { Json.encodeToString(PageError(it.toString())) }
             )
-        evaluate("sonnet.reply(${request.id}, ${quote(reply)})")
+        execute("sonnet.reply(${request.id}, ${quote(reply)})")
     }
 
     private suspend fun sleep(timer: PluginMessage.Sleep) {
         delay(timer.ms)
-        evaluate("sonnet.wake(${timer.id})")
+        execute("sonnet.wake(${timer.id})")
+    }
+
+    private suspend fun execute(code: String) {
+        val _ = evaluate(code)
     }
 
     private suspend fun evaluate(code: String): String =

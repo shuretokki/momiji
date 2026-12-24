@@ -1,0 +1,21 @@
+complexity:
+  CognitiveComplexMethod:
+    active: true
+    allowedComplexity: 10
+  CyclomaticComplexMethod:
+    active: true
+    allowedComplexity: 10
+  LongMethod:
+    active: true
+    allowedLines: 40
+coroutines:
+  GlobalCoroutineUsage:
+    active: true
+  InjectDispatcher:
+    active: true
+  SuspendFunSwallowedCancellation:
+    active: true
+naming:
+  FunctionNaming:
+    ignoreAnnotated:
+      - Composable

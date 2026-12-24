@@ -5,6 +5,7 @@ coroutines = "1.11.0"
 javascriptEngine = "1.1.1"
 okhttp = "5.5.1"
 composeLints = "1.6.1"
+detekt = "2.0.0-alpha.8"
 serialization = "1.13.0"
 androidGradlePlugin = "9.5.3"
 androidxActivity = "1.13.1"
@@ -30,6 +31,7 @@ junit = { module = "junit:junit", version.ref = "junit" }
 ktlint-cli = { module = "io.github.ktlint.core:ktlint-cli", version.ref = "ktlint" }
 
 [plugins]
+detekt = { id = "dev.detekt", version.ref = "detekt" }
 android-application = { id = "com.android.application", version.ref = "androidGradlePlugin" }
 compose-compiler = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
 kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
