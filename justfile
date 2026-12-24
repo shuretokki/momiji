@@ -271,11 +271,16 @@ semgrep:
 
 gradle := if os_family() == "windows" { "./gradlew.bat" } else { "./gradlew" }
 
+# Bundle JavaScript that runs plugins inside Android.
+[group("shared")]
+plugin-host:
+    bun build src/boundary/plugin-host/host.ts --target browser --format iife --minify --ignore-dce-annotations --outfile android/app/src/generated/assets/plugin-host.js
+
 # Check Kotlin formatting, Android lint, unit tests and a debug build.
 [group("checks")]
 [working-directory("android")]
-android:
-    {{ gradle }} --quiet ktlintCheck lintDebug testDebugUnitTest assembleDebug
+android: plugin-host
+    {{ gradle }} --quiet ktlintCheck detektDebug lintDebug testDebugUnitTest assembleDebug
 
 # Check Kotlin formatting only.
 [group("checks")]

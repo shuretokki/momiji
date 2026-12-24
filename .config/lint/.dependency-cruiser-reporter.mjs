@@ -33,6 +33,8 @@ function importsPackageInternals(dependency, baseDir) {
   );
 }
 
+const DOCUMENTED_PATHS = /^core-js\/actual\//u;
+
 export default function report({ modules, summary }) {
   const failures = summary.violations.map(
     ({ rule, from, to }) =>
@@ -41,7 +43,10 @@ export default function report({ modules, summary }) {
   const baseDir = summary.optionsUsed.baseDir ?? process.cwd();
   for (const { source, dependencies } of modules) {
     for (const dependency of dependencies) {
-      if (importsPackageInternals(dependency, baseDir)) {
+      if (
+        !DOCUMENTED_PATHS.test(dependency.module) &&
+        importsPackageInternals(dependency, baseDir)
+      ) {
         failures.push(
           `error no-package-internals: ${source} → ${dependency.module}`,
         );
