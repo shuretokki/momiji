@@ -45,9 +45,6 @@ const pluginSchema = z.custom<Plugin>(
   (value) => shapeSchema.safeParse(value).success,
   "This file is not an LNReader plugin",
 );
-const evaluateSchema = z.custom<Evaluate>(
-  (value) => typeof value === "function",
-);
 
 let plugin: Plugin | undefined;
 
@@ -78,11 +75,8 @@ async function answer(json: string) {
 Object.assign(globalThis, {
   fetch: fetchApi,
   sonnet: {
-    load: (code: string) => {
+    load: (evaluate: Evaluate) => {
       const module: PluginModule = { exports: {} };
-      const evaluate = evaluateSchema.parse(
-        new Function("require", "module", "exports", code),
-      );
       evaluate(createRequire(), module, module.exports);
       plugin = pluginSchema.parse(module.exports.default);
       return plugin.id;

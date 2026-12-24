@@ -13,13 +13,19 @@ import {
 } from "../../src/boundary/plugin-host/fetch.ts";
 import { createRequire } from "../../src/boundary/plugin-host/modules.ts";
 
+type Evaluate = (
+  require: ReturnType<typeof createRequire>,
+  module: { exports: { default?: typeof demoPlugin } },
+  exports: { default?: typeof demoPlugin },
+) => void;
+
 const messageSchema = z.looseObject({
   type: z.string(),
   id: z.number().default(0),
 });
 const hostSchema = z.object({
   sonnet: z.object({
-    load: z.custom<(code: string) => string>(),
+    load: z.custom<(evaluate: Evaluate) => string>(),
     start: z.custom<(json: string) => string>(),
   }),
 });
@@ -29,18 +35,17 @@ const saved = {
   fetch: globalThis.fetch,
   setTimeout: globalThis.setTimeout,
 };
-const PLUGIN = `
-  const { fetchText } = require("@libs/fetch");
-  exports.default = {
-    id: "demo",
-    async searchNovels(term, page) {
-      const text = await fetchText("https://demo.test/" + term);
-      return [{ name: text, path: "novel/" + page }];
+const demoPlugin = {
+  id: "demo",
+  searchNovels: async (term: string, page: number) => [
+    {
+      name: await fetchText(`https://demo.test/${term}`),
+      path: `novel/${page}`,
     },
-    async parseNovel() { return {}; },
-    async parseChapter() { return ""; },
-  };
-`;
+  ],
+  parseNovel: async () => ({}),
+  parseChapter: async () => "",
+};
 
 const receive = async () =>
   messageSchema.parse(JSON.parse(await next()));
@@ -112,7 +117,10 @@ test("createRequire rejects an unknown module", () => {
 
 test("host runs a search that needs one page", async () => {
   const { sonnet } = hostSchema.parse(globalThis);
-  expect(sonnet.load(PLUGIN)).toBe("demo");
+  const id = sonnet.load((_require, _module, exports) => {
+    exports.default = demoPlugin;
+  });
+  expect(id).toBe("demo");
   const call = { name: "searchNovels", term: "dragon", page: 1 };
   sonnet.start(JSON.stringify(call));
   const request = await receive();
