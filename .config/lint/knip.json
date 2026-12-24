@@ -3,6 +3,7 @@
   "entry": [
     "test/**/*.{test,spec}.{ts,tsx,mts,cts}",
     "tools/*.ts",
+    "src/boundary/plugin-host/host.ts",
     ".config/lint/oxlint.config.ts",
     ".config/lint/oxlint-plugin.mjs"
   ],
