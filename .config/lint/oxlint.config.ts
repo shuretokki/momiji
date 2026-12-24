@@ -73,5 +73,9 @@ export default defineConfig({
         "typescript/no-non-null-assertion": "error",
       },
     },
+    {
+      files: ["**/src/boundary/plugin-host/modules.ts"],
+      rules: { "strict-typescript/prefer-result": "off" },
+    },
   ],
 });
