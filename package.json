@@ -1,5 +1,5 @@
 {
-  "name": "reader",
+  "name": "sonnet",
   "private": true,
   "type": "module",
   "dependencies": {
@@ -17,6 +17,8 @@
     "knip": "6.52.0",
     "oxfmt": "0.81.0",
     "oxlint": "1.94.0",
+    "quicktype": "26.1.0",
+    "style-dictionary": "5.8.1",
     "tsrs": "7.1.0-beta.tsrs2",
     "typescript": "7.1.1-rc"
   },

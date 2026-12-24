@@ -26,7 +26,7 @@ alias l := lint
 [arg("mode", pattern="standard|full")]
 [group("checks")]
 [parallel]
-check mode="standard": lint actions links typecheck lint-ts test knip ast-grep
+check mode="standard": lint actions links typecheck lint-ts test knip ast-grep sync-check && android
     {{ if mode == "full" { "just depcruise semgrep" } else { "" } }}
 
 # Run text, YAML and recipe linters.
@@ -230,13 +230,13 @@ typecheck:
 # Check formatting and run the type-aware TypeScript linter.
 [group("checks")]
 lint-ts: (format "--check")
-    bunx --no-install oxlint --config .config/lint/oxlint.config.ts --type-aware --deny-warnings
+    bunx --no-install oxlint --config .config/lint/oxlint.config.ts --ignore-pattern "src/generated/**" --type-aware --deny-warnings
 
 # Format JavaScript, TypeScript, and their tool configuration.
 [arg("mode", pattern="--write|--check")]
 [group("fixes")]
 format mode="--write":
-    bunx --no-install oxfmt {{ mode }} src test package.json tsconfig.json .config/text/commitlint.config.ts .config/lint/oxlint.config.ts .config/lint/oxlint-plugin.mjs .config/lint/.dependency-cruiser.cjs .config/lint/.dependency-cruiser-reporter.mjs .config/lint/knip.json
+    bunx --no-install oxfmt {{ mode }} src test tools shared package.json tsconfig.json .config/text/commitlint.config.ts .config/lint/oxlint.config.ts .config/lint/oxlint-plugin.mjs .config/lint/.dependency-cruiser.cjs .config/lint/.dependency-cruiser-reporter.mjs .config/lint/knip.json
 
 # Run the Bun unit tests.
 [group("checks")]
@@ -256,7 +256,7 @@ knip:
 # Check the source and test dependency graph.
 [group("checks")]
 depcruise:
-    bunx --no-install depcruise --config .config/lint/.dependency-cruiser.cjs --output-type 'plugin:file:///{{ replace(root, "\\", "/") }}/.config/lint/.dependency-cruiser-reporter.mjs' src test
+    bunx --bun --no-install depcruise --config .config/lint/.dependency-cruiser.cjs --output-type 'plugin:file:///{{ replace(root, "\\", "/") }}/.config/lint/.dependency-cruiser-reporter.mjs' src test
 
 # Scan the source tree and test the ast-grep rules.
 [group("checks")]
@@ -268,6 +268,36 @@ ast-grep:
 [group("checks")]
 semgrep:
     {{ require("semgrep") }} scan --config .config/rules/.semgrep.yml --metrics=off --disable-version-check --disable-nosem --strict --error src test
+
+gradle := if os_family() == "windows" { "./gradlew.bat" } else { "./gradlew" }
+
+# Check Kotlin formatting, Android lint, unit tests and a debug build.
+[group("checks")]
+[working-directory("android")]
+android:
+    {{ gradle }} --quiet ktlintCheck lintDebug testDebugUnitTest assembleDebug
+
+# Check Kotlin formatting only.
+[group("checks")]
+[working-directory("android")]
+lint-kt:
+    {{ gradle }} --quiet ktlintCheck
+
+# Format Kotlin and Gradle files.
+[group("fixes")]
+[working-directory("android")]
+format-kt:
+    {{ gradle }} --quiet ktlintFormat
+
+# Generate Kotlin, CSS and TypeScript from shared tokens and schemas.
+[group("shared")]
+sync:
+    bun tools/sync.ts
+
+# Fail when a generated file no longer matches its shared source.
+[group("checks")]
+sync-check:
+    bun tools/sync.ts --check
 
 [group("info")]
 fmt-check:

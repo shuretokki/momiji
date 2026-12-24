@@ -14,7 +14,9 @@ export default defineConfig({
   options: { typeAware: true },
   overrides: [
     {
-      files: ["**/{src,test}/**/*.{js,jsx,mjs,cjs,ts,tsx,mts,cts}"],
+      files: [
+        "**/{src,test,tools}/**/*.{js,jsx,mjs,cjs,ts,tsx,mts,cts}",
+      ],
       rules: {
         "typescript/no-unnecessary-condition": "error",
         "typescript/restrict-template-expressions": [

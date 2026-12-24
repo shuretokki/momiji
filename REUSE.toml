@@ -60,6 +60,8 @@ path = [
   ".config/rules/ast-grep/sgconfig.yml",
   "src/**",
   "test/**",
+  "shared/**",
+  "tools/**",
 
   ".config/.copier.yml",
   "docs/.gitignore",
@@ -68,6 +70,15 @@ path = [
 ]
 precedence = "override"
 SPDX-FileCopyrightText = "Tri Rianto Utomo"
+SPDX-License-Identifier = "Apache-2.0"
+
+[[annotations]]
+path = ["android/**"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = [
+  "The Android Open Source Project",
+  "Tri Rianto Utomo",
+]
 SPDX-License-Identifier = "Apache-2.0"
 
 [[annotations]]

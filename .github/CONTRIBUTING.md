@@ -1,4 +1,4 @@
-# Contributing to reader
+# Contributing to sonnet
 
 ## Proposing a change
 
@@ -135,6 +135,19 @@ Edit application code under `src/` and tests under `test/`.
 
 The TypeScript pre-commit hooks run `just lint-ts` and `just typecheck` for matching files.
 The commit-msg hook checks Conventional Commits, and the pre-push hook runs `just check`.
+
+### Update shared sources
+
+Edit design tokens, JSON Schema, and fixtures under `shared/`.
+Run `just sync` after changing tokens or schemas. It updates `src/generated/` and `android/app/src/generated/`.
+Never edit generated files by hand. Run `just sync-check` to catch stale output.
+
+### Work on Android
+
+Install JDK 21 and Android SDK Platform 37.2. Set `ANDROID_HOME` to your Android SDK directory.
+Edit app code under `android/app/src/main/` and tests under `android/app/src/test/`.
+Run `just android` to check Kotlin formatting, run Android lint and unit tests, and build a debug APK.
+Run `just lint-kt` to check Kotlin formatting on its own. Run `just format-kt` to apply formatting.
 
 ### After rendering a new project
 

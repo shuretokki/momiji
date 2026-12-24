@@ -1,0 +1,15 @@
+{
+  "space": {
+    "$type": "dimension",
+    "xs": { "$value": "4px" },
+    "sm": { "$value": "8px" },
+    "md": { "$value": "16px" },
+    "lg": { "$value": "24px" },
+    "xl": { "$value": "40px" }
+  },
+  "radius": {
+    "$type": "dimension",
+    "control": { "$value": "12px" },
+    "sheet": { "$value": "24px" }
+  }
+}

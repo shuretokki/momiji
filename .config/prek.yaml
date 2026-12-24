@@ -49,6 +49,18 @@ repos:
         entry: just typecheck
         files: '(^|/)[^/]+\.(?:[cm]?ts|tsx|json)$|^bun\.lock$'
         pass_filenames: false
+      - id: lint-kt
+        name: Kotlin formatting
+        language: system
+        entry: just lint-kt
+        files: '^android/.*\.kts?$'
+        pass_filenames: false
+      - id: sync
+        name: Shared sources
+        language: system
+        entry: just sync-check
+        files: '^(shared|src/generated|android/app/src/generated|tools)/'
+        pass_filenames: false
       - id: commitlint
         name: Conventional Commits
         language: system
