@@ -48,7 +48,7 @@ class PluginRunnerTest {
         val sandbox =
             PluginSandbox.connect(
                 test.targetContext,
-                PageLoader(agent)
+                PageLoader(agent, Dispatchers.IO)
             )
         val passed =
             sandbox.use {

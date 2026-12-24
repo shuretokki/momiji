@@ -2,6 +2,7 @@ plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.compose.compiler)
     alias(libs.plugins.kotlin.serialization)
+    alias(libs.plugins.detekt)
 }
 
 android {
@@ -43,6 +44,8 @@ android {
     lint {
         abortOnError = true
         warningsAsErrors = true
+        checkDependencies = true
+        lintConfig = file("lint.xml")
         disable +=
             setOf(
                 "AndroidGradlePluginVersion",
@@ -63,6 +66,8 @@ kotlin {
     compilerOptions {
         allWarningsAsErrors = true
         extraWarnings = true
+        progressiveMode = true
+        freeCompilerArgs.add("-Xreturn-value-checker=full")
     }
 }
 
@@ -79,4 +84,13 @@ dependencies {
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.test.ext.junit)
     androidTestImplementation(libs.androidx.test.runner)
+}
+
+tasks.withType<dev.detekt.gradle.Detekt>().configureEach {
+    exclude { "generated" in it.file.invariantSeparatorsPath }
+}
+
+detekt {
+    buildUponDefaultConfig = true
+    config.setFrom(file("detekt.yml"))
 }

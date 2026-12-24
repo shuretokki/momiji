@@ -280,7 +280,7 @@ plugin-host:
 [group("checks")]
 [working-directory("android")]
 android: plugin-host
-    {{ gradle }} --quiet ktlintCheck lintDebug testDebugUnitTest assembleDebug
+    {{ gradle }} --quiet ktlintCheck detektDebug lintDebug testDebugUnitTest assembleDebug
 
 # Check Kotlin formatting only.
 [group("checks")]
