@@ -31,6 +31,6 @@ plugins {
         "1.0.0"
 }
 
-rootProject.name = "Reader"
+rootProject.name = "Sonnet"
 
 include(":app")

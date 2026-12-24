@@ -3,7 +3,7 @@
 // val json  = Json { allowStructuredMapKeys = true }
 // val novel = json.parse(Novel.serializer(), jsonString)
 
-package io.github.shuretokki.reader.shared
+package io.github.shuretokki.sonnet.shared
 
 import kotlinx.serialization.*
 import kotlinx.serialization.json.*

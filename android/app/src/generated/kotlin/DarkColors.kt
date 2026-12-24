@@ -4,7 +4,7 @@
 
 
 
-package io.github.shuretokki.reader.shared
+package io.github.shuretokki.sonnet.shared
 
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.*

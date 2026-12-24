@@ -1,4 +1,4 @@
-package io.github.shuretokki.reader
+package io.github.shuretokki.sonnet
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -9,6 +9,6 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        setContent { ReaderTheme { LibraryScreen() } }
+        setContent { SonnetTheme { LibraryScreen() } }
     }
 }

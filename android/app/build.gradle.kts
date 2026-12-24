@@ -5,10 +5,10 @@ plugins {
 }
 
 android {
-    namespace = "io.github.shuretokki.reader"
+    namespace = "io.github.shuretokki.sonnet"
     compileSdk { version = release(37) { minorApiLevel = 2 } }
     defaultConfig {
-        applicationId = "io.github.shuretokki.reader"
+        applicationId = "io.github.shuretokki.sonnet"
         minSdk = 26
         targetSdk = 37
         versionCode = 1

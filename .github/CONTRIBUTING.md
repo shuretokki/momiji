@@ -1,4 +1,4 @@
-# Contributing to reader
+# Contributing to sonnet
 
 ## Proposing a change
 

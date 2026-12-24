@@ -1,12 +1,12 @@
-package io.github.shuretokki.reader
+package io.github.shuretokki.sonnet
 
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
-import io.github.shuretokki.reader.shared.DarkColors
-import io.github.shuretokki.reader.shared.LightColors
+import io.github.shuretokki.sonnet.shared.DarkColors
+import io.github.shuretokki.sonnet.shared.LightColors
 
 private val Light =
     lightColorScheme(
@@ -29,7 +29,7 @@ private val Dark =
     )
 
 @Composable
-fun ReaderTheme(content: @Composable () -> Unit) {
+fun SonnetTheme(content: @Composable () -> Unit) {
     MaterialTheme(
         colorScheme = if (isSystemInDarkTheme()) Dark else Light,
         content = content

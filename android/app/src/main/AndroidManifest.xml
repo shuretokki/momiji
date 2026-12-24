@@ -10,7 +10,7 @@
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:windowSoftInputMode="adjustResize"
-        android:theme="@style/Theme.Reader">
+        android:theme="@style/Theme.Sonnet">
         <activity
             android:name=".MainActivity"
             android:exported="true">
