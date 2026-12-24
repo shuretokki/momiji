@@ -27,7 +27,9 @@ class PluginRunner internal constructor(
     private val pages: PageLoader
 ) : AutoCloseable {
     internal suspend fun load(code: String) {
-        evaluate("sonnet.load(${quote(code)})")
+        evaluate(
+            "sonnet.load(function(require,module,exports){$code\n})"
+        )
     }
 
     /**
