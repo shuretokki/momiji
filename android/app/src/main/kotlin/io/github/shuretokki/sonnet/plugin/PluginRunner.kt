@@ -29,7 +29,7 @@ internal class PluginRunner(
     private val pages: PageLoader,
     private val rules: HostRules
 ) : AutoCloseable {
-    private val cookies = VerificationCookies()
+    internal val cookies = VerificationCookies()
     private val client = pages.newPluginClient(cookies)
     private val mutex = Mutex()
 

@@ -34,6 +34,8 @@ import io.github.shuretokki.sonnet.design.LoadState
 import io.github.shuretokki.sonnet.design.ProblemNotice
 import io.github.shuretokki.sonnet.design.SonnetTheme
 import io.github.shuretokki.sonnet.plugin.ChapterLink
+import io.github.shuretokki.sonnet.plugin.SourcePicture
+import io.github.shuretokki.sonnet.plugin.picture
 import io.github.shuretokki.sonnet.shared.Dimens
 
 @Composable
@@ -47,7 +49,8 @@ internal fun NovelScreen(
     val count = state.chapters.size
     val total = state.totalPages
     val enter = novelOpening()
-    NovelBackdrop(state.route.cover ?: state.cover, enter)
+    val cover = state.route.cover ?: state.cover
+    NovelBackdrop(cover.picture(state.route.source), enter)
     val title = if (total == 1 && count > 0) {
         pluralStringResource(R.plurals.chapters, count, count)
     } else {
@@ -80,13 +83,13 @@ private const val BACKDROP_BLUR_DP = 32
 private const val BACKDROP_ALPHA = 0.35f
 
 @Composable
-private fun NovelBackdrop(url: String?, opening: Boolean) {
-    if (url == null) return
+private fun NovelBackdrop(picture: SourcePicture?, opening: Boolean) {
+    if (picture == null) return
     val ctx = LocalContext.current
-    val req = remember(ctx, url) {
-        ImageRequest.Builder(ctx).data(url)
+    val req = remember(ctx, picture) {
+        ImageRequest.Builder(ctx).data(picture)
             .size(BACKDROP_DECODE_SIZE_PX)
-            .memoryCacheKey("backdrop:$url").build()
+            .memoryCacheKey("backdrop:${picture.cacheKey()}").build()
     }
     val page = SonnetTheme.colors.page
     val brush = Brush.verticalGradient(

@@ -14,8 +14,10 @@ import io.github.shuretokki.sonnet.plugin.SiteFailed
 import io.github.shuretokki.sonnet.plugin.SourceBroken
 import io.github.shuretokki.sonnet.plugin.SourceKey
 import io.github.shuretokki.sonnet.plugin.SourceNovel
+import io.github.shuretokki.sonnet.plugin.SourcePicture
 import io.github.shuretokki.sonnet.plugin.Sources
 import io.github.shuretokki.sonnet.plugin.recordHealth
+import io.github.shuretokki.sonnet.reader.pictureAddress
 import java.io.IOException
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.sync.Mutex
@@ -91,7 +93,7 @@ internal class PluginHealth(
 internal suspend fun Sources.probeHealth(
     key: SourceKey,
     at: (HealthStep) -> Unit,
-    decodesCover: suspend (String) -> Boolean
+    decodesCover: suspend (SourcePicture) -> Boolean
 ) = use(key) { src ->
     at(HealthStep.Popular)
     val link = src.popular(page = 1, latest = false)
@@ -106,7 +108,7 @@ internal suspend fun Sources.probeHealth(
     }
     at(HealthStep.Cover)
     val url = novel.cover ?: link.cover
-    if (url != null && decodesCover(url)) {
+    if (url != null && decodesCover(SourcePicture(url, key))) {
         HealthOutcome.Working
     } else {
         HealthOutcome.MissingCover
@@ -133,7 +135,7 @@ internal fun ChapterContent.hasSample() = when (this) {
 
     is ChapterContent.Text -> Jsoup.parse(html).let { doc ->
         doc.text().length >= MIN_CHAPTER_CHARS ||
-            doc.selectFirst("img[src]:not([src=\"\"])") != null
+            doc.select("img").any { it.pictureAddress().isNotEmpty() }
     }
 }
 

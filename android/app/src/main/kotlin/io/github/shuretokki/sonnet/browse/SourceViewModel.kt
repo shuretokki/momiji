@@ -12,6 +12,7 @@ import io.github.shuretokki.sonnet.plugin.NovelLink
 import io.github.shuretokki.sonnet.plugin.PluginSource
 import io.github.shuretokki.sonnet.plugin.SourceFilter
 import io.github.shuretokki.sonnet.plugin.SourceGateway
+import io.github.shuretokki.sonnet.plugin.SourceKey
 import io.github.shuretokki.sonnet.plugin.SourceNovel
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -37,6 +38,7 @@ internal data class QuickLook(
 
 internal data class SourceState(
     val sourceName: String,
+    val sourceKey: SourceKey,
     val query: SourceQuery = SourceQuery(),
     val novels: List<NovelLink> = emptyList(),
     val page: Int = 1,
@@ -68,7 +70,9 @@ internal class SourceViewModel(
     scope: CoroutineScope = screenScope()
 ) : ViewModel(scope),
     SourceActions {
-    private val mutableState = MutableStateFlow(SourceState(sourceName))
+    private val mutableState = MutableStateFlow(
+        SourceState(sourceName, gateway.key)
+    )
     val state = mutableState.asStateFlow()
     private var listing: Job? = null
     private var looking: Job? = null
@@ -80,7 +84,12 @@ internal class SourceViewModel(
 
     override fun show(query: SourceQuery) {
         mutableState.update {
-            SourceState(it.sourceName, query, filters = it.filters)
+            SourceState(
+                it.sourceName,
+                it.sourceKey,
+                query,
+                filters = it.filters
+            )
         }
         loadPage()
     }

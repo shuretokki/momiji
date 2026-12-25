@@ -23,10 +23,15 @@ internal class VerificationCookies(
     ): Response {
         val req = chain.request()
         val web = req.url.takeIf { it.origin() in verifiedOrigins }
-            ?.let(readWebCookies)?.takeIf { it.isNotBlank() }
+            ?.let(readWebCookies)?.split(';')
+            ?.map { it.trim(' ', '\t') }
+            ?.filter { part ->
+                part.isNotEmpty() && part.all {
+                    it == '\t' || it in ' '..'~'
+                }
+            }?.takeIf { it.isNotEmpty() }
             ?: return chain.proceed(req)
-        val names =
-            web.split(';').map { it.trim().substringBefore('=') }
+        val names = web.map { it.substringBefore('=') }
         val own = req.header("Cookie").orEmpty().split(';')
             .map(String::trim)
             .filter {

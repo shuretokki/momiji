@@ -58,6 +58,22 @@ class VerificationCookiesTest {
     }
 
     @Test
+    fun intercept_skipsInvalidWebCookiesBeforeMerging() {
+        val web = VerificationCookies {
+            "clearance=invalid\u0000; other=invalid\r\n; valid=web"
+        }
+        web.allowOrigin(site)
+        val req = Request.Builder().url(site)
+            .header("Cookie", "clearance=plugin").build()
+        client(web).newCall(req).execute().use { res ->
+            assertEquals(
+                "clearance=plugin; valid=web",
+                res.request.header("Cookie")
+            )
+        }
+    }
+
+    @Test
     fun load_preservesPluginUserAgentWithoutWebViewCookies() =
         runBlocking {
             val cookies = VerificationCookies { null }

@@ -7,17 +7,21 @@ import androidx.compose.ui.text.font.FontWeight
 import io.github.shuretokki.sonnet.appearance.Scheme
 import io.github.shuretokki.sonnet.appearance.Style
 import io.github.shuretokki.sonnet.design.sonnetColors
+import io.github.shuretokki.sonnet.plugin.ChapterContent
+import io.github.shuretokki.sonnet.plugin.SourceKey
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class ReaderTest {
+    private val sourceKey = SourceKey("https://example.org/list", "src")
+
     @Test
     fun parsesBrokenHtml() {
-        val blocks = parseChapterText(
+        val blocks = ChapterContent.Text(
             "<p hidden>skip<p onclick='bad()'>A &amp; B<br>line<br> " +
                 "<br><a href='/x'><b><i>next</i></b></a>"
-        )
+        ).blocks(sourceKey, "/chapter", "https://example.org")
         assertEquals(2, blocks.size)
         val first = (blocks.first() as ChapterBlock.Paragraph).text
         assertEquals(AnnotatedString("A & B\nline"), first)
@@ -30,10 +34,17 @@ class ReaderTest {
 
     @Test
     fun parsesEmptyAndLargeChapters() {
-        assertTrue(parseChapterText("").isEmpty())
+        val site = "https://example.org"
+        val path = "/chapter"
+        val empty = ChapterContent.Text("")
+            .blocks(sourceKey, path, site)
+        assertTrue(empty.isEmpty())
         val count = 5000
         val html = "<p>Word</p>".repeat(count)
-        assertEquals(count, parseChapterText(html).size)
+        assertEquals(
+            count,
+            ChapterContent.Text(html).blocks(sourceKey, path, site).size
+        )
     }
 
     @Test

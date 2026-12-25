@@ -10,7 +10,6 @@ import io.github.shuretokki.sonnet.navigation.ReadPage
 import io.github.shuretokki.sonnet.novel.FIRST_CHAPTER_PAGE
 import io.github.shuretokki.sonnet.novel.cleanNovel
 import io.github.shuretokki.sonnet.novel.novelText
-import io.github.shuretokki.sonnet.novel.novelWebsite
 import io.github.shuretokki.sonnet.plugin.HealthOutcome
 import io.github.shuretokki.sonnet.plugin.HealthStep
 import io.github.shuretokki.sonnet.plugin.HostApprovalNeeded
@@ -200,7 +199,7 @@ internal fun readerViewModel(
             val fetch = suspend {
                 val content = gateway.use { it.chapter(path) }
                 withContext(compute) {
-                    content.blocks { novelWebsite(plugin?.site, it) }
+                    content.blocks(route.source, path, plugin?.site)
                 }
             }
             app.pluginHealth.observeLoad(

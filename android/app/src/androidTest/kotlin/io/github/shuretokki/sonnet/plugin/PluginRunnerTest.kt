@@ -12,6 +12,8 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
+import org.junit.Assert.assertArrayEquals
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -33,6 +35,33 @@ private data class Entry(
 class PluginRunnerTest {
     private val test = InstrumentationRegistry.getInstrumentation()
     private val json = Json { ignoreUnknownKeys = true }
+
+    @Test
+    fun chapter_keepsInlineImagePages() = runBlocking {
+        val img = "data:image/png;base64,AP8r"
+        val js = """
+            module.exports.default = {
+                id: "pictures",
+                popularNovels: () => [],
+                parseChapter: () => ({ pages: ["$img", "/two.png"] })
+            };
+        """.trimIndent()
+        val rules = HostRules("https://example.org")
+        val pages = PageLoader("Test")
+        PluginSandbox.connect(test.targetContext, pages).use {
+            it.open(js, rules).use { src ->
+                val urls = listOf(img, "https://example.org/two.png")
+                assertEquals(
+                    ChapterContent.Pictures(urls),
+                    src.chapter("/")
+                )
+                assertArrayEquals(
+                    byteArrayOf(0, -1, 43),
+                    decodeInlinePicture(img)
+                )
+            }
+        }
+    }
 
     @Test
     fun run_realPlugins() = runBlocking {

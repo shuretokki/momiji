@@ -6,6 +6,7 @@ import io.github.shuretokki.sonnet.plugin.NovelLink
 import io.github.shuretokki.sonnet.plugin.PluginSource
 import io.github.shuretokki.sonnet.plugin.SiteFailed
 import io.github.shuretokki.sonnet.plugin.SourceGateway
+import io.github.shuretokki.sonnet.plugin.SourceKey
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -15,6 +16,8 @@ import org.junit.Test
 class SourceViewModelTest {
     private val hosts = mutableListOf<Pair<String, Boolean>>()
     private val gateway = object : SourceGateway {
+        override val key = SourceKey("https://example.org/list", "src")
+
         override suspend fun <T> use(
             block: suspend (PluginSource) -> T
         ): T = throw SiteFailed("No site in tests")
@@ -36,6 +39,7 @@ class SourceViewModelTest {
             this
         )
         assertEquals(listOf(a), vm.ready().novels)
+        assertEquals(gateway.key, vm.state.value.sourceKey)
         vm.loadMore()
         assertEquals(listOf(a, b), vm.ready().novels)
         vm.loadMore()

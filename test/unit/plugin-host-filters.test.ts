@@ -37,11 +37,16 @@ afterAll(() => {
   Object.assign(globalThis, savedGlobals);
 });
 
-async function callHost(call: PluginCall, withFilters = true) {
+async function callHost(
+  call: PluginCall,
+  withFilters = true,
+  imageRequestInit?: unknown,
+) {
   const { sonnet } = hostSchema.parse(globalThis);
   sonnet.load((_, mod) => {
     const plugin: Plugin = {
       id: "demo",
+      imageRequestInit,
       popularNovels: (page, { showLatestNovels, filters }) =>
         Promise.resolve({
           page,
@@ -109,4 +114,28 @@ test("host passes supplied filters unchanged", async () => {
       value: { page: 2, showLatestNovels: false, filters },
     });
   }
+});
+
+test("host returns only picture headers", async () => {
+  const map = Object.fromEntries(
+    Array.from({ length: 20 }, (_, i) => [`X-Header-${i}`, "value"]),
+  );
+  const res = await callHost({ name: "pictureHeaders" }, false, {
+    headers: map,
+    method: "POST",
+    body: "ignored",
+  });
+  expect(res).toEqual({ type: "done", value: map });
+});
+
+const excessHeaders = Object.fromEntries(
+  Array.from({ length: 21 }, (_, i) => [`X-Header-${i}`, "value"]),
+);
+test.each([
+  ["missing", undefined],
+  ["over limit", { headers: excessHeaders }],
+  ["non-string", { headers: { Referer: 42 } }],
+])("host returns no picture headers for %s input", async (_, init) => {
+  const res = await callHost({ name: "pictureHeaders" }, false, init);
+  expect(res).toEqual({ type: "done", value: {} });
 });

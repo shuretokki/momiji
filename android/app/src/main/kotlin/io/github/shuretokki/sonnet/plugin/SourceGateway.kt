@@ -2,6 +2,8 @@ package io.github.shuretokki.sonnet.plugin
 
 /** Work that a screen asks of one installed plugin. */
 internal interface SourceGateway {
+    val key: SourceKey
+
     suspend fun <T> use(block: suspend (PluginSource) -> T): T
 
     suspend fun saveHost(host: String, allowed: Boolean)
@@ -10,7 +12,7 @@ internal interface SourceGateway {
 internal class InstalledSource(
     private val sources: Sources,
     private val library: PluginLibrary,
-    private val key: SourceKey
+    override val key: SourceKey
 ) : SourceGateway {
     override suspend fun <T> use(
         block: suspend (PluginSource) -> T

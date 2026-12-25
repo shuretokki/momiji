@@ -117,6 +117,8 @@
     <string name="health_offline">No internet connection</string>
     <string name="health_working">Working</string>
     <string name="health_last_check">%1$s · %2$s</string>
+    <string name="chapter_picture">Chapter picture</string>
+    <string name="chapter_picture_failed">Picture unavailable</string>
     <plurals name="chapters">
         <item quantity="one">%1$d chapter</item>
         <item quantity="other">%1$d chapters</item>

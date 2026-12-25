@@ -3,6 +3,9 @@ package io.github.shuretokki.sonnet.reader
 import io.github.shuretokki.sonnet.design.LoadState
 import io.github.shuretokki.sonnet.plugin.ChapterContent
 import io.github.shuretokki.sonnet.plugin.ChapterLink
+import io.github.shuretokki.sonnet.plugin.SourceKey
+import io.github.shuretokki.sonnet.plugin.SourcePicture
+import io.github.shuretokki.sonnet.plugin.picture
 
 internal data class ChapterList(
     val page: Int,
@@ -30,12 +33,17 @@ internal data class ReaderState(
 }
 
 internal fun ChapterContent.blocks(
-    imageUrl: (String) -> String?
+    key: SourceKey,
+    path: String,
+    site: String?
 ): List<ChapterBlock> = when (this) {
-    is ChapterContent.Text -> parseChapterText(html, imageUrl)
+    is ChapterContent.Text -> parseChapterText(html) {
+        chapterPictureAddress(it, path, site).picture(key)
+    }
 
-    is ChapterContent.Pictures ->
-        urls.mapNotNull(imageUrl).map(ChapterBlock::Picture)
+    is ChapterContent.Pictures -> urls.map {
+        ChapterBlock.Picture(SourcePicture(it, key))
+    }
 }
 
 private val word = Regex("""[\p{L}\p{M}'’]+""")

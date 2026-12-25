@@ -31,6 +31,53 @@ class PublicNetworkTest {
     }
 
     @Test
+    fun lookup_filtersSpecialIpv4RangeBoundaries() {
+        val blocked = listOf(
+            "0.0.0.1", "0.255.255.255",
+            "192.0.0.0", "192.0.0.255", "192.0.2.0", "192.0.2.255",
+            "192.88.99.0", "192.88.99.255", "198.18.0.0",
+            "198.19.255.255", "198.51.100.0", "198.51.100.255",
+            "203.0.113.0", "203.0.113.255", "240.0.0.0",
+            "255.255.255.255"
+        )
+        val valid = listOf(
+            "1.0.0.0", "191.255.255.255", "192.0.1.0", "192.0.1.255",
+            "192.0.3.0", "192.88.98.255", "192.88.100.0",
+            "198.17.255.255", "198.20.0.0", "198.51.99.255",
+            "198.51.101.0", "203.0.112.255", "203.0.114.0"
+        )
+        assertPublicAddresses(blocked, valid)
+    }
+
+    @Test
+    fun lookup_filtersIpv6PrefixesAndNonPublicEmbeddedIpv4() {
+        val blocked = listOf(
+            "100::", "100::ffff:ffff:ffff:ffff", "2001:db8::",
+            "2001:db8:ffff:ffff:ffff:ffff:ffff:ffff",
+            "::a00:0", "64:ff9b::a00:0", "2002:a00:0::",
+            "::c000:2ff", "64:ff9b::c000:2ff", "2002:c000:2ff::"
+        )
+        val valid = listOf(
+            "ff:ffff:ffff:ffff:ffff:ffff:ffff:ffff", "100:0:0:1::",
+            "2001:db7:ffff:ffff:ffff:ffff:ffff:ffff", "2001:db9::",
+            "::808:808", "64:ff9b::808:808", "2002:808:808::",
+            "::1:a00:0", "64:ff9b::1:a00:0", "2003:a00:0::"
+        )
+        assertPublicAddresses(blocked, valid)
+    }
+
+    private fun assertPublicAddresses(
+        blocked: List<String>,
+        allowed: List<String>
+    ) {
+        val ips = allowed.map(InetAddress::getByName)
+        val dns = PublicDns {
+            blocked.map(InetAddress::getByName) + ips
+        }
+        assertEquals(ips, dns.lookup("example.com"))
+    }
+
+    @Test
     fun load_blocksUnknownRedirectBeforeConnecting() = runBlocking {
         MockWebServer().use { src ->
             MockWebServer().use { dst ->

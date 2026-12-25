@@ -14,16 +14,20 @@ import coil3.request.SuccessResult
 import io.github.shuretokki.sonnet.browse.health.PluginHealth
 import io.github.shuretokki.sonnet.browse.health.probeHealth
 import io.github.shuretokki.sonnet.plugin.HostCheck
+import io.github.shuretokki.sonnet.plugin.HostRules
 import io.github.shuretokki.sonnet.plugin.InstalledSource
 import io.github.shuretokki.sonnet.plugin.PLUGIN_LIMIT_BYTES
 import io.github.shuretokki.sonnet.plugin.PageLoader
 import io.github.shuretokki.sonnet.plugin.PluginLibrary
 import io.github.shuretokki.sonnet.plugin.SourceGateway
 import io.github.shuretokki.sonnet.plugin.SourceKey
+import io.github.shuretokki.sonnet.plugin.SourcePicture
+import io.github.shuretokki.sonnet.plugin.SourcePictureLoader
 import io.github.shuretokki.sonnet.plugin.Sources
 import io.github.shuretokki.sonnet.plugin.pluginStore
 import io.github.shuretokki.sonnet.plugin.publicNetwork
 import java.io.IOException
+import kotlinx.coroutines.flow.first
 import okhttp3.OkHttpClient
 import okhttp3.Request
 
@@ -33,7 +37,8 @@ class SonnetApplication :
     private val http by lazy {
         OkHttpClient.Builder().publicNetwork().build()
     }
-    val pageLoader by lazy { PageLoader(getDefaultUserAgent(this)) }
+    private val browserAgent by lazy { getDefaultUserAgent(this) }
+    val pageLoader by lazy { PageLoader(browserAgent) }
     val pluginLibrary by lazy {
         val dir = filesDir.resolve("plugins")
         PluginLibrary(::download, dir, pluginStore)
@@ -50,8 +55,8 @@ class SonnetApplication :
         return net?.activeNetwork != null
     }
 
-    private suspend fun decodesCover(url: String): Boolean {
-        val req = ImageRequest.Builder(this).data(url)
+    private suspend fun decodesCover(picture: SourcePicture): Boolean {
+        val req = ImageRequest.Builder(this).data(picture)
             .memoryCachePolicy(CachePolicy.DISABLED)
             .diskCachePolicy(CachePolicy.DISABLED).build()
         return imageLoader.execute(req) is SuccessResult
@@ -62,8 +67,21 @@ class SonnetApplication :
 
     override fun newImageLoader(context: Context): ImageLoader =
         ImageLoader.Builder(context).components {
+            val _ = add(
+                SourcePictureLoader(
+                    http,
+                    browserAgent,
+                    sources,
+                    ::pictureRules
+                )
+            )
             val _ = add(OkHttpNetworkFetcherFactory(http))
         }.build()
+
+    private suspend fun pictureRules(key: SourceKey): HostRules =
+        pluginStore.data.first().installed.firstOrNull {
+            it.id == key.id && it.listUrl == key.listUrl
+        }?.hosts ?: throw IOException("Source is unavailable")
 
     private fun download(url: String): String {
         val req = Request.Builder().url(url)

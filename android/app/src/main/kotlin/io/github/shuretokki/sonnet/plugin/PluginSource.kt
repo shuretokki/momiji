@@ -1,11 +1,31 @@
 package io.github.shuretokki.sonnet.plugin
 
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.decodeFromJsonElement
 
 class PluginSource internal constructor(
     private val runner: PluginRunner
 ) : AutoCloseable {
+    internal val cookies get() = runner.cookies
+    private val pictureLock = Mutex()
+
+    @Volatile
+    private var cachedPictureHeaders: Map<String, String>? = null
+
+    internal suspend fun pictureHeaders(): Map<String, String> =
+        cachedPictureHeaders ?: pictureLock.withLock {
+            cachedPictureHeaders ?: loadPictureHeaders()
+        }
+
+    private suspend fun loadPictureHeaders() =
+        runner.run(PluginCall.PictureHeaders) { json, _ ->
+            decode<Map<String, String>>(json).also {
+                cachedPictureHeaders = it
+            }
+        }
+
     suspend fun filters(): Map<String, SourceFilter> =
         runner.run(PluginCall.Filters) { json, _ ->
             decodeSourceFilters(json)
@@ -46,7 +66,13 @@ class PluginSource internal constructor(
                 is ChapterContent.Text -> body
 
                 is ChapterContent.Pictures ->
-                    body.copy(urls = body.urls.mapNotNull(hosts::image))
+                    body.copy(
+                        urls = body.urls.mapNotNull { addr ->
+                            addr.takeIf {
+                                it.startsWith("data:image/", true)
+                            } ?: hosts.image(addr)
+                        }
+                    )
             }
         }
 

@@ -6,7 +6,8 @@ import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.BaselineShift
 import androidx.compose.ui.text.style.TextDecoration
-import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
+import io.github.shuretokki.sonnet.novel.novelWebsite
+import io.github.shuretokki.sonnet.plugin.SourcePicture
 import org.jsoup.Jsoup
 import org.jsoup.nodes.Element
 import org.jsoup.nodes.Node
@@ -37,9 +38,9 @@ private val inlineStyles = mapOf(
 
 internal fun parseChapterText(
     html: String,
-    imageUrl: (String) -> String? = { it.toHttpUrlOrNull()?.toString() }
+    picture: (String) -> SourcePicture?
 ): List<ChapterBlock> = buildList {
-    val text = ChapterText(this, imageUrl)
+    val text = ChapterText(this, picture)
     text.visit(Jsoup.parse(html).body(), plain) {
         ChapterBlock.Paragraph(it)
     }
@@ -49,7 +50,7 @@ private typealias Block = (AnnotatedString) -> ChapterBlock
 
 private class ChapterText(
     private val blocks: MutableList<ChapterBlock>,
-    private val imageUrl: (String) -> String?
+    private val picture: (String) -> SourcePicture?
 ) {
     private var text = AnnotatedString.Builder()
     private var space = false
@@ -74,9 +75,9 @@ private class ChapterText(
             }
 
             "img" -> {
-                val url = imageUrl(el.attr("src").trim()) ?: return
+                val image = picture(el.pictureAddress()) ?: return
                 flush(block)
-                blocks += ChapterBlock.Picture(url)
+                blocks += ChapterBlock.Picture(image, el.attr("alt"))
             }
 
             else -> children(el, style, block)
@@ -122,6 +123,47 @@ private class ChapterText(
         space = false
         lineBreak = false
     }
+}
+
+private val lazyAttrs = listOf(
+    "data-src",
+    "data-lazy-src",
+    "data-original"
+)
+private val blankPixel = Regex(
+    "(?:blank|spacer|pixel|transparent)\\.",
+    RegexOption.IGNORE_CASE
+)
+
+internal fun Element.pictureAddress(): String {
+    val src = attr("src").trim()
+    val pixel = (attr("width") == "1" && attr("height") == "1") ||
+        blankPixel.containsMatchIn(src.substringAfterLast('/'))
+    if (src.isNotEmpty() && !src.startsWith("data:", true) && !pixel) {
+        return src
+    }
+    val srcset = attr("srcset").trim()
+    val token = srcset.takeWhile { !it.isWhitespace() }
+    val first = if (token.startsWith("data:", true)) {
+        token.trimEnd(',')
+    } else {
+        token.substringBefore(',')
+    }
+    return lazyAttrs.asSequence().map { attr(it).trim() }
+        .firstOrNull(String::isNotEmpty) ?: first.ifEmpty { src }
+}
+
+internal fun chapterPictureAddress(
+    address: String,
+    chapter: String,
+    site: String?
+): String? = when {
+    address.isBlank() -> null
+
+    address.startsWith("data:image/", true) -> address
+
+    else -> novelWebsite(novelWebsite(site, chapter), address)
+        ?: novelWebsite(site, address)
 }
 
 private fun Element.isHidden() = hasAttr("hidden") ||

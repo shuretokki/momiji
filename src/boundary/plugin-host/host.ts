@@ -24,6 +24,7 @@ type FilterDefinition = FilterValues[string] & Record<string, Json>;
 
 export interface Plugin {
   id: string;
+  imageRequestInit?: unknown;
   filters?: Record<string, FilterDefinition>;
   popularNovels: (
     page: number,
@@ -50,6 +51,7 @@ export type Evaluate = (
 
 const callSchema = z.discriminatedUnion("name", [
   z.object({ name: z.literal("filters") }),
+  z.object({ name: z.literal("pictureHeaders") }),
   z.object({
     name: z.literal("popularNovels"),
     page: z.number(),
@@ -72,6 +74,18 @@ const callSchema = z.discriminatedUnion("name", [
 export type PluginCall = z.infer<typeof callSchema>;
 
 const chaptersSchema = z.object({ chapters: z.array(z.json()) });
+const MAX_PICTURE_HEADERS = 20;
+const pictureHeadersSchema = z.object({
+  headers: z
+    .record(z.string(), z.string())
+    .refine(
+      (headers) => Object.keys(headers).length <= MAX_PICTURE_HEADERS,
+    ),
+});
+const pictureSchema = z.union([
+  pictureHeadersSchema,
+  z.unknown().transform(() => ({ headers: {} })),
+]);
 const chapterSchema = z
   .union([z.string(), z.object({ pages: z.array(z.string()).min(1) })])
   .transform((val): Json =>
@@ -111,7 +125,9 @@ async function run(json: string): Promise<Json> {
   const call = callSchema.parse(JSON.parse(json));
   switch (call.name) {
     case "filters":
-      return target.filters ?? {};
+      return { ...target.filters };
+    case "pictureHeaders":
+      return pictureSchema.parse(target.imageRequestInit).headers;
     case "popularNovels":
       return target.popularNovels(call.page, {
         showLatestNovels: call.latest,

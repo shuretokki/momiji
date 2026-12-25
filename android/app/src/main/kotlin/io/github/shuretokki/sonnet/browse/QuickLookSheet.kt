@@ -27,6 +27,7 @@ import io.github.shuretokki.sonnet.design.SonnetTheme
 import io.github.shuretokki.sonnet.plugin.HostApprovalNeeded
 import io.github.shuretokki.sonnet.plugin.NovelLink
 import io.github.shuretokki.sonnet.plugin.SourceNovel
+import io.github.shuretokki.sonnet.plugin.picture
 import io.github.shuretokki.sonnet.shared.Dimens
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -47,7 +48,11 @@ internal fun QuickLookSheet(
         Row(
             horizontalArrangement = Arrangement.spacedBy(Dimens.spaceMd)
         ) {
-            Cover(link.cover, link.name, Modifier.width(96.dp))
+            Cover(
+                link.cover.picture(state.sourceKey),
+                link.name,
+                Modifier.width(96.dp)
+            )
             Facts(link, novel)
         }
         Button(

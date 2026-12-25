@@ -1,0 +1,73 @@
+package io.github.shuretokki.sonnet.reader
+
+import io.github.shuretokki.sonnet.plugin.ChapterContent
+import io.github.shuretokki.sonnet.plugin.SourceKey
+import io.github.shuretokki.sonnet.plugin.SourcePicture
+import org.jsoup.Jsoup
+import org.junit.Assert.assertEquals
+import org.junit.Test
+
+class ChapterPictureTest {
+    @Test
+    fun pictureAddress_usesLazyAttributesAndFirstSrcsetEntry() {
+        val html = """
+            <img data-src="a.png">
+            <img data-lazy-src="b.png">
+            <img data-original="c.png">
+            <img srcset="d.png 1x, e.png 2x">
+        """.trimIndent()
+        assertEquals(
+            listOf("a.png", "b.png", "c.png", "d.png"),
+            Jsoup.parse(html).select("img").map { it.pictureAddress() }
+        )
+    }
+
+    @Test
+    fun pictureAddress_skipsPlaceholdersAndKeepsNormalSrc() {
+        val html = """
+            <img src="blank.gif" data-src="a.png">
+            <img src="x.gif" width="1" height="1" data-src="b.png">
+            <img src="data:image/gif;base64,AA==" data-src="c.png">
+            <img src="d.png" data-src="ignored.png">
+        """.trimIndent()
+        assertEquals(
+            listOf("a.png", "b.png", "c.png", "d.png"),
+            Jsoup.parse(html).select("img").map { it.pictureAddress() }
+        )
+    }
+
+    @Test
+    fun chapterPictureAddress_resolvesRelativeAndKeepsAbsolute() {
+        val site = "https://example.org"
+        val path = "/story/one"
+        assertEquals(
+            "$site/story/a.png",
+            chapterPictureAddress("a.png", path, site)
+        )
+        assertEquals(
+            "$site/a.png",
+            chapterPictureAddress("a.png", "about:blank", site)
+        )
+        val url = "https://example.net/a.png"
+        assertEquals(url, chapterPictureAddress(url, path, site))
+        val uri = "data:image/png;base64,AA=="
+        assertEquals(uri, chapterPictureAddress(uri, path, site))
+    }
+
+    @Test
+    fun blocks_carryPictureSourceAndAltText() {
+        val site = "https://example.org"
+        val key = SourceKey("$site/list", "source")
+        val pic = SourcePicture("$site/story/a.png", key)
+        val text = ChapterContent.Text("<img src='a.png' alt='Map'>")
+        val pages = ChapterContent.Pictures(listOf(pic.address))
+        assertEquals(
+            listOf(ChapterBlock.Picture(pic, "Map")),
+            text.blocks(key, "/story/one", site)
+        )
+        assertEquals(
+            listOf(ChapterBlock.Picture(pic)),
+            pages.blocks(key, "/story/one", site)
+        )
+    }
+}

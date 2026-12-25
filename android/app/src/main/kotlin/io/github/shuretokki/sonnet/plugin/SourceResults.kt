@@ -10,6 +10,19 @@ internal val sourceResultJson = Json {
     isLenient = true
 }
 
+internal data class SourcePicture(
+    val address: String,
+    val key: SourceKey
+) {
+    fun cacheKey(): String = with(key) {
+        "source-picture:${listUrl.length}:$listUrl" +
+            "${id.length}:$id$address"
+    }
+}
+
+internal fun String?.picture(key: SourceKey?): SourcePicture? =
+    if (this != null && key != null) SourcePicture(this, key) else null
+
 @Serializable
 data class NovelLink(
     val name: String,

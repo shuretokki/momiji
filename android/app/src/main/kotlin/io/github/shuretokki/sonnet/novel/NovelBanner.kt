@@ -47,6 +47,7 @@ import io.github.shuretokki.sonnet.design.coverTravel
 import io.github.shuretokki.sonnet.design.overCover
 import io.github.shuretokki.sonnet.design.sharedCover
 import io.github.shuretokki.sonnet.plugin.ChapterLink
+import io.github.shuretokki.sonnet.plugin.picture
 import io.github.shuretokki.sonnet.shared.Dimens
 
 private const val COVER_BEHIND_TEXT_ALPHA = 0.12f
@@ -128,10 +129,12 @@ private fun BannerCover(
         state.cover
     }
     val ctx = LocalContext.current
-    val req = remember(ctx, url, route.cover) {
-        ImageRequest.Builder(ctx).data(url)
-            .memoryCacheKey("banner:$url")
-            .placeholderMemoryCacheKey(route.cover)
+    val req = remember(ctx, url, route.cover, route.source) {
+        val pic = url.picture(route.source)
+        val key = route.cover.picture(route.source)?.cacheKey()
+        ImageRequest.Builder(ctx).data(pic)
+            .memoryCacheKey(pic?.let { "banner:${it.cacheKey()}" })
+            .placeholderMemoryCacheKey(key)
             .crossfade(false).build()
     }
     val path = route.path.takeIf { route.cover != null }

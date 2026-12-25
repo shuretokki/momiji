@@ -40,6 +40,10 @@ sealed interface PluginMessage {
 @Serializable
 sealed interface PluginCall {
     @Serializable
+    @SerialName("pictureHeaders")
+    data object PictureHeaders : PluginCall
+
+    @Serializable
     @SerialName("filters")
     data object Filters : PluginCall
 

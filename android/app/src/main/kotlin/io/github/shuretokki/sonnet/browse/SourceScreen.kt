@@ -44,6 +44,7 @@ import io.github.shuretokki.sonnet.design.SearchField
 import io.github.shuretokki.sonnet.design.SonnetIconButton
 import io.github.shuretokki.sonnet.plugin.HostApprovalNeeded
 import io.github.shuretokki.sonnet.plugin.NovelLink
+import io.github.shuretokki.sonnet.plugin.picture
 import io.github.shuretokki.sonnet.shared.Dimens
 
 private const val ITEMS_AHEAD = 9
@@ -78,7 +79,8 @@ internal fun SourceScreen(
         wide { QueryRow(state.query, actions::show) }
         items(state.novels, { it.path }) { link ->
             val open = { callbacks.onOpen(link) }
-            NovelTile(link.cover, link.name, open, link.path) {
+            val pic = link.cover.picture(state.sourceKey)
+            NovelTile(pic, link.name, open, link.path) {
                 actions.openQuickLook(link)
             }
         }

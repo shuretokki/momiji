@@ -24,13 +24,14 @@ import androidx.compose.ui.text.style.TextOverflow
 import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
 import io.github.shuretokki.sonnet.R
+import io.github.shuretokki.sonnet.plugin.SourcePicture
 import io.github.shuretokki.sonnet.shared.Dimens
 
 private const val COVER_RATIO = 2f / 3f
 
 @Composable
 internal fun NovelTile(
-    url: String?,
+    picture: SourcePicture?,
     title: String,
     onClick: () -> Unit,
     path: String? = null,
@@ -44,7 +45,7 @@ internal fun NovelTile(
     ).pressFeedback(),
     Arrangement.spacedBy(Dimens.spaceSm)
 ) {
-    Cover(url, title, Modifier.fillMaxWidth(), path)
+    Cover(picture, title, Modifier.fillMaxWidth(), path)
     Text(
         title,
         color = SonnetTheme.colors.text,
@@ -59,7 +60,7 @@ internal fun NovelTile(
  *
  * Screen readers skip it because each caller names its novel.
  *
- * @param url Picture address, or null when a source has none.
+ * @param picture Source picture, or null when a source has none.
  * @param title Novel name.
  * @param modifier Must set a width.
  * @param path Use a tile's novel path to share a cover. Use null when
@@ -67,13 +68,13 @@ internal fun NovelTile(
  */
 @Composable
 internal fun Cover(
-    url: String?,
+    picture: SourcePicture?,
     title: String,
     modifier: Modifier = Modifier,
     path: String? = null
 ) = Box(
     modifier.aspectRatio(COVER_RATIO)
-        .sharedCover(path.takeIf { url != null }, tile = true)
+        .sharedCover(path.takeIf { picture != null }, tile = true)
         .background(SonnetTheme.colors.raised)
         .clearAndSetSemantics { },
     Alignment.Center
@@ -88,7 +89,7 @@ internal fun Cover(
         style = SonnetTheme.text.label
     )
     AsyncImage(
-        tileRequest(url),
+        tileRequest(picture),
         contentDescription = null,
         Modifier.fillMaxSize(),
         contentScale = ContentScale.Crop
@@ -96,9 +97,9 @@ internal fun Cover(
 }
 
 @Composable
-private fun tileRequest(url: String?): ImageRequest {
+private fun tileRequest(picture: SourcePicture?): ImageRequest {
     val ctx = LocalContext.current
-    return remember(ctx, url) {
-        ImageRequest.Builder(ctx).data(url).memoryCacheKey(url).build()
+    return remember(ctx, picture) {
+        ImageRequest.Builder(ctx).data(picture).build()
     }
 }
