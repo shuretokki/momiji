@@ -3,6 +3,7 @@ package io.github.shuretokki.sonnet.plugin
 import androidx.datastore.core.DataStore
 import java.io.File
 import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -18,7 +19,7 @@ class PluginLibrary(
     private val download: suspend (url: String) -> String,
     codeDirectory: File,
     private val store: DataStore<PluginStore>,
-    private val ioDispatcher: CoroutineDispatcher
+    private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO
 ) {
     private val lock = Mutex()
     private val code = PluginCode(codeDirectory)
@@ -59,17 +60,18 @@ class PluginLibrary(
             old = p?.current
             code.write(rev, bytes)
             if (old == rev) return@change this
-            val next = p?.copy(current = rev, previous = old)
-                ?: InstalledPlugin(
-                    entry.id,
-                    entry.name,
-                    entry.site,
-                    entry.lang,
-                    entry.iconUrl,
-                    listUrl,
-                    rev,
-                    hosts = HostRules(entry.site)
-                )
+            val next =
+                p?.copy(current = rev, previous = old, lastCheck = null)
+                    ?: InstalledPlugin(
+                        entry.id,
+                        entry.name,
+                        entry.site,
+                        entry.lang,
+                        entry.iconUrl,
+                        listUrl,
+                        rev,
+                        hosts = HostRules(entry.site)
+                    )
             copy(installed = installed - listOfNotNull(p) + next)
         }
         val p = saved.installed.first { it.matches(listUrl, entry.id) }
@@ -81,7 +83,8 @@ class PluginLibrary(
         val p = installed.first { it.matches(listUrl, id) }
         val rev = checkNotNull(p.previous) { "No previous revision" }
         val _ = code.readVerified(rev)
-        val back = p.copy(current = rev, previous = null)
+        val back =
+            p.copy(current = rev, previous = null, lastCheck = null)
         copy(installed = installed - p + back)
     }
 
@@ -97,22 +100,15 @@ class PluginLibrary(
         buf.decodeToString()
     }
 
-    suspend fun setHostAllowed(
-        listUrl: String,
-        id: String,
-        host: String,
-        allowed: Boolean
+    suspend fun edit(
+        key: SourceKey,
+        block: (InstalledPlugin) -> InstalledPlugin
     ): PluginStore = change {
-        val p = installed.first { it.matches(listUrl, id) }
-        val name = host.trim().lowercase().trimEnd('.')
-        require(name.isNotEmpty()) { "Expected a host name" }
-        val (site, allow, deny) = p.hosts
-        val rules = if (allowed) {
-            HostRules(site, allow + name, deny - name)
-        } else {
-            HostRules(site, allow - name, deny + name)
-        }
-        copy(installed = installed - p + p.copy(hosts = rules))
+        copy(
+            installed = installed.map {
+                if (it.matches(key.listUrl, key.id)) block(it) else it
+            }
+        )
     }
 
     private suspend fun change(

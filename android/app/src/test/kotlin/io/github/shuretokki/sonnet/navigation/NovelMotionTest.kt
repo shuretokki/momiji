@@ -1,0 +1,50 @@
+package io.github.shuretokki.sonnet.navigation
+
+import io.github.shuretokki.sonnet.plugin.SourceKey
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class NovelMotionTest {
+    private val source = SourceKey("https://example.test", "source")
+    private val sourcePage = SourcePage(source, "Source")
+    private val novel = NovelPage(source, "/novel", "Novel", null)
+
+    @Test
+    fun isFadeMotion_opensNovelFromItsSourceList() {
+        assertTrue(isFadeMotion(sourcePage, novel, pop = false))
+    }
+
+    @Test
+    fun isFadeMotion_returnsToItsSourceList() {
+        assertTrue(isFadeMotion(novel, sourcePage, pop = true))
+    }
+
+    @Test
+    fun isFadeMotion_excludesAnotherSource() {
+        val other = sourcePage.copy(source = source.copy(id = "other"))
+        assertFalse(isFadeMotion(other, novel, pop = false))
+        assertFalse(isFadeMotion(novel, other, pop = true))
+    }
+
+    @Test
+    fun isFadeMotion_opensNovelFromSearch() {
+        val search = SearchPage("term")
+        assertTrue(isFadeMotion(search, novel, pop = false))
+        assertTrue(isFadeMotion(novel, search, pop = true))
+    }
+
+    @Test
+    fun isFadeMotion_excludesTabs() {
+        assertFalse(isFadeMotion(Home, Browse, pop = false))
+        assertFalse(isFadeMotion(Browse, Home, pop = true))
+    }
+
+    @Test
+    fun isFadeMotion_opensAndClosesChapter() {
+        val read = ReadPage(source, novel.path, "/ch", listPage = 1)
+        assertTrue(isFadeMotion(novel, read, pop = false))
+        assertTrue(isFadeMotion(read, novel, pop = true))
+        assertFalse(isFadeMotion(sourcePage, read, pop = false))
+    }
+}

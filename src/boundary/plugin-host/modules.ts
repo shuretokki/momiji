@@ -4,7 +4,7 @@ import { load } from "cheerio";
 import dayjs from "dayjs";
 import { Parser } from "htmlparser2";
 import type { z } from "zod";
-import { PluginError } from "./errors.ts";
+import { isChallengeHtml, PluginError } from "./errors.ts";
 import { fetchApi, fetchText } from "./fetch.ts";
 
 const NovelStatus = {
@@ -25,15 +25,12 @@ const FilterTypes = {
   CheckboxGroup: "Checkbox",
   Switch: "Switch",
   ExcludableCheckboxGroup: "XCheckbox",
+  MultiText: "MultiText",
 };
 
 const DEFAULT_COVER =
   "https://github.com/LNReader/lnreader-plugins/blob/main/icons/src/coverNotAvailable.jpg?raw=true";
 const ABSOLUTE_URL = /^(?:[a-z][a-z\d+.-]*:)?\/\//iu;
-const CHALLENGE = /just a moment|cf-challenge|challenge-platform/iu;
-
-const isChallengeHtml = (html: string) => CHALLENGE.test(html);
-
 const pluginError = {
   PluginError,
   createPluginError: (code: string, message?: string) =>
@@ -59,8 +56,8 @@ const pluginError = {
 
 type Stored = z.infer<ReturnType<typeof z.json>>;
 
-function createStorage() {
-  const values = new Map<string, Stored>();
+function createStorage(entries?: Record<string, Stored>) {
+  const values = new Map(Object.entries(entries ?? {}));
   return {
     set: (key: string, value: Stored) => {
       values.set(key, value);
@@ -76,7 +73,7 @@ function createStorage() {
   };
 }
 
-function createModules() {
+function createModules(settings?: Record<string, string | boolean>) {
   return {
     cheerio: { load },
     dayjs,
@@ -95,7 +92,7 @@ function createModules() {
     "@libs/novelStatus": { NovelStatus },
     "@libs/pluginError": pluginError,
     "@libs/storage": {
-      storage: createStorage(),
+      storage: createStorage(settings),
       localStorage: createStorage(),
       sessionStorage: createStorage(),
     },
@@ -109,11 +106,13 @@ export type PluginRequire = (name: string) => Modules[keyof Modules];
 /**
  * Create the import function of one plugin.
  *
- * @returns Function that gives a module by name. It throws when the
- * module is unknown.
+ * @param settings - Values available in storage during evaluation.
+ * @returns A lookup function. Unknown names cause a {@link PluginError}.
  */
-export function createRequire(): PluginRequire {
-  const modules = new Map(Object.entries(createModules()));
+export function createRequire(
+  settings?: Record<string, string | boolean>,
+): PluginRequire {
+  const modules = new Map(Object.entries(createModules(settings)));
   return (name) => {
     const module = modules.get(name);
     if (module === undefined) {

@@ -23,6 +23,17 @@ data class HostRules(
             else -> HostAccess.Unknown
         }
     }
+
+    /** Remember a person's answer about one site. */
+    fun answered(host: String, allow: Boolean): HostRules {
+        val name = host.trim().lowercase().trimEnd('.')
+        require(name.isNotEmpty()) { "Expected a host name" }
+        return if (allow) {
+            HostRules(site, allowed + name, denied - name)
+        } else {
+            HostRules(site, allowed - name, denied + name)
+        }
+    }
 }
 
 enum class HostAccess { Allowed, Denied, Unknown }

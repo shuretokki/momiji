@@ -1,0 +1,76 @@
+package io.github.shuretokki.sonnet.design
+
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import io.github.shuretokki.sonnet.R
+import io.github.shuretokki.sonnet.shared.Dimens
+
+/**
+ * Show one line of a menu.
+ *
+ * @param label Text of this line.
+ * @param onClick Action that this line starts.
+ * @param selected Whether this choice is active. Null marks an action.
+ * @param note Soft text at the end of this line.
+ */
+@Composable
+internal fun MenuRow(
+    label: String,
+    onClick: () -> Unit,
+    selected: Boolean? = null,
+    note: String? = null
+) = Row(
+    Modifier.fillMaxWidth().heightIn(min = 48.dp)
+        .menuChoice(selected, onClick)
+        .padding(horizontal = Dimens.spaceMd),
+    Arrangement.spacedBy(Dimens.spaceSm),
+    Alignment.CenterVertically
+) {
+    val c = SonnetTheme.colors
+    val active = selected == true
+    Box(Modifier.size(18.dp)) {
+        if (active) {
+            Icon(
+                painterResource(R.drawable.ph_check),
+                null,
+                tint = c.action
+            )
+        }
+    }
+    Text(
+        label,
+        Modifier.weight(1f),
+        color = if (active) c.action else c.text,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+        style = SonnetTheme.text.body
+    )
+    note?.let {
+        Text(it, color = c.textSoft, style = SonnetTheme.text.note)
+    }
+}
+
+private fun Modifier.menuChoice(
+    selected: Boolean?,
+    onClick: () -> Unit
+) = if (selected == null) {
+    clickable(role = Role.Button, onClick = onClick)
+} else {
+    selectable(selected, role = Role.RadioButton, onClick = onClick)
+}

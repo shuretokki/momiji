@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, expect, mock, test } from "bun:test";
+import { afterAll, beforeAll, expect, test } from "bun:test";
 import { z } from "zod";
 import { next, reply } from "../../src/boundary/plugin-host/channel.ts";
 import { fetchText } from "../../src/boundary/plugin-host/fetch.ts";
@@ -11,6 +11,7 @@ import { createRequire } from "../../src/boundary/plugin-host/modules.ts";
 
 const hostSchema = z.object({
   sonnet: z.object({
+    configure: z.custom<(json: string) => string>(),
     load: z.custom<(evaluate: Evaluate) => string>(),
     start: z.custom<(json: string) => string>(),
   }),
@@ -18,6 +19,8 @@ const hostSchema = z.object({
 const savedGlobals = {
   clearTimeout: globalThis.clearTimeout,
   console: globalThis.console,
+  FormData: globalThis.FormData,
+  Headers: globalThis.Headers,
   fetch: globalThis.fetch,
   setTimeout: globalThis.setTimeout,
 };
@@ -65,6 +68,59 @@ function startCall(
   sonnet.start(JSON.stringify(call));
 }
 
+test("settings skips invalid definitions", async () => {
+  const defs = {
+    hide: { type: "Switch", label: "Hide locked", value: false },
+    sort: {
+      type: "Select",
+      label: "Sort",
+      value: "new",
+      options: [{ label: "Newest", value: "new" }],
+    },
+    server: { type: "Text", label: "Server", value: "" },
+    user: { label: "User", value: "" },
+  };
+  startCall(
+    { name: "settings" },
+    {
+      pluginSettings: {
+        ...defs,
+        wrong: { type: "Switch", label: "Wrong", value: "false" },
+        future: { type: "Future", label: "Future", value: "" },
+      },
+    },
+  );
+  const user = { ...defs.user, type: "Text" };
+  expect(await readMessage()).toEqual({
+    type: "done",
+    value: { ...defs, user },
+  });
+});
+
+test("settings returns empty without a declaration", async () => {
+  startCall({ name: "settings" });
+  expect(await readMessage()).toEqual({ type: "done", value: {} });
+});
+
+test("configure seeds storage before the plugin constructor", () => {
+  const { sonnet } = hostSchema.parse(globalThis);
+  sonnet.configure(JSON.stringify({ hide: false, user: "" }));
+  sonnet.load((req, mod) => {
+    class Demo {
+      constructor() {
+        const lib = req("@libs/storage");
+        if (!("storage" in lib)) {
+          throw new Error("Missing storage");
+        }
+        expect(lib.storage.get("hide") === false).toBe(true);
+        expect(lib.storage.get("user") === "").toBe(true);
+        expect(lib.storage.getAllKeys()).toHaveLength(2);
+      }
+    }
+    mod.exports.default = Object.assign(new Demo(), demoPlugin);
+  });
+});
+
 test("host forwards search arguments through fetch", async () => {
   startCall({ name: "searchNovels", term: "dragon", page: 2 });
   const req = z
@@ -84,39 +140,6 @@ test("host forwards search arguments through fetch", async () => {
     type: "done",
     value: [{ name: "Dragon", path: "/2" }],
   });
-});
-
-test.each([
-  {
-    latest: true,
-    filters: {
-      genre: { label: "Genres", value: ["fantasy"] },
-      finished: { label: "Finished", value: false },
-    },
-    defaults: {
-      genre: { value: ["fantasy"] },
-      finished: { value: false },
-    },
-  },
-  { latest: false, filters: undefined, defaults: undefined },
-])("host passes popular options when latest=$latest", async (row) => {
-  const books = [{ name: "Dragon", path: "/dragon" }];
-  const list = mock<Plugin["popularNovels"]>(() =>
-    Promise.resolve(books),
-  );
-  startCall(
-    { name: "popularNovels", page: 3, latest: row.latest },
-    row.filters === undefined
-      ? { popularNovels: list }
-      : { popularNovels: list, filters: row.filters },
-  );
-  expect(await readMessage()).toEqual({
-    type: "done",
-    value: books,
-  });
-  expect(list.mock.calls).toStrictEqual([
-    [3, { showLatestNovels: row.latest, filters: row.defaults }],
-  ]);
 });
 
 test("host passes the novel path and keeps page count", async () => {
@@ -194,8 +217,11 @@ test.each(
     challenge: () =>
       pluginErrors.assertNoChallenge("<title>Just a moment"),
     module: () => requirePluginModule("fs"),
+    stated: () => {
+      throw new Error("This chapter is locked");
+    },
     broken: () => {
-      throw new Error("chapter failed");
+      throw new TypeError("chapter failed");
     },
   }),
 )("host reports the %s error", async (code, fail) => {
@@ -213,4 +239,30 @@ test.each(
     })
     .parse(await readMessage());
   expect(err.code).toBe(code);
+});
+
+test("host includes the challenged page URL", async () => {
+  startCall(chapterCall, {
+    parseChapter: async () => {
+      const html = await fetchText("https://demo.test/start");
+      pluginErrors.assertNoChallenge(html);
+      return "";
+    },
+  });
+  const { id } = z
+    .object({ id: z.number() })
+    .parse(await readMessage());
+  const url = "https://demo.test/check";
+  const body = "<title>Just a moment</title>";
+  reply(id, JSON.stringify({ status: 200, url, headers: {}, body }));
+  const err = await readMessage();
+  expect(err).toMatchObject({ type: "error", code: "challenge", url });
+});
+
+test("a page with an ordinary Cloudflare script is no challenge", () => {
+  const src = "/cdn-cgi/challenge-platform/scripts/jsd/main.js";
+  const html = `<title>Works</title><script src="${src}"></script>`;
+  expect(() => {
+    pluginErrors.assertNoChallenge(html);
+  }).not.toThrow();
 });

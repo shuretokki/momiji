@@ -1,13 +1,49 @@
 package io.github.shuretokki.sonnet.plugin
 
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.decodeFromJsonElement
 
 class PluginSource internal constructor(
     private val runner: PluginRunner
 ) : AutoCloseable {
-    suspend fun popular(page: Int, latest: Boolean): List<NovelLink> =
-        links(PluginCall.Popular(page, latest))
+    internal val cookies get() = runner.cookies
+    private val pictureLock = Mutex()
+
+    @Volatile
+    private var cachedPictureHeaders: Map<String, String>? = null
+
+    internal suspend fun pictureHeaders(): Map<String, String> =
+        cachedPictureHeaders ?: pictureLock.withLock {
+            cachedPictureHeaders ?: runner.run(
+                PluginCall.PictureHeaders
+            ) { json, _ ->
+                decode<Map<String, String>>(json)
+            }.also { cachedPictureHeaders = it }
+        }
+
+    suspend fun filters(): Map<String, SourceFilter> =
+        runner.run(PluginCall.Filters) { json, _ ->
+            decodeSourceFilters(json)
+        }
+
+    suspend fun settings(): Map<String, PluginSetting> =
+        runner.run(PluginCall.Settings) { json, _ ->
+            decode<Map<String, PluginSetting>>(json)
+        }
+
+    suspend fun popular(
+        page: Int,
+        latest: Boolean,
+        filters: Map<String, SourceFilter>? = null
+    ): List<NovelLink> = links(
+        PluginCall.Popular(
+            page,
+            latest,
+            filters?.let(::encodeFilterValues)
+        )
+    )
 
     suspend fun search(term: String, page: Int): List<NovelLink> =
         links(PluginCall.Search(term, page))
@@ -32,7 +68,13 @@ class PluginSource internal constructor(
                 is ChapterContent.Text -> body
 
                 is ChapterContent.Pictures ->
-                    body.copy(urls = body.urls.mapNotNull(hosts::image))
+                    body.copy(
+                        urls = body.urls.mapNotNull { addr ->
+                            addr.takeIf {
+                                it.startsWith("data:image/", true)
+                            } ?: hosts.image(addr)
+                        }
+                    )
             }
         }
 

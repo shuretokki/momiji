@@ -9,8 +9,15 @@ data class Appearance(
     val corners: Corners = Corners.Round,
     val scheme: Scheme = Scheme.Green,
     val navigation: NavigationStyle = NavigationStyle.Label,
-    val black: Boolean = false
-)
+    val black: Boolean = false,
+    val font: Typeface? = null
+) {
+    /** Picked font, or a font that suits this style. */
+    val typeface get() = font ?: when (style) {
+        Style.Crisp -> Typeface.Inter
+        Style.Soft -> Typeface.Outfit
+    }
+}
 
 @Serializable
 enum class Mode {

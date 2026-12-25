@@ -14,12 +14,43 @@ import okhttp3.Response
 private const val MAX_REDIRECTS = 20
 private const val TEMPORARY_REDIRECT = 307
 private const val PERMANENT_REDIRECT = 308
-private const val CGNAT_FIRST_OCTET = 100
-private const val CGNAT_MASK = 0xc0
-private const val CGNAT_PREFIX = 0x40
-private const val IPV6_UNIQUE_LOCAL_MASK = 0xfe
-private const val IPV6_UNIQUE_LOCAL_PREFIX = 0xfc
+private const val OCTET_MASK = 0xff
 private val numericHost = Regex("[0-9.]+")
+
+// see https://www.iana.org/assignments/iana-ipv4-special-registry
+// and https://www.iana.org/assignments/iana-ipv6-special-registry
+private val blockedPrefixes = listOf(
+    "0.0.0.0/8", "100.64.0.0/10", "192.0.0.0/24", "192.0.2.0/24",
+    "192.88.99.0/24", "198.18.0.0/15", "198.51.100.0/24",
+    "203.0.113.0/24", "240.0.0.0/4",
+    "100::/64", "2001:db8::/32", "fc00::/7"
+).map(::AddressPrefix)
+
+private val ipv4EmbeddingPrefixes = listOf(
+    "::/96",
+    "64:ff9b::/96",
+    "2002::/16"
+).map(::AddressPrefix)
+
+private class AddressPrefix(cidr: String) {
+    private val network =
+        InetAddress.getByName(cidr.substringBefore('/')).address
+    private val bits = cidr.substringAfter('/').toInt()
+    val prefixBytes = bits / Byte.SIZE_BITS
+    private val tailBits = bits % Byte.SIZE_BITS
+
+    fun matches(addr: ByteArray): Boolean {
+        if (addr.size != network.size) return false
+        val i = prefixBytes
+        val diff = if (tailBits == 0) {
+            0
+        } else {
+            addr[i].toInt() xor network[i].toInt()
+        }
+        return (0 until prefixBytes).all { addr[it] == network[it] } &&
+            (diff and OCTET_MASK) shr (Byte.SIZE_BITS - tailBits) == 0
+    }
+}
 
 internal fun HttpUrl.isIpLiteral(): Boolean =
     ':' in host || numericHost.matches(host)
@@ -33,16 +64,19 @@ internal class PublicDns(private val upstream: Dns = Dns.SYSTEM) : Dns {
     private fun isPublic(ip: InetAddress): Boolean =
         !ip.isAnyLocalAddress && !ip.isLoopbackAddress &&
             !ip.isLinkLocalAddress && !ip.isSiteLocalAddress &&
-            !ip.isMulticastAddress && !isLocalRange(ip.address)
+            !ip.isMulticastAddress && isPublicRange(ip.address)
 
-    private fun isLocalRange(addr: ByteArray): Boolean =
-        if (addr.size == Int.SIZE_BYTES) {
-            addr[0].toInt() == CGNAT_FIRST_OCTET &&
-                addr[1].toInt() and CGNAT_MASK == CGNAT_PREFIX
-        } else {
-            addr[0].toInt() and IPV6_UNIQUE_LOCAL_MASK ==
-                IPV6_UNIQUE_LOCAL_PREFIX
+    private fun isPublicRange(addr: ByteArray): Boolean {
+        val match = ipv4EmbeddingPrefixes.firstOrNull {
+            it.matches(addr)
         }
+        val ipv4 = match?.prefixBytes?.let { i ->
+            val end = i + Int.SIZE_BYTES
+            InetAddress.getByAddress(addr.copyOfRange(i, end))
+        }
+        return blockedPrefixes.none { it.matches(addr) } &&
+            (ipv4 == null || isPublic(ipv4))
+    }
 }
 
 /**

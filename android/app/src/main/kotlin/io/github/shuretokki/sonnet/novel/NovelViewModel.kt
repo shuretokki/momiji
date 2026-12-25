@@ -1,0 +1,133 @@
+package io.github.shuretokki.sonnet.novel
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import io.github.shuretokki.sonnet.design.LoadState
+import io.github.shuretokki.sonnet.design.screenScope
+import io.github.shuretokki.sonnet.navigation.NovelPage
+import io.github.shuretokki.sonnet.plugin.ChapterLink
+import io.github.shuretokki.sonnet.plugin.HostApprovalNeeded
+import io.github.shuretokki.sonnet.plugin.InstalledPlugin
+import io.github.shuretokki.sonnet.plugin.PluginException
+import io.github.shuretokki.sonnet.plugin.SourceBroken
+import io.github.shuretokki.sonnet.plugin.SourceGateway
+import io.github.shuretokki.sonnet.plugin.SourceNovel
+import java.io.IOException
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+
+internal interface NovelActions {
+    fun retry()
+
+    fun selectPage(page: Int)
+
+    fun answerHosts(allowed: Boolean)
+}
+
+internal class NovelViewModel(
+    initial: NovelState,
+    private val fetchNovel: suspend () -> SourceNovel,
+    private val fetchPage: suspend (Int) -> List<ChapterLink>,
+    private val saveHost: suspend (String, Boolean) -> Unit,
+    private val compute: CoroutineDispatcher = Dispatchers.Default,
+    scope: CoroutineScope = screenScope()
+) : ViewModel(scope),
+    NovelActions {
+    private val mutableState = MutableStateFlow(initial)
+    val state = mutableState.asStateFlow()
+    private var request: Job? = null
+
+    init {
+        retry()
+    }
+
+    override fun retry() = requestPage(state.value.page)
+
+    override fun selectPage(page: Int) {
+        if (page != state.value.page) requestPage(page)
+    }
+
+    override fun answerHosts(allowed: Boolean) {
+        val s = state.value
+        val error = (s.load as? LoadState.Failed)?.error
+        if (error is HostApprovalNeeded) {
+            requestPage(s.page) {
+                for (host in error.hosts) saveHost(host, allowed)
+            }
+        }
+    }
+
+    private fun requestPage(
+        page: Int,
+        beforeLoad: suspend () -> Unit = {}
+    ) {
+        val s = state.value
+        if (page !in FIRST_CHAPTER_PAGE..s.totalPages) return
+        request?.cancel()
+        val pending = s.copy(
+            page = page,
+            chapters = emptyList(),
+            load = LoadState.Loading
+        )
+        mutableState.value = pending
+        request = viewModelScope.launch {
+            val next = try {
+                beforeLoad()
+                loadPage(pending)
+            } catch (e: PluginException) {
+                pending.copy(load = LoadState.Failed(e))
+            } catch (e: IOException) {
+                pending.failed(e)
+            } catch (e: NoSuchElementException) {
+                pending.failed(e)
+            }
+            ensureActive()
+            mutableState.value = next
+        }
+    }
+
+    private suspend fun loadPage(s: NovelState): NovelState {
+        val novel = s.novel ?: fetchNovel().let { raw ->
+            withContext(compute) { raw.cleanNovel() }
+        }
+        val chapters = if (s.page == FIRST_CHAPTER_PAGE) {
+            novel.chapters
+        } else {
+            val links = fetchPage(s.page)
+            withContext(compute) { links.cleanChapters() }
+        }
+        return s.copy(
+            novel = novel,
+            chapters = chapters,
+            load = LoadState.Ready(Unit)
+        )
+    }
+}
+
+private fun NovelState.failed(cause: Exception) = copy(
+    load = LoadState.Failed(SourceBroken("Novel request failed", cause))
+)
+
+internal fun novelViewModel(
+    route: NovelPage,
+    plugin: InstalledPlugin?,
+    gateway: SourceGateway
+) = NovelViewModel(
+    NovelState(
+        route.copy(name = route.name.novelText()),
+        (plugin?.name ?: route.source.id).novelText(),
+        novelWebsite(plugin?.site, route.path)
+    ),
+    fetchNovel = { gateway.use { it.novel(route.path) } },
+    fetchPage = { page ->
+        gateway.use { it.chapters(route.path, page.toString()) }
+    },
+    saveHost = gateway::saveHost
+)

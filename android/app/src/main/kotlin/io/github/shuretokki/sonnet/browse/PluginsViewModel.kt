@@ -1,0 +1,285 @@
+package io.github.shuretokki.sonnet.browse
+
+import android.os.LocaleList
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import io.github.shuretokki.sonnet.browse.health.PluginHealth
+import io.github.shuretokki.sonnet.plugin.HealthStep
+import io.github.shuretokki.sonnet.plugin.InstalledPlugin
+import io.github.shuretokki.sonnet.plugin.ListedPlugin
+import io.github.shuretokki.sonnet.plugin.PluginLibrary
+import io.github.shuretokki.sonnet.plugin.PluginStore
+import io.github.shuretokki.sonnet.plugin.SourceKey
+import java.io.IOException
+import java.util.Locale
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+
+private const val KEEP_STATE_MS = 5_000L
+private const val INSTALL_MARK_MS = 1_200L
+
+internal data class PluginEntry(
+    val key: SourceKey,
+    val plugin: ListedPlugin
+)
+
+internal interface PluginActions {
+    val preferences: PluginPreferences
+
+    fun addList(url: String)
+
+    fun removeList(url: String)
+
+    fun install(entry: PluginEntry)
+
+    fun update(entry: PluginEntry)
+
+    fun goBack(plugin: InstalledPlugin)
+
+    fun uninstall(plugin: InstalledPlugin)
+
+    fun search(search: PluginSearch)
+
+    fun check(plugins: List<InstalledPlugin>)
+
+    fun cancelCheck()
+}
+
+internal data class HealthProgress(
+    val pluginName: String,
+    val step: HealthStep
+)
+
+internal class PluginsViewModel(
+    private val library: PluginLibrary,
+    store: Flow<PluginStore>,
+    private val health: PluginHealth,
+    override val preferences: PluginPreferences,
+    listUrl: String? = null
+) : ViewModel(),
+    PluginActions {
+    private val listed =
+        MutableStateFlow(emptyMap<String, List<ListedPlugin>>())
+    private val search = MutableStateFlow(PluginSearch())
+    private val status = MutableStateFlow(PluginStatus())
+
+    private var checkJob: Job? = null
+
+    val state =
+        combine(store, listed, search, status) { db, lists, q, st ->
+            val phone = LocaleList.getDefault()
+            val langs = (0 until phone.size()).mapNotNull(phone::get)
+            pluginsState(db, lists, q, st, langs)
+        }.stateIn(
+            viewModelScope,
+            SharingStarted.WhileSubscribed(KEEP_STATE_MS),
+            PluginsState()
+        )
+
+    init {
+        val _ = viewModelScope.launch {
+            store.map { it.lists }.distinctUntilChanged().collect {
+                for (url in it - listed.value.keys) {
+                    if (listUrl == null || url == listUrl) load(url)
+                }
+            }
+        }
+    }
+
+    override fun addList(url: String) {
+        val address = url.trim()
+        status.update { it.copy(adding = address) }
+        run {
+            try {
+                val entries = library.loadList(address)
+                listed.update { it + (address to entries) }
+                val _ = library.addList(address)
+            } finally {
+                status.update { it.copy(adding = null) }
+            }
+            null
+        }
+    }
+
+    override fun removeList(url: String) = run {
+        val _ = library.removeList(url)
+        listed.update { it - url }
+        null
+    }
+
+    override fun install(entry: PluginEntry) = run(entry.key) {
+        val key = entry.key
+        status.update {
+            it.copy(justInstalled = it.justInstalled + key)
+        }
+        try {
+            val _ = library.install(key.listUrl, entry.plugin)
+            status.update { it.copy(installing = it.installing - key) }
+            delay(INSTALL_MARK_MS)
+        } finally {
+            status.update {
+                it.copy(justInstalled = it.justInstalled - key)
+            }
+        }
+        null
+    }
+
+    override fun update(entry: PluginEntry) = run {
+        val res = library.update(entry.key.listUrl, entry.plugin)
+        PluginNotice.CodeChanged.takeIf { res.sameVersion }
+    }
+
+    override fun goBack(plugin: InstalledPlugin) = run {
+        val _ = library.goBack(plugin.listUrl, plugin.id)
+        null
+    }
+
+    override fun uninstall(plugin: InstalledPlugin) = run {
+        val _ = library.uninstall(plugin.listUrl, plugin.id)
+        null
+    }
+
+    override fun search(search: PluginSearch) {
+        this.search.value = search
+    }
+
+    override fun check(plugins: List<InstalledPlugin>) {
+        if (checkJob?.isActive == true) return
+        status.update { it.copy(offline = false) }
+        checkJob = viewModelScope.launch {
+            try {
+                for (p in plugins) {
+                    val online = health.check(p) { step ->
+                        status.update {
+                            it.copy(
+                                checking = HealthProgress(p.name, step)
+                            )
+                        }
+                    }
+                    if (!online) {
+                        status.update { it.copy(offline = true) }
+                        break
+                    }
+                }
+            } catch (_: IOException) {
+                status.update {
+                    it.copy(notice = PluginNotice.Unreachable)
+                }
+            } finally {
+                status.update { it.copy(checking = null) }
+            }
+        }
+    }
+
+    override fun cancelCheck() {
+        checkJob?.cancel()
+    }
+
+    private fun load(url: String) = run {
+        val entries = library.loadList(url)
+        listed.update { it + (url to entries) }
+        null
+    }
+
+    private fun run(
+        key: SourceKey? = null,
+        block: suspend () -> PluginNotice?
+    ) {
+        val st = status.value
+        if (key != null && key in st.installing) return
+        status.value = if (key == null) {
+            st.copy(
+                pendingOperations = st.pendingOperations + 1,
+                notice = null
+            )
+        } else {
+            st.copy(installing = st.installing + key, notice = null)
+        }
+        val _ = viewModelScope.launch {
+            val notice = try {
+                block()
+            } catch (_: IOException) {
+                PluginNotice.Unreachable
+            } catch (_: IllegalArgumentException) {
+                PluginNotice.InvalidList
+            }
+            status.update { prior ->
+                val next = key?.let {
+                    prior.copy(installing = prior.installing - it)
+                } ?: prior.copy(
+                    pendingOperations = prior.pendingOperations - 1
+                )
+                next.copy(notice = notice ?: prior.notice)
+            }
+        }
+    }
+}
+
+internal fun pluginsState(
+    store: PluginStore,
+    listed: Map<String, List<ListedPlugin>>,
+    search: PluginSearch,
+    status: PluginStatus,
+    locales: List<Locale> = emptyList()
+): PluginsState {
+    val entries = store.lists.flatMap { url ->
+        listed[url].orEmpty().map {
+            PluginEntry(SourceKey(url, it.id), it)
+        }
+    }.associateBy { it.key }
+    // keep a new plugin in place until its check mark has shown.
+    val settled = store.installed.filterNot {
+        SourceKey(it.listUrl, it.id) in status.justInstalled
+    }
+    val installed = settled.sortedBy { it.name.lowercase() }
+        .map {
+            PluginRow(it, entries[SourceKey(it.listUrl, it.id)], status)
+        }
+    val taken = settled.map { SourceKey(it.listUrl, it.id) }
+    val term = search.term.trim()
+    val found = (entries - taken.toSet()).values.filter {
+        it.plugin.name.contains(term, ignoreCase = true)
+    }.sortedBy { it.plugin.name.lowercase() }
+    val sizes = entries.values.groupingBy { it.plugin.lang }.eachCount()
+    val langs = sizes.keys.sorted().sortedByDescending(sizes::getValue)
+    val lang = search.language ?: locales
+        .takeIf { search.usePhoneLanguage }
+        ?.firstNotNullOfOrNull { it.matchLanguage(langs) }
+    val tally = found.groupingBy { it.plugin.lang }.eachCount()
+    return PluginsState(
+        lists = store.lists.map { PluginList(it, listed[it]?.size) },
+        installed = installed,
+        available = found.filter {
+            lang == null || it.plugin.lang == lang
+        },
+        languageCounts = langs.associateWith { tally[it] ?: 0 },
+        selectedLanguage = lang,
+        search = search,
+        status = status
+    )
+}
+
+private fun Locale.matchLanguage(labels: List<String>): String? {
+    val names = labels.associateWith { label ->
+        label.filterNot { it.category == CharCategory.FORMAT }.trim()
+    }
+    for (loc in listOf(this, Locale.ENGLISH)) {
+        val name = getDisplayLanguage(loc)
+        if (name.isEmpty()) continue
+        names.entries.firstOrNull { it.value.contains(name, true) }
+            ?.let { return it.key }
+    }
+    val tag = toLanguageTag()
+    return names.entries.firstOrNull {
+        it.value.equals(tag, true) || it.value.equals(language, true)
+    }?.key
+}

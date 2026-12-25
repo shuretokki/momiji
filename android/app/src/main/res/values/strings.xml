@@ -8,10 +8,21 @@
     <string name="home_empty">Nothing to continue</string>
     <string name="home_empty_note">Novels you start reading will appear here.</string>
     <string name="browse_empty">No novels to browse</string>
-    <string name="browse_empty_note">Novel sources are unavailable.</string>
+    <string name="browse_empty_note">Add a plugin list, then install a source.</string>
     <string name="library_empty">Your library is empty</string>
     <string name="library_empty_note">Saved novels will appear here.</string>
     <string name="browse_novels">Browse novels</string>
+    <string name="site_error">Site unavailable</string>
+    <string name="site_note">Check your connection.</string>
+    <string name="challenge">Site verification required</string>
+    <string name="check_note">This site needs a browser check.</string>
+    <string name="source_error">Source error</string>
+    <string name="source_note">Check for a plugin update.</string>
+    <string name="sandbox">Plugin sandbox unavailable</string>
+    <string name="sandbox_note">Update Android System WebView.</string>
+    <string name="retry">Retry</string>
+    <string name="allow">Allow</string>
+    <string name="deny">Don\'t allow</string>
     <string name="appearance">Appearance</string>
     <string name="appearance_mode">Mode</string>
     <string name="appearance_style">Style</string>
@@ -20,6 +31,131 @@
     <string name="back">Back</string>
     <string name="colour">Colour</string>
     <string name="black_background">Black background in dark mode</string>
+    <string name="plugins">Plugins</string>
+    <string name="plugins_unreachable">Could not download. Check the address and your connection.</string>
+    <string name="plugins_invalid_list">This address has no valid plugin list.</string>
+    <string name="plugins_code_changed">This plugin\'s code changed but its version number did not.</string>
+    <string name="plugins_installed">Installed</string>
+    <string name="plugins_available">Available</string>
+    <string name="plugins_address">Plugin list address</string>
+    <string name="plugins_address_note">Sonnet ships with no list. The owner of a list decides what is in it.</string>
+    <string name="plugins_add_list">Add a plugin list</string>
+    <string name="plugins_search">Search plugins</string>
+    <string name="all_languages">All languages</string>
+    <string name="install">Install</string>
+    <string name="uninstall">Uninstall</string>
+    <string name="update">Update</string>
+    <string name="check_code">Check code for changes</string>
+    <string name="previous_version">Go back to version %1$s</string>
+    <string name="filters">Filters</string>
+    <string name="reset">Reset</string>
+    <string name="without">Without %1$s</string>
+    <string name="comma_separated">%1$s (separate with commas)</string>
+    <string name="website">Website</string>
+    <string name="read">Read</string>
+    <string name="chapters_title">Chapters</string>
+    <string name="newest_first">Newest first</string>
+    <string name="oldest_first">Oldest first</string>
+    <string name="search_chapters">Search chapters</string>
+    <string name="no_chapters">No chapters found</string>
+    <string name="chapter_page">Page %1$d</string>
+    <string name="stars">★ %1$.1f</string>
+    <string name="chapter_order">Order and jumps</string>
+    <string name="rating">Rated %1$.1f of 5</string>
+    <string name="show_more">Show more</string>
+    <string name="show_less">Show less</string>
+    <string name="search_novels">Search novels</string>
+    <string name="popular">Popular</string>
+    <string name="latest">Latest</string>
+    <string name="quick_look">Quick look</string>
+    <string name="open_novel">Open novel</string>
+    <string name="no_novels">No novels found</string>
+    <string name="no_novels_note">Try another search or other filters.</string>
+    <string name="previous_chapter">Previous chapter</string>
+    <string name="next_chapter">Next chapter</string>
+    <string name="place_in_chapter">Place in chapter</string>
+    <string name="toggle_controls">Show or hide controls</string>
+    <string name="empty_chapter">This chapter is empty</string>
+    <string name="empty_chapter_note">The source returned no text or pictures.</string>
+    <string name="reading_settings">Reading settings</string>
+    <string name="reading_text">Text</string>
+    <string name="reading_display">Display</string>
+    <string name="background">Background</string>
+    <string name="font_system">System</string>
+    <string name="font_system_serif">System serif</string>
+    <string name="font">Font</string>
+    <string name="alignment">Alignment</string>
+    <string name="text_size">Text size</string>
+    <string name="line_spacing">Line spacing</string>
+    <string name="margins">Margins</string>
+    <string name="full_screen">Hide system bars while reading</string>
+    <string name="bold_word_starts">Bold word starts</string>
+    <string name="verify_open">Open site to verify</string>
+    <string name="verify_done">Done</string>
+    <string name="clear_search">Clear search</string>
+    <string name="plugins_no_lists">No plugin lists</string>
+    <string name="plugins_add">Add</string>
+    <string name="plugins_confirm_uninstall">Uninstall %1$s?</string>
+    <string name="uninstall_note">You can install it again at any time.</string>
+    <string name="plugins_cancel">Cancel</string>
+    <string name="first_chapter">Go to first chapter</string>
+    <string name="last_chapter">Go to last chapter</string>
+    <string name="health_check">Check plugin</string>
+    <string name="health_check_all">Check all</string>
+    <string name="health_progress">Checking %1$s · %2$s</string>
+    <string name="health_no_cover">Working without covers</string>
+    <string name="health_verification">Needs verification</string>
+    <string name="health_permission">Needs permission</string>
+    <string name="health_broken">Broken at %1$s</string>
+    <string name="health_code">Load code</string>
+    <string name="health_chapter">Open chapter</string>
+    <string name="health_cover">Check cover</string>
+    <string name="health_empty">This source returned nothing</string>
+    <string name="health_empty_note">Check whether this plugin can still load novels.</string>
+    <string name="health_offline">No internet connection</string>
+    <string name="health_working">Working</string>
+    <string name="health_last_check">%1$s · %2$s</string>
+    <string name="chapter_picture">Chapter picture</string>
+    <string name="chapter_picture_failed">Picture unavailable</string>
+    <string name="plugins_lists">Plugin lists</string>
+    <string name="plugins_adding">Adding…</string>
+    <string name="plugins_language_version">%1$s · version %2$s</string>
+    <string name="paste">Paste</string>
+    <string name="remove_list">Remove %1$s</string>
+    <string name="update_to_version">Update to version %1$s</string>
+    <string name="open_website">Open website</string>
+    <string name="open_repository">Open repository</string>
+    <string name="check">Check</string>
+    <string name="health_never">Not checked yet</string>
+    <string name="site_blocked">This site blocks Sonnet</string>
+    <string name="site_blocked_note">It opens in a browser but refuses to load inside Sonnet.</string>
+    <string name="health_blocked">Site blocks Sonnet</string>
+    <string name="allow_site">Allow %1$s?</string>
+    <string name="allow_sites">Allow these sites?</string>
+    <string name="allow_note">%1$s also loads pages from here, including subdomains. Sonnet asks once for each plugin.</string>
+    <string name="sources">Sources</string>
+    <string name="search_all">Search all sources</string>
+    <string name="search_misses">No results</string>
+    <string name="show_novels">Show novels</string>
+    <string name="filter_any">Any</string>
+    <string name="filter_wanted">Wanted</string>
+    <string name="filter_expanded">Expanded</string>
+    <string name="filter_collapsed">Collapsed</string>
+    <string name="filter_no">no %1$s</string>
+    <string name="filter_hint">Tap once to want it, twice to avoid it.</string>
+    <string name="reload">Reload</string>
+    <plurals name="searching">
+        <item quantity="one">Searching %1$d more source</item>
+        <item quantity="other">Searching %1$d more sources</item>
+    </plurals>
+    <plurals name="plugins">
+        <item quantity="one">%1$d plugin</item>
+        <item quantity="other">%1$d plugins</item>
+    </plurals>
+    <plurals name="chapters">
+        <item quantity="one">%1$d chapter</item>
+        <item quantity="other">%1$d chapters</item>
+    </plurals>
     <string-array name="modes">
         <item>System</item>
         <item>Light</item>
@@ -46,5 +182,16 @@
         <item>Red</item>
         <item>Amber</item>
         <item>Grey</item>
+    </string-array>
+    <string-array name="reader_backgrounds">
+        <item>Same as app</item>
+        <item>Black</item>
+        <item>Grey</item>
+        <item>Paper</item>
+        <item>White</item>
+    </string-array>
+    <string-array name="reader_alignments">
+        <item>Left</item>
+        <item>Both sides</item>
     </string-array>
 </resources>

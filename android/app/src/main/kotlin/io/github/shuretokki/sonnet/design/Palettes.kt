@@ -1,9 +1,9 @@
 package io.github.shuretokki.sonnet.design
 
 import android.graphics.Color as AndroidColor
+import androidx.compose.runtime.Immutable
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.toArgb
 import io.github.shuretokki.sonnet.appearance.Scheme
 import io.github.shuretokki.sonnet.appearance.Style
@@ -52,11 +52,15 @@ internal data class PageStops(
         )
 }
 
+/** Outline that runs from a top color to a bottom color. */
+@Immutable
+data class Edge(val top: Color, val bottom: Color = top)
+
 internal data class Palette(
     val neutrals: Neutrals,
     val action: Tone,
     val hero: HeroStops,
-    val edge: (PaletteSeed) -> Brush,
+    val edge: (PaletteSeed) -> Edge,
     val shine: Brush? = null,
     val pageStops: PageStops? = null,
     val depthLimit: Float = Float.POSITIVE_INFINITY,
@@ -82,12 +86,7 @@ private val CrispDark = Palette(
     action = Tone(saturation = 0.6f, lightness = 0.68f),
     hero = CrispHero,
     edge = {
-        Brush.verticalGradient(
-            colors = listOf(
-                Color(color = 0x47FFFFFF),
-                Color(color = 0x14FFFFFF)
-            )
-        )
+        Edge(Color(color = 0x47FFFFFF), Color(color = 0x14FFFFFF))
     },
     shine = Brush.verticalGradient(
         colors = listOf(
@@ -109,12 +108,7 @@ private val CrispLight = Palette(
     action = Tone(saturation = 0.7f, lightness = 0.27f),
     hero = CrispHero,
     edge = {
-        Brush.verticalGradient(
-            colors = listOf(
-                Color(color = 0x1F000000),
-                Color(color = 0x3D000000)
-            )
-        )
+        Edge(Color(color = 0x1F000000), Color(color = 0x3D000000))
     },
     shine = Brush.verticalGradient(
         colors = listOf(
@@ -138,7 +132,7 @@ private val SoftDark = Palette(
         start = Tone(saturation = 0.12f, lightness = 0.46f),
         end = Tone(saturation = 0.14f, lightness = 0.33f)
     ),
-    edge = { SolidColor(Color(color = 0x30FFFFFF)) },
+    edge = { Edge(Color(color = 0x30FFFFFF)) },
     pageStops = PageStops(
         top = Tone(saturation = 0.22f, lightness = 0.135f),
         middle = Tone(saturation = 0.21f, lightness = 0.055f),
@@ -166,7 +160,7 @@ private val SoftLight = Palette(
         start = Tone(saturation = 0.17f, lightness = 0.4f),
         end = Tone(saturation = 0.2f, lightness = 0.29f)
     ),
-    edge = { SolidColor(SoftLightOutline.resolve(it)) },
+    edge = { Edge(SoftLightOutline.resolve(it)) },
     pageStops = PageStops(
         top = Tone(saturation = 0.24f, lightness = 0.89f)
     )

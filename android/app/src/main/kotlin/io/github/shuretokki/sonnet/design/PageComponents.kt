@@ -28,7 +28,9 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.shuretokki.sonnet.shared.Dimens
@@ -38,6 +40,7 @@ fun MainPage(
     @StringRes title: Int,
     modifier: Modifier = Modifier,
     bottomPadding: Dp = 0.dp,
+    action: @Composable () -> Unit = {},
     content: @Composable ColumnScope.() -> Unit
 ) {
     val edges = WindowInsetsSides.Top + WindowInsetsSides.Horizontal
@@ -48,7 +51,10 @@ fun MainPage(
             .padding(horizontal = Dimens.spaceMd)
             .padding(bottom = bottomPadding + Dimens.spaceSm)
     ) {
-        PageHeader(stringResource(title))
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            PageHeader(stringResource(title), Modifier.weight(1f))
+            action()
+        }
         content()
     }
 }
@@ -57,6 +63,7 @@ fun MainPage(
 fun PageHeader(
     title: String,
     modifier: Modifier = Modifier,
+    style: TextStyle = SonnetTheme.text.title,
     navigation: @Composable (() -> Unit)? = null
 ) {
     Row(
@@ -69,7 +76,9 @@ fun PageHeader(
             title,
             Modifier.weight(1f).semantics { heading() },
             color = SonnetTheme.colors.text,
-            style = SonnetTheme.text.title
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            style = style
         )
     }
 }

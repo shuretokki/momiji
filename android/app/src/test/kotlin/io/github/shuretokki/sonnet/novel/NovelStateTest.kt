@@ -1,0 +1,48 @@
+package io.github.shuretokki.sonnet.novel
+
+import io.github.shuretokki.sonnet.chapters.chapterEdge
+import io.github.shuretokki.sonnet.chapters.chapterStart
+import io.github.shuretokki.sonnet.plugin.ChapterLink
+import io.github.shuretokki.sonnet.plugin.SourceNovel
+import java.time.ZoneOffset
+import java.util.Locale
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Test
+
+class NovelStateTest {
+    @Test
+    fun releaseDate_keepsTextItCannotRead() {
+        fun date(text: String) =
+            releaseDate(text, ZoneOffset.UTC, Locale.US)
+        assertEquals("Oct 28, 2018", date("2018-10-28T21:34:43Z"))
+        assertEquals("2 days ago", date("2 days ago"))
+    }
+
+    @Test
+    fun chapterJumps_countRowsAndHeaders() {
+        assertEquals(0 to 3, chapterStart(1) to chapterStart(5))
+        assertEquals(0, chapterEdge(10, false, false))
+        assertEquals(9, chapterEdge(10, false, true))
+        assertEquals(9, chapterEdge(10, true, false))
+        assertEquals(0, chapterEdge(10, true, true))
+    }
+
+    @Test
+    fun cleanNovel_dropsUnknownStatus() {
+        fun status(text: String) =
+            SourceNovel("n", "p", status = text).cleanNovel().status
+        assertNull(status("Unknown"))
+        assertEquals("Ongoing", status("Ongoing"))
+    }
+
+    @Test
+    fun cleanChapters_numbersBlankNames() {
+        val links =
+            listOf(ChapterLink("One", "/1"), ChapterLink(" ", "/2"))
+        assertEquals(
+            listOf("One", "#2"),
+            links.cleanChapters().map { it.name }
+        )
+    }
+}

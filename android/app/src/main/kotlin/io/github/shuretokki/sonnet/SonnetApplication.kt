@@ -1,0 +1,108 @@
+package io.github.shuretokki.sonnet
+
+import android.app.Application
+import android.content.Context
+import android.net.ConnectivityManager
+import android.webkit.WebSettings.getDefaultUserAgent
+import coil3.ImageLoader
+import coil3.SingletonImageLoader
+import coil3.imageLoader
+import coil3.network.okhttp.OkHttpNetworkFetcherFactory
+import coil3.request.CachePolicy
+import coil3.request.ImageRequest
+import coil3.request.SuccessResult
+import io.github.shuretokki.sonnet.browse.health.PluginHealth
+import io.github.shuretokki.sonnet.browse.health.probeHealth
+import io.github.shuretokki.sonnet.plugin.HostCheck
+import io.github.shuretokki.sonnet.plugin.HostRules
+import io.github.shuretokki.sonnet.plugin.InstalledSource
+import io.github.shuretokki.sonnet.plugin.PLUGIN_LIMIT_BYTES
+import io.github.shuretokki.sonnet.plugin.PageLoader
+import io.github.shuretokki.sonnet.plugin.PluginLibrary
+import io.github.shuretokki.sonnet.plugin.SourceGateway
+import io.github.shuretokki.sonnet.plugin.SourceKey
+import io.github.shuretokki.sonnet.plugin.SourcePicture
+import io.github.shuretokki.sonnet.plugin.SourcePictureLoader
+import io.github.shuretokki.sonnet.plugin.Sources
+import io.github.shuretokki.sonnet.plugin.pluginStore
+import io.github.shuretokki.sonnet.plugin.publicNetwork
+import java.io.IOException
+import kotlinx.coroutines.flow.first
+import okhttp3.OkHttp
+import okhttp3.OkHttpClient
+import okhttp3.Request
+
+class SonnetApplication :
+    Application(),
+    SingletonImageLoader.Factory {
+    override fun onCreate() {
+        super.onCreate()
+        // some phones skip the startup provider that OkHttp relies on.
+        OkHttp.initialize(this)
+    }
+
+    private val http by lazy {
+        OkHttpClient.Builder().publicNetwork().build()
+    }
+    private val browserAgent by lazy { getDefaultUserAgent(this) }
+    val pageLoader by lazy { PageLoader(browserAgent) }
+    val pluginLibrary by lazy {
+        val dir = filesDir.resolve("plugins")
+        PluginLibrary(::download, dir, pluginStore)
+    }
+    val sources by lazy { Sources(this, pageLoader, pluginLibrary) }
+    internal val pluginHealth by lazy {
+        PluginHealth(pluginStore, ::isConnected) { key, step ->
+            sources.probeHealth(key, step, ::decodesCover)
+        }
+    }
+
+    private fun isConnected(): Boolean {
+        val net = getSystemService(ConnectivityManager::class.java)
+        return net?.activeNetwork != null
+    }
+
+    private suspend fun decodesCover(picture: SourcePicture): Boolean {
+        val req = ImageRequest.Builder(this).data(picture)
+            .memoryCachePolicy(CachePolicy.DISABLED)
+            .diskCachePolicy(CachePolicy.DISABLED).build()
+        return imageLoader.execute(req) is SuccessResult
+    }
+
+    internal fun gateway(key: SourceKey): SourceGateway =
+        InstalledSource(sources, pluginLibrary, key)
+
+    override fun newImageLoader(context: Context): ImageLoader =
+        ImageLoader.Builder(context).components {
+            val _ = add(
+                SourcePictureLoader(
+                    http,
+                    browserAgent,
+                    sources,
+                    ::pictureRules
+                )
+            )
+            val _ = add(OkHttpNetworkFetcherFactory(http))
+        }.build()
+
+    private suspend fun pictureRules(key: SourceKey): HostRules =
+        pluginStore.data.first().installed.firstOrNull {
+            it.id == key.id && it.listUrl == key.listUrl
+        }?.hosts ?: throw IOException("Source is unavailable")
+
+    private fun download(url: String): String {
+        val req = Request.Builder().url(url)
+            .tag(HostCheck::class.java, httpsOnly).build()
+        return http.newCall(req).execute().use { res ->
+            if (!res.isSuccessful) throw IOException("HTTP ${res.code}")
+            if (res.body.source().request(PLUGIN_LIMIT_BYTES + 1L)) {
+                throw IOException("Download exceeds 5 MB")
+            }
+            res.body.string()
+        }
+    }
+}
+
+private val httpsOnly = HostCheck {
+    if (!it.isHttps) throw IOException("Expected HTTPS")
+}

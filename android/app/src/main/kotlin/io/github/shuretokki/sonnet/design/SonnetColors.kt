@@ -4,11 +4,16 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.luminance
 import io.github.shuretokki.sonnet.appearance.Scheme
 import io.github.shuretokki.sonnet.appearance.Style
 
 private const val MAX_LUMINANCE_WITH_WHITE_TEXT = 1.05f / 4.5f - 0.05f
+private const val CARD_ALPHA = 0.07f
+private const val RAISED_ALPHA = 0.18f
+private const val EDGE_ALPHA = 0.14f
+private const val SOFT_TEXT_ALPHA = 0.78f
 private const val FILL_LIGHTNESS_STEP = 0.01f
 
 @Immutable
@@ -21,7 +26,7 @@ data class SonnetColors internal constructor(
     val text: Color,
     val textSoft: Color,
     val action: Color,
-    val edge: Brush,
+    val outline: Edge,
     val shine: Brush?,
     val heroStart: Color,
     val heroEnd: Color,
@@ -29,8 +34,32 @@ data class SonnetColors internal constructor(
     val pageFill: Brush = SolidColor(page)
 ) {
     val onHero = Color.White
+    val edge = Brush.verticalGradient(
+        listOf(outline.top, outline.bottom)
+    )
     val hero = heroMiddle?.let { Glow(heroStart, it, heroEnd) }
         ?: Brush.verticalGradient(listOf(heroStart, heroEnd))
+}
+
+internal fun SonnetColors.onPage(
+    page: Color,
+    text: Color
+): SonnetColors {
+    val card = text.copy(alpha = CARD_ALPHA).compositeOver(page)
+    return copy(
+        dark = page.luminance() < text.luminance(),
+        page = page,
+        card = card,
+        raised = text.copy(alpha = RAISED_ALPHA).compositeOver(page),
+        text = text,
+        textSoft = text.copy(alpha = SOFT_TEXT_ALPHA).compositeOver(
+            page
+        ),
+        action = text,
+        outline = Edge(text.copy(alpha = EDGE_ALPHA)),
+        shine = null,
+        pageFill = SolidColor(page)
+    )
 }
 
 fun sonnetColors(
@@ -57,7 +86,7 @@ fun sonnetColors(
         text = neutrals.text.resolve(seed),
         textSoft = neutrals.textSoft.resolve(seed),
         action = palette.action.resolve(seed),
-        edge = palette.edge(seed),
+        outline = palette.edge(seed),
         shine = palette.shine,
         pageFill = if (black) {
             SolidColor(page)

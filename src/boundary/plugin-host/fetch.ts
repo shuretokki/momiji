@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { requestPage } from "./channel.ts";
 import type { Page } from "./channel.ts";
+import { PluginForm, PluginHeaders } from "./web-types.ts";
 
 interface FetchOptions {
   method?: string;
@@ -17,8 +18,11 @@ function toHeaders(value: unknown): Record<string, string> {
   if (typeof value !== "object" || value === null) {
     return {};
   }
+  const pairs = PluginHeaders.is(value)
+    ? [...value]
+    : Object.entries(value);
   return Object.fromEntries(
-    Object.entries(value).map(([name, text]) => [name, String(text)]),
+    pairs.map(([name, text]) => [name, String(text)]),
   );
 }
 
@@ -60,12 +64,24 @@ export async function fetchApi(
   if (isForm && headers["Content-Type"] === undefined) {
     headers["Content-Type"] = FORM_TYPE;
   }
-  const hasBody = options.body !== undefined && options.body !== null;
+  let { body } = options;
+  if (PluginForm.is(body)) {
+    const boundary = `----Sonnet${Math.random().toString(36).slice(2)}`;
+    for (const name of Object.keys(headers)) {
+      if (name.toLowerCase() === "content-type") {
+        delete headers[name];
+      }
+    }
+    headers["Content-Type"] =
+      `multipart/form-data; boundary=${boundary}`;
+    body = body.encode(boundary);
+  }
+  const hasBody = body !== undefined && body !== null;
   const page = await requestPage({
     url: String(url),
     method: (options.method ?? "GET").toUpperCase(),
     headers,
-    body: hasBody ? String(options.body) : null,
+    body: hasBody ? String(body) : null,
   });
   return toResponse(page);
 }

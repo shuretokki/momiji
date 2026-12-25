@@ -5,6 +5,7 @@ import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
 import androidx.compose.material3.darkColorScheme
@@ -54,10 +55,12 @@ fun SonnetTheme(
     val colors = remember(appearance, dark, accent) {
         sonnetColors(style, scheme, dark, appearance.black, accent)
     }
-    val text = remember(style) { SonnetText(style) }
+    val family = rememberFontFamily(appearance.typeface)
+    val text = remember(family) { SonnetText(family) }
     val square = corners == Corners.Square
     val shapes = Shapes(
         small = if (square) RoundedCornerShape(11.dp) else CircleShape,
+        medium = RoundedCornerShape(if (square) 6.dp else 12.dp),
         large = RoundedCornerShape(if (square) 14.dp else 22.dp)
     )
     val win = LocalActivity.current?.window
@@ -71,7 +74,8 @@ fun SonnetTheme(
     }
     CompositionLocalProvider(
         LocalColors provides colors,
-        LocalText provides text
+        LocalText provides text,
+        LocalContentColor provides colors.text
     ) {
         MaterialTheme(
             colors.colorScheme(dark),
@@ -80,6 +84,28 @@ fun SonnetTheme(
             content
         )
     }
+}
+
+/**
+ * Show part of this app in other colors.
+ *
+ * @param colors Colors for content.
+ * @param content Part that uses these colors.
+ */
+@Composable
+internal fun RecoloredTheme(
+    colors: SonnetColors,
+    content: @Composable () -> Unit
+) = CompositionLocalProvider(
+    LocalColors provides colors,
+    LocalContentColor provides colors.text
+) {
+    MaterialTheme(
+        colors.colorScheme(colors.dark),
+        MaterialTheme.shapes,
+        MaterialTheme.typography,
+        content
+    )
 }
 
 @Composable
@@ -100,5 +126,12 @@ private fun SonnetColors.colorScheme(dark: Boolean) =
         onBackground = text,
         surface = card,
         onSurface = text,
-        onSurfaceVariant = textSoft
+        onSurfaceVariant = textSoft,
+        secondaryContainer = raised,
+        onSecondaryContainer = text,
+        surfaceContainerLow = card,
+        surfaceContainerHigh = card,
+        surfaceContainerHighest = raised,
+        outline = textSoft,
+        outlineVariant = raised
     )

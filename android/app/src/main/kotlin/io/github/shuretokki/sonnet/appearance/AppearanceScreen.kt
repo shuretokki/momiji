@@ -20,6 +20,7 @@ import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import io.github.shuretokki.sonnet.R
+import io.github.shuretokki.sonnet.design.FontChoices
 import io.github.shuretokki.sonnet.design.PageHeader
 import io.github.shuretokki.sonnet.design.Segment
 import io.github.shuretokki.sonnet.design.SegmentedChoice
@@ -66,6 +67,9 @@ private fun AppearanceOptions(
         appearance.style
     ) {
         onChange { prefs -> prefs.copy(style = it) }
+    }
+    FontChoices(appearance.typeface, forInterface = true) {
+        onChange { prefs -> prefs.copy(font = it) }
     }
     Choices(
         R.string.appearance_corners,

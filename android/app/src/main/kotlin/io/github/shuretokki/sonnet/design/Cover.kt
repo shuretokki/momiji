@@ -1,0 +1,144 @@
+package io.github.shuretokki.sonnet.design
+
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.LinearOutSlowInEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.background
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.MotionDurationScale
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import coil3.compose.AsyncImage
+import coil3.decode.DataSource
+import coil3.request.ImageRequest
+import io.github.shuretokki.sonnet.R
+import io.github.shuretokki.sonnet.plugin.SourceKey
+import io.github.shuretokki.sonnet.plugin.SourcePicture
+import io.github.shuretokki.sonnet.shared.Dimens
+
+private const val COVER_RATIO = 2f / 3f
+private const val COVER_FADE_MS = 150
+
+@Composable
+internal fun NovelTile(
+    picture: SourcePicture?,
+    title: String,
+    onClick: () -> Unit,
+    shareKey: String? = null,
+    onQuickLook: (() -> Unit)? = null
+) = Column(
+    Modifier.combinedClickable(
+        role = Role.Button,
+        onLongClickLabel = stringResource(R.string.quick_look),
+        onLongClick = onQuickLook,
+        onClick = onClick
+    ).pressFeedback(),
+    Arrangement.spacedBy(Dimens.spaceSm)
+) {
+    Cover(picture, title, Modifier.fillMaxWidth(), shareKey)
+    Text(
+        title,
+        color = SonnetTheme.colors.text,
+        maxLines = 2,
+        overflow = TextOverflow.Ellipsis,
+        style = SonnetTheme.text.note
+    )
+}
+
+/**
+ * Show a novel cover, with its title behind it until a picture loads.
+ *
+ * Screen readers skip it because each caller names its novel.
+ *
+ * @param picture Source picture, or null when a source has none.
+ * @param title Novel name.
+ * @param modifier Must set a width.
+ * @param shareKey Name from [SourceKey.coverKey] when this cover grows
+ *   into a novel page, or null.
+ */
+@Composable
+internal fun Cover(
+    picture: SourcePicture?,
+    title: String,
+    modifier: Modifier = Modifier,
+    shareKey: String? = null
+) = Box(
+    modifier.aspectRatio(COVER_RATIO)
+        .sharedCover(shareKey.takeIf { picture != null }, tile = true)
+        .background(SonnetTheme.colors.raised)
+        .clearAndSetSemantics { },
+    Alignment.Center
+) {
+    Text(
+        title,
+        Modifier.padding(Dimens.spaceSm),
+        color = SonnetTheme.colors.textSoft,
+        textAlign = TextAlign.Center,
+        maxLines = 4,
+        overflow = TextOverflow.Ellipsis,
+        style = SonnetTheme.text.label
+    )
+    CoverImage(tileRequest(picture), shareKey)
+}
+
+@Composable
+private fun CoverImage(req: ImageRequest, shareKey: String?) {
+    val shared = LocalSharedCover.current.takeIf { shareKey != null }
+    val moves = shared?.isTransitionActive == true
+    val ctx = rememberCoroutineScope().coroutineContext
+    val motion = ctx[MotionDurationScale]
+    val network = remember(req) { mutableStateOf(false) }
+    val fade = remember(req) { Animatable(0f) }
+    LaunchedEffect(fade, network.value, moves) {
+        if (moves || motion?.scaleFactor == 0f) {
+            fade.snapTo(1f)
+        } else if (network.value) {
+            val _ = fade.animateTo(
+                1f,
+                tween(COVER_FADE_MS, easing = LinearOutSlowInEasing)
+            )
+        }
+    }
+    AsyncImage(
+        req,
+        contentDescription = null,
+        Modifier.fillMaxSize().graphicsLayer {
+            val blend = network.value && motion?.scaleFactor != 0f &&
+                shared?.isTransitionActive != true
+            alpha = if (blend) fade.value else 1f
+        },
+        onSuccess = {
+            network.value = it.result.dataSource == DataSource.NETWORK
+        },
+        contentScale = ContentScale.Crop
+    )
+}
+
+@Composable
+private fun tileRequest(picture: SourcePicture?): ImageRequest {
+    val ctx = LocalContext.current
+    return remember(ctx, picture) {
+        ImageRequest.Builder(ctx).data(picture).build()
+    }
+}

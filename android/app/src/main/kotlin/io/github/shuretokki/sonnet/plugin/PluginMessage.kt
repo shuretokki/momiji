@@ -1,8 +1,12 @@
 package io.github.shuretokki.sonnet.plugin
 
+import io.github.shuretokki.sonnet.verify.VerificationCookies
+import io.github.shuretokki.sonnet.verify.parseVerificationUrl
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonObject
+import okhttp3.HttpUrl
 
 @Serializable
 sealed interface PluginMessage {
@@ -28,15 +32,32 @@ sealed interface PluginMessage {
     @SerialName("error")
     data class Failure(
         val code: String = "broken",
-        val message: String
+        val message: String,
+        val url: String? = null
     ) : PluginMessage
 }
 
 @Serializable
 sealed interface PluginCall {
     @Serializable
+    @SerialName("pictureHeaders")
+    data object PictureHeaders : PluginCall
+
+    @Serializable
+    @SerialName("filters")
+    data object Filters : PluginCall
+
+    @Serializable
+    @SerialName("settings")
+    data object Settings : PluginCall
+
+    @Serializable
     @SerialName("popularNovels")
-    data class Popular(val page: Int, val latest: Boolean) : PluginCall
+    data class Popular(
+        val page: Int,
+        val latest: Boolean,
+        val filters: JsonObject? = null
+    ) : PluginCall
 
     @Serializable
     @SerialName("searchNovels")
@@ -74,13 +95,60 @@ sealed class PluginException(
 class HostApprovalNeeded(val hosts: Set<String>) :
     PluginException("Approve hosts ${hosts.joinToString()}")
 
-class ChallengeNeeded(message: String) : PluginException(message)
+/** Report a browser check. [refused] means a person already did it. */
+class ChallengeNeeded internal constructor(
+    message: String,
+    url: HttpUrl,
+    val refused: Boolean = false,
+    internal val onVerified: () -> Unit
+) : PluginException(message) {
+    val url = url.also { require(it.isHttps) }
+}
 
 class SiteFailed(message: String, cause: Throwable? = null) :
     PluginException(message, cause)
 
-class SourceBroken(message: String, cause: Throwable? = null) :
-    PluginException(message, cause)
+/** Report a failed plugin. [note] holds its own words for a person. */
+class SourceBroken(
+    message: String,
+    cause: Throwable? = null,
+    val note: String? = null
+) : PluginException(message, cause)
 
 class SandboxMissing(message: String, cause: Throwable? = null) :
     PluginException(message, cause)
+
+internal fun Page.challengeFailure(): PluginMessage.Failure? {
+    val found = headers.any { (name, value) ->
+        name.equals("cf-mitigated", true) && value == "challenge"
+    }
+    if (!found) return null
+    return PluginMessage.Failure(
+        "challenge",
+        "Browser check needed",
+        url
+    )
+}
+
+internal fun PluginMessage.Failure.toException(
+    rules: HostRules,
+    cookies: VerificationCookies
+): PluginException = when (code) {
+    "challenge" -> {
+        val url = url?.let(::parseVerificationUrl)
+            ?.takeIf { rules.check(it) == HostAccess.Allowed }
+        if (url == null) {
+            SiteFailed(message)
+        } else {
+            ChallengeNeeded(message, url, cookies.isVerified(url)) {
+                cookies.allowOrigin(url)
+            }
+        }
+    }
+
+    "http", "network" -> SiteFailed(message)
+
+    "stated" -> SourceBroken(message, note = message)
+
+    else -> SourceBroken(message)
+}

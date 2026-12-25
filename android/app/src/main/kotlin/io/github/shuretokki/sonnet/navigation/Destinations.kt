@@ -1,6 +1,7 @@
 package io.github.shuretokki.sonnet.navigation
 
 import androidx.navigation3.runtime.NavKey
+import io.github.shuretokki.sonnet.plugin.SourceKey
 import kotlinx.serialization.Serializable
 
 @Serializable
@@ -17,3 +18,32 @@ data object Settings : NavKey
 
 @Serializable
 data object AppearancePage : NavKey
+
+@Serializable
+data object PluginsPage : NavKey
+
+@Serializable
+data class SourcePage(
+    val source: SourceKey,
+    val name: String,
+    val term: String = ""
+) : NavKey
+
+@Serializable
+data class SearchPage(val term: String) : NavKey
+
+@Serializable
+data class NovelPage(
+    val source: SourceKey,
+    val path: String,
+    val name: String,
+    val cover: String?
+) : NavKey
+
+@Serializable
+data class ReadPage(
+    val source: SourceKey,
+    val novelPath: String,
+    val chapterPath: String,
+    val listPage: Int
+) : NavKey

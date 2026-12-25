@@ -34,14 +34,19 @@ private constructor(
      *
      * @param code Compiled plugin text.
      * @param rules Specify which hosts this plugin can reach.
+     * @param settings Values available during plugin construction.
      * @return This source owns its isolate.
      *     Close this source after use.
      */
-    suspend fun open(code: String, rules: HostRules): PluginSource {
+    suspend fun open(
+        code: String,
+        rules: HostRules,
+        settings: Map<String, SettingValue> = emptyMap()
+    ): PluginSource {
         val channel = PluginChannel(createIsolate())
         var loaded = false
         try {
-            channel.load(host, code)
+            channel.load(host, code, settings)
             val src = PluginSource(PluginRunner(channel, pages, rules))
             loaded = true
             return src

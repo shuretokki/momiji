@@ -1,0 +1,85 @@
+package io.github.shuretokki.sonnet.design
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.material3.Button
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import io.github.shuretokki.sonnet.R
+import io.github.shuretokki.sonnet.plugin.ChallengeNeeded
+import io.github.shuretokki.sonnet.plugin.HostApprovalNeeded
+import io.github.shuretokki.sonnet.plugin.PluginException
+import io.github.shuretokki.sonnet.plugin.SandboxMissing
+import io.github.shuretokki.sonnet.plugin.SiteFailed
+import io.github.shuretokki.sonnet.plugin.SourceBroken
+import io.github.shuretokki.sonnet.shared.Dimens
+import io.github.shuretokki.sonnet.verify.VerificationDialog
+
+@Composable
+fun ProblemNotice(
+    error: PluginException,
+    sourceName: String,
+    onRetry: () -> Unit,
+    onAnswer: (allowed: Boolean) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    if (error is HostApprovalNeeded) {
+        HostApprovalDialog(sourceName, error, onAnswer)
+        return
+    }
+    val (title, note) = error.texts()
+    var open by remember(error) { mutableStateOf(false) }
+    val icon = R.drawable.ph_compass
+    EmptyNotice(
+        icon,
+        title,
+        note,
+        modifier
+    ) {
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(Dimens.spaceSm)
+        ) {
+            Button(onRetry) { Text(stringResource(R.string.retry)) }
+            if (error is ChallengeNeeded) {
+                Button({ open = true }) {
+                    Text(stringResource(R.string.verify_open))
+                }
+            }
+        }
+    }
+    if (open && error is ChallengeNeeded) {
+        VerificationDialog(error.url) {
+            open = false
+            error.onVerified()
+            onRetry()
+        }
+    }
+}
+
+@Composable
+@ReadOnlyComposable
+private fun PluginException.texts(): Pair<String, String> {
+    val (title, note) = when (this) {
+        is SiteFailed, is HostApprovalNeeded ->
+            R.string.site_error to R.string.site_note
+
+        is ChallengeNeeded -> if (refused) {
+            R.string.site_blocked to R.string.site_blocked_note
+        } else {
+            R.string.challenge to R.string.check_note
+        }
+
+        is SourceBroken -> R.string.source_error to R.string.source_note
+
+        is SandboxMissing -> R.string.sandbox to R.string.sandbox_note
+    }
+    val own = (this as? SourceBroken)?.note
+    return stringResource(title) to (own ?: stringResource(note))
+}
