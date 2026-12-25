@@ -2,7 +2,6 @@ package io.github.shuretokki.sonnet
 
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
@@ -25,15 +24,16 @@ import io.github.shuretokki.sonnet.design.EmptyNotice
 import io.github.shuretokki.sonnet.design.PageHeader
 import io.github.shuretokki.sonnet.design.SettingsGroup
 import io.github.shuretokki.sonnet.design.SettingsRow
+import io.github.shuretokki.sonnet.library.CoverOrigin
 import io.github.shuretokki.sonnet.library.NovelRecord
 import io.github.shuretokki.sonnet.library.NovelShelf
 import io.github.shuretokki.sonnet.library.RecordNote
+import io.github.shuretokki.sonnet.library.Shelf
 import io.github.shuretokki.sonnet.library.ShelfCallbacks
-import io.github.shuretokki.sonnet.library.ShelfHeading
 import io.github.shuretokki.sonnet.library.ShelfKind
-import io.github.shuretokki.sonnet.library.ShelfRow
 import io.github.shuretokki.sonnet.library.ShelfTile
 import io.github.shuretokki.sonnet.library.page
+import io.github.shuretokki.sonnet.library.rememberCoverOrigin
 import io.github.shuretokki.sonnet.shared.Dimens
 
 private const val SHELF_SIZE = 12
@@ -49,6 +49,7 @@ internal fun LibraryScreen(
     bottomPadding: Dp = 0.dp
 ) {
     val edges = WindowInsetsSides.Top + WindowInsetsSides.Horizontal
+    val origin = rememberCoverOrigin()
     LazyColumn(
         Modifier.fillMaxSize()
             .windowInsetsPadding(WindowInsets.safeDrawing.only(edges)),
@@ -69,7 +70,7 @@ internal fun LibraryScreen(
         for (kind in shelfKinds) {
             val novels = kind.pick(shelf, today).take(SHELF_SIZE)
             if (novels.isNotEmpty()) {
-                libraryShelf(kind, novels, callbacks)
+                libraryShelf(kind, novels, callbacks, origin)
             }
         }
     }
@@ -108,41 +109,28 @@ private fun ListRow(
 private fun LazyListScope.libraryShelf(
     kind: ShelfKind,
     novels: List<NovelRecord>,
-    callbacks: ShelfCallbacks
+    callbacks: ShelfCallbacks,
+    origin: CoverOrigin
 ) = item(kind) {
-    Column(Modifier.animateItem()) {
-        ShelfHeading(
-            stringResource(kind.title),
-            onMore = { callbacks.onList(kind) }
-        )
-        ShelfRow {
-            items(novels, { it.key.toString() }) {
-                Box(Modifier.animateItem()) {
-                    LibraryTile(it, kind, callbacks)
-                }
+    Shelf(
+        stringResource(kind.title),
+        Modifier.animateItem(),
+        { callbacks.onList(kind) }
+    ) {
+        items(novels, { it.key.toString() }) {
+            Box(Modifier.animateItem()) {
+                ShelfTile(
+                    it.page(),
+                    {
+                        origin.set(kind.name)
+                        callbacks.onNovel(it.page())
+                    },
+                    shares = origin.isFrom(kind.name),
+                    onHold = { callbacks.onHold(it) }
+                ) { RecordNote(it) }
             }
         }
     }
-}
-
-@Composable
-private fun LibraryTile(
-    novel: NovelRecord,
-    kind: ShelfKind,
-    callbacks: ShelfCallbacks
-) {
-    // two shelves can hold a novel. Only one moves its cover.
-    val elsewhere = when (kind) {
-        ShelfKind.New -> novel.place != null
-        ShelfKind.Unread -> novel.newCount > 0
-        else -> false
-    }
-    ShelfTile(
-        novel.page(),
-        { callbacks.onNovel(novel.page()) },
-        shares = !elsewhere,
-        onHold = { callbacks.onHold(novel) }
-    ) { RecordNote(novel) }
 }
 
 @Composable

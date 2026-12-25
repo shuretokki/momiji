@@ -1,6 +1,5 @@
 package io.github.shuretokki.sonnet.library
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -26,6 +25,8 @@ import androidx.compose.ui.unit.dp
 import io.github.shuretokki.sonnet.R
 import io.github.shuretokki.sonnet.design.Cover
 import io.github.shuretokki.sonnet.design.SonnetTheme
+import io.github.shuretokki.sonnet.design.focusRing
+import io.github.shuretokki.sonnet.design.pressArea
 import io.github.shuretokki.sonnet.design.pressFeedback
 import io.github.shuretokki.sonnet.navigation.NovelPage
 import io.github.shuretokki.sonnet.plugin.picture
@@ -63,16 +64,31 @@ internal fun ShelfHeading(
     if (onMore != null) {
         Text(
             stringResource(R.string.view_all),
-            Modifier.clickable(role = Role.Button, onClick = onMore)
-                .padding(Dimens.spaceMd, 14.dp),
+            Modifier.pressArea(
+                SonnetTheme.shapes.small,
+                PaddingValues(4.dp, 8.dp),
+                onClick = onMore
+            ).padding(12.dp, 6.dp),
             color = SonnetTheme.colors.textSoft,
             style = SonnetTheme.text.note
         )
     }
 }
 
+/** Show a named row of tiles. */
 @Composable
-internal fun ShelfRow(content: LazyListScope.() -> Unit) = LazyRow(
+internal fun Shelf(
+    title: String,
+    modifier: Modifier = Modifier,
+    onMore: (() -> Unit)? = null,
+    tiles: LazyListScope.() -> Unit
+) = Column(modifier) {
+    ShelfHeading(title, onMore = onMore)
+    ShelfRow(tiles)
+}
+
+@Composable
+private fun ShelfRow(content: LazyListScope.() -> Unit) = LazyRow(
     contentPadding = PaddingValues(horizontal = Dimens.spaceMd),
     horizontalArrangement = Arrangement.spacedBy(TILE_GAP),
     content = content
@@ -95,7 +111,9 @@ internal fun ShelfTile(
     onHold: (() -> Unit)? = null,
     note: @Composable () -> Unit = {}
 ) = Column(
-    Modifier.width(TILE_WIDTH).combinedClickable(
+    Modifier.width(TILE_WIDTH).focusRing().combinedClickable(
+        interactionSource = null,
+        indication = null,
         role = Role.Button,
         onLongClickLabel = stringResource(R.string.options),
         onLongClick = onHold,

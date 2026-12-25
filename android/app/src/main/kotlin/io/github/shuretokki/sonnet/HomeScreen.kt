@@ -1,6 +1,7 @@
 package io.github.shuretokki.sonnet
 
 import androidx.annotation.StringRes
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
@@ -25,22 +26,25 @@ import io.github.shuretokki.sonnet.home.AlsoReading
 import io.github.shuretokki.sonnet.home.ContinueCard
 import io.github.shuretokki.sonnet.home.Popular
 import io.github.shuretokki.sonnet.home.Suggestions
+import io.github.shuretokki.sonnet.library.CoverOrigin
 import io.github.shuretokki.sonnet.library.NovelRecord
 import io.github.shuretokki.sonnet.library.NovelShelf
 import io.github.shuretokki.sonnet.library.RecordNote
+import io.github.shuretokki.sonnet.library.Shelf
 import io.github.shuretokki.sonnet.library.ShelfCallbacks
-import io.github.shuretokki.sonnet.library.ShelfHeading
 import io.github.shuretokki.sonnet.library.ShelfKind
-import io.github.shuretokki.sonnet.library.ShelfRow
 import io.github.shuretokki.sonnet.library.ShelfTile
 import io.github.shuretokki.sonnet.library.SoftNote
 import io.github.shuretokki.sonnet.library.page
+import io.github.shuretokki.sonnet.library.rememberCoverOrigin
 import io.github.shuretokki.sonnet.navigation.page
 import io.github.shuretokki.sonnet.plugin.InstalledPlugin
 import io.github.shuretokki.sonnet.plugin.SourceKey
 import io.github.shuretokki.sonnet.shared.Dimens
 
 private const val ALSO_READING_COUNT = 4
+private const val FRESH = "fresh"
+private const val MIXED = "mixed"
 
 /**
  * What Home shows.
@@ -83,6 +87,7 @@ internal fun HomeScreen(
         .filter { it.key != shelf.current?.key }.take(
             ALSO_READING_COUNT
         )
+    val origin = rememberCoverOrigin()
     LazyColumn(
         modifier.fillMaxSize()
             .windowInsetsPadding(WindowInsets.safeDrawing.only(edges)),
@@ -96,13 +101,13 @@ internal fun HomeScreen(
             )
         }
         shelf.current?.let {
-            item { ContinueCard(it, callbacks.shelf) }
+            item { ContinueCard(it, callbacks.shelf, origin) }
         }
         if (also.isNotEmpty()) {
             item { AlsoReading(Started(also), callbacks.shelf) }
         }
-        freshShelf(shelf.fresh, callbacks.shelf)
-        suggestions(state.suggestions, callbacks)
+        freshShelf(shelf.fresh, callbacks.shelf, origin)
+        suggestions(state.suggestions, callbacks, origin)
         state.step?.let {
             item { NextStep(it, callbacks.onPlugins) }
         }
@@ -114,21 +119,28 @@ internal data class Started(val novels: List<NovelRecord>)
 
 private fun LazyListScope.freshShelf(
     novels: List<NovelRecord>,
-    callbacks: ShelfCallbacks
+    callbacks: ShelfCallbacks,
+    origin: CoverOrigin
 ) {
     if (novels.isEmpty()) return
-    item {
-        ShelfHeading(
+    item(FRESH) {
+        Shelf(
             stringResource(R.string.new_chapters),
-            onMore = { callbacks.onList(ShelfKind.New) }
-        )
-        ShelfRow {
-            items(novels) {
-                ShelfTile(
-                    it.page(),
-                    { callbacks.onNovel(it.page()) },
-                    onHold = { callbacks.onHold(it) }
-                ) { RecordNote(it) }
+            Modifier.animateItem(),
+            { callbacks.onList(ShelfKind.New) }
+        ) {
+            items(novels, { it.key.toString() }) {
+                Box(Modifier.animateItem()) {
+                    ShelfTile(
+                        it.page(),
+                        {
+                            origin.set(FRESH)
+                            callbacks.onNovel(it.page())
+                        },
+                        shares = origin.isFrom(FRESH),
+                        onHold = { callbacks.onHold(it) }
+                    ) { RecordNote(it) }
+                }
             }
         }
     }
@@ -136,40 +148,68 @@ private fun LazyListScope.freshShelf(
 
 private fun LazyListScope.suggestions(
     picks: Suggestions,
-    callbacks: HomeCallbacks
+    callbacks: HomeCallbacks,
+    origin: CoverOrigin
 ) {
-    val open = callbacks.shelf.onNovel
     if (picks.mixed.isNotEmpty()) {
-        item {
-            ShelfHeading(stringResource(R.string.new_to_you))
-            ShelfRow {
-                items(picks.mixed) {
+        item(MIXED) {
+            Shelf(
+                stringResource(R.string.new_to_you),
+                Modifier.animateItem()
+            ) {
+                items(picks.mixed, { it.key.toString() }) {
                     val novel = it.link.page(it.source)
-                    ShelfTile(novel, { open(novel) }) {
-                        SoftNote(it.plugin.name)
+                    Box(Modifier.animateItem()) {
+                        ShelfTile(
+                            novel,
+                            {
+                                origin.set(MIXED)
+                                callbacks.shelf.onNovel(novel)
+                            },
+                            shares = origin.isFrom(MIXED)
+                        ) { SoftNote(it.plugin.name) }
                     }
                 }
             }
         }
     }
-    items(picks.rails) { PopularShelf(it, callbacks) }
+    items(picks.rails, { it.plugin.source.toString() }) {
+        PopularShelf(it, callbacks, origin, Modifier.animateItem())
+    }
 }
 
 @Composable
-private fun PopularShelf(rail: Popular, callbacks: HomeCallbacks) {
+private fun PopularShelf(
+    rail: Popular,
+    callbacks: HomeCallbacks,
+    origin: CoverOrigin,
+    modifier: Modifier = Modifier
+) {
     val plugin = rail.plugin
-    val key = SourceKey(plugin.listUrl, plugin.id)
-    ShelfHeading(
+    val key = plugin.source
+    val shelf = key.toString()
+    Shelf(
         stringResource(R.string.popular_on, plugin.name),
-        onMore = { callbacks.onSource(plugin) }
-    )
-    ShelfRow {
-        items(rail.novels) {
+        modifier,
+        { callbacks.onSource(plugin) }
+    ) {
+        items(rail.novels, { it.path }) {
             val novel = it.page(key)
-            ShelfTile(novel, { callbacks.shelf.onNovel(novel) })
+            Box(Modifier.animateItem()) {
+                ShelfTile(
+                    novel,
+                    {
+                        origin.set(shelf)
+                        callbacks.shelf.onNovel(novel)
+                    },
+                    shares = origin.isFrom(shelf)
+                )
+            }
         }
     }
 }
+
+private val InstalledPlugin.source get() = SourceKey(listUrl, id)
 
 @Composable
 private fun NextStep(step: FirstStep, onClick: () -> Unit) =
