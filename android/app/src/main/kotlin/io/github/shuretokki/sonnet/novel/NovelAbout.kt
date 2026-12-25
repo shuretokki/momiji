@@ -1,43 +1,38 @@
 package io.github.shuretokki.sonnet.novel
 
-import androidx.annotation.StringRes
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.IntState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
-import androidx.compose.ui.graphics.drawscope.scale
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import io.github.shuretokki.sonnet.R
 import io.github.shuretokki.sonnet.design.SonnetTheme
@@ -46,7 +41,9 @@ import io.github.shuretokki.sonnet.plugin.SourceNovel
 import io.github.shuretokki.sonnet.shared.Dimens
 
 private const val SUMMARY_LINES = 3
-private val FADE_WIDTH = 48.dp
+private const val FADE_START = 0.25f
+private const val TINT_ALPHA = 0.16f
+private val TOGGLE_OVERLAP = (-12).dp
 
 @Composable
 internal fun About(novel: SourceNovel) = Column(
@@ -93,26 +90,21 @@ private fun Genre(name: String) {
 @Composable
 private fun Summary(text: String, open: Boolean, onToggle: () -> Unit) {
     var long by rememberSaveable { mutableStateOf(false) }
-    val more = remember { mutableIntStateOf(0) }
     val closed = long && !open
-    Box(
+    Column(
         Modifier.fillMaxWidth()
             .clickable(long, role = Role.Button, onClick = onToggle)
-            .padding(horizontal = Dimens.spaceMd).animateContentSize()
+            .padding(horizontal = Dimens.spaceMd).animateContentSize(),
+        Arrangement.spacedBy(if (closed) TOGGLE_OVERLAP else 12.dp),
+        Alignment.CenterHorizontally
     ) {
         SummaryText(
             text,
             open,
             { long = true },
-            if (closed) Modifier.fadeLastLine(more) else Modifier
+            if (closed) Modifier.fadeDown() else Modifier
         )
-        if (closed) {
-            Toggle(
-                R.string.read_more,
-                Modifier.align(Alignment.BottomEnd)
-                    .onSizeChanged { more.intValue = it.width }
-            )
-        }
+        if (long) Toggle(open)
     }
 }
 
@@ -122,64 +114,51 @@ private fun SummaryText(
     open: Boolean,
     onLong: () -> Unit,
     modifier: Modifier = Modifier
-) = Column {
-    var long by remember { mutableStateOf(false) }
-    Text(
-        text,
-        modifier,
-        color = SonnetTheme.colors.text,
-        maxLines = if (open) Int.MAX_VALUE else SUMMARY_LINES,
-        onTextLayout = {
-            if (it.hasVisualOverflow) {
-                long = true
-                onLong()
-            }
-        },
-        style = SonnetTheme.text.body
-    )
-    if (open && long) {
-        Toggle(
-            R.string.read_less,
-            Modifier.padding(top = Dimens.spaceSm)
+) = Text(
+    text,
+    modifier.fillMaxWidth(),
+    color = SonnetTheme.colors.text,
+    maxLines = if (open) Int.MAX_VALUE else SUMMARY_LINES,
+    onTextLayout = { if (it.hasVisualOverflow) onLong() },
+    style = SonnetTheme.text.body
+)
+
+/** Tinted, because grey capsules below it are genres. */
+@Composable
+private fun Toggle(open: Boolean) {
+    val c = SonnetTheme.colors
+    val fill = c.action.copy(alpha = TINT_ALPHA).compositeOver(c.page)
+    Row(
+        Modifier.background(fill, SonnetTheme.shapes.small)
+            .padding(start = 14.dp, end = 10.dp).height(28.dp),
+        Arrangement.spacedBy(Dimens.spaceXs),
+        Alignment.CenterVertically
+    ) {
+        Text(
+            stringResource(
+                if (open) R.string.read_less else R.string.read_more
+            ),
+            color = c.action,
+            style = SonnetTheme.text.label
+        )
+        Icon(
+            painterResource(R.drawable.ph_caret_down),
+            null,
+            Modifier.size(13.dp).scale(1f, if (open) -1f else 1f),
+            c.action
         )
     }
 }
 
-@Composable
-private fun Toggle(
-    @StringRes label: Int,
-    modifier: Modifier = Modifier
-) = Text(
-    stringResource(label),
-    modifier,
-    color = SonnetTheme.colors.action,
-    fontWeight = FontWeight.Medium,
-    style = SonnetTheme.text.body
-)
-
-/** Fade the end of a last line, to leave room for a label. */
-private fun Modifier.fadeLastLine(labelWidth: IntState) =
-    graphicsLayer {
-        compositingStrategy = CompositingStrategy.Offscreen
-    }.drawWithContent {
-        drawContent()
-        val line = size.height / SUMMARY_LINES
-        val span = labelWidth.intValue + FADE_WIDTH.toPx()
-        val solid = labelWidth.intValue / span
-        scale(
-            if (layoutDirection == LayoutDirection.Rtl) -1f else 1f,
-            1f
-        ) {
-            drawRect(
-                Brush.horizontalGradient(
-                    0f to Color.Transparent,
-                    1f - solid to Color.Black,
-                    startX = size.width - span,
-                    endX = size.width
-                ),
-                Offset(size.width - span, size.height - line),
-                Size(span, line),
-                blendMode = BlendMode.DstOut
-            )
-        }
-    }
+private fun Modifier.fadeDown() = graphicsLayer {
+    compositingStrategy = CompositingStrategy.Offscreen
+}.drawWithContent {
+    drawContent()
+    drawRect(
+        Brush.verticalGradient(
+            FADE_START to Color.Black,
+            1f to Color.Transparent
+        ),
+        blendMode = BlendMode.DstIn
+    )
+}
