@@ -16,16 +16,17 @@ internal data class ReaderState(
     val list: ChapterList,
     val listLoad: LoadState<ChapterList> = LoadState.Loading,
     val blocks: LoadState<List<ChapterBlock>> = LoadState.Loading,
-    val settings: ReaderSettings? = null
+    val settings: ReaderSettings? = null,
+    val openPage: ChapterList = list
 ) {
-    private val index = list.chapters.indexOfFirst { it.path == path }
-    val title = list.chapters.getOrNull(index)?.name.orEmpty()
+    private val idx = openPage.chapters.indexOfFirst { it.path == path }
+    val title = openPage.chapters.getOrNull(idx)?.name.orEmpty()
 
     fun neighbour(step: Int): ChapterLink? =
-        if (index < 0) null else list.chapters.getOrNull(index + step)
+        if (idx < 0) null else openPage.chapters.getOrNull(idx + step)
 
     fun canMove(step: Int): Boolean = neighbour(step) != null ||
-        (index >= 0 && list.page + step in 1..list.totalPages)
+        (idx >= 0 && openPage.page + step in 1..openPage.totalPages)
 }
 
 internal fun ChapterContent.blocks(

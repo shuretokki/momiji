@@ -30,6 +30,8 @@ import kotlinx.coroutines.withContext
 internal interface ReaderActions {
     fun open(path: String)
 
+    fun showListPage(page: Int)
+
     fun move(step: Int)
 
     fun loadAhead()
@@ -50,8 +52,7 @@ internal interface SettingsStore {
 
 internal class ReaderViewModel(
     initial: ReaderState,
-    private val fetchBlocks:
-    suspend (path: String) -> List<ChapterBlock>,
+    private val fetchBlocks: suspend (String) -> List<ChapterBlock>,
     private val fetchList: suspend (page: Int) -> ChapterList,
     private val saveHost: suspend (String, Boolean) -> Unit,
     private val store: SettingsStore,
@@ -69,17 +70,30 @@ internal class ReaderViewModel(
             val settings = store.read()
             mutableState.update { it.copy(settings = settings) }
         }
-        open(initial.path)
+        open(initial.path, initial.openPage)
         loadList(initial.list.page)
     }
 
-    override fun open(path: String) {
+    override fun open(path: String) = open(path, state.value.list)
+
+    override fun showListPage(page: Int) {
+        val s = state.value
+        if (page in 1..s.list.totalPages && page != s.list.page) {
+            loadList(page)
+        }
+    }
+
+    private fun open(path: String, page: ChapterList) {
         reading?.cancel()
         val ready = ahead?.takeIf { it.path == path }
         if (ready == null) ahead?.blocks?.cancel()
         ahead = null
         mutableState.update {
-            it.copy(path = path, blocks = LoadState.Loading)
+            it.copy(
+                path = path,
+                openPage = page,
+                blocks = LoadState.Loading
+            )
         }
         reading = viewModelScope.launch {
             val early = ready?.blocks?.await() as? LoadState.Ready
@@ -92,30 +106,30 @@ internal class ReaderViewModel(
         val s = state.value
         val link = s.neighbour(step)
         if (link != null) {
-            open(link.path)
+            open(link.path, s.openPage)
         } else if (s.canMove(step)) {
-            loadList(s.list.page + step) {
+            loadList(s.openPage.page + step) {
                 val links = it.chapters
                 val edge = if (step > 0) links.first() else links.last()
-                open(edge.path)
+                if (state.value.path == s.path) open(edge.path, it)
             }
         }
     }
 
     override fun loadAhead() {
-        val link = state.value.neighbour(1) ?: return
-        if (ahead?.path == link.path) return
+        val path = state.value.neighbour(1)?.path ?: return
+        if (ahead?.path == path) return
         ahead = Ahead(
-            link.path,
+            path,
             viewModelScope.async {
-                loadState { fetchBlocks(link.path) }
+                loadState { fetchBlocks(path) }
             }
         )
     }
 
     override fun retry() {
         val s = state.value
-        if (s.blocks is LoadState.Failed) open(s.path)
+        if (s.blocks is LoadState.Failed) open(s.path, s.openPage)
         if (s.listLoad is LoadState.Failed) loadList(s.list.page)
     }
 
@@ -140,12 +154,22 @@ internal class ReaderViewModel(
 
     private fun loadList(page: Int, then: (ChapterList) -> Unit = {}) {
         listing?.cancel()
-        mutableState.update { it.copy(listLoad = LoadState.Loading) }
+        mutableState.update {
+            it.copy(
+                list = it.list.copy(page = page),
+                listLoad = LoadState.Loading
+            )
+        }
         listing = viewModelScope.launch {
             val load = loadState { fetchList(page) }
             val list = (load as? LoadState.Ready)?.value
-            mutableState.update {
-                it.copy(list = list ?: it.list, listLoad = load)
+            mutableState.update { s ->
+                val open = list?.takeIf { page == s.openPage.page }
+                s.copy(
+                    list = list ?: s.list,
+                    listLoad = load,
+                    openPage = open ?: s.openPage
+                )
             }
             if (list != null && list.chapters.isNotEmpty()) then(list)
         }

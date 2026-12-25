@@ -33,11 +33,29 @@ class ReaderViewModelTest {
     @Test(timeout = 5000)
     fun move_continuesOnNextListPage() = runBlocking {
         val vm = reader("/2")
+        val _ = vm.ready("/2")
+        vm.showListPage(2)
+        assertEquals(2, vm.ready("/2").list.page)
+        vm.move(-1)
+        assertEquals("One", vm.ready("/1").title)
+        vm.move(1)
         assertEquals("Two", vm.ready("/2").title)
         vm.move(1)
         val last = vm.ready("/3")
         assertEquals(2, last.list.page)
         assertFalse(last.canMove(1))
+        vm.move(-1)
+        assertEquals("Two", vm.ready("/2").title)
+    }
+
+    @Test(timeout = 5000)
+    fun open_switchesToBrowsedPage() = runBlocking {
+        val vm = reader("/1")
+        val _ = vm.ready("/1")
+        vm.showListPage(2)
+        val _ = vm.ready("/1")
+        vm.open("/3")
+        assertEquals(2, vm.ready("/3").openPage.page)
         vm.move(-1)
         assertEquals("Two", vm.ready("/2").title)
     }

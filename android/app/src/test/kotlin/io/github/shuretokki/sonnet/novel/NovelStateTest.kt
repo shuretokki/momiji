@@ -1,5 +1,7 @@
 package io.github.shuretokki.sonnet.novel
 
+import io.github.shuretokki.sonnet.chapters.chapterEdge
+import io.github.shuretokki.sonnet.chapters.chapterStart
 import java.time.ZoneOffset
 import java.util.Locale
 import org.junit.Assert.assertEquals
@@ -12,5 +14,14 @@ class NovelStateTest {
             releaseDate(text, ZoneOffset.UTC, Locale.US)
         assertEquals("Oct 28, 2018", date("2018-10-28T21:34:43Z"))
         assertEquals("2 days ago", date("2 days ago"))
+    }
+
+    @Test
+    fun chapterJumps_countRowsAndHeaders() {
+        assertEquals(0 to 3, chapterStart(1) to chapterStart(5))
+        assertEquals(4, chapterEdge(4, 10, false, false))
+        assertEquals(13, chapterEdge(4, 10, false, true))
+        assertEquals(13, chapterEdge(4, 10, true, false))
+        assertEquals(4, chapterEdge(4, 10, true, true))
     }
 }
