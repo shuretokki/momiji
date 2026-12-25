@@ -57,6 +57,7 @@ internal fun PluginDetailsSheet(
             Modifier.pluginCardRow(first = true, last = true)
         )
         PluginChoices(row, actions)
+        PluginSettingsCard(p, actions.preferences)
         ActionRow(
             R.drawable.ph_trash,
             stringResource(R.string.uninstall),

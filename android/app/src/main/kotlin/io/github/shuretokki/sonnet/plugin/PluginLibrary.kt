@@ -100,22 +100,15 @@ class PluginLibrary(
         buf.decodeToString()
     }
 
-    suspend fun setHostAllowed(
-        listUrl: String,
-        id: String,
-        host: String,
-        allowed: Boolean
+    suspend fun edit(
+        key: SourceKey,
+        block: (InstalledPlugin) -> InstalledPlugin
     ): PluginStore = change {
-        val p = installed.first { it.matches(listUrl, id) }
-        val name = host.trim().lowercase().trimEnd('.')
-        require(name.isNotEmpty()) { "Expected a host name" }
-        val (site, allow, deny) = p.hosts
-        val rules = if (allowed) {
-            HostRules(site, allow + name, deny - name)
-        } else {
-            HostRules(site, allow - name, deny + name)
-        }
-        copy(installed = installed - p + p.copy(hosts = rules))
+        copy(
+            installed = installed.map {
+                if (it.matches(key.listUrl, key.id)) block(it) else it
+            }
+        )
     }
 
     private suspend fun change(

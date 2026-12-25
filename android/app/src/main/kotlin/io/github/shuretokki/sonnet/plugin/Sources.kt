@@ -70,7 +70,11 @@ class Sources(
         return opened.getOrPut(rev) {
             val conn = sandbox ?: PluginSandbox.connect(app, pageLoader)
                 .also { sandbox = it }
-            conn.open(pluginLibrary.readCode(rev.revision), rev.hosts)
+            conn.open(
+                pluginLibrary.readCode(rev.revision),
+                rev.hosts,
+                rev.settings
+            )
         }
     }
 
@@ -81,11 +85,17 @@ class Sources(
 internal data class SourceRevision(
     val key: SourceKey,
     val revision: Revision,
-    val hosts: HostRules
+    val hosts: HostRules,
+    val settings: Map<String, SettingValue> = emptyMap()
 )
 
-private fun PluginStore.revisions() = installed.map {
-    SourceRevision(SourceKey(it.listUrl, it.id), it.current, it.hosts)
+internal fun PluginStore.revisions() = installed.map {
+    SourceRevision(
+        SourceKey(it.listUrl, it.id),
+        it.current,
+        it.hosts,
+        it.settings
+    )
 }.toSet()
 
 internal fun <T : AutoCloseable> MutableMap<SourceRevision, T>.retain(

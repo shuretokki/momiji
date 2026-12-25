@@ -119,7 +119,7 @@ private fun BannerCover(
     }
     val ctx = LocalContext.current
     val req = remember(ctx, url, route.cover, route.source) {
-        val pic = url.picture(route.source)
+        val pic = url.picture(route.source)?.original()
         val key = route.cover.picture(route.source)?.cacheKey()
         ImageRequest.Builder(ctx).data(pic)
             .memoryCacheKey(pic?.let { "banner:${it.cacheKey()}" })

@@ -33,6 +33,8 @@ internal data class PluginEntry(
 )
 
 internal interface PluginActions {
+    val preferences: PluginPreferences
+
     fun addList(url: String)
 
     fun removeList(url: String)
@@ -61,6 +63,7 @@ internal class PluginsViewModel(
     private val library: PluginLibrary,
     store: Flow<PluginStore>,
     private val health: PluginHealth,
+    override val preferences: PluginPreferences,
     listUrl: String? = null
 ) : ViewModel(),
     PluginActions {

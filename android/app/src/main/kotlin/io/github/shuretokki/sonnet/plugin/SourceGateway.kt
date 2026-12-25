@@ -19,7 +19,8 @@ internal class InstalledSource(
     ): T = sources.use(key, block)
 
     override suspend fun saveHost(host: String, allowed: Boolean) {
-        val _ =
-            library.setHostAllowed(key.listUrl, key.id, host, allowed)
+        val _ = library.edit(key) {
+            it.copy(hosts = it.hosts.answered(host, allowed))
+        }
     }
 }

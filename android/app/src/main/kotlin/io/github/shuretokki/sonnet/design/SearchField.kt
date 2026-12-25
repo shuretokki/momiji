@@ -8,11 +8,14 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.text.BasicSecureTextField
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.KeyboardActionHandler
 import androidx.compose.foundation.text.input.TextFieldDecorator
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.TextObfuscationMode
 import androidx.compose.foundation.text.input.clearText
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -27,6 +30,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import io.github.shuretokki.sonnet.R
 import io.github.shuretokki.sonnet.shared.Dimens
@@ -75,7 +79,8 @@ fun SearchField(
 
 internal class FieldKeyboard(
     val action: ImeAction,
-    val onDone: () -> Unit
+    val onDone: () -> Unit,
+    val password: Boolean = false
 )
 
 @Composable
@@ -87,28 +92,53 @@ internal fun SingleLineTextField(
     content: @Composable RowScope.(@Composable () -> Unit) -> Unit
 ) {
     val c = SonnetTheme.colors
+    val mod = modifier.fillMaxWidth().semantics {
+        contentDescription = label
+    }
+    val text = SonnetTheme.text.body.copy(color = c.text)
+    val cursor = SolidColor(c.action)
+    val decorator = fieldDecorator(content)
+    val opts = KeyboardOptions(imeAction = keyboard.action)
+    val done = KeyboardActionHandler { next ->
+        keyboard.onDone()
+        next()
+    }
+    if (keyboard.password) {
+        BasicSecureTextField(
+            field,
+            mod,
+            textStyle = text,
+            cursorBrush = cursor,
+            textObfuscationMode = TextObfuscationMode.Hidden,
+            keyboardOptions = opts.copy(
+                keyboardType = KeyboardType.Password,
+                autoCorrectEnabled = false
+            ),
+            onKeyboardAction = done,
+            decorator = decorator
+        )
+    } else {
+        BasicTextField(
+            field,
+            mod,
+            textStyle = text,
+            cursorBrush = cursor,
+            lineLimits = TextFieldLineLimits.SingleLine,
+            keyboardOptions = opts,
+            onKeyboardAction = done,
+            decorator = decorator
+        )
+    }
+}
+
+private fun fieldDecorator(
+    content: @Composable RowScope.(@Composable () -> Unit) -> Unit
+) = TextFieldDecorator { inner ->
     val shape = SonnetTheme.shapes.small
-    BasicTextField(
-        field,
-        modifier.fillMaxWidth()
-            .semantics { contentDescription = label },
-        textStyle = SonnetTheme.text.body.copy(color = c.text),
-        cursorBrush = SolidColor(c.action),
-        lineLimits = TextFieldLineLimits.SingleLine,
-        keyboardOptions = KeyboardOptions(imeAction = keyboard.action),
-        onKeyboardAction = { performDefaultAction ->
-            keyboard.onDone()
-            performDefaultAction()
-        },
-        decorator = TextFieldDecorator { inner ->
-            Row(
-                Modifier.heightIn(min = 48.dp)
-                    .background(c.card, shape).outlined(shape)
-                    .padding(start = Dimens.spaceMd),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                content(inner)
-            }
-        }
-    )
+    Row(
+        Modifier.heightIn(min = 48.dp)
+            .background(SonnetTheme.colors.card, shape).outlined(shape)
+            .padding(start = Dimens.spaceMd),
+        verticalAlignment = Alignment.CenterVertically
+    ) { content(inner) }
 }

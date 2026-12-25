@@ -10,10 +10,38 @@ internal val sourceResultJson = Json {
     isLenient = true
 }
 
+// wordpress keeps an original beside each "name-193x278.jpg".
+private val sizeSuffix = Regex(
+    """-\d{2,4}x\d{2,4}(?=\.(?:jpe?g|png|webp|avif)(?:\?|$))""",
+    RegexOption.IGNORE_CASE
+)
+
+/**
+ * Picture that a plugin names.
+ *
+ * @property address Web address or inline picture.
+ * @property key Source that this picture belongs to.
+ * @property spare Address to load when [address] fails.
+ */
 internal data class SourcePicture(
     val address: String,
-    val key: SourceKey
+    val key: SourceKey,
+    val spare: String? = null
 ) {
+    /** Ask for a full-size picture, and keep this one as a spare. */
+    fun original(): SourcePicture {
+        val full = address.replace(sizeSuffix, "")
+        return if (full == address) {
+            this
+        } else {
+            SourcePicture(
+                full,
+                key,
+                spare = address
+            )
+        }
+    }
+
     fun cacheKey(): String = with(key) {
         "source-picture:${listUrl.length}:$listUrl" +
             "${id.length}:$id$address"

@@ -12,6 +12,7 @@ fun EntryField(
     field: TextFieldState,
     label: String,
     modifier: Modifier = Modifier,
+    password: Boolean = false,
     onDone: () -> Unit = {}
 ) = Column(modifier) {
     Text(
@@ -22,6 +23,6 @@ fun EntryField(
     SingleLineTextField(
         field,
         label,
-        FieldKeyboard(ImeAction.Done, onDone)
+        FieldKeyboard(ImeAction.Done, onDone, password)
     ) { inner -> inner() }
 }

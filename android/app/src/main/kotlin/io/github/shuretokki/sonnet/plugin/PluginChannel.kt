@@ -8,8 +8,14 @@ private val calls = Json { classDiscriminator = "name" }
 
 internal class PluginChannel(private val isolate: JavaScriptIsolate) :
     AutoCloseable {
-    suspend fun load(host: String, code: String) {
+    suspend fun load(
+        host: String,
+        code: String,
+        settings: Map<String, SettingValue>
+    ) {
         execute("$host;''")
+        val text = Json.encodeToString(Json.encodeToString(settings))
+        execute("sonnet.configure($text)")
         execute(
             "sonnet.load(function(require,module,exports){$code\n})"
         )

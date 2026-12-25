@@ -16,6 +16,7 @@ import io.github.shuretokki.sonnet.BrowseCallbacks
 import io.github.shuretokki.sonnet.BrowseScreen
 import io.github.shuretokki.sonnet.R
 import io.github.shuretokki.sonnet.SonnetApplication
+import io.github.shuretokki.sonnet.browse.PluginPreferences
 import io.github.shuretokki.sonnet.browse.PluginsScreen
 import io.github.shuretokki.sonnet.browse.PluginsViewModel
 import io.github.shuretokki.sonnet.browse.SourceCallbacks
@@ -60,7 +61,8 @@ internal fun EntryProviderScope<NavKey>.pluginEntries(
             PluginsViewModel(
                 app.pluginLibrary,
                 app.pluginStore.data,
-                app.pluginHealth
+                app.pluginHealth,
+                PluginPreferences(app.sources, app.pluginLibrary)
             )
         }
         val state by model.state.collectAsStateWithLifecycle()
@@ -189,6 +191,7 @@ private fun SourceRecovery(
             app.pluginLibrary,
             app.pluginStore.data,
             app.pluginHealth,
+            PluginPreferences(app.sources, app.pluginLibrary),
             key.listUrl
         )
     }

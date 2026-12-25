@@ -24,7 +24,8 @@ data class InstalledPlugin(
     val current: Revision,
     val previous: Revision? = null,
     val hosts: HostRules,
-    val lastCheck: PluginCheck? = null
+    val lastCheck: PluginCheck? = null,
+    val settings: Map<String, SettingValue> = emptyMap()
 ) {
     val health get() = lastCheck?.takeIf { it.revision == current }
 }

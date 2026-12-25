@@ -16,19 +16,21 @@ class PluginSource internal constructor(
 
     internal suspend fun pictureHeaders(): Map<String, String> =
         cachedPictureHeaders ?: pictureLock.withLock {
-            cachedPictureHeaders ?: loadPictureHeaders()
-        }
-
-    private suspend fun loadPictureHeaders() =
-        runner.run(PluginCall.PictureHeaders) { json, _ ->
-            decode<Map<String, String>>(json).also {
-                cachedPictureHeaders = it
-            }
+            cachedPictureHeaders ?: runner.run(
+                PluginCall.PictureHeaders
+            ) { json, _ ->
+                decode<Map<String, String>>(json)
+            }.also { cachedPictureHeaders = it }
         }
 
     suspend fun filters(): Map<String, SourceFilter> =
         runner.run(PluginCall.Filters) { json, _ ->
             decodeSourceFilters(json)
+        }
+
+    suspend fun settings(): Map<String, PluginSetting> =
+        runner.run(PluginCall.Settings) { json, _ ->
+            decode<Map<String, PluginSetting>>(json)
         }
 
     suspend fun popular(

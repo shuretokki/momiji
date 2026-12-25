@@ -129,4 +129,22 @@ class SourcePictureTest {
             }
         }
     }
+
+    @Test
+    fun original_dropsThumbnailSizeAndKeepsSpare() {
+        val key = SourceKey("https://list.test", "one")
+
+        fun full(name: String) =
+            SourcePicture("https://a.test/$name", key).original()
+        val pic = full("my-2x4-tale-193x278.jpg?crop=1")
+        assertEquals(
+            "https://a.test/my-2x4-tale.jpg?crop=1",
+            pic.address
+        )
+        assertEquals(
+            "https://a.test/my-2x4-tale-193x278.jpg?crop=1",
+            pic.spare
+        )
+        assertEquals(null, full("cover-large.jpg").spare)
+    }
 }

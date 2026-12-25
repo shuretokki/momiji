@@ -7,6 +7,7 @@ import coil3.network.NetworkFetcher
 import coil3.network.NetworkRequest
 import coil3.network.NetworkResponse
 import coil3.network.okhttp.asNetworkClient
+import coil3.request.ErrorResult
 import coil3.request.ImageResult
 import java.io.IOException
 import java.net.URLDecoder
@@ -39,6 +40,21 @@ internal class SourcePictureLoader(
         val req = chain.request
         val picture = req.data as? SourcePicture
             ?: return chain.proceed()
+        val res = load(chain, picture)
+        val spare = picture.spare
+        return if (res is ErrorResult && spare != null) {
+            load(chain, SourcePicture(spare, picture.key))
+        } else {
+            res
+        }
+    }
+
+    @OptIn(ExperimentalCoilApi::class)
+    private suspend fun load(
+        chain: Interceptor.Chain,
+        picture: SourcePicture
+    ): ImageResult {
+        val req = chain.request
         val addr = picture.address
         val key = picture.cacheKey()
         val next = req.newBuilder()

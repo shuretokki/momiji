@@ -48,6 +48,10 @@ sealed interface PluginCall {
     data object Filters : PluginCall
 
     @Serializable
+    @SerialName("settings")
+    data object Settings : PluginCall
+
+    @Serializable
     @SerialName("popularNovels")
     data class Popular(
         val page: Int,
@@ -104,8 +108,12 @@ class ChallengeNeeded internal constructor(
 class SiteFailed(message: String, cause: Throwable? = null) :
     PluginException(message, cause)
 
-class SourceBroken(message: String, cause: Throwable? = null) :
-    PluginException(message, cause)
+/** Report a failed plugin. [note] holds its own words for a person. */
+class SourceBroken(
+    message: String,
+    cause: Throwable? = null,
+    val note: String? = null
+) : PluginException(message, cause)
 
 class SandboxMissing(message: String, cause: Throwable? = null) :
     PluginException(message, cause)
@@ -139,6 +147,8 @@ internal fun PluginMessage.Failure.toException(
     }
 
     "http", "network" -> SiteFailed(message)
+
+    "stated" -> SourceBroken(message, note = message)
 
     else -> SourceBroken(message)
 }

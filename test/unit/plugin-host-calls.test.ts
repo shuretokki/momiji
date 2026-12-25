@@ -11,6 +11,7 @@ import { createRequire } from "../../src/boundary/plugin-host/modules.ts";
 
 const hostSchema = z.object({
   sonnet: z.object({
+    configure: z.custom<(json: string) => string>(),
     load: z.custom<(evaluate: Evaluate) => string>(),
     start: z.custom<(json: string) => string>(),
   }),
@@ -18,6 +19,8 @@ const hostSchema = z.object({
 const savedGlobals = {
   clearTimeout: globalThis.clearTimeout,
   console: globalThis.console,
+  FormData: globalThis.FormData,
+  Headers: globalThis.Headers,
   fetch: globalThis.fetch,
   setTimeout: globalThis.setTimeout,
 };
@@ -64,6 +67,59 @@ function startCall(
   expect(id).toBe("demo");
   sonnet.start(JSON.stringify(call));
 }
+
+test("settings skips invalid definitions", async () => {
+  const defs = {
+    hide: { type: "Switch", label: "Hide locked", value: false },
+    sort: {
+      type: "Select",
+      label: "Sort",
+      value: "new",
+      options: [{ label: "Newest", value: "new" }],
+    },
+    server: { type: "Text", label: "Server", value: "" },
+    user: { label: "User", value: "" },
+  };
+  startCall(
+    { name: "settings" },
+    {
+      pluginSettings: {
+        ...defs,
+        wrong: { type: "Switch", label: "Wrong", value: "false" },
+        future: { type: "Future", label: "Future", value: "" },
+      },
+    },
+  );
+  const user = { ...defs.user, type: "Text" };
+  expect(await readMessage()).toEqual({
+    type: "done",
+    value: { ...defs, user },
+  });
+});
+
+test("settings returns empty without a declaration", async () => {
+  startCall({ name: "settings" });
+  expect(await readMessage()).toEqual({ type: "done", value: {} });
+});
+
+test("configure seeds storage before the plugin constructor", () => {
+  const { sonnet } = hostSchema.parse(globalThis);
+  sonnet.configure(JSON.stringify({ hide: false, user: "" }));
+  sonnet.load((req, mod) => {
+    class Demo {
+      constructor() {
+        const lib = req("@libs/storage");
+        if (!("storage" in lib)) {
+          throw new Error("Missing storage");
+        }
+        expect(lib.storage.get("hide") === false).toBe(true);
+        expect(lib.storage.get("user") === "").toBe(true);
+        expect(lib.storage.getAllKeys()).toHaveLength(2);
+      }
+    }
+    mod.exports.default = Object.assign(new Demo(), demoPlugin);
+  });
+});
 
 test("host forwards search arguments through fetch", async () => {
   startCall({ name: "searchNovels", term: "dragon", page: 2 });
@@ -161,8 +217,11 @@ test.each(
     challenge: () =>
       pluginErrors.assertNoChallenge("<title>Just a moment"),
     module: () => requirePluginModule("fs"),
+    stated: () => {
+      throw new Error("This chapter is locked");
+    },
     broken: () => {
-      throw new Error("chapter failed");
+      throw new TypeError("chapter failed");
     },
   }),
 )("host reports the %s error", async (code, fail) => {

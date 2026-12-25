@@ -81,6 +81,8 @@
     <string name="reading_text">Text</string>
     <string name="reading_display">Display</string>
     <string name="background">Background</string>
+    <string name="font_system">System</string>
+    <string name="font_system_serif">System serif</string>
     <string name="font">Font</string>
     <string name="alignment">Alignment</string>
     <string name="text_size">Text size</string>
@@ -187,11 +189,6 @@
         <item>Grey</item>
         <item>Paper</item>
         <item>White</item>
-    </string-array>
-    <string-array name="reader_fonts">
-        <item>Inter</item>
-        <item>Outfit</item>
-        <item>Serif</item>
     </string-array>
     <string-array name="reader_alignments">
         <item>Left</item>
