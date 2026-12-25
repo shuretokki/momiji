@@ -24,7 +24,6 @@ fun AppearanceScreen(
     onBack: () -> Unit,
     modifier: Modifier = Modifier
 ) = SubPage(stringResource(R.string.appearance), onBack, modifier) {
-    LookSample()
     SettingGroup(stringResource(R.string.look)) {
         Look(appearance, onChange)
     }
