@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Button
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -24,6 +23,7 @@ import io.github.shuretokki.sonnet.design.EmptyNotice
 import io.github.shuretokki.sonnet.design.PageHeader
 import io.github.shuretokki.sonnet.design.SettingsGroup
 import io.github.shuretokki.sonnet.design.SettingsRow
+import io.github.shuretokki.sonnet.design.keyedItems
 import io.github.shuretokki.sonnet.library.CoverOrigin
 import io.github.shuretokki.sonnet.library.NovelRecord
 import io.github.shuretokki.sonnet.library.NovelShelf
@@ -117,7 +117,7 @@ private fun LazyListScope.libraryShelf(
         Modifier.animateItem(),
         { callbacks.onList(kind) }
     ) {
-        items(novels, { it.key.toString() }) {
+        keyedItems(novels, { it.key.toString() }) {
             Box(Modifier.animateItem()) {
                 ShelfTile(
                     it.page(),

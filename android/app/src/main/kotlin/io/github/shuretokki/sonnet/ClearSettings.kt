@@ -1,6 +1,5 @@
 package io.github.shuretokki.sonnet
 
-import androidx.compose.foundation.clickable
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -8,12 +7,12 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import io.github.shuretokki.sonnet.design.DialogChoices
 import io.github.shuretokki.sonnet.design.DialogText
 import io.github.shuretokki.sonnet.design.SettingNote
 import io.github.shuretokki.sonnet.design.SettingRow
 import io.github.shuretokki.sonnet.design.SonnetDialog
+import io.github.shuretokki.sonnet.design.pressRow
 
 /**
  * Offer to clear kept pictures and reading history.
@@ -28,15 +27,12 @@ internal fun ClearSettings(
     var asks by rememberSaveable { mutableStateOf(false) }
     SettingRow(
         stringResource(R.string.clear_pictures),
-        Modifier.clickable(
-            role = Role.Button,
-            onClick = callbacks.onClearPictures
-        ),
+        Modifier.pressRow(onClick = callbacks.onClearPictures),
         R.drawable.ph_hard_drives
     ) { SettingNote(picturesSize) }
     SettingRow(
         stringResource(R.string.clear_history),
-        Modifier.clickable(role = Role.Button) { asks = true },
+        Modifier.pressRow { asks = true },
         R.drawable.ph_clock_counter_clockwise
     )
     if (!asks) return

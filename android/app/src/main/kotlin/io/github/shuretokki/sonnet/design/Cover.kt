@@ -4,7 +4,6 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearOutSlowInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
-import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -25,7 +24,6 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -48,12 +46,10 @@ internal fun NovelTile(
     shareKey: String? = null,
     onQuickLook: (() -> Unit)? = null
 ) = Column(
-    Modifier.focusRing().combinedClickable(
-        interactionSource = null,
-        indication = null,
-        role = Role.Button,
-        onLongClickLabel = stringResource(R.string.quick_look),
-        onLongClick = onQuickLook,
+    Modifier.pressQuiet(
+        hold = onQuickLook?.let {
+            Hold(stringResource(R.string.quick_look), it)
+        },
         onClick = onClick
     ).pressFeedback(),
     Arrangement.spacedBy(Dimens.spaceSm)

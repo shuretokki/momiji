@@ -2,7 +2,6 @@ package io.github.shuretokki.sonnet.browse
 
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -32,7 +31,6 @@ import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import io.github.shuretokki.sonnet.R
 import io.github.shuretokki.sonnet.browse.health.HealthNote
@@ -40,6 +38,7 @@ import io.github.shuretokki.sonnet.design.CompactButton
 import io.github.shuretokki.sonnet.design.PluginIcon
 import io.github.shuretokki.sonnet.design.SonnetColors
 import io.github.shuretokki.sonnet.design.SonnetTheme
+import io.github.shuretokki.sonnet.design.pressRow
 import io.github.shuretokki.sonnet.plugin.InstalledPlugin
 import io.github.shuretokki.sonnet.plugin.SourceKey
 import io.github.shuretokki.sonnet.shared.Dimens
@@ -169,7 +168,7 @@ internal fun InstalledPluginRow(
         p.name,
         { HealthNote(p.health, p.lang) },
         p.iconUrl,
-        modifier.clickable(role = Role.Button) { show = true }
+        modifier.pressRow { show = true }
     ) {
         if (row.hasUpdate && row.latest != null) {
             CompactButton(

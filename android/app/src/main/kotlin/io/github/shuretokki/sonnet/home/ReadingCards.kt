@@ -1,7 +1,6 @@
 package io.github.shuretokki.sonnet.home
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -31,18 +30,19 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.github.shuretokki.sonnet.R
 import io.github.shuretokki.sonnet.Started
 import io.github.shuretokki.sonnet.design.Cover
+import io.github.shuretokki.sonnet.design.Hold
 import io.github.shuretokki.sonnet.design.RecoloredTheme
 import io.github.shuretokki.sonnet.design.SonnetTheme
 import io.github.shuretokki.sonnet.design.onPage
 import io.github.shuretokki.sonnet.design.outlined
 import io.github.shuretokki.sonnet.design.pressFeedback
+import io.github.shuretokki.sonnet.design.pressRow
 import io.github.shuretokki.sonnet.library.CoverOrigin
 import io.github.shuretokki.sonnet.library.NovelRecord
 import io.github.shuretokki.sonnet.library.RecordNote
@@ -254,10 +254,9 @@ internal fun PinMark(modifier: Modifier = Modifier) = Icon(
 private fun Modifier.novelClick(
     novel: NovelRecord,
     callbacks: ShelfCallbacks
-) = combinedClickable(
-    role = Role.Button,
-    onClickLabel = stringResource(R.string.resume),
-    onLongClickLabel = stringResource(R.string.options),
-    onLongClick = { callbacks.onHold(novel) },
-    onClick = { callbacks.onRead(novel) }
-)
+) = pressRow(
+    stringResource(R.string.resume),
+    hold = Hold(stringResource(R.string.options)) {
+        callbacks.onHold(novel)
+    }
+) { callbacks.onRead(novel) }

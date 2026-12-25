@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
@@ -23,6 +22,7 @@ import io.github.shuretokki.sonnet.R
 import io.github.shuretokki.sonnet.design.SETTING_HEIGHT
 import io.github.shuretokki.sonnet.design.SettingRow
 import io.github.shuretokki.sonnet.design.SonnetTheme
+import io.github.shuretokki.sonnet.design.pickQuiet
 import io.github.shuretokki.sonnet.design.sonnetColors
 import io.github.shuretokki.sonnet.design.wallpaperAccent
 
@@ -64,12 +64,11 @@ private fun Dot(
     val ring =
         if (selected) SonnetTheme.colors.text else Color.Transparent
     Box(
-        modifier.size(32.dp, SETTING_HEIGHT).selectable(
+        modifier.size(32.dp, SETTING_HEIGHT).pickQuiet(
             selected,
-            interactionSource = null,
-            indication = null,
-            role = Role.RadioButton,
-            onClick = onClick
+            Role.RadioButton,
+            CircleShape,
+            onClick
         ),
         Alignment.Center
     ) {

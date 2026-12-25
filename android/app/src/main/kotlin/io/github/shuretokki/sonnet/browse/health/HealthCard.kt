@@ -2,7 +2,6 @@ package io.github.shuretokki.sonnet.browse.health
 
 import androidx.annotation.DrawableRes
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -24,12 +23,12 @@ import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import io.github.shuretokki.sonnet.R
 import io.github.shuretokki.sonnet.browse.PluginStatus
 import io.github.shuretokki.sonnet.browse.pluginCardRow
 import io.github.shuretokki.sonnet.design.SonnetTheme
+import io.github.shuretokki.sonnet.design.pressRow
 import io.github.shuretokki.sonnet.plugin.HealthOutcome
 import io.github.shuretokki.sonnet.plugin.HealthState
 import io.github.shuretokki.sonnet.plugin.HealthStep
@@ -57,10 +56,9 @@ internal fun HealthCard(
     }
     Row(
         Modifier.fillMaxWidth().heightIn(min = 60.dp)
-            .clickable(
-                enabled = check != null,
-                onClickLabel = stringResource(R.string.health_steps),
-                role = Role.Button
+            .pressRow(
+                stringResource(R.string.health_steps),
+                enabled = check != null
             ) { open = !open }
             .padding(Dimens.spaceMd, Dimens.spaceSm),
         Arrangement.spacedBy(Dimens.spaceMd),

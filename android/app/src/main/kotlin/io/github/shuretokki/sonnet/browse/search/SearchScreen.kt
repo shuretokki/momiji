@@ -1,6 +1,5 @@
 package io.github.shuretokki.sonnet.browse.search
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -16,8 +15,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
@@ -29,7 +26,6 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
@@ -44,6 +40,9 @@ import io.github.shuretokki.sonnet.design.PluginIcon
 import io.github.shuretokki.sonnet.design.SearchField
 import io.github.shuretokki.sonnet.design.SonnetIconButton
 import io.github.shuretokki.sonnet.design.SonnetTheme
+import io.github.shuretokki.sonnet.design.keyedItems
+import io.github.shuretokki.sonnet.design.keyedItemsIndexed
+import io.github.shuretokki.sonnet.design.pressRow
 import io.github.shuretokki.sonnet.plugin.InstalledPlugin
 import io.github.shuretokki.sonnet.plugin.NovelLink
 import io.github.shuretokki.sonnet.plugin.SourceKey
@@ -69,7 +68,7 @@ internal fun SearchScreen(
     contentPadding = PaddingValues(vertical = Dimens.spaceSm)
 ) {
     item { SearchHeader(state.term, callbacks) }
-    items(state.hits, { it.plugin.rowKey() }) { hit ->
+    keyedItems(state.hits, { it.plugin.rowKey() }) { hit ->
         HitRow(hit, callbacks, Modifier.animateItem())
     }
     if (state.waiting > 0) item { Waiting(state.waiting) }
@@ -110,7 +109,7 @@ private fun HitRow(
         contentPadding = PaddingValues(horizontal = Dimens.spaceMd),
         horizontalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        items(hit.novels, { it.path }) { link ->
+        keyedItems(hit.novels, { it.path }) { link ->
             Box(Modifier.width(TILE_WIDTH)) {
                 NovelTile(
                     link.cover.picture(key),
@@ -127,7 +126,7 @@ private fun HitRow(
 private fun HitHeading(plugin: InstalledPlugin, onClick: () -> Unit) =
     Row(
         Modifier.fillMaxWidth().heightIn(min = 48.dp)
-            .clickable(role = Role.Button, onClick = onClick)
+            .pressRow(onClick = onClick)
             .padding(horizontal = Dimens.spaceMd),
         Arrangement.spacedBy(Dimens.spaceSm),
         Alignment.CenterVertically
@@ -171,7 +170,7 @@ private fun LazyListScope.misses(
             style = SonnetTheme.text.heading
         )
     }
-    itemsIndexed(
+    keyedItemsIndexed(
         state.misses,
         { _, miss -> miss.plugin.rowKey() }
     ) { i, miss ->
@@ -182,7 +181,7 @@ private fun LazyListScope.misses(
             Modifier.animateItem()
                 .padding(horizontal = Dimens.spaceMd)
                 .pluginCardRow(i == 0, i == state.misses.lastIndex)
-                .clickable(role = Role.Button) { onSource(miss.plugin) }
+                .pressRow { onSource(miss.plugin) }
         ) { Caret() }
     }
 }

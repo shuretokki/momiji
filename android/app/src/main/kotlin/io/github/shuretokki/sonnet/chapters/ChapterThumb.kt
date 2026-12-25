@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.selection.selectable
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -44,6 +43,7 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import io.github.shuretokki.sonnet.design.SonnetTheme
+import io.github.shuretokki.sonnet.design.pickRow
 import io.github.shuretokki.sonnet.plugin.ChapterLink
 import io.github.shuretokki.sonnet.shared.Dimens
 import kotlin.math.roundToInt
@@ -180,7 +180,7 @@ internal fun ChapterRow(
     Column(
         modifier.fillMaxWidth().heightIn(min = MIN_CHAPTER_HEIGHT_DP)
             .background(if (active) tone.raised else Color.Transparent)
-            .selectable(active, role = Role.Button, onClick = onOpen)
+            .pickRow(active, Role.Button, onOpen)
             .padding(Dimens.spaceMd, Dimens.spaceSm),
         Arrangement.Center
     ) {

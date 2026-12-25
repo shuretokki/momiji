@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Text
@@ -23,7 +22,7 @@ import androidx.compose.ui.unit.dp
 import io.github.shuretokki.sonnet.R
 import io.github.shuretokki.sonnet.design.SonnetColors
 import io.github.shuretokki.sonnet.design.SonnetTheme
-import io.github.shuretokki.sonnet.design.focusRing
+import io.github.shuretokki.sonnet.design.pickQuiet
 import io.github.shuretokki.sonnet.design.pressFeedback
 
 /**
@@ -61,13 +60,12 @@ private fun Swatch(
     val c = SonnetTheme.colors
     val ring = if (selected) c.action else c.textSoft
     Box(
-        modifier.pressFeedback().focusRing(CircleShape)
-            .selectable(
+        modifier.pressFeedback()
+            .pickQuiet(
                 selected,
-                interactionSource = null,
-                indication = null,
-                role = Role.RadioButton,
-                onClick = onClick
+                Role.RadioButton,
+                CircleShape,
+                onClick
             )
             .padding(4.dp).background(palette.page, CircleShape)
             .border(if (selected) 2.dp else 1.dp, ring, CircleShape),

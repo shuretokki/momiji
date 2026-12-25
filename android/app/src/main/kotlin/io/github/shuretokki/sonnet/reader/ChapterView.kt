@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
-import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -38,6 +37,7 @@ import androidx.compose.ui.unit.sp
 import io.github.shuretokki.sonnet.R
 import io.github.shuretokki.sonnet.design.EmptyNotice
 import io.github.shuretokki.sonnet.design.SonnetTheme
+import io.github.shuretokki.sonnet.design.keyedItemsIndexed
 import io.github.shuretokki.sonnet.design.rememberFontFamily
 import io.github.shuretokki.sonnet.shared.Dimens
 
@@ -132,7 +132,10 @@ private fun LazyListScope.blocks(
     val list = chapter.blocks
     // pages of a comic join into one strip.
     val comic = list.all { it is ChapterBlock.Picture }
-    itemsIndexed(list, { i, _ -> "${chapter.path} $i" }) { _, block ->
+    keyedItemsIndexed(
+        list,
+        { i, _ -> "${chapter.path} $i" }
+    ) { _, block ->
         if (block is ChapterBlock.Picture) {
             val inset = Modifier.padding(
                 settings.marginDp.dp,

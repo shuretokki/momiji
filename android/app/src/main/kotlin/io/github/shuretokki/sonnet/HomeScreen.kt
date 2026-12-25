@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Button
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -22,6 +21,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.shuretokki.sonnet.design.EmptyNotice
 import io.github.shuretokki.sonnet.design.PageHeader
+import io.github.shuretokki.sonnet.design.keyedItems
 import io.github.shuretokki.sonnet.home.AlsoReading
 import io.github.shuretokki.sonnet.home.ContinueCard
 import io.github.shuretokki.sonnet.home.Popular
@@ -129,7 +129,7 @@ private fun LazyListScope.freshShelf(
             Modifier.animateItem(),
             { callbacks.onList(ShelfKind.New) }
         ) {
-            items(novels, { it.key.toString() }) {
+            keyedItems(novels, { it.key.toString() }) {
                 Box(Modifier.animateItem()) {
                     ShelfTile(
                         it.page(),
@@ -157,7 +157,7 @@ private fun LazyListScope.suggestions(
                 stringResource(R.string.new_to_you),
                 Modifier.animateItem()
             ) {
-                items(picks.mixed, { it.key.toString() }) {
+                keyedItems(picks.mixed, { it.key.toString() }) {
                     val novel = it.link.page(it.source)
                     Box(Modifier.animateItem()) {
                         ShelfTile(
@@ -173,7 +173,7 @@ private fun LazyListScope.suggestions(
             }
         }
     }
-    items(picks.rails, { it.plugin.source.toString() }) {
+    keyedItems(picks.rails, { it.plugin.source.toString() }) {
         PopularShelf(it, callbacks, origin, Modifier.animateItem())
     }
 }
@@ -193,7 +193,7 @@ private fun PopularShelf(
         modifier,
         { callbacks.onSource(plugin) }
     ) {
-        items(rail.novels, { it.path }) {
+        keyedItems(rail.novels, { it.path }) {
             val novel = it.page(key)
             Box(Modifier.animateItem()) {
                 ShelfTile(

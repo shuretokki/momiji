@@ -1,6 +1,5 @@
 package io.github.shuretokki.sonnet.library
 
-import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -17,17 +16,17 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.github.shuretokki.sonnet.R
 import io.github.shuretokki.sonnet.design.Cover
+import io.github.shuretokki.sonnet.design.Hold
 import io.github.shuretokki.sonnet.design.SonnetTheme
-import io.github.shuretokki.sonnet.design.focusRing
 import io.github.shuretokki.sonnet.design.pressArea
 import io.github.shuretokki.sonnet.design.pressFeedback
+import io.github.shuretokki.sonnet.design.pressQuiet
 import io.github.shuretokki.sonnet.navigation.NovelPage
 import io.github.shuretokki.sonnet.plugin.picture
 import io.github.shuretokki.sonnet.shared.Dimens
@@ -111,12 +110,10 @@ internal fun ShelfTile(
     onHold: (() -> Unit)? = null,
     note: @Composable () -> Unit = {}
 ) = Column(
-    Modifier.width(TILE_WIDTH).focusRing().combinedClickable(
-        interactionSource = null,
-        indication = null,
-        role = Role.Button,
-        onLongClickLabel = stringResource(R.string.options),
-        onLongClick = onHold,
+    Modifier.width(TILE_WIDTH).pressQuiet(
+        hold = onHold?.let {
+            Hold(stringResource(R.string.options), it)
+        },
         onClick = onClick
     ).pressFeedback()
 ) {

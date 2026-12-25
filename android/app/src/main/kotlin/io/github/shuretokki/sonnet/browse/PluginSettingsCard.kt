@@ -1,6 +1,5 @@
 package io.github.shuretokki.sonnet.browse
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -21,7 +20,6 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import io.github.shuretokki.sonnet.R
 import io.github.shuretokki.sonnet.design.AnchoredMenu
@@ -29,6 +27,7 @@ import io.github.shuretokki.sonnet.design.EntryField
 import io.github.shuretokki.sonnet.design.MenuRow
 import io.github.shuretokki.sonnet.design.SonnetTheme
 import io.github.shuretokki.sonnet.design.SwitchRow
+import io.github.shuretokki.sonnet.design.pressRow
 import io.github.shuretokki.sonnet.plugin.InstalledPlugin
 import io.github.shuretokki.sonnet.plugin.PluginSetting
 import io.github.shuretokki.sonnet.plugin.SettingValue
@@ -141,7 +140,7 @@ private fun SelectLine(
     val c = SonnetTheme.colors
     Row(
         modifier.fillMaxWidth().heightIn(min = 56.dp)
-            .clickable(role = Role.Button, onClick = onClick)
+            .pressRow(onClick = onClick)
             .padding(Dimens.spaceMd, Dimens.spaceSm),
         Arrangement.spacedBy(Dimens.spaceSm),
         Alignment.CenterVertically
