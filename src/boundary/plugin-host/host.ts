@@ -1,18 +1,28 @@
 import "./polyfills.ts";
 import { ResultAsync } from "neverthrow";
 import { z } from "zod";
-import { next, reply, send, wake } from "./channel.ts";
+import { next, reply, resetChannel, send, wake } from "./channel.ts";
+import { PluginError } from "./errors.ts";
 import { fetchApi } from "./fetch.ts";
 import { createRequire } from "./modules.ts";
 import type { PluginRequire } from "./modules.ts";
 
-const jsonSchema = z.json();
-type Json = z.infer<typeof jsonSchema>;
+type Json = z.infer<ReturnType<typeof z.json>>;
+type Filters = Record<string, { value: unknown }>;
 
-interface Plugin {
+export interface Plugin {
   id: string;
+  filters?: Filters;
+  popularNovels: (
+    page: number,
+    options: {
+      showLatestNovels: boolean;
+      filters: Filters | undefined;
+    },
+  ) => Promise<Json>;
   searchNovels: (term: string, page: number) => Promise<Json>;
   parseNovel: (path: string) => Promise<Json>;
+  parsePage?: (path: string, page: string) => Promise<Json>;
   parseChapter: (path: string) => Promise<Json>;
 }
 
@@ -20,7 +30,7 @@ interface PluginModule {
   exports: { default?: Plugin };
 }
 
-type Evaluate = (
+export type Evaluate = (
   require: PluginRequire,
   module: PluginModule,
   exports: PluginModule["exports"],
@@ -28,15 +38,36 @@ type Evaluate = (
 
 const callSchema = z.discriminatedUnion("name", [
   z.object({
+    name: z.literal("popularNovels"),
+    page: z.number(),
+    latest: z.boolean(),
+  }),
+  z.object({
     name: z.literal("searchNovels"),
     term: z.string(),
     page: z.number(),
   }),
   z.object({ name: z.literal("parseNovel"), path: z.string() }),
+  z.object({
+    name: z.literal("parsePage"),
+    path: z.string(),
+    page: z.string(),
+  }),
   z.object({ name: z.literal("parseChapter"), path: z.string() }),
 ]);
+export type PluginCall = z.infer<typeof callSchema>;
+
+const chaptersSchema = z.object({ chapters: z.array(z.json()) });
+const chapterSchema = z
+  .union([z.string(), z.object({ pages: z.array(z.string()).min(1) })])
+  .transform((val): Json =>
+    typeof val === "string"
+      ? { type: "text", html: val }
+      : { type: "pictures", urls: val.pages },
+  );
 const shapeSchema = z.looseObject({
   id: z.string(),
+  popularNovels: z.custom((val) => typeof val === "function"),
   searchNovels: z.unknown(),
   parseNovel: z.unknown(),
   parseChapter: z.unknown(),
@@ -47,29 +78,54 @@ const pluginSchema = z.custom<Plugin>(
 );
 
 let plugin: Plugin | undefined;
+let callId = 0;
+
+function filterDefaults(filters: Filters | undefined) {
+  if (filters === undefined) {
+    return undefined;
+  }
+  return Object.fromEntries(
+    Object.entries(filters).map(([key, { value }]) => [key, { value }]),
+  );
+}
 
 async function run(json: string): Promise<Json> {
   const target = pluginSchema.parse(plugin);
   const call = callSchema.parse(JSON.parse(json));
   switch (call.name) {
+    case "popularNovels":
+      return target.popularNovels(call.page, {
+        showLatestNovels: call.latest,
+        filters: filterDefaults(target.filters),
+      });
     case "searchNovels":
       return target.searchNovels(call.term, call.page);
     case "parseNovel":
       return target.parseNovel(call.path);
+    case "parsePage":
+      return chaptersSchema.parse(
+        await target.parsePage?.(call.path, call.page),
+      );
     case "parseChapter":
-      return target.parseChapter(call.path);
+      return chapterSchema.parse(await target.parseChapter(call.path));
   }
 }
 
-async function answer(json: string) {
-  await ResultAsync.fromPromise(run(json), String).match(
-    (value) => {
-      send({ type: "done", value });
-    },
-    (message) => {
-      send({ type: "error", message });
-    },
-  );
+async function answer(json: string, id: number) {
+  const sent = run(json).then((val) => {
+    if (id === callId) {
+      send({ type: "done", value: val });
+    }
+  });
+  const res = await ResultAsync.fromPromise(sent, (err) => err);
+  if (id === callId && res.isErr()) {
+    const { error: err } = res;
+    send({
+      type: "error",
+      code: err instanceof PluginError ? err.code : "broken",
+      message: String(err),
+    });
+  }
 }
 
 Object.assign(globalThis, {
@@ -82,7 +138,9 @@ Object.assign(globalThis, {
       return plugin.id;
     },
     start: (json: string) => {
-      void answer(json);
+      callId += 1;
+      resetChannel();
+      void answer(json, callId);
       return "";
     },
     next,

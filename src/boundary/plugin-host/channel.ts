@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { PluginError } from "./errors.ts";
 
 const replySchema = z.union([
   z.object({ error: z.string() }),
@@ -26,7 +27,7 @@ type Message =
   | ({ type: "fetch"; id: number } & PageRequest)
   | { type: "sleep"; id: number; ms: number }
   | { type: "done"; value: z.infer<ReturnType<typeof z.json>> }
-  | { type: "error"; message: string };
+  | { type: "error"; code: string; message: string };
 
 interface Waiter {
   resolve: (page: Page) => void;
@@ -38,6 +39,14 @@ const waiting = new Map<number, Waiter>();
 const sleeping = new Map<number, () => void>();
 let listener: ((message: string) => void) | undefined;
 let lastId = 0;
+
+/** Drop pending messages, reads, fetches, and timers from a call. */
+export function resetChannel(): void {
+  messages.length = 0;
+  listener = undefined;
+  waiting.clear();
+  sleeping.clear();
+}
 
 /**
  * Queue one message for the app.
@@ -93,14 +102,17 @@ export async function requestPage(request: PageRequest): Promise<Page> {
  */
 export function reply(id: number, json: string): void {
   const waiter = waiting.get(id);
-  const answer = replySchema.safeParse(JSON.parse(json));
+  if (waiter === undefined) {
+    return;
+  }
   waiting.delete(id);
+  const answer = replySchema.safeParse(JSON.parse(json));
   if (!answer.success) {
-    waiter?.reject(new Error("The app sent an invalid page"));
+    waiter.reject(new Error("The app sent an invalid page"));
   } else if ("error" in answer.data) {
-    waiter?.reject(new Error(answer.data.error));
+    waiter.reject(new PluginError("network", answer.data.error));
   } else {
-    waiter?.resolve(answer.data);
+    waiter.resolve(answer.data);
   }
 }
 

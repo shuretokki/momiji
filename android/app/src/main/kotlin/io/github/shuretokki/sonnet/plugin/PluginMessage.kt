@@ -26,11 +26,18 @@ sealed interface PluginMessage {
 
     @Serializable
     @SerialName("error")
-    data class Failure(val message: String) : PluginMessage
+    data class Failure(
+        val code: String = "broken",
+        val message: String
+    ) : PluginMessage
 }
 
 @Serializable
 sealed interface PluginCall {
+    @Serializable
+    @SerialName("popularNovels")
+    data class Popular(val page: Int, val latest: Boolean) : PluginCall
+
     @Serializable
     @SerialName("searchNovels")
     data class Search(val term: String, val page: Int) : PluginCall
@@ -38,6 +45,10 @@ sealed interface PluginCall {
     @Serializable
     @SerialName("parseNovel")
     data class Novel(val path: String) : PluginCall
+
+    @Serializable
+    @SerialName("parsePage")
+    data class Chapters(val path: String, val page: String) : PluginCall
 
     @Serializable
     @SerialName("parseChapter")
@@ -55,4 +66,21 @@ data class Page(
 @Serializable
 data class PageError(val error: String)
 
-class PluginException(message: String) : Exception(message)
+sealed class PluginException(
+    message: String,
+    cause: Throwable? = null
+) : Exception(message, cause)
+
+class HostApprovalNeeded(val hosts: Set<String>) :
+    PluginException("Approve hosts ${hosts.joinToString()}")
+
+class ChallengeNeeded(message: String) : PluginException(message)
+
+class SiteFailed(message: String, cause: Throwable? = null) :
+    PluginException(message, cause)
+
+class SourceBroken(message: String, cause: Throwable? = null) :
+    PluginException(message, cause)
+
+class SandboxMissing(message: String, cause: Throwable? = null) :
+    PluginException(message, cause)

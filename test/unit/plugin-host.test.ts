@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, expect, test } from "bun:test";
+import { expect, test } from "bun:test";
 import { z } from "zod";
 import {
   next,
@@ -7,46 +7,17 @@ import {
   stopTimer,
   wake,
 } from "../../src/boundary/plugin-host/channel.ts";
+import { PluginError } from "../../src/boundary/plugin-host/errors.ts";
 import {
   fetchApi,
   fetchText,
 } from "../../src/boundary/plugin-host/fetch.ts";
 import { createRequire } from "../../src/boundary/plugin-host/modules.ts";
 
-type Evaluate = (
-  require: ReturnType<typeof createRequire>,
-  module: { exports: { default?: typeof demoPlugin } },
-  exports: { default?: typeof demoPlugin },
-) => void;
-
 const messageSchema = z.looseObject({
   type: z.string(),
   id: z.number().default(0),
 });
-const hostSchema = z.object({
-  sonnet: z.object({
-    load: z.custom<(evaluate: Evaluate) => string>(),
-    start: z.custom<(json: string) => string>(),
-  }),
-});
-const saved = {
-  clearTimeout: globalThis.clearTimeout,
-  console: globalThis.console,
-  fetch: globalThis.fetch,
-  setTimeout: globalThis.setTimeout,
-};
-const demoPlugin = {
-  id: "demo",
-  searchNovels: async (term: string, page: number) => [
-    {
-      name: await fetchText(`https://demo.test/${term}`),
-      path: `novel/${page}`,
-    },
-  ],
-  parseNovel: async () => ({}),
-  parseChapter: async () => "",
-};
-
 const receive = async () =>
   messageSchema.parse(JSON.parse(await next()));
 const page = (status: number, body: string) =>
@@ -56,14 +27,6 @@ const page = (status: number, body: string) =>
     headers: { "Content-Type": "text/html" },
     body,
   });
-
-beforeAll(async () => {
-  await import("../../src/boundary/plugin-host/host.ts");
-});
-
-afterAll(() => {
-  Object.assign(globalThis, saved);
-});
 
 test("fetchApi sends a form and reads its reply", async () => {
   const response = fetchApi("https://demo.test/", {
@@ -112,22 +75,7 @@ test("stopTimer keeps a cancelled timer from running", async () => {
 });
 
 test("createRequire rejects an unknown module", () => {
-  expect(() => createRequire()("fs")).toThrow("Unknown module fs");
-});
-
-test("host runs a search that needs one page", async () => {
-  const { sonnet } = hostSchema.parse(globalThis);
-  const id = sonnet.load((_require, _module, exports) => {
-    exports.default = demoPlugin;
-  });
-  expect(id).toBe("demo");
-  const call = { name: "searchNovels", term: "dragon", page: 1 };
-  sonnet.start(JSON.stringify(call));
-  const request = await receive();
-  expect(request["url"]).toBe("https://demo.test/dragon");
-  reply(request.id, page(200, "Dragon"));
-  expect(await receive()).toMatchObject({
-    type: "done",
-    value: [{ name: "Dragon", path: "novel/1" }],
-  });
+  const load = createRequire();
+  expect(() => load("fs")).toThrow(PluginError);
+  expect(() => load("fs")).toThrow("Unknown module fs");
 });

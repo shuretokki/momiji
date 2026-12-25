@@ -1,3 +1,5 @@
+import org.gradle.api.attributes.java.TargetJvmEnvironment
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.compose.compiler)
@@ -89,8 +91,19 @@ dependencies {
     implementation(libs.okhttp)
     lintChecks(libs.compose.lint.checks)
     testImplementation(libs.junit)
+    testImplementation(libs.mockwebserver)
     androidTestImplementation(libs.androidx.test.ext.junit)
     androidTestImplementation(libs.androidx.test.runner)
+}
+
+configurations.matching {
+    it.name.endsWith("UnitTestCompileClasspath") ||
+        it.name.endsWith("UnitTestRuntimeClasspath")
+}.configureEach {
+    attributes.attribute(
+        TargetJvmEnvironment.TARGET_JVM_ENVIRONMENT_ATTRIBUTE,
+        objects.named(TargetJvmEnvironment.STANDARD_JVM)
+    )
 }
 
 tasks.withType<dev.detekt.gradle.Detekt>().configureEach {
@@ -100,4 +113,13 @@ tasks.withType<dev.detekt.gradle.Detekt>().configureEach {
 detekt {
     buildUponDefaultConfig = true
     config.setFrom(file("detekt.yml"))
+}
+
+// okhttp's android build reads its domain list from app assets, which
+// local unit tests cannot open.
+configurations.matching { "UnitTest" in it.name }.configureEach {
+    resolutionStrategy.dependencySubstitution {
+        substitute(module("com.squareup.okhttp3:okhttp-android"))
+            .using(module(libs.okhttp.jvm.get().toString()))
+    }
 }
