@@ -1,0 +1,53 @@
+package io.github.shuretokki.sonnet.plugin
+
+import okhttp3.HttpUrl.Companion.toHttpUrl
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertThrows
+import org.junit.Test
+
+class HostRulesTest {
+    @Test
+    fun check_registrableDomains() {
+        val rules = HostRules(
+            "https://www.example.co.uk",
+            allowed = setOf("example.org", "127.0.0.1", "[::1]"),
+            denied = setOf("example.net")
+        )
+        val cases = mapOf(
+            "img.example.co.uk" to HostAccess.Allowed,
+            "cdn.example.org" to HostAccess.Allowed,
+            "img.example.net" to HostAccess.Denied,
+            "other.co.uk" to HostAccess.Unknown,
+            "lookalike-example.co.uk" to HostAccess.Unknown,
+            "example.co.uk.example.net" to HostAccess.Denied,
+            "127.0.0.1" to HostAccess.Denied,
+            "[::1]" to HostAccess.Denied
+        )
+        for ((host, state) in cases) {
+            assertEquals(
+                host,
+                state,
+                rules.check("https://$host".toHttpUrl())
+            )
+        }
+    }
+
+    @Test
+    fun image_resolvesAndCollectsUnknownDomains() {
+        val hosts = CallHosts(HostRules("https://example.com/books/"))
+        assertEquals(
+            "https://example.com/books/cover.png",
+            hosts.image("cover.png")
+        )
+        assertNull(hosts.image("https://127.0.0.1/1.png"))
+        assertNull(hosts.image("data:image/png,ignored"))
+        hosts.requireApproval()
+        assertNull(hosts.image("//img.example.co.uk/1.png"))
+        assertNull(hosts.image("//cdn.example.co.uk/2.png"))
+        val err = assertThrows(HostApprovalNeeded::class.java) {
+            hosts.requireApproval()
+        }
+        assertEquals(setOf("example.co.uk"), err.hosts)
+    }
+}

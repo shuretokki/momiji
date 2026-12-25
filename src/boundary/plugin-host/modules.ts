@@ -4,6 +4,7 @@ import { load } from "cheerio";
 import dayjs from "dayjs";
 import { Parser } from "htmlparser2";
 import type { z } from "zod";
+import { PluginError } from "./errors.ts";
 import { fetchApi, fetchText } from "./fetch.ts";
 
 const NovelStatus = {
@@ -30,16 +31,6 @@ const DEFAULT_COVER =
   "https://github.com/LNReader/lnreader-plugins/blob/main/icons/src/coverNotAvailable.jpg?raw=true";
 const ABSOLUTE_URL = /^(?:[a-z][a-z\d+.-]*:)?\/\//iu;
 const CHALLENGE = /just a moment|cf-challenge|challenge-platform/iu;
-
-class PluginError extends Error {
-  readonly code: string;
-
-  constructor(code: string, message = code) {
-    super(message);
-    this.name = "PluginError";
-    this.code = code;
-  }
-}
 
 const isChallengeHtml = (html: string) => CHALLENGE.test(html);
 

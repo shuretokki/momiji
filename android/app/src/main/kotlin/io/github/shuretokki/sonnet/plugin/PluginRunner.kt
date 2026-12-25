@@ -1,13 +1,16 @@
 package io.github.shuretokki.sonnet.plugin
 
-import androidx.javascriptengine.JavaScriptIsolate
+import androidx.javascriptengine.JavaScriptException
+import java.io.IOException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.cancelChildren
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.guava.await
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withTimeout
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withTimeoutOrNull
+import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonElement
 
@@ -18,78 +21,95 @@ private val messages =
         classDiscriminator = "type"
         ignoreUnknownKeys = true
     }
-private val calls = Json { classDiscriminator = "name" }
 
 /** One loaded plugin. Run one call at a time. */
-class PluginRunner internal constructor(
-    private val isolate: JavaScriptIsolate,
-    private val pages: PageLoader
+internal class PluginRunner(
+    private val channel: PluginChannel,
+    private val pages: PageLoader,
+    private val rules: HostRules
 ) : AutoCloseable {
-    internal suspend fun load(code: String) {
-        execute(
-            "sonnet.load(function(require,module,exports){$code\n})"
-        )
+    private val client = pages.newPluginClient()
+    private val mutex = Mutex()
+
+    suspend fun <T> run(
+        call: PluginCall,
+        decode: (JsonElement, CallHosts) -> T
+    ): T = mutex.withLock {
+        val hosts = CallHosts(rules)
+        val res = try {
+            val json = withTimeoutOrNull(CALL_TIMEOUT_MS) {
+                channel.start(call)
+                coroutineScope {
+                    val value = receive(hosts)
+                    coroutineContext.cancelChildren()
+                    value
+                }
+            } ?: throw SiteFailed("Plugin call timed out")
+            Result.success(decode(json, hosts))
+        } catch (e: PluginException) {
+            Result.failure(e)
+        } catch (e: JavaScriptException) {
+            Result.failure(SourceBroken("Plugin call failed", e))
+        } catch (e: SerializationException) {
+            Result.failure(SourceBroken("Plugin call failed", e))
+        }
+        hosts.requireApproval()
+        res.getOrThrow()
     }
 
-    /**
-     * Run one plugin function.
-     *
-     * @param call Function and its arguments.
-     * @return Value that the plugin returned.
-     * @throws PluginException If the plugin fails.
-     */
-    suspend fun run(call: PluginCall): JsonElement =
-        withTimeout(CALL_TIMEOUT_MS) {
-            val text = calls.encodeToString(call)
-            execute("sonnet.start(${quote(text)})")
-            coroutineScope {
-                val value = receive()
-                coroutineContext.cancelChildren()
-                value
-            }
-        }
-
-    private suspend fun CoroutineScope.receive(): JsonElement {
+    private suspend fun CoroutineScope.receive(
+        hosts: CallHosts
+    ): JsonElement {
         while (true) {
-            val text = evaluate("sonnet.next()")
+            val text = channel.next()
             when (
                 val message =
                     messages.decodeFromString<PluginMessage>(text)
             ) {
-                is PluginMessage.Fetch -> launch { answer(message) }
+                is PluginMessage.Fetch -> {
+                    val allow = hosts.allows(message.url)
+                    val _ = launch {
+                        answer(message, hosts, allow)
+                    }
+                }
 
-                is PluginMessage.Sleep -> launch { sleep(message) }
+                is PluginMessage.Sleep -> {
+                    val _ = launch { sleep(message) }
+                }
 
                 is PluginMessage.Done -> return message.value
 
-                is PluginMessage.Failure ->
-                    throw PluginException(message.message)
+                is PluginMessage.Failure -> throw when (message.code) {
+                    "challenge" -> ChallengeNeeded(message.message)
+                    "http", "network" -> SiteFailed(message.message)
+                    else -> SourceBroken(message.message)
+                }
             }
         }
     }
 
-    private suspend fun answer(request: PluginMessage.Fetch) {
-        val reply =
-            pages.load(request).fold(
-                { Json.encodeToString(it) },
-                { Json.encodeToString(PageError(it.toString())) }
+    private suspend fun answer(
+        request: PluginMessage.Fetch,
+        hosts: CallHosts,
+        allowed: Boolean
+    ) {
+        val page = if (allowed) {
+            pages.load(request, client, hosts.check)
+        } else {
+            Result.failure(IOException("Blocked plugin host"))
+        }
+        val reply = page.fold({ Json.encodeToString(it) }) { e ->
+            Json.encodeToString(
+                PageError(e.message ?: "Page load failed")
             )
-        execute("sonnet.reply(${request.id}, ${quote(reply)})")
+        }
+        channel.reply(request.id, reply)
     }
 
     private suspend fun sleep(timer: PluginMessage.Sleep) {
         delay(timer.ms)
-        execute("sonnet.wake(${timer.id})")
+        channel.wake(timer.id)
     }
 
-    private suspend fun execute(code: String) {
-        val _ = evaluate(code)
-    }
-
-    private suspend fun evaluate(code: String): String =
-        isolate.evaluateJavaScriptAsync(code).await()
-
-    private fun quote(text: String) = Json.encodeToString(text)
-
-    override fun close() = isolate.close()
+    override fun close() = channel.close()
 }

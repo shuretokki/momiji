@@ -1,5 +1,6 @@
 package io.github.shuretokki.sonnet.plugin
 
+import java.io.IOException
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.CoroutineDispatcher
@@ -10,8 +11,10 @@ import okhttp3.HttpUrl
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
+import okhttp3.Response
 
 private const val PAGE_TIMEOUT_SEC = 25L
+private const val MAX_PAGE_BYTES = 10_000_000L
 
 private class MemoryCookies : CookieJar {
     private val saved = ConcurrentHashMap<String, List<Cookie>>()
@@ -21,9 +24,9 @@ private class MemoryCookies : CookieJar {
 
     override fun saveFromResponse(url: HttpUrl, cookies: List<Cookie>) {
         val names = cookies.map { it.name }.toSet()
-        val kept =
-            saved[url.host].orEmpty().filter { it.name !in names }
-        saved[url.host] = kept + cookies
+        val _ = saved.compute(url.host) { _, old ->
+            old.orEmpty().filter { it.name !in names } + cookies
+        }
     }
 }
 
@@ -40,40 +43,52 @@ class PageLoader(
     private val client =
         OkHttpClient
             .Builder()
+            .publicNetwork()
             .callTimeout(PAGE_TIMEOUT_SEC, TimeUnit.SECONDS)
-            .cookieJar(MemoryCookies())
             .build()
 
-    /**
-     * Load one page.
-     *
-     * @param request Page that a plugin asks for.
-     * @return The page, or a failure when the address is invalid or the
-     *   network fails.
-     */
-    suspend fun load(request: PluginMessage.Fetch): Result<Page> =
-        runInterruptible(io) {
-            runCatching { client.newCall(build(request)).execute() }
-                .mapCatching { response ->
-                    response.use {
-                        Page(
-                            it.code,
-                            it.request.url.toString(),
-                            it.headers.toMap(),
-                            it.body.string()
-                        )
-                    }
-                }
-        }
+    internal fun newPluginClient(): OkHttpClient =
+        client.newBuilder().cookieJar(MemoryCookies()).build()
 
-    private fun build(request: PluginMessage.Fetch): Request {
+    internal suspend fun load(
+        request: PluginMessage.Fetch,
+        client: OkHttpClient,
+        check: HostCheck
+    ): Result<Page> = runInterruptible(io) {
+        runCatching {
+            client.newCall(build(request, check)).execute().use(
+                ::read
+            )
+        }
+    }
+
+    private fun read(res: Response): Page {
+        val body = res.body
+        if (body.contentLength() > MAX_PAGE_BYTES ||
+            body.source().request(MAX_PAGE_BYTES + 1)
+        ) {
+            throw IOException("Page is too large")
+        }
+        return Page(
+            res.code,
+            res.request.url.toString(),
+            res.headers.toMap(),
+            body.string()
+        )
+    }
+
+    private fun build(
+        request: PluginMessage.Fetch,
+        check: HostCheck
+    ): Request {
         val builder =
             Request
                 .Builder()
                 .url(request.url)
+                .tag(HostCheck::class.java, check)
                 .header("User-Agent", userAgent)
         request.headers.forEach { (name, text) ->
-            builder.header(name, text)
+            val _ = builder.header(name, text)
         }
         val body = request.body?.toByteArray()?.toRequestBody()
         return builder.method(request.method, body).build()

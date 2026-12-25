@@ -1,9 +1,12 @@
 package io.github.shuretokki.sonnet.plugin
 
 import android.content.Context
+import android.os.RemoteException
 import androidx.javascriptengine.IsolateStartupParameters
+import androidx.javascriptengine.JavaScriptException
 import androidx.javascriptengine.JavaScriptIsolate
 import androidx.javascriptengine.JavaScriptSandbox
+import androidx.javascriptengine.SandboxUnsupportedException
 import kotlinx.coroutines.guava.await
 
 private const val HOST_FILE = "plugin-host.js"
@@ -30,12 +33,23 @@ private constructor(
      * Load one plugin into its own isolate.
      *
      * @param code Compiled plugin text.
-     * @return Runner that the caller must close.
+     * @param rules Specify which hosts this plugin can reach.
+     * @return This source owns its isolate.
+     *     Close this source after use.
      */
-    suspend fun open(code: String): PluginRunner {
-        val isolate = createIsolate()
-        isolate.evaluateJavaScriptAsync("$host;''").await()
-        return PluginRunner(isolate, pages).apply { load(code) }
+    suspend fun open(code: String, rules: HostRules): PluginSource {
+        val channel = PluginChannel(createIsolate())
+        var loaded = false
+        try {
+            channel.load(host, code)
+            val src = PluginSource(PluginRunner(channel, pages, rules))
+            loaded = true
+            return src
+        } catch (e: JavaScriptException) {
+            throw SourceBroken("Plugin could not load", e)
+        } finally {
+            if (!loaded) channel.close()
+        }
     }
 
     private fun createIsolate(): JavaScriptIsolate {
@@ -64,27 +78,42 @@ private constructor(
             context: Context,
             pages: PageLoader
         ): PluginSandbox {
-            if (!JavaScriptSandbox.isSupported()) {
-                throw PluginException("This WebView has no sandbox")
-            }
-            val sandbox =
-                JavaScriptSandbox
-                    .createConnectedInstanceAsync(context)
-                    .await()
-            val missing =
-                NEEDED_FEATURES.filterNot(
+            val sandbox = bind(context)
+            var ready = false
+            try {
+                val missing = NEEDED_FEATURES.filterNot(
                     sandbox::isFeatureSupported
                 )
-            if (missing.isNotEmpty()) {
-                sandbox.close()
-                throw PluginException("This WebView lacks $missing")
+                if (missing.isNotEmpty()) {
+                    throw SandboxMissing("This WebView lacks $missing")
+                }
+                val host = context.assets.open(HOST_FILE)
+                    .bufferedReader().use { it.readText() }
+                val conn = PluginSandbox(sandbox, host, pages)
+                ready = true
+                return conn
+            } finally {
+                if (!ready) sandbox.close()
             }
-            val host =
-                context.assets
-                    .open(HOST_FILE)
-                    .bufferedReader()
-                    .use { it.readText() }
-            return PluginSandbox(sandbox, host, pages)
+        }
+
+        private suspend fun bind(context: Context): JavaScriptSandbox {
+            val res = try {
+                Result.success(
+                    JavaScriptSandbox
+                        .createConnectedInstanceAsync(context)
+                        .await()
+                )
+            } catch (e: SandboxUnsupportedException) {
+                throw SandboxMissing("This WebView has no sandbox", e)
+            } catch (e: RemoteException) {
+                Result.failure(e)
+            } catch (e: SecurityException) {
+                Result.failure(e)
+            }
+            return res.getOrElse { e ->
+                throw SandboxMissing("Cannot connect to sandbox", e)
+            }
         }
     }
 }
