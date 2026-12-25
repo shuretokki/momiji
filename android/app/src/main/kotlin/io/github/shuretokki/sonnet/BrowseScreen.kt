@@ -25,7 +25,7 @@ import io.github.shuretokki.sonnet.design.MainPage
 import io.github.shuretokki.sonnet.design.SearchField
 import io.github.shuretokki.sonnet.design.SonnetIconButton
 import io.github.shuretokki.sonnet.design.SonnetTheme
-import io.github.shuretokki.sonnet.plugin.HealthOutcome
+import io.github.shuretokki.sonnet.plugin.HealthState
 import io.github.shuretokki.sonnet.plugin.InstalledPlugin
 import io.github.shuretokki.sonnet.plugin.PluginStore
 import io.github.shuretokki.sonnet.shared.Dimens
@@ -114,7 +114,7 @@ private fun SourceRow(
     plugin.name,
     {
         val problem = plugin.health?.takeUnless {
-            it.outcome == HealthOutcome.Working
+            it.state == HealthState.Working
         }
         HealthNote(problem, plugin.lang)
     },

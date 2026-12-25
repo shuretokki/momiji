@@ -11,8 +11,8 @@ import coil3.network.okhttp.OkHttpNetworkFetcherFactory
 import coil3.request.CachePolicy
 import coil3.request.ImageRequest
 import coil3.request.SuccessResult
+import io.github.shuretokki.sonnet.browse.health.HealthProbe
 import io.github.shuretokki.sonnet.browse.health.PluginHealth
-import io.github.shuretokki.sonnet.browse.health.probeHealth
 import io.github.shuretokki.sonnet.library.NovelLibrary
 import io.github.shuretokki.sonnet.library.novelStore
 import io.github.shuretokki.sonnet.plugin.HostCheck
@@ -55,8 +55,8 @@ class SonnetApplication :
     val sources by lazy { Sources(this, pageLoader, pluginLibrary) }
     internal val novels by lazy { NovelLibrary(novelStore) }
     internal val pluginHealth by lazy {
-        PluginHealth(pluginStore, ::isConnected) { key, step ->
-            sources.probeHealth(key, step, ::decodesCover)
+        PluginHealth(pluginStore, ::isConnected) { key, run ->
+            HealthProbe(sources, key, run, ::decodesCover).start()
         }
     }
 

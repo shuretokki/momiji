@@ -5,7 +5,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
-import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
@@ -14,57 +13,50 @@ class PluginStoreHealthTest {
     @get:Rule
     val directory = TemporaryFolder()
 
-    @Test
-    fun recordHealth_ordinaryUseKeepsKnownResult() = runBlocking {
-        val known = listOf(
-            HealthOutcome.Working,
-            HealthOutcome.MissingCover
-        )
-        for (state in known) {
-            val p = checkedPlugin(state)
-            val db = MemoryPluginStore(
-                PluginStore(installed = listOf(p))
-            )
-            db.recordHealth(
-                p,
-                HealthOutcome.Working,
-                HealthStep.Chapter,
-                fromUse = true
-            )
-            assertEquals(p.health, db.plugin.health)
-        }
-    }
+    private fun check(vararg results: Pair<HealthStep, HealthOutcome>) =
+        PluginCheck(healthTestPlugin.current, 0, results.toMap())
 
     @Test
-    fun recordHealth_goodLoadClearsProblemUpToItsStep() = runBlocking {
-        val cases = listOf(
-            HealthStep.Popular to HealthOutcome.Working,
-            HealthStep.Chapter to HealthOutcome.Verification
+    fun recordUse_changesOnlyItsOwnStep() = runBlocking {
+        val old = check(
+            HealthStep.Popular to HealthOutcome.Unavailable,
+            HealthStep.Cover to HealthOutcome.Broken
         )
-        for ((failed, want) in cases) {
-            val p = checkedPlugin(HealthOutcome.Verification, failed)
-            val db = MemoryPluginStore(
-                PluginStore(installed = listOf(p))
-            )
-            db.recordHealth(
-                p,
-                HealthOutcome.Working,
-                HealthStep.Popular,
-                fromUse = true
-            )
-            assertEquals(want, db.plugin.health?.outcome)
-        }
-    }
-
-    @Test
-    fun recordHealth_manualCheckRefreshesTime() = runBlocking {
-        val p = checkedPlugin(HealthOutcome.Working)
+        val p = healthTestPlugin.copy(lastCheck = old)
         val db = MemoryPluginStore(PluginStore(installed = listOf(p)))
-        db.recordHealth(p, HealthOutcome.Working, HealthStep.Cover)
-        val check = checkNotNull(db.plugin.health)
-        assertEquals(HealthOutcome.Working, check.outcome)
-        val old = checkNotNull(p.health)
-        assertTrue(check.checkedAtMs > old.checkedAtMs)
+        db.recordUse(p, HealthStep.Popular, HealthOutcome.Working)
+        val want = check(
+            HealthStep.Popular to HealthOutcome.Working,
+            HealthStep.Cover to HealthOutcome.Broken
+        )
+        assertEquals(want, db.plugin.health)
+    }
+
+    @Test
+    fun state_warnsWhileNovelsCanStillBeRead() {
+        val ok = HealthOutcome.Working
+        val down = HealthOutcome.Unavailable
+        val open = HealthStep.Popular to ok
+        val shut = HealthStep.Popular to down
+        val cases = mapOf(
+            check(open) to HealthState.Working,
+            check(open, HealthStep.Cover to down) to
+                HealthState.Warning,
+            check(shut, HealthStep.Search to ok) to HealthState.Warning,
+            check(open, HealthStep.Novel to HealthOutcome.Verification)
+                to HealthState.Warning,
+            check(shut, HealthStep.Search to down) to
+                HealthState.Failed,
+            check(open, HealthStep.Chapter to down) to
+                HealthState.Failed
+        )
+        for ((check, want) in cases) assertEquals(want, check.state)
+    }
+
+    @Test
+    fun health_ignoresResultsFromOlderVersionsOfSonnet() {
+        val p = healthTestPlugin.copy(lastCheck = check())
+        assertNull(p.health)
     }
 
     @Test
@@ -83,30 +75,19 @@ class PluginStoreHealthTest {
         var code = "demo v1"
         val lib = PluginLibrary({ code }, directory.root, db)
         val p = lib.install(url, entry)
-        db.recordHealth(p, HealthOutcome.Working)
-        assertEquals(HealthOutcome.Working, db.plugin.health?.outcome)
+        val good = mapOf(HealthStep.Code to HealthOutcome.Working)
+        db.recordCheck(p, good)
+        assertEquals(good, db.plugin.health?.results)
         code = "demo v2"
         val next = lib.update(url, entry.copy(version = "2")).plugin
         assertNull(db.plugin.lastCheck)
-        db.recordHealth(p, HealthOutcome.Broken)
+        db.recordCheck(p, good)
         assertNull(db.plugin.lastCheck)
-        db.recordHealth(next, HealthOutcome.Working)
+        db.recordCheck(next, good)
         val _ = lib.goBack(url, entry.id)
         assertEquals(p.current, db.plugin.current)
         assertNull(db.plugin.lastCheck)
     }
-
-    private fun checkedPlugin(
-        outcome: HealthOutcome,
-        step: HealthStep = HealthStep.Cover
-    ) = healthTestPlugin.copy(
-        lastCheck = PluginCheck(
-            healthTestPlugin.current,
-            outcome,
-            step,
-            checkedAtMs = 0
-        )
-    )
 }
 
 internal val healthTestPlugin = InstalledPlugin(

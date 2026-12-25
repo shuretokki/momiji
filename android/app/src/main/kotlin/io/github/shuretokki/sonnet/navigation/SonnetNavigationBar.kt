@@ -50,8 +50,8 @@ import androidx.navigation3.runtime.NavKey
 import io.github.shuretokki.sonnet.R
 import io.github.shuretokki.sonnet.appearance.NavigationStyle
 import io.github.shuretokki.sonnet.design.SonnetTheme
+import io.github.shuretokki.sonnet.design.dockSpring
 import io.github.shuretokki.sonnet.design.outlined
-import io.github.shuretokki.sonnet.design.pageFadeSpring
 import io.github.shuretokki.sonnet.shared.Dimens
 
 private class Tab(
@@ -62,8 +62,13 @@ private class Tab(
 )
 
 private val tabSizeSpring = spring<IntSize>(
-    dampingRatio = pageFadeSpring.dampingRatio,
-    stiffness = pageFadeSpring.stiffness
+    dampingRatio = dockSpring.dampingRatio,
+    stiffness = dockSpring.stiffness
+)
+
+private val tabTintSpring = spring<Color>(
+    dampingRatio = dockSpring.dampingRatio,
+    stiffness = dockSpring.stiffness
 )
 
 private val navigationTabs = listOf(
@@ -142,7 +147,7 @@ private fun Dock(
             val label = labels && on
             val share by animateFloatAsState(
                 if (label) 2f else 1f,
-                pageFadeSpring
+                dockSpring
             )
             DockTab(tab, on, label, Modifier.weight(share)) {
                 onSelect(tab.key)
@@ -158,7 +163,7 @@ private fun Modifier.dockHighlight(
     labels: Boolean
 ): Modifier {
     val idx = navigationTabs.indexOfFirst { it.key == selected }
-    val pos by animateFloatAsState(idx.toFloat(), pageFadeSpring)
+    val pos by animateFloatAsState(idx.toFloat(), dockSpring)
     val shape = SonnetTheme.shapes.small
     val brush = SonnetTheme.colors.hero
     val span = if (labels) 2 else 1
@@ -208,9 +213,9 @@ private fun DockTab(
         TabIcon(tab, selected, showLabel, tint)
         AnimatedVisibility(
             showLabel,
-            enter = fadeIn(pageFadeSpring) +
+            enter = fadeIn(dockSpring) +
                 expandHorizontally(tabSizeSpring),
-            exit = fadeOut(pageFadeSpring) +
+            exit = fadeOut(dockSpring) +
                 shrinkHorizontally(tabSizeSpring)
         ) {
             TabLabel(
@@ -249,7 +254,8 @@ private fun BarTab(
 @Composable
 private fun tabTint(selected: Boolean, active: Color): Color {
     val soft = SonnetTheme.colors.textSoft
-    return animateColorAsState(if (selected) active else soft).value
+    val tint = if (selected) active else soft
+    return animateColorAsState(tint, tabTintSpring).value
 }
 
 @Composable

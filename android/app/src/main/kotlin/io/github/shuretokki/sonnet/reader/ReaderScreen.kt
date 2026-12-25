@@ -32,6 +32,7 @@ import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import io.github.shuretokki.sonnet.R
 import io.github.shuretokki.sonnet.design.LoadState
+import io.github.shuretokki.sonnet.design.PlainWeight
 import io.github.shuretokki.sonnet.design.ProblemNotice
 import io.github.shuretokki.sonnet.design.RecoloredTheme
 import io.github.shuretokki.sonnet.design.SonnetTheme
@@ -79,7 +80,7 @@ internal fun ReaderScreen(
                 ) { controls = !controls },
             Alignment.Center
         ) {
-            Chapter(state, settings, place, actions)
+            PlainWeight { Chapter(state, settings, place, actions) }
             Overlay(controls, Alignment.TopCenter) {
                 ReaderTopBar(state.title, onBack)
             }

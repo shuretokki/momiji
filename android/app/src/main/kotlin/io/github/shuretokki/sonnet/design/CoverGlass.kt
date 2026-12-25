@@ -73,8 +73,8 @@ private const val COVER_GLASS = """
     const float RIM_FRACTION = 0.075;
     const float BEND_FRACTION = 0.8;
     const float COLOR_SPLIT = 0.05;
-    const float SHINE_STRENGTH = 0.3;
-    const float LINE_STRENGTH = 0.6;
+    const float SHINE_STRENGTH = 0.14;
+    const float LINE_STRENGTH = 0.32;
 
     half4 readPicture(float2 p) {
         float2 hi = max(float2(0.5), bounds - 0.51);

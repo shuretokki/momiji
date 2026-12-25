@@ -37,6 +37,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 
 private const val PAGE_DURATION_MS = 350
+private const val DOCK_DURATION_MS = 220
 private const val PRESS_DURATION_MS = 200
 private const val PRESS_DELAY_MS = 60L
 private const val TAP_PRESS_MS = 60L
@@ -53,6 +54,10 @@ internal val pageSlideSpring = spring<IntOffset>(
 internal val pageFadeSpring = spring<Float>(
     dampingRatio = Spring.DampingRatioNoBouncy,
     stiffness = stiffness(PAGE_DURATION_MS)
+)
+internal val dockSpring = spring<Float>(
+    dampingRatio = Spring.DampingRatioNoBouncy,
+    stiffness = stiffness(DOCK_DURATION_MS)
 )
 internal val menuSpring = spring<Float>(
     dampingRatio = Spring.DampingRatioNoBouncy,
