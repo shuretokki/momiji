@@ -35,11 +35,11 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import io.github.shuretokki.sonnet.R
 import io.github.shuretokki.sonnet.design.EmptyNotice
-import io.github.shuretokki.sonnet.design.EntryField
 import io.github.shuretokki.sonnet.design.LoadState
 import io.github.shuretokki.sonnet.design.NovelTile
 import io.github.shuretokki.sonnet.design.PageHeader
 import io.github.shuretokki.sonnet.design.ProblemNotice
+import io.github.shuretokki.sonnet.design.SearchField
 import io.github.shuretokki.sonnet.design.SonnetIconButton
 import io.github.shuretokki.sonnet.plugin.HostApprovalNeeded
 import io.github.shuretokki.sonnet.plugin.NovelLink
@@ -136,7 +136,7 @@ private fun QueryRow(
     onShow: (SourceQuery) -> Unit
 ) = Column {
     val field = rememberTextFieldState(query.term)
-    EntryField(
+    SearchField(
         field,
         stringResource(R.string.search_novels),
         onDone = { onShow(query.copy(term = field.text.toString())) }

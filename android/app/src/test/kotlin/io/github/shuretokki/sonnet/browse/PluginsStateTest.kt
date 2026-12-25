@@ -6,6 +6,7 @@ import io.github.shuretokki.sonnet.plugin.InstalledPlugin
 import io.github.shuretokki.sonnet.plugin.ListedPlugin
 import io.github.shuretokki.sonnet.plugin.PluginStore
 import io.github.shuretokki.sonnet.plugin.Revision
+import java.util.Locale
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -37,7 +38,10 @@ class PluginsStateTest {
         val s = state(PluginSearch())
         assertTrue(s.installed.single().hasUpdate)
         assertEquals(listOf("Two", "Tiga"), s.names())
-        assertEquals(listOf("English", "Indonesian"), s.languages)
+        assertEquals(
+            mapOf("English" to 1, "Indonesian" to 1),
+            s.languageCounts
+        )
     }
 
     @Test
@@ -56,11 +60,57 @@ class PluginsStateTest {
         assertEquals(CheckboxSelection(), exclude.next("a"))
     }
 
-    private fun state(search: PluginSearch) = pluginsState(
+    @Test
+    fun defaultsToFirstSupportedPhoneLanguage() {
+        val phone = listOf(Locale.FRENCH, Locale.forLanguageTag("id"))
+        assertEquals(
+            listOf("Tiga"),
+            state(PluginSearch(), phone).names()
+        )
+        val all = PluginSearch(usePhoneLanguage = false)
+        assertEquals(listOf("Two", "Tiga"), state(all, phone).names())
+        assertEquals(
+            listOf("Two", "Tiga"),
+            state(
+                PluginSearch(),
+                listOf(Locale.FRENCH)
+            ).names()
+        )
+    }
+
+    @Test
+    fun selectsMatchingLanguageLabels() {
+        val labels = mapOf(
+            "id" to "Bahasa Indonesia",
+            "es" to "Español",
+            "en" to "English",
+            "ar" to "\u200eالعربية"
+        )
+        val rows = labels.map { (tag, lang) ->
+            listing(tag, tag, lang, "1.0")
+        }
+        for ((tag, lang) in labels) {
+            val s = pluginsState(
+                PluginStore(lists = listOf(LIST)),
+                mapOf(LIST to rows),
+                PluginSearch(),
+                PluginStatus(),
+                listOf(Locale.forLanguageTag(tag))
+            )
+            assertEquals(lang, s.selectedLanguage)
+            assertEquals(listOf(tag), s.names())
+        }
+    }
+
+    private fun state(
+        search: PluginSearch,
+        locales: List<Locale> = emptyList()
+    ) = pluginsState(
         PluginStore(listOf(LIST), listOf(installed)),
         listed,
         search,
-        PluginStatus()
+        PluginStatus(),
+        locales
     )
 
     private fun PluginsState.names() = available.map { it.plugin.name }
