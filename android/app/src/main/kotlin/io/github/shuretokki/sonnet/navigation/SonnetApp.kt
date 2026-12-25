@@ -1,5 +1,6 @@
 package io.github.shuretokki.sonnet.navigation
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContentTransitionScope
 import androidx.compose.animation.ContentTransform
 import androidx.compose.animation.EnterTransition
@@ -16,7 +17,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.MotionDurationScale
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.graphics.Color
@@ -104,7 +104,6 @@ private fun AppDisplay(
 ) {
     val ltr = LocalLayoutDirection.current == LayoutDirection.Ltr
     val endSign = if (ltr) 1 else -1
-    val ctx = rememberCoroutineScope().coroutineContext
     NavDisplay(
         stack,
         // keep black behind pages. A lighter fill can brighten pages.
@@ -116,17 +115,6 @@ private fun AppDisplay(
         ),
         transitionSpec = { pageMotion(endSign, isPop = false) },
         popTransitionSpec = { pageMotion(endSign, isPop = true) },
-        predictivePopTransitionSpec = {
-            if (ctx[MotionDurationScale]?.scaleFactor == 0f) {
-                EnterTransition.None togetherWith ExitTransition.None
-            } else {
-                pageMotion(
-                    endSign,
-                    isPop = true,
-                    isPredictiveBack = true
-                )
-            }
-        },
         entryProvider = { key ->
             val entry = entries(key)
             val isTab = entry.contentKey in tabContentKeys
@@ -135,24 +123,26 @@ private fun AppDisplay(
             }
         }
     )
+    // call after NavDisplay. A swipe back then plays the same motion as
+    // a back button, without a preview under a finger.
+    BackHandler(stack.size > 1) { val _ = stack.removeLastOrNull() }
 }
 
 private fun AnimatedContentTransitionScope<Scene<NavKey>>.pageMotion(
     endSign: Int,
-    isPop: Boolean,
-    isPredictiveBack: Boolean = false
+    isPop: Boolean
 ): ContentTransform {
     val from = initialState.entries.last()
     val to = targetState.entries.last()
     val isTab = from.contentKey in tabContentKeys
     return when {
         isFadeMotion(from.route, to.route, isPop) ->
-            routeFade(isPop, isPredictiveBack)
+            routeFade(isPop)
 
         isTab && to.contentKey in tabContentKeys ->
             EnterTransition.None togetherWith ExitTransition.None
 
-        else -> pageSlide(endSign, isPop, isPredictiveBack)
+        else -> pageSlide(endSign, isPop)
     }
 }
 

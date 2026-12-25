@@ -2,10 +2,8 @@ package io.github.shuretokki.sonnet.design
 
 import androidx.compose.animation.ContentTransform
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
-import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
@@ -56,6 +54,10 @@ internal val pageFadeSpring = spring<Float>(
     dampingRatio = Spring.DampingRatioNoBouncy,
     stiffness = stiffness(PAGE_DURATION_MS)
 )
+internal val menuSpring = spring<Float>(
+    dampingRatio = Spring.DampingRatioNoBouncy,
+    stiffness = stiffness(PRESS_DURATION_MS)
+)
 private val pressSpring = spring<Float>(
     dampingRatio = Spring.DampingRatioNoBouncy,
     stiffness = stiffness(PRESS_DURATION_MS),
@@ -69,33 +71,19 @@ internal fun stiffness(durationMs: Int): Float {
     return (omega * omega).toFloat()
 }
 
-internal fun pageSlide(
-    endSign: Int,
-    isPop: Boolean,
-    isPredictiveBack: Boolean
-): ContentTransform {
-    val slide = if (isPredictiveBack) {
-        tween<IntOffset>(PAGE_DURATION_MS, easing = LinearEasing)
-    } else {
-        pageSlideSpring
-    }
-    val fade = if (isPredictiveBack) {
-        tween<Float>(PAGE_DURATION_MS, easing = LinearEasing)
-    } else {
-        pageFadeSpring
-    }
+internal fun pageSlide(endSign: Int, isPop: Boolean): ContentTransform {
     val below: (Int) -> Int = {
         (-endSign * it * UNDERLAY_SHIFT_FRACTION).roundToInt()
     }
     val edge: (Int) -> Int = { endSign * it }
     return if (isPop) {
-        val enter = slideInHorizontally(slide, below) +
-            fadeIn(fade, initialAlpha = UNDERLAY_ALPHA)
-        enter togetherWith slideOutHorizontally(slide, edge)
+        val enter = slideInHorizontally(pageSlideSpring, below) +
+            fadeIn(pageFadeSpring, initialAlpha = UNDERLAY_ALPHA)
+        enter togetherWith slideOutHorizontally(pageSlideSpring, edge)
     } else {
-        val exit = slideOutHorizontally(slide, below) +
-            fadeOut(fade, targetAlpha = UNDERLAY_ALPHA)
-        slideInHorizontally(slide, edge) togetherWith exit
+        val exit = slideOutHorizontally(pageSlideSpring, below) +
+            fadeOut(pageFadeSpring, targetAlpha = UNDERLAY_ALPHA)
+        slideInHorizontally(pageSlideSpring, edge) togetherWith exit
     }
 }
 

@@ -5,8 +5,6 @@ import androidx.compose.animation.ContentTransform
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.SharedTransitionLayout
-import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -36,14 +34,9 @@ internal fun isFadeMotion(from: Any?, to: Any?, pop: Boolean): Boolean {
 }
 
 internal fun AnimatedContentTransitionScope<*>.routeFade(
-    pop: Boolean,
-    predictive: Boolean
+    pop: Boolean
 ): ContentTransform {
-    val curve = if (predictive) LinearEasing else FastOutSlowInEasing
-    val fade = tween<Float>(
-        if (pop) PAGE_LEAVE_MS else PAGE_FADE_MS,
-        easing = curve
-    )
+    val fade = tween<Float>(if (pop) PAGE_LEAVE_MS else PAGE_FADE_MS)
     return if (pop) {
         EnterTransition.None togetherWith fadeOut(fade)
     } else {
