@@ -1,10 +1,23 @@
 {
   "color": {
     "$type": "color",
-    "page": { "$value": "#000000" },
-    "card": { "$value": "#1c1c1e" },
-    "text": { "$value": "#f5f5f7" },
-    "textSoft": { "$value": "#a1a1a8" },
-    "action": { "$value": "#6cb0ff" }
+    "page": {
+      "$value": "#07080a"
+    },
+    "card": {
+      "$value": "#111214"
+    },
+    "raised": {
+      "$value": "#1b1c1e"
+    },
+    "text": {
+      "$value": "#f4f4f6"
+    },
+    "textSoft": {
+      "$value": "#9c9c9d"
+    },
+    "action": {
+      "$value": "#72dd98"
+    }
   }
 }

@@ -10,9 +10,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.*
 
 object LightColors {
-  val colorAction = Color(0xff0a5fd1)
-  val colorCard = Color(0xfff2f2f7)
-  val colorPage = Color(0xffffffff)
-  val colorText = Color(0xff1c1c1e)
-  val colorTextSoft = Color(0xff5f5f66)
+  val colorAction = Color(0xff157536)
+  val colorCard = Color(0xffffffff)
+  val colorPage = Color(0xfff6f7f8)
+  val colorRaised = Color(0xffe6e8ea)
+  val colorText = Color(0xff0c0d0f)
+  val colorTextSoft = Color(0xff5e6366)
 }

@@ -1,0 +1,65 @@
+package io.github.shuretokki.sonnet.appearance
+
+import androidx.datastore.core.CorruptionException
+import java.io.ByteArrayOutputStream
+import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertEquals
+import org.junit.Test
+
+class AppearanceSerializerTest {
+    @Test
+    fun serializer_roundTrip() = runBlocking {
+        val want = Appearance(
+            mode = Mode.Dark,
+            style = Style.Soft,
+            corners = Corners.Square,
+            scheme = Scheme.Purple,
+            navigation = NavigationStyle.Bar,
+            black = true
+        )
+        val buf = ByteArrayOutputStream()
+        AppearanceSerializer.writeTo(want, buf)
+        val got = AppearanceSerializer.readFrom(
+            buf.toByteArray().inputStream()
+        )
+        assertEquals(want, got)
+    }
+
+    @Test
+    fun serializer_emptyObjectUsesDefaults() = runBlocking {
+        val got = AppearanceSerializer.readFrom(
+            "{}".byteInputStream()
+        )
+        assertEquals(Appearance(), got)
+    }
+
+    @Test
+    fun serializer_ignoresUnknownKey() = runBlocking {
+        val text = """{"mode":"Dark","future":true}"""
+        val got = AppearanceSerializer.readFrom(
+            text.byteInputStream()
+        )
+        assertEquals(Appearance(mode = Mode.Dark), got)
+    }
+
+    @Test
+    fun serializer_defaultsUnknownEnum() = runBlocking {
+        val text = """{"mode":"Dark","scheme":"Orange","black":true}"""
+        val got = AppearanceSerializer.readFrom(
+            text.byteInputStream()
+        )
+        assertEquals(Appearance(mode = Mode.Dark, black = true), got)
+    }
+
+    @Test(expected = CorruptionException::class)
+    fun serializer_rejectsMalformedJson() = runBlocking {
+        val _ = AppearanceSerializer.readFrom("{".byteInputStream())
+    }
+
+    @Test(expected = CorruptionException::class)
+    fun serializer_rejectsMalformedUtf8() = runBlocking {
+        val bytes = "{\"future\":\"".encodeToByteArray() +
+            byteArrayOf(0xFF.toByte()) + "\"}".encodeToByteArray()
+        val _ = AppearanceSerializer.readFrom(bytes.inputStream())
+    }
+}

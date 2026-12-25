@@ -1,0 +1,55 @@
+package io.github.shuretokki.sonnet.design
+
+import androidx.annotation.DrawableRes
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.Icon
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.scale
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
+
+@Composable
+@ReadOnlyComposable
+fun Modifier.outlined(shape: Shape): Modifier {
+    val c = SonnetTheme.colors
+    val base = c.shine?.let { background(it, shape) } ?: this
+    return base.border(width = 1.dp, brush = c.edge, shape = shape)
+}
+
+@Composable
+fun SonnetIconButton(
+    @DrawableRes icon: Int,
+    label: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    mirrorInRtl: Boolean = false
+) {
+    val shape = SonnetTheme.shapes.small
+    val mirror = mirrorInRtl &&
+        LocalLayoutDirection.current == LayoutDirection.Rtl
+    Box(
+        modifier.size(48.dp).clip(shape)
+            .background(SonnetTheme.colors.card).outlined(shape)
+            .clickable(role = Role.Button, onClick = onClick),
+        contentAlignment = Alignment.Center
+    ) {
+        Icon(
+            painterResource(icon),
+            label,
+            Modifier.size(22.dp).scale(if (mirror) -1f else 1f, 1f),
+            tint = SonnetTheme.colors.text
+        )
+    }
+}

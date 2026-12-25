@@ -1,5 +1,50 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Sonnet</string>
-    <string name="library_empty">Your library is empty.</string>
+    <string name="home">Home</string>
+    <string name="browse">Browse</string>
+    <string name="library">Library</string>
+    <string name="settings">Settings</string>
+    <string name="home_empty">Nothing to continue</string>
+    <string name="home_empty_note">Novels you start reading will appear here.</string>
+    <string name="browse_empty">No novels to browse</string>
+    <string name="browse_empty_note">Novel sources are unavailable.</string>
+    <string name="library_empty">Your library is empty</string>
+    <string name="library_empty_note">Saved novels will appear here.</string>
+    <string name="browse_novels">Browse novels</string>
+    <string name="appearance">Appearance</string>
+    <string name="appearance_mode">Mode</string>
+    <string name="appearance_style">Style</string>
+    <string name="appearance_corners">Corners</string>
+    <string name="appearance_navigation">Navigation</string>
+    <string name="back">Back</string>
+    <string name="colour">Colour</string>
+    <string name="black_background">Black background in dark mode</string>
+    <string-array name="modes">
+        <item>System</item>
+        <item>Light</item>
+        <item>Dark</item>
+    </string-array>
+    <string-array name="styles">
+        <item>Crisp</item>
+        <item>Soft</item>
+    </string-array>
+    <string-array name="corners">
+        <item>Round</item>
+        <item>Square</item>
+    </string-array>
+    <string-array name="navigation_styles">
+        <item>Label</item>
+        <item>Dock</item>
+        <item>Bar</item>
+    </string-array>
+    <string-array name="appearance_schemes">
+        <item>Wallpaper</item>
+        <item>Green</item>
+        <item>Blue</item>
+        <item>Purple</item>
+        <item>Red</item>
+        <item>Amber</item>
+        <item>Grey</item>
+    </string-array>
 </resources>

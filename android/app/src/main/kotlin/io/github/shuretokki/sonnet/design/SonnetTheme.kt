@@ -1,0 +1,104 @@
+package io.github.shuretokki.sonnet.design
+
+import android.os.Build
+import androidx.activity.compose.LocalActivity
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Shapes
+import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.lightColorScheme
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.runtime.remember
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.unit.dp
+import androidx.core.view.WindowCompat
+import io.github.shuretokki.sonnet.appearance.Appearance
+import io.github.shuretokki.sonnet.appearance.Corners
+import io.github.shuretokki.sonnet.appearance.Mode
+import io.github.shuretokki.sonnet.appearance.Scheme.Wallpaper
+
+private val LocalColors = compositionLocalOf<SonnetColors?> { null }
+private val LocalText = compositionLocalOf<SonnetText?> { null }
+
+object SonnetTheme {
+    val colors
+        @Composable
+        @ReadOnlyComposable
+        get() = checkNotNull(LocalColors.current)
+    val shapes: Shapes
+        @Composable
+        @ReadOnlyComposable
+        get() = MaterialTheme.shapes
+    val text
+        @Composable
+        @ReadOnlyComposable
+        get() = checkNotNull(LocalText.current)
+}
+
+@Composable
+fun SonnetTheme(
+    appearance: Appearance = Appearance(),
+    content: @Composable () -> Unit
+) {
+    val (mode, style, corners, scheme) = appearance
+    val dark = mode == Mode.Dark ||
+        (mode == Mode.System && isSystemInDarkTheme())
+    val accent = if (scheme == Wallpaper) wallpaperAccent() else null
+    val colors = remember(appearance, dark, accent) {
+        sonnetColors(style, scheme, dark, appearance.black, accent)
+    }
+    val text = remember(style) { SonnetText(style) }
+    val square = corners == Corners.Square
+    val shapes = Shapes(
+        small = if (square) RoundedCornerShape(11.dp) else CircleShape,
+        large = RoundedCornerShape(if (square) 14.dp else 22.dp)
+    )
+    val win = LocalActivity.current?.window
+    SideEffect {
+        win?.let {
+            val bars =
+                WindowCompat.getInsetsController(it, it.decorView)
+            bars.isAppearanceLightStatusBars = !dark
+            bars.isAppearanceLightNavigationBars = !dark
+        }
+    }
+    CompositionLocalProvider(
+        LocalColors provides colors,
+        LocalText provides text
+    ) {
+        MaterialTheme(
+            colors.colorScheme(dark),
+            shapes,
+            text.typography,
+            content
+        )
+    }
+}
+
+@Composable
+@ReadOnlyComposable
+internal fun wallpaperAccent(): Color? =
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+        val res = LocalResources.current
+        Color(res.getColor(android.R.color.system_accent1_500, null))
+    } else {
+        null
+    }
+
+private fun SonnetColors.colorScheme(dark: Boolean) =
+    (if (dark) darkColorScheme() else lightColorScheme()).copy(
+        primary = action,
+        onPrimary = if (dark) Color.Black else Color.White,
+        background = page,
+        onBackground = text,
+        surface = card,
+        onSurface = text,
+        onSurfaceVariant = textSoft
+    )

@@ -1,0 +1,21 @@
+package io.github.shuretokki.sonnet
+
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import io.github.shuretokki.sonnet.design.EmptyNotice
+import io.github.shuretokki.sonnet.design.MainPage
+
+@Composable
+fun HomeScreen(
+    modifier: Modifier = Modifier,
+    bottomPadding: Dp = 0.dp
+) = MainPage(R.string.home, modifier, bottomPadding) {
+    EmptyNotice(
+        R.drawable.ph_house,
+        stringResource(R.string.home_empty),
+        stringResource(R.string.home_empty_note)
+    )
+}

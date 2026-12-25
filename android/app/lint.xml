@@ -10,4 +10,8 @@
     <issue id="ExtraTranslation" severity="error" />
     <issue id="DuplicateStrings" severity="error" />
     <issue id="ComposeUnstableCollections" severity="error" />
+    <issue id="ComposeCompositionLocalUsage" severity="error">
+        <option name="allowed-composition-locals"
+            value="LocalColors,LocalText" />
+    </issue>
 </lint>
