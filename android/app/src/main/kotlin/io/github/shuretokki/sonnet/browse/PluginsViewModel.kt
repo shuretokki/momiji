@@ -13,6 +13,7 @@ import io.github.shuretokki.sonnet.plugin.SourceKey
 import java.io.IOException
 import java.util.Locale
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -24,6 +25,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 private const val KEEP_STATE_MS = 5_000L
+private const val INSTALL_MARK_MS = 1_200L
 
 internal data class PluginEntry(
     val key: SourceKey,
@@ -112,7 +114,19 @@ internal class PluginsViewModel(
     }
 
     override fun install(entry: PluginEntry) = run(entry.key) {
-        val _ = library.install(entry.key.listUrl, entry.plugin)
+        val key = entry.key
+        status.update {
+            it.copy(justInstalled = it.justInstalled + key)
+        }
+        try {
+            val _ = library.install(key.listUrl, entry.plugin)
+            status.update { it.copy(installing = it.installing - key) }
+            delay(INSTALL_MARK_MS)
+        } finally {
+            status.update {
+                it.copy(justInstalled = it.justInstalled - key)
+            }
+        }
         null
     }
 
@@ -219,11 +233,15 @@ internal fun pluginsState(
             PluginEntry(SourceKey(url, it.id), it)
         }
     }.associateBy { it.key }
-    val installed = store.installed.sortedBy { it.name.lowercase() }
+    // keep a new plugin in place until its check mark has shown.
+    val settled = store.installed.filterNot {
+        SourceKey(it.listUrl, it.id) in status.justInstalled
+    }
+    val installed = settled.sortedBy { it.name.lowercase() }
         .map {
             PluginRow(it, entries[SourceKey(it.listUrl, it.id)], status)
         }
-    val taken = store.installed.map { SourceKey(it.listUrl, it.id) }
+    val taken = settled.map { SourceKey(it.listUrl, it.id) }
     val term = search.term.trim()
     val found = (entries - taken.toSet()).values.filter {
         it.plugin.name.contains(term, ignoreCase = true)

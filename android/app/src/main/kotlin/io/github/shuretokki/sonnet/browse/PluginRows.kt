@@ -29,6 +29,7 @@ import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipRect
@@ -71,6 +72,7 @@ internal data class PluginStatus(
     val pendingOperations: Int = 0,
     val notice: PluginNotice? = null,
     val installing: Set<SourceKey> = emptySet(),
+    val justInstalled: Set<SourceKey> = emptySet(),
     val adding: String? = null,
     val checking: HealthProgress? = null,
     val offline: Boolean = false
@@ -107,8 +109,11 @@ internal fun Modifier.pluginCardRow(
 ): Modifier {
     val shape = SonnetTheme.shapes.large.rowShape(first, last)
     val c = SonnetTheme.colors
+    val low = SolidColor(c.outline.bottom)
+    // only a first row fades. Later rows continue its lower tone.
+    val edge = if (first) c.edge else low
     return clip(shape).background(c.card)
-        .rowRim(shape, c.edge, first, last)
+        .rowRim(shape, edge, low, first, last)
 }
 
 private fun CornerBasedShape.rowShape(
@@ -127,6 +132,7 @@ private fun CornerBasedShape.rowShape(
 private fun Modifier.rowRim(
     shape: CornerBasedShape,
     edge: Brush,
+    low: Brush,
     first: Boolean,
     last: Boolean
 ): Modifier = drawWithCache {
@@ -147,7 +153,7 @@ private fun Modifier.rowRim(
             }
             if (!last) {
                 drawRect(
-                    edge,
+                    low,
                     topLeft = Offset(w, size.height - w),
                     size = Size(size.width - w - w, w)
                 )

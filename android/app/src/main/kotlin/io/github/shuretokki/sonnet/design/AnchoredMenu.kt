@@ -1,0 +1,142 @@
+package io.github.shuretokki.sonnet.design
+
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.MutableTransitionState
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.layout.boundsInWindow
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntRect
+import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Popup
+import androidx.compose.ui.window.PopupPositionProvider
+import androidx.compose.ui.window.PopupProperties
+import io.github.shuretokki.sonnet.shared.Dimens
+
+private val MENU_WIDTH = 248.dp
+private val MENU_MAX_HEIGHT = 360.dp
+private const val CLOSED_SCALE = 0.92f
+
+/**
+ * Show a menu beside its button, and never on top of that button.
+ *
+ * The menu opens below. If there is less room below than above, the menu
+ * opens above. A long menu scrolls inside the room that is left.
+ *
+ * @param anchor Button that opens the menu. It receives an open function.
+ * @param content Menu rows. They receive a close function.
+ */
+@Composable
+internal fun AnchoredMenu(
+    anchor: @Composable (open: () -> Unit) -> Unit,
+    content: @Composable ColumnScope.(close: () -> Unit) -> Unit
+) {
+    val shown = remember { MutableTransitionState(false) }
+    var room by remember { mutableStateOf(Room(0, 0)) }
+    val window = LocalWindowInfo.current.containerSize
+    val density = LocalDensity.current
+    val insets = WindowInsets.safeDrawing
+    Box(
+        Modifier.onGloballyPositioned {
+            val box = it.boundsInWindow()
+            room = Room(
+                box.top.toInt() - insets.getTop(density),
+                window.height - box.bottom.toInt() -
+                    insets.getBottom(density)
+            )
+        }
+    ) {
+        anchor { shown.targetState = true }
+        if (shown.currentState || shown.targetState) {
+            val close = { shown.targetState = false }
+            Popup(
+                remember(room.opensDown) {
+                    BesideAnchor(room.opensDown)
+                },
+                close,
+                PopupProperties(focusable = true)
+            ) { MenuCard(shown, room) { content(close) } }
+        }
+    }
+}
+
+private data class Room(val abovePx: Int, val belowPx: Int) {
+    val opensDown get() = belowPx >= abovePx
+    val largestPx get() = maxOf(abovePx, belowPx)
+}
+
+private class BesideAnchor(private val down: Boolean) :
+    PopupPositionProvider {
+    override fun calculatePosition(
+        anchorBounds: IntRect,
+        windowSize: IntSize,
+        layoutDirection: LayoutDirection,
+        popupContentSize: IntSize
+    ): IntOffset {
+        val x = if (layoutDirection == LayoutDirection.Ltr) {
+            anchorBounds.right - popupContentSize.width
+        } else {
+            anchorBounds.left
+        }
+        val y = if (down) {
+            anchorBounds.bottom
+        } else {
+            anchorBounds.top - popupContentSize.height
+        }
+        return IntOffset(x, y)
+    }
+}
+
+@Composable
+private fun MenuCard(
+    shown: MutableTransitionState<Boolean>,
+    room: Room,
+    content: @Composable ColumnScope.() -> Unit
+) {
+    val origin = TransformOrigin(1f, if (room.opensDown) 0f else 1f)
+    val space = with(LocalDensity.current) { room.largestPx.toDp() }
+    AnimatedVisibility(
+        shown,
+        enter = fadeIn(menuSpring) +
+            scaleIn(menuSpring, CLOSED_SCALE, origin),
+        exit = fadeOut(menuSpring) +
+            scaleOut(menuSpring, CLOSED_SCALE, origin)
+    ) {
+        val shape = SonnetTheme.shapes.large
+        Column(
+            Modifier.padding(vertical = Dimens.spaceXs)
+                .width(MENU_WIDTH)
+                .heightIn(max = minOf(MENU_MAX_HEIGHT, space))
+                .clip(shape).background(SonnetTheme.colors.raised)
+                .outlined(shape).verticalScroll(rememberScrollState())
+                .padding(vertical = Dimens.spaceSm),
+            content = content
+        )
+    }
+}

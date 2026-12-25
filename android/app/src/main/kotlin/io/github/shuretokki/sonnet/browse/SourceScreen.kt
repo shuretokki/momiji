@@ -42,6 +42,7 @@ import io.github.shuretokki.sonnet.design.PageHeader
 import io.github.shuretokki.sonnet.design.ProblemNotice
 import io.github.shuretokki.sonnet.design.SearchField
 import io.github.shuretokki.sonnet.design.SonnetIconButton
+import io.github.shuretokki.sonnet.design.SonnetTheme
 import io.github.shuretokki.sonnet.plugin.HostApprovalNeeded
 import io.github.shuretokki.sonnet.plugin.NovelLink
 import io.github.shuretokki.sonnet.plugin.picture
@@ -125,7 +126,11 @@ private fun SourceHeader(
     onBack: () -> Unit,
     onFilter: () -> Unit
 ) = Row(verticalAlignment = Alignment.CenterVertically) {
-    PageHeader(state.sourceName, Modifier.weight(1f)) {
+    PageHeader(
+        state.sourceName,
+        Modifier.weight(1f),
+        SonnetTheme.text.heading
+    ) {
         SonnetIconButton(
             R.drawable.ph_arrow_left,
             stringResource(R.string.back),

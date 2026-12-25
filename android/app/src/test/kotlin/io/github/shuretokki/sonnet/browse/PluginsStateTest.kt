@@ -6,6 +6,7 @@ import io.github.shuretokki.sonnet.plugin.InstalledPlugin
 import io.github.shuretokki.sonnet.plugin.ListedPlugin
 import io.github.shuretokki.sonnet.plugin.PluginStore
 import io.github.shuretokki.sonnet.plugin.Revision
+import io.github.shuretokki.sonnet.plugin.SourceKey
 import java.util.Locale
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -53,6 +54,15 @@ class PluginsStateTest {
             "https://raw.githubusercontent.com/owner/repo/main/a.json"
         )
         assertEquals("repo" to "owner", hosted.name to hosted.owner)
+    }
+
+    @Test
+    fun newPluginStaysAvailableWhileItsMarkShows() {
+        val key = SourceKey(LIST, "one")
+        val status = PluginStatus(justInstalled = setOf(key))
+        val s = state(PluginSearch(), status = status)
+        assertTrue(s.installed.isEmpty())
+        assertEquals(listOf("One", "Tiga", "Two"), s.names())
     }
 
     @Test
@@ -115,12 +125,13 @@ class PluginsStateTest {
 
     private fun state(
         search: PluginSearch,
-        locales: List<Locale> = emptyList()
+        locales: List<Locale> = emptyList(),
+        status: PluginStatus = PluginStatus()
     ) = pluginsState(
         PluginStore(listOf(LIST), listOf(installed)),
         listed,
         search,
-        PluginStatus(),
+        status,
         locales
     )
 

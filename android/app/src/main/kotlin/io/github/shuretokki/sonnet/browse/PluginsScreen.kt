@@ -1,8 +1,14 @@
 package io.github.shuretokki.sonnet.browse
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.MutableTransitionState
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.scaleIn
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
@@ -13,6 +19,7 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -24,6 +31,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -37,6 +47,7 @@ import io.github.shuretokki.sonnet.design.QuietButton
 import io.github.shuretokki.sonnet.design.SearchField
 import io.github.shuretokki.sonnet.design.SonnetIconButton
 import io.github.shuretokki.sonnet.design.SonnetTheme
+import io.github.shuretokki.sonnet.design.menuSpring
 import io.github.shuretokki.sonnet.shared.Dimens
 
 @Composable
@@ -115,7 +126,7 @@ private fun LazyListScope.installed(
         InstalledPluginRow(
             row,
             actions,
-            Modifier.pluginCardRow(
+            Modifier.animateItem().pluginCardRow(
                 first = i == 0,
                 last = i == state.installed.lastIndex
             )
@@ -128,9 +139,15 @@ private fun LazyListScope.available(
     actions: PluginActions
 ) {
     if (state.languageCounts.isEmpty()) return
-    item { Section(stringResource(R.string.plugins_available)) }
-    item { PluginSearchField(state.search, actions::search) }
-    item { LanguageFilter(state, actions::search) }
+    item {
+        Section(stringResource(R.string.plugins_available)) {
+            LanguageMenu(state, actions::search)
+        }
+    }
+    item {
+        PluginSearchField(state.search, actions::search)
+        Spacer(Modifier.height(Dimens.spaceSm))
+    }
     val key: (Int, PluginEntry) -> String = { _, entry ->
         "available ${entry.key.listUrl} ${entry.key.id}"
     }
@@ -139,23 +156,54 @@ private fun LazyListScope.available(
             entry.plugin.name,
             { PluginLanguage(entry.plugin.lang) },
             entry.plugin.iconUrl,
-            Modifier.pluginCardRow(
+            Modifier.animateItem().pluginCardRow(
                 first = i == 0,
                 last = i == state.available.lastIndex
             )
         ) {
-            if (entry.key in state.status.installing) {
-                CircularProgressIndicator(
-                    Modifier.padding(horizontal = Dimens.spaceMd)
-                        .size(20.dp),
-                    strokeWidth = 2.dp
-                )
-            } else {
-                QuietButton({ actions.install(entry) }) {
-                    Text(stringResource(R.string.install))
-                }
+            InstallControl(state.status, entry) {
+                actions.install(entry)
             }
         }
+    }
+}
+
+@Composable
+private fun InstallControl(
+    status: PluginStatus,
+    entry: PluginEntry,
+    onInstall: () -> Unit
+) = when (entry.key) {
+    in status.installing -> CircularProgressIndicator(
+        Modifier.padding(horizontal = Dimens.spaceMd).size(20.dp),
+        strokeWidth = 2.dp
+    )
+
+    in status.justInstalled -> InstalledMark()
+
+    else -> QuietButton(onInstall) {
+        Text(stringResource(R.string.install))
+    }
+}
+
+@Composable
+private fun InstalledMark() {
+    val haptics = LocalHapticFeedback.current
+    val shown = remember { MutableTransitionState(false) }
+    LaunchedEffect(shown) {
+        shown.targetState = true
+        haptics.performHapticFeedback(HapticFeedbackType.Confirm)
+    }
+    AnimatedVisibility(
+        shown,
+        enter = fadeIn(menuSpring) + scaleIn(menuSpring)
+    ) {
+        Icon(
+            painterResource(R.drawable.ph_check_circle),
+            stringResource(R.string.plugins_installed),
+            Modifier.padding(horizontal = Dimens.spaceMd).size(24.dp),
+            SonnetTheme.colors.action
+        )
     }
 }
 
@@ -176,18 +224,16 @@ private fun PluginSearchField(
 }
 
 @Composable
-private fun Section(
-    title: String,
-    action: @Composable () -> Unit = {}
-) = Row(
-    Modifier.padding(top = Dimens.spaceMd).heightIn(min = 48.dp),
-    verticalAlignment = Alignment.CenterVertically
-) {
-    Text(
-        title,
-        Modifier.weight(1f).semantics { heading() },
-        color = SonnetTheme.colors.text,
-        style = SonnetTheme.text.heading
-    )
-    action()
-}
+private fun Section(title: String, action: @Composable () -> Unit) =
+    Row(
+        Modifier.padding(top = Dimens.spaceMd).heightIn(min = 48.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(
+            title,
+            Modifier.weight(1f).semantics { heading() },
+            color = SonnetTheme.colors.text,
+            style = SonnetTheme.text.heading
+        )
+        action()
+    }

@@ -26,7 +26,7 @@ data class SonnetColors internal constructor(
     val text: Color,
     val textSoft: Color,
     val action: Color,
-    val edge: Brush,
+    val outline: Edge,
     val shine: Brush?,
     val heroStart: Color,
     val heroEnd: Color,
@@ -34,6 +34,9 @@ data class SonnetColors internal constructor(
     val pageFill: Brush = SolidColor(page)
 ) {
     val onHero = Color.White
+    val edge = Brush.verticalGradient(
+        listOf(outline.top, outline.bottom)
+    )
     val hero = heroMiddle?.let { Glow(heroStart, it, heroEnd) }
         ?: Brush.verticalGradient(listOf(heroStart, heroEnd))
 }
@@ -53,7 +56,7 @@ internal fun SonnetColors.onPage(
             page
         ),
         action = text,
-        edge = SolidColor(text.copy(alpha = EDGE_ALPHA)),
+        outline = Edge(text.copy(alpha = EDGE_ALPHA)),
         shine = null,
         pageFill = SolidColor(page)
     )
@@ -83,7 +86,7 @@ fun sonnetColors(
         text = neutrals.text.resolve(seed),
         textSoft = neutrals.textSoft.resolve(seed),
         action = palette.action.resolve(seed),
-        edge = palette.edge(seed),
+        outline = palette.edge(seed),
         shine = palette.shine,
         pageFill = if (black) {
             SolidColor(page)
