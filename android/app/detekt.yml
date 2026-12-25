@@ -47,3 +47,5 @@ style:
         reason: 'Use keyedItems.'
       - value: 'androidx.compose.animation.SharedTransitionScope'
         reason: 'Use sharedCover.'
+      - value: 'androidx.compose.foundation.layout.height'
+        reason: 'Text grows. Use heightIn, or shapeHeight without text.'

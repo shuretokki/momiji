@@ -22,7 +22,7 @@ Press highlights did not match their buttons, list tiles lost their state when a
 
 ## Recommended Direction
 
-Keep one tested version of each part in our design folder. Ban raw imports of press, selection, list and shared cover calls everywhere else with detekt ForbiddenImport, and name a replacement in each message. Run commit hooks without a Gradle daemon, because a hook waits until a new daemon exits.
+Keep one tested version of each part in our design folder. Ban raw imports of press, selection, list and shared cover calls everywhere else with detekt ForbiddenImport, and name a replacement in each message. Ban fixed `height` there as well, because large text gets cut off. Run commit hooks without a Gradle daemon, because a hook waits until a new daemon exits.
 
 ## Alternatives Considered
 
