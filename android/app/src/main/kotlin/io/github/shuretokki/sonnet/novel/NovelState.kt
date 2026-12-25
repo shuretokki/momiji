@@ -73,12 +73,10 @@ internal fun SourceNovel.genreNames(): List<String> =
         .filter(String::isNotEmpty).distinct()
 
 internal fun List<ChapterLink>.cleanChapters(): List<ChapterLink> {
-    val links = distinctBy { it.path }.map {
-        it.copy(
-            name = it.name.novelText(),
-            releaseTime = it.releaseTime?.let { time ->
-                releaseDate(time)
-            }
+    val links = distinctBy { it.path }.mapIndexed { idx, link ->
+        link.copy(
+            name = link.name.novelText().ifBlank { "#${idx + 1}" },
+            releaseTime = link.releaseTime?.let { releaseDate(it) }
         )
     }
     return if (links.all { it.chapterNumber?.isFinite() == true }) {

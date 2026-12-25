@@ -62,6 +62,7 @@ internal fun NovelScreen(
         ChapterLinks(state.chapters),
         NovelChapterHeading(
             state.title,
+            state.novel?.author.orEmpty(),
             title.takeIf { state.novel != null },
             NOVEL_HEADER_COUNT,
             showEmpty = state.load is LoadState.Ready,

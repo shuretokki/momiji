@@ -4,8 +4,9 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -27,13 +28,18 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.github.shuretokki.sonnet.R
@@ -64,30 +70,70 @@ internal fun ChapterBar(
     }
     AnimatedVisibility(shown, enter = fadeIn(), exit = fadeOut()) {
         Row(
-            size.fillMaxWidth().background(SonnetTheme.colors.page)
+            size.fillMaxWidth().barFade(SonnetTheme.colors.page)
                 .statusBarsPadding().padding(end = Dimens.spaceMd),
             verticalAlignment = Alignment.CenterVertically
         ) {
             ChapterBack(onBack)
             if (state.pinned) {
-                ChapterTools(
-                    heading.title.orEmpty(),
-                    state,
-                    count,
-                    inBar = true
-                )
+                ChapterTools(state, count, inBar = true) {
+                    NovelName(heading.name, heading.author)
+                }
             } else {
-                BarTitle(heading.name)
+                NovelName(heading.name, heading.author)
             }
         }
     }
 }
 
+private val FADE_BELOW_BAR = 28.dp
+private const val SOLID_PART = 0.55f
+private const val BAR_ALPHA = 0.96f
+
+private fun Modifier.barFade(page: Color) = drawBehind {
+    val height = size.height + FADE_BELOW_BAR.toPx()
+    drawRect(
+        Brush.verticalGradient(
+            0f to page,
+            SOLID_PART to page.copy(alpha = BAR_ALPHA),
+            1f to page.copy(alpha = 0f),
+            endY = height
+        ),
+        size = Size(size.width, height)
+    )
+}
+
 @Composable
-private fun BarTitle(text: String, modifier: Modifier = Modifier) =
+private fun NovelName(
+    name: String,
+    author: String,
+    modifier: Modifier = Modifier
+) = Column(modifier) {
+    val c = SonnetTheme.colors
+    Text(
+        name,
+        color = c.text,
+        fontWeight = FontWeight.SemiBold,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+        style = SonnetTheme.text.body
+    )
+    if (author.isNotBlank()) {
+        Text(
+            author,
+            color = c.action,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            style = SonnetTheme.text.label
+        )
+    }
+}
+
+@Composable
+internal fun ChapterCount(text: String, modifier: Modifier = Modifier) =
     Text(
         text,
-        modifier,
+        modifier.semantics { heading() },
         color = SonnetTheme.colors.text,
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,
@@ -134,21 +180,21 @@ private fun ChapterSearch(
 }
 
 /**
- * Show a chapter count with search and order, or an open search field.
+ * Show search and order beside a heading, or an open search field.
  *
- * @param title Heading beside both buttons.
  * @param state List that these tools control.
  * @param count Number of chapters shown now.
  * @param modifier Modifier for this row.
  * @param inBar Whether this row sits in a pinned bar.
+ * @param title Heading beside both buttons.
  */
 @Composable
 internal fun ChapterTools(
-    title: String,
     state: ChapterBrowserState,
     count: Int,
     modifier: Modifier = Modifier,
-    inBar: Boolean = false
+    inBar: Boolean = false,
+    title: @Composable () -> Unit
 ) = Row(
     modifier.fillMaxWidth().heightIn(min = 64.dp),
     Arrangement.spacedBy(Dimens.spaceSm),
@@ -161,7 +207,7 @@ internal fun ChapterTools(
             Text(stringResource(R.string.plugins_cancel))
         }
     } else {
-        BarTitle(title, Modifier.weight(1f).semantics { heading() })
+        Box(Modifier.weight(1f)) { title() }
         SonnetIconButton(
             R.drawable.ph_magnifying_glass,
             stringResource(R.string.search_chapters),

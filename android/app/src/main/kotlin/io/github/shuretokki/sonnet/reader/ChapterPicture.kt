@@ -30,7 +30,10 @@ import io.github.shuretokki.sonnet.shared.Dimens
 private const val PICTURE_MIN_HEIGHT_DP = 144
 
 @Composable
-internal fun ChapterPicture(block: ChapterBlock.Picture) {
+internal fun ChapterPicture(
+    block: ChapterBlock.Picture,
+    modifier: Modifier = Modifier
+) {
     val context = LocalContext.current
     var tries by remember(block) { mutableIntStateOf(0) }
     var error by remember(block, tries) { mutableStateOf(false) }
@@ -45,9 +48,9 @@ internal fun ChapterPicture(block: ChapterBlock.Picture) {
             .diskCachePolicy(disk).build()
     }
     if (error) {
-        PictureRetry { tries++ }
+        PictureRetry(modifier) { tries++ }
     } else {
-        val fill = Modifier.fillMaxWidth()
+        val fill = modifier.fillMaxWidth()
         val frame = if (ready) {
             fill
         } else {
@@ -70,9 +73,12 @@ internal fun ChapterPicture(block: ChapterBlock.Picture) {
 }
 
 @Composable
-private fun PictureRetry(onRetry: () -> Unit) {
+private fun PictureRetry(
+    modifier: Modifier = Modifier,
+    onRetry: () -> Unit
+) {
     Row(
-        Modifier.fillMaxWidth()
+        modifier.fillMaxWidth()
             .heightIn(min = PICTURE_MIN_HEIGHT_DP.dp),
         horizontalArrangement = Arrangement.spacedBy(
             Dimens.spaceSm,

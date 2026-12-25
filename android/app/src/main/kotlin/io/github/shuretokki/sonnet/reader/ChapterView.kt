@@ -13,6 +13,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -50,6 +51,10 @@ internal fun ChapterView(
     onNext: () -> Unit
 ) {
     val style = readingStyle(settings)
+    // pages of a comic join into one strip.
+    val comic = remember(chapter.blocks) {
+        chapter.blocks.all { it is ChapterBlock.Picture }
+    }
     LazyColumn(
         Modifier.fillMaxSize(),
         place,
@@ -67,7 +72,17 @@ internal fun ChapterView(
                 )
             )
         }
-        items(chapter.blocks) { Block(it, settings, style) }
+        items(chapter.blocks) { block ->
+            if (block is ChapterBlock.Picture) {
+                val inset = Modifier.padding(
+                    settings.marginDp.dp,
+                    Dimens.spaceSm
+                ).clip(SonnetTheme.shapes.medium)
+                ChapterPicture(block, if (comic) Modifier else inset)
+            } else {
+                Block(block, settings, style)
+            }
+        }
         item { ChapterEnd(chapter, onNext) }
     }
 }
@@ -121,7 +136,7 @@ private fun Block(
         ChapterBlock.Separator ->
             HorizontalDivider(gap, color = SonnetTheme.colors.textSoft)
 
-        is ChapterBlock.Picture -> ChapterPicture(block)
+        is ChapterBlock.Picture -> Unit
     }
 }
 

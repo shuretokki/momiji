@@ -47,6 +47,7 @@ internal data class ChapterLinks(val links: List<ChapterLink>)
 
 internal data class NovelChapterHeading(
     val name: String,
+    val author: String,
     val title: String?,
     val precedingRows: Int,
     val showEmpty: Boolean,
@@ -181,12 +182,11 @@ internal fun NovelChapters(
                 if (heading.title != null) {
                     item {
                         ChapterTools(
-                            heading.title,
                             state,
                             shown.links.size,
                             Modifier.appearing(this)
                                 .padding(horizontal = Dimens.spaceMd)
-                        )
+                        ) { ChapterCount(heading.title) }
                     }
                 }
                 chapterRows(
@@ -218,11 +218,10 @@ internal fun ReaderChapters(
     Box(Modifier.fillMaxSize()) {
         Column {
             ChapterTools(
-                stringResource(R.string.chapters_title),
                 state,
                 shown.links.size,
                 Modifier.padding(horizontal = Dimens.spaceMd)
-            )
+            ) { ChapterCount(stringResource(R.string.chapters_title)) }
             ChapterList(state, shown, Modifier.weight(1f)) {
                 chapterRows(shown, onOpen, activePath)
             }

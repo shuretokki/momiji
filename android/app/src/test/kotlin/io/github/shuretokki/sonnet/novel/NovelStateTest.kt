@@ -2,6 +2,7 @@ package io.github.shuretokki.sonnet.novel
 
 import io.github.shuretokki.sonnet.chapters.chapterEdge
 import io.github.shuretokki.sonnet.chapters.chapterStart
+import io.github.shuretokki.sonnet.plugin.ChapterLink
 import io.github.shuretokki.sonnet.plugin.SourceNovel
 import java.time.ZoneOffset
 import java.util.Locale
@@ -33,5 +34,15 @@ class NovelStateTest {
             SourceNovel("n", "p", status = text).cleanNovel().status
         assertNull(status("Unknown"))
         assertEquals("Ongoing", status("Ongoing"))
+    }
+
+    @Test
+    fun cleanChapters_numbersBlankNames() {
+        val links =
+            listOf(ChapterLink("One", "/1"), ChapterLink(" ", "/2"))
+        assertEquals(
+            listOf("One", "#2"),
+            links.cleanChapters().map { it.name }
+        )
     }
 }
