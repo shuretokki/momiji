@@ -11,8 +11,6 @@ import java.time.Clock
 import java.time.LocalDate
 import kotlinx.coroutines.flow.first
 
-private const val CHECK_INTERVAL_MS = 3_600_000L
-
 internal val Context.novelStore: DataStore<NovelShelf> by dataStore(
     fileName = "novels.json",
     serializer = NovelShelfSerializer,
@@ -46,8 +44,16 @@ internal class NovelLibrary(
         if (it.kept) it.looked(count) else it
     }
 
+    suspend fun checkEvery(rate: CheckRate) {
+        val _ = store.updateData { it.copy(checks = rate) }
+    }
+
+    suspend fun clearHistory() {
+        val _ = store.updateData { it.withoutHistory() }
+    }
+
     /**
-     * Ask each saved novel for new chapters, at most once an hour.
+     * Ask each saved novel for new chapters, as often as a person chose.
      *
      * @param count Chapters that a source lists now, or null when a
      *   source cannot tell.
@@ -55,7 +61,8 @@ internal class NovelLibrary(
     suspend fun check(count: suspend (NovelKey) -> Int?) {
         val now = clock.millis()
         val old = shelf.first()
-        if (now - old.checkedAtMs in 0..<CHECK_INTERVAL_MS) return
+        val wait = old.checks.intervalMs
+        if (wait == null || now - old.checkedAtMs in 0..<wait) return
         val _ = store.updateData { it.copy(checkedAtMs = now) }
         for (novel in old.saved) {
             val total = count(novel.key) ?: continue

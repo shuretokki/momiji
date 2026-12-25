@@ -2,6 +2,8 @@ package io.github.shuretokki.sonnet.appearance
 
 import kotlinx.serialization.Serializable
 
+internal val textPercents = 80..140
+
 @Serializable
 data class Appearance(
     val mode: Mode = Mode.System,
@@ -10,7 +12,11 @@ data class Appearance(
     val scheme: Scheme = Scheme.Green,
     val navigation: NavigationStyle = NavigationStyle.Label,
     val black: Boolean = false,
-    val font: Typeface? = null
+    val font: Typeface? = null,
+    val textPercent: Int = 100,
+    val start: StartPage = StartPage.Home,
+    val lessMotion: Boolean = false,
+    val vibration: Boolean = true
 ) {
     /** Picked font, or a default. */
     val typeface get() = font ?: Typeface.Inter
@@ -51,4 +57,12 @@ enum class NavigationStyle {
     Label,
     Dock,
     Bar
+}
+
+/** Page that opens first. */
+@Serializable
+enum class StartPage {
+    Home,
+    Browse,
+    Library
 }

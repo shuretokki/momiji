@@ -16,6 +16,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.github.shuretokki.sonnet.R
@@ -27,6 +28,7 @@ import io.github.shuretokki.sonnet.shared.Dimens
  * @param label Text of this line.
  * @param onClick Action that this line starts.
  * @param selected Whether this choice is active. Null marks an action.
+ * @param family Letters for this line, or null for page letters.
  * @param note Soft text at the end of this line.
  */
 @Composable
@@ -34,7 +36,8 @@ internal fun MenuRow(
     label: String,
     onClick: () -> Unit,
     selected: Boolean? = null,
-    note: String? = null
+    note: String? = null,
+    family: FontFamily? = null
 ) = Row(
     Modifier.fillMaxWidth().heightIn(min = 48.dp)
         .menuChoice(selected, onClick)
@@ -59,6 +62,7 @@ internal fun MenuRow(
         color = if (active) c.action else c.text,
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,
+        fontFamily = family,
         style = SonnetTheme.text.body
     )
     note?.let {

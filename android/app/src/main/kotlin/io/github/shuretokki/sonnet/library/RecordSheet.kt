@@ -54,7 +54,7 @@ internal fun RecordSheet(
     if (novel.place != null) {
         MenuRow(
             stringResource(R.string.forget),
-            { edit { it.copy(place = null, readDays = emptyList()) } }
+            { edit { it.forgotten() } }
         )
     }
     Spacer(Modifier.navigationBarsPadding())

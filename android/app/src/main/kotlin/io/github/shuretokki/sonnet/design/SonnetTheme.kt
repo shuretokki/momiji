@@ -17,6 +17,7 @@ import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.unit.dp
 import androidx.core.view.WindowCompat
@@ -26,6 +27,7 @@ import io.github.shuretokki.sonnet.appearance.Mode
 import io.github.shuretokki.sonnet.appearance.Scheme.Wallpaper
 import io.github.shuretokki.sonnet.appearance.Style
 
+private const val PERCENT = 100f
 private val LocalColors = compositionLocalOf<SonnetColors?> { null }
 private val LocalText = compositionLocalOf<SonnetText?> { null }
 
@@ -57,35 +59,48 @@ fun SonnetTheme(
         sonnetColors(style, scheme, dark, appearance.black, accent)
     }
     val family = rememberFontFamily(appearance.typeface)
-    val text = remember(family, style) {
-        SonnetText(family, heavy = style == Style.Soft)
+    val text = remember(family, appearance) {
+        SonnetText(
+            family,
+            heavy = style == Style.Soft,
+            scale = appearance.textPercent / PERCENT
+        )
     }
-    val square = corners == Corners.Square
-    val shapes = Shapes(
+    val phone = LocalHapticFeedback.current
+    val touch = if (appearance.vibration) phone else NoVibration
+    BarColors(dark)
+    CompositionLocalProvider(
+        LocalColors provides colors,
+        LocalText provides text,
+        LocalContentColor provides colors.text,
+        LocalHapticFeedback provides touch
+    ) {
+        MaterialTheme(
+            colors.colorScheme(dark),
+            corners.shapes(),
+            text.typography,
+            content
+        )
+    }
+}
+
+private fun Corners.shapes(): Shapes {
+    val square = this == Corners.Square
+    return Shapes(
         small = if (square) RoundedCornerShape(11.dp) else CircleShape,
         medium = RoundedCornerShape(if (square) 6.dp else 12.dp),
         large = RoundedCornerShape(if (square) 14.dp else 22.dp)
     )
-    val win = LocalActivity.current?.window
+}
+
+/** Keep clock and battery readable on a page. */
+@Composable
+private fun BarColors(dark: Boolean) {
+    val win = LocalActivity.current?.window ?: return
     SideEffect {
-        win?.let {
-            val bars =
-                WindowCompat.getInsetsController(it, it.decorView)
-            bars.isAppearanceLightStatusBars = !dark
-            bars.isAppearanceLightNavigationBars = !dark
-        }
-    }
-    CompositionLocalProvider(
-        LocalColors provides colors,
-        LocalText provides text,
-        LocalContentColor provides colors.text
-    ) {
-        MaterialTheme(
-            colors.colorScheme(dark),
-            shapes,
-            text.typography,
-            content
-        )
+        val bars = WindowCompat.getInsetsController(win, win.decorView)
+        bars.isAppearanceLightStatusBars = !dark
+        bars.isAppearanceLightNavigationBars = !dark
     }
 }
 

@@ -26,7 +26,6 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.keepScreenOn
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.core.view.WindowCompat
@@ -49,11 +48,16 @@ private const val SPINNER_DELAY_MS = 300L
 private const val KEEP_DELAY_MS = 300L
 private const val LOAD_AHEAD_SHARE = 0.8f
 
+internal class ReaderLinks(
+    val onBack: () -> Unit,
+    val onSettings: () -> Unit
+)
+
 @Composable
 internal fun ReaderScreen(
     state: ReaderState,
     actions: ReaderActions,
-    onBack: () -> Unit,
+    links: ReaderLinks,
     modifier: Modifier = Modifier
 ) {
     val settings = state.settings ?: return
@@ -72,7 +76,8 @@ internal fun ReaderScreen(
     RecoloredTheme(colors) {
         Box(
             modifier.fillMaxSize().background(colors.page)
-                .keepScreenOn()
+                .awake(settings.keepScreenOn)
+                .volumeKeys(settings.volumeKeys, place)
                 .clickable(
                     interactionSource = null,
                     indication = null,
@@ -83,12 +88,12 @@ internal fun ReaderScreen(
             Alignment.Center
         ) {
             PlainWeight { Chapter(state, settings, place, actions) }
-            Footer(!controls, state, settings.layout, place)
+            Footer(!controls, state, settings, place)
             Overlay(controls, Alignment.TopCenter) {
-                ReaderTopBar(state.title, onBack)
+                ReaderTopBar(state.title, links.onBack)
             }
             Overlay(controls, Alignment.BottomCenter) {
-                ReaderControls(state, settings, app, place, actions)
+                ReaderControls(state, app, place, actions, links)
             }
         }
     }
@@ -99,12 +104,13 @@ internal fun ReaderScreen(
 private fun BoxScope.Footer(
     visible: Boolean,
     state: ReaderState,
-    layout: ReaderLayout,
+    settings: ReaderSettings,
     place: LazyListState
 ) {
     val atEnd by remember(place) { derivedStateOf(place::showsLast) }
-    Overlay(visible && !atEnd, Alignment.BottomCenter) {
-        ReaderFooter(state, layout, place)
+    val shown = settings.footer && visible && !atEnd
+    Overlay(shown, Alignment.BottomCenter) {
+        ReaderFooter(state, settings.layout, place)
     }
 }
 

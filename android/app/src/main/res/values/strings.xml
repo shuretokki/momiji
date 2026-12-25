@@ -32,7 +32,7 @@
     <string name="appearance_navigation">Navigation</string>
     <string name="back">Back</string>
     <string name="colour">Colour</string>
-    <string name="black_background">Black background in dark mode</string>
+    <string name="black_background">Black background</string>
     <string name="plugins">Plugins</string>
     <string name="plugins_unreachable">Could not download. Check the address and your connection.</string>
     <string name="plugins_invalid_list">This address has no valid plugin list.</string>
@@ -108,9 +108,37 @@
     <string name="toggle_controls">Show or hide controls</string>
     <string name="empty_chapter">This chapter is empty</string>
     <string name="empty_chapter_note">The source returned no text or pictures.</string>
-    <string name="reading_settings">Reading settings</string>
     <string name="reading_text">Text</string>
-    <string name="reading_display">Display</string>
+    <string name="reading_page">Page</string>
+    <string name="spacing">Spacing</string>
+    <string name="behaviour">Behaviour</string>
+    <string name="paragraph_spacing">Paragraph spacing</string>
+    <string name="letter_spacing">Letter spacing</string>
+    <string name="place_and_time">Place and time left</string>
+    <string name="keep_screen_on">Keep screen on</string>
+    <string name="volume_keys">Volume keys scroll</string>
+    <string name="reader">Reader</string>
+    <string name="all_reader_settings">All reader settings</string>
+    <string name="less_of">Less: %1$s</string>
+    <string name="more_of">More: %1$s</string>
+    <string name="search_settings">Search settings</string>
+    <string name="app">App</string>
+    <string name="data">Data</string>
+    <string name="about">About</string>
+    <string name="version">Version</string>
+    <string name="check_rate">New chapter checks</string>
+    <string name="clear">Clear</string>
+    <string name="clear_pictures">Clear kept pictures</string>
+    <string name="clear_history">Clear history</string>
+    <string name="clear_history_question">Clear reading history?</string>
+    <string name="clear_history_note">Sonnet forgets where you stopped in every novel. Saved novels stay.</string>
+    <string name="look">Look</string>
+    <string name="text_and_navigation">Text and navigation</string>
+    <string name="comfort">Comfort</string>
+    <string name="start_page">Start page</string>
+    <string name="less_motion">Less motion</string>
+    <string name="vibration">Vibration</string>
+    <string name="sample_novel">A quiet novel</string>
     <string name="background">Background</string>
     <string name="font_system">System</string>
     <string name="font_system_serif">System serif</string>
@@ -118,8 +146,8 @@
     <string name="alignment">Alignment</string>
     <string name="text_size">Text size</string>
     <string name="line_spacing">Line spacing</string>
-    <string name="margins">Margins</string>
-    <string name="full_screen">Hide system bars while reading</string>
+    <string name="margins">Side margins</string>
+    <string name="full_screen">Full screen</string>
     <string name="bold_word_starts">Bold word starts</string>
     <string name="verify_open">Open site to verify</string>
     <string name="verify_done">Done</string>
@@ -195,10 +223,24 @@
         <item quantity="other">%1$d chapters</item>
     </plurals>
     <string-array name="modes">
-        <item>System</item>
+        <item>Auto</item>
         <item>Light</item>
         <item>Dark</item>
     </string-array>
+    <string-array name="start_pages">
+        <item>Home</item>
+        <item>Browse</item>
+        <item>Library</item>
+    </string-array>
+    <string-array name="check_rates">
+        <item>Off</item>
+        <item>Hourly</item>
+        <item>Daily</item>
+    </string-array>
+    <plurals name="installed">
+        <item quantity="one">%1$d installed</item>
+        <item quantity="other">%1$d installed</item>
+    </plurals>
     <string-array name="styles">
         <item>Crisp</item>
         <item>Soft</item>
@@ -209,7 +251,7 @@
     </string-array>
     <string-array name="navigation_styles">
         <item>Label</item>
-        <item>Dock</item>
+        <item>Icons</item>
         <item>Bar</item>
     </string-array>
     <string-array name="appearance_schemes">

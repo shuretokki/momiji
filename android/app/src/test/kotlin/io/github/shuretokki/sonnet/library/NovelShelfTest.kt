@@ -52,6 +52,17 @@ class NovelShelfTest {
     }
 
     @Test
+    fun withoutHistory_keepsOnlySavedNovels() {
+        val start = shelf(
+            novel("a").copy(saved = true).read(place, 9, TODAY),
+            novel("b").read(place, 9, TODAY)
+        )
+        val next = start.withoutHistory()
+        assertEquals(listOf("a"), next.novels.paths())
+        assertNull(next.current)
+    }
+
+    @Test
     fun reading_ranksPinsThenRecentAndFrequentUse() {
         val once = novel("once").read(place, 9, TODAY)
         val often =

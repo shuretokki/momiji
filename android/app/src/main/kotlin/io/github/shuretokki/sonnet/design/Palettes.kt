@@ -126,7 +126,7 @@ private val SoftDark = Palette(
     action = Tone(saturation = 0.6f, lightness = 0.68f),
     hero = SoftHero,
     edge = { Edge(Color.Transparent) },
-    pick = Color(color = 0xFF3A3A3F).fixed(),
+    pick = Color(color = 0xFF55555B).fixed(),
     depthLimit = 1f,
     supportsBlackPage = true
 )

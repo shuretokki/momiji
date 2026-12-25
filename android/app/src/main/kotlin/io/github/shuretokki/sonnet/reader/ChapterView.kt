@@ -41,6 +41,7 @@ import io.github.shuretokki.sonnet.design.SonnetTheme
 import io.github.shuretokki.sonnet.design.rememberFontFamily
 import io.github.shuretokki.sonnet.shared.Dimens
 
+private const val HUNDREDTHS = 100f
 private const val HEADING_SCALE = 1.3f
 
 /**
@@ -151,7 +152,10 @@ private fun Block(
     style: TextStyle
 ) {
     val side = settings.marginDp.dp
-    val gap = Modifier.padding(side, (settings.textSizeSp / 2).dp)
+    val gap = Modifier.padding(
+        side,
+        (settings.textSizeSp * settings.paragraphSpacing / 2).dp
+    )
     when (block) {
         is ChapterBlock.Paragraph ->
             Text(marked(block.text, settings), gap, style = style)
@@ -198,6 +202,7 @@ private fun readingStyle(settings: ReaderSettings) = TextStyle(
     color = SonnetTheme.colors.text,
     fontFamily = rememberFontFamily(settings.font),
     fontSize = settings.textSizeSp.sp,
+    letterSpacing = (settings.letterSpacing / HUNDREDTHS).em,
     lineHeight = settings.lineSpacing.em,
     hyphens = Hyphens.Auto,
     lineBreak = LineBreak.Paragraph,

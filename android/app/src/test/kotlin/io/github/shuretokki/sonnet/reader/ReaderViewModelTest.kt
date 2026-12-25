@@ -5,7 +5,10 @@ import io.github.shuretokki.sonnet.library.ReadingPlace
 import io.github.shuretokki.sonnet.plugin.ChapterLink
 import io.github.shuretokki.sonnet.plugin.SiteFailed
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.cancelChildren
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.yield
 import org.junit.Assert.assertEquals
@@ -21,15 +24,13 @@ class ReaderViewModelTest {
         2 to listOf(ChapterLink("Three", "/3"))
     )
     private val store = object : ReaderStore {
-        var saved = ReaderSettings()
+        override val settings = MutableStateFlow(ReaderSettings())
         var place: ReadingPlace? = null
-
-        override suspend fun read() = saved
 
         override suspend fun edit(
             change: (ReaderSettings) -> ReaderSettings
         ) {
-            saved = change(saved)
+            settings.update(change)
         }
 
         override suspend fun keep(place: ReadingPlace) {
@@ -38,7 +39,7 @@ class ReaderViewModelTest {
     }
 
     @Test(timeout = 5000)
-    fun move_continuesOnNextListPage() = runBlocking {
+    fun move_continuesOnNextListPage() = readerTest {
         val vm = reader("/2")
         val _ = vm.ready("/2")
         vm.showListPage(2)
@@ -56,7 +57,7 @@ class ReaderViewModelTest {
     }
 
     @Test(timeout = 5000)
-    fun keepPlace_storesOpenChapterAndPosition() = runBlocking {
+    fun keepPlace_storesOpenChapterAndPosition() = readerTest {
         val vm = reader("/2")
         val _ = vm.ready("/2")
         val chapter = ReadyChapter("/2", "Two", emptyList())
@@ -66,7 +67,7 @@ class ReaderViewModelTest {
     }
 
     @Test(timeout = 5000)
-    fun extend_addsNextChapterOnceAndKeepsReadingPlace() = runBlocking {
+    fun extend_addsNextChapterOnceAndKeepsReadingPlace() = readerTest {
         val vm = reader("/1")
         val _ = vm.ready("/1")
         vm.extend()
@@ -83,7 +84,7 @@ class ReaderViewModelTest {
     }
 
     @Test(timeout = 5000)
-    fun open_switchesToBrowsedPage() = runBlocking {
+    fun open_switchesToBrowsedPage() = readerTest {
         val vm = reader("/1")
         val _ = vm.ready("/1")
         vm.showListPage(2)
@@ -95,7 +96,7 @@ class ReaderViewModelTest {
     }
 
     @Test(timeout = 5000)
-    fun loadAhead_isUsedOnceForNextChapter() = runBlocking {
+    fun loadAhead_isUsedOnceForNextChapter() = readerTest {
         val vm = reader("/1")
         val _ = vm.ready("/1")
         vm.loadAhead()
@@ -106,7 +107,7 @@ class ReaderViewModelTest {
     }
 
     @Test(timeout = 5000)
-    fun retry_reloadsBrokenChapter() = runBlocking {
+    fun retry_reloadsBrokenChapter() = readerTest {
         val _ = broken.add("/1")
         val vm = reader("/1")
         val _ = vm.state.first { it.blocks is LoadState.Failed }
@@ -116,11 +117,24 @@ class ReaderViewModelTest {
     }
 
     @Test(timeout = 5000)
-    fun edit_clampsShownSettings() = runBlocking {
+    fun settings_followChangesFromAnotherPage() = readerTest {
         val vm = reader("/1")
         val _ = vm.state.first { it.settings != null }
-        vm.edit { it.copy(textSizeSp = 99) }
-        assertEquals(30, vm.state.value.settings?.textSizeSp)
+        store.edit { it.copy(textSizeSp = 24) }
+        val s = vm.state.first { it.settings?.textSizeSp == 24 }
+        assertEquals("/1", s.path)
+    }
+
+    @Test
+    fun clamped_keepsSettingsInRange() {
+        val wild = ReaderSettings(
+            textSizeSp = 99,
+            paragraphSpacing = Float.NaN,
+            letterSpacing = -3
+        ).clamped()
+        assertEquals(30, wild.textSizeSp)
+        assertEquals(1f, wild.paragraphSpacing)
+        assertEquals(0, wild.letterSpacing)
     }
 
     @Test
@@ -128,6 +142,13 @@ class ReaderViewModelTest {
         assertEquals(listOf(0..1, 5..5), wordStarts("The, a"))
         assertEquals(emptyList<IntRange>(), wordStarts("12 - 3"))
     }
+
+    /** Run a test, then stop its reader from watching settings. */
+    private fun readerTest(body: suspend CoroutineScope.() -> Unit) =
+        runBlocking {
+            body()
+            coroutineContext.cancelChildren()
+        }
 
     private fun CoroutineScope.reader(path: String) = ReaderViewModel(
         ReaderState("Source", path, ChapterList(1)),

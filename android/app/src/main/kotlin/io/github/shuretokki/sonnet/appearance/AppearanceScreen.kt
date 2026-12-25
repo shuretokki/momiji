@@ -1,34 +1,21 @@
 package io.github.shuretokki.sonnet.appearance
 
-import androidx.annotation.ArrayRes
-import androidx.annotation.StringRes
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawingPadding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.toggleable
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.ListItem
-import androidx.compose.material3.Switch
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import io.github.shuretokki.sonnet.R
-import io.github.shuretokki.sonnet.design.FontChoices
-import io.github.shuretokki.sonnet.design.PageHeader
-import io.github.shuretokki.sonnet.design.Segment
-import io.github.shuretokki.sonnet.design.SegmentedChoice
-import io.github.shuretokki.sonnet.design.SonnetIconButton
+import io.github.shuretokki.sonnet.design.ChoiceSetting
+import io.github.shuretokki.sonnet.design.FontSetting
+import io.github.shuretokki.sonnet.design.SettingGroup
 import io.github.shuretokki.sonnet.design.SonnetTheme
-import io.github.shuretokki.sonnet.design.outlined
-import io.github.shuretokki.sonnet.shared.Dimens
-import kotlin.enums.enumEntries
+import io.github.shuretokki.sonnet.design.StepSetting
+import io.github.shuretokki.sonnet.design.Steps
+import io.github.shuretokki.sonnet.design.SubPage
+import io.github.shuretokki.sonnet.design.SwitchSetting
+
+private const val TEXT_SCALE_STEP = 5
+
+private typealias Edit = ((Appearance) -> Appearance) -> Unit
 
 @Composable
 fun AppearanceScreen(
@@ -36,97 +23,75 @@ fun AppearanceScreen(
     onChange: ((Appearance) -> Appearance) -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier
-) = Column(
-    modifier.fillMaxSize().safeDrawingPadding()
-        .verticalScroll(rememberScrollState())
-        .padding(Dimens.spaceMd, Dimens.spaceSm),
-    Arrangement.spacedBy(Dimens.spaceMd)
-) {
-    PageHeader(stringResource(R.string.appearance)) {
-        SonnetIconButton(
-            R.drawable.ph_arrow_left,
-            stringResource(R.string.back),
-            onBack,
-            mirrorInRtl = true
-        )
+) = SubPage(stringResource(R.string.appearance), onBack, modifier) {
+    LookSample()
+    SettingGroup(stringResource(R.string.look)) {
+        Look(appearance, onChange)
     }
-    AppearanceOptions(appearance, onChange)
+    SettingGroup(stringResource(R.string.text_and_navigation)) {
+        TextAndNavigation(appearance, onChange)
+    }
+    SettingGroup(stringResource(R.string.comfort)) {
+        SwitchSetting(
+            stringResource(R.string.less_motion),
+            appearance.lessMotion
+        ) { on -> onChange { it.copy(lessMotion = on) } }
+        SwitchSetting(
+            stringResource(R.string.vibration),
+            appearance.vibration
+        ) { on -> onChange { it.copy(vibration = on) } }
+    }
 }
 
 @Composable
-private fun AppearanceOptions(
-    appearance: Appearance,
-    onChange: ((Appearance) -> Appearance) -> Unit
-) {
-    Choices(R.string.appearance_mode, R.array.modes, appearance.mode) {
-        onChange { prefs -> prefs.copy(mode = it) }
-    }
-    Choices(
+private fun Look(appearance: Appearance, onChange: Edit) {
+    ChoiceSetting(
+        R.string.appearance_mode,
+        R.array.modes,
+        appearance.mode
+    ) { picked -> onChange { it.copy(mode = picked) } }
+    ChoiceSetting(
         R.string.appearance_style,
         R.array.styles,
         appearance.style
-    ) {
-        onChange { prefs -> prefs.copy(style = it) }
-    }
-    FontChoices(appearance.typeface, forInterface = true) {
-        onChange { prefs -> prefs.copy(font = it) }
-    }
-    Choices(
+    ) { picked -> onChange { it.copy(style = picked) } }
+    ChoiceSetting(
         R.string.appearance_corners,
         R.array.corners,
         appearance.corners
-    ) {
-        onChange { prefs -> prefs.copy(corners = it) }
+    ) { picked -> onChange { it.copy(corners = picked) } }
+    SchemeSetting(appearance) { picked ->
+        onChange { it.copy(scheme = picked) }
     }
-    Choices(
+    if (appearance.style == Style.Soft && SonnetTheme.colors.dark) {
+        SwitchSetting(
+            stringResource(R.string.black_background),
+            appearance.black
+        ) { on -> onChange { it.copy(black = on) } }
+    }
+}
+
+@Composable
+private fun TextAndNavigation(appearance: Appearance, onChange: Edit) {
+    FontSetting(appearance.typeface, forInterface = true) { picked ->
+        onChange { it.copy(font = picked) }
+    }
+    StepSetting(
+        stringResource(R.string.text_size),
+        Steps(
+            appearance.textPercent,
+            textPercents,
+            TEXT_SCALE_STEP
+        ) { "$it%" }
+    ) { size -> onChange { it.copy(textPercent = size) } }
+    ChoiceSetting(
         R.string.appearance_navigation,
         R.array.navigation_styles,
         appearance.navigation
-    ) {
-        onChange { prefs -> prefs.copy(navigation = it) }
-    }
-    SchemeChoices(appearance) {
-        onChange { prefs -> prefs.copy(scheme = it) }
-    }
-    if (appearance.style == Style.Soft) {
-        BlackBackgroundSwitch(appearance.black) {
-            onChange { prefs -> prefs.copy(black = it) }
-        }
-    }
-}
-
-@Composable
-private fun BlackBackgroundSwitch(
-    checked: Boolean,
-    onChange: (Boolean) -> Unit
-) {
-    val shape = SonnetTheme.shapes.large
-    ListItem(
-        modifier = Modifier.clip(shape).outlined(shape).toggleable(
-            checked,
-            role = Role.Switch,
-            onValueChange = onChange
-        ),
-        trailingContent = { Switch(checked, null) }
-    ) { Text(stringResource(R.string.black_background)) }
-}
-
-@Composable
-private inline fun <reified T : Enum<T>> Choices(
-    @StringRes title: Int,
-    @ArrayRes labels: Int,
-    selected: T,
-    crossinline onSelect: (T) -> Unit
-) {
-    val names = stringArrayResource(labels)
-    SegmentedChoice(stringResource(title)) {
-        enumEntries<T>().forEach { entry ->
-            Segment(
-                names[entry.ordinal],
-                entry == selected,
-                { onSelect(entry) },
-                Modifier.weight(1f)
-            )
-        }
-    }
+    ) { picked -> onChange { it.copy(navigation = picked) } }
+    ChoiceSetting(
+        R.string.start_page,
+        R.array.start_pages,
+        appearance.start
+    ) { picked -> onChange { it.copy(start = picked) } }
 }

@@ -16,6 +16,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.focus.focusProperties
@@ -35,9 +36,8 @@ import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.scene.Scene
 import androidx.navigation3.ui.NavDisplay
-import io.github.shuretokki.sonnet.SettingsScreen
 import io.github.shuretokki.sonnet.appearance.Appearance
-import io.github.shuretokki.sonnet.appearance.AppearanceScreen
+import io.github.shuretokki.sonnet.appearance.StartPage
 import io.github.shuretokki.sonnet.appearance.appearanceStore
 import io.github.shuretokki.sonnet.design.SonnetTheme
 import io.github.shuretokki.sonnet.design.pageSlide
@@ -68,7 +68,7 @@ private fun AppShell(
     modifier: Modifier = Modifier,
     onChange: ((Appearance) -> Appearance) -> Unit
 ) {
-    val stack = rememberNavBackStack(Home)
+    val stack = rememberStack(appearance.start)
     val prefs = rememberUpdatedState(appearance)
     val bar = remember { BarMotion() }
     Scaffold(
@@ -91,6 +91,17 @@ private fun AppShell(
         CoverTransitions {
             AppDisplay(stack, bar, pages)
         }
+    }
+}
+
+/** Open a chosen page first, with Home behind it. */
+@Composable
+private fun rememberStack(start: StartPage): NavBackStack<NavKey> {
+    val first = rememberSaveable { start }
+    return when (first) {
+        StartPage.Home -> rememberNavBackStack(Home)
+        StartPage.Browse -> rememberNavBackStack(Home, Browse)
+        StartPage.Library -> rememberNavBackStack(Home, Library)
     }
 }
 
@@ -155,18 +166,12 @@ private fun NavBackStack<NavKey>.screenEntries(
     pluginEntries(this@screenEntries, bottomPadding)
     novelEntries(this@screenEntries)
     readerEntry(this@screenEntries)
-    entry<Settings> {
-        SettingsScreen(
-            appearance.value.mode,
-            onAppearance = { open(AppearancePage) },
-            bottomPadding = bottomPadding.value
-        )
-    }
-    entry<AppearancePage> {
-        AppearanceScreen(appearance.value, onChange, {
-            val _ = remove(AppearancePage)
-        })
-    }
+    settingsEntries(
+        this@screenEntries,
+        appearance,
+        bottomPadding,
+        onChange
+    )
 }
 
 internal fun NavBackStack<NavKey>.open(page: NavKey) {

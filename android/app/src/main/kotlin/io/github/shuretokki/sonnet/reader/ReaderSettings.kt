@@ -16,7 +16,18 @@ import kotlinx.serialization.Serializable
 internal val readerTextSizeSp = 14..30
 internal val readerLineSpacing = 1.2f..2.4f
 internal val readerMarginDp = 12..48
+internal val readerParagraphSpacing = 0f..2f
 
+// hundredths of a letter's height.
+internal val readerLetterSpacing = 0..10
+
+/**
+ * How chapters look and behave.
+ *
+ * @property paragraphSpacing Gap after a paragraph, in text heights.
+ * @property letterSpacing Extra room between letters, in hundredths of
+ *   a letter's height.
+ */
 @Serializable
 internal data class ReaderSettings(
     val background: ReaderBackground = ReaderBackground.App,
@@ -28,7 +39,12 @@ internal data class ReaderSettings(
     val fullScreen: Boolean = true,
     val boldWordStarts: Boolean = false,
     val layout: ReaderLayout = ReaderLayout.Book,
-    val ending: ChapterEnding = ChapterEnding.Card
+    val ending: ChapterEnding = ChapterEnding.Card,
+    val paragraphSpacing: Float = 1f,
+    val letterSpacing: Int = 0,
+    val footer: Boolean = true,
+    val keepScreenOn: Boolean = true,
+    val volumeKeys: Boolean = false
 ) {
     /** Text edges that a person picked, or what a layout suits. */
     val edges get() = alignment ?: when (layout) {
@@ -38,12 +54,12 @@ internal data class ReaderSettings(
 
     fun clamped() = copy(
         textSizeSp = textSizeSp.coerceIn(readerTextSizeSp),
-        lineSpacing = if (lineSpacing.isNaN()) {
-            DEFAULT_LINE_SPACING
-        } else {
-            lineSpacing.coerceIn(readerLineSpacing)
-        },
-        marginDp = marginDp.coerceIn(readerMarginDp)
+        lineSpacing = lineSpacing.takeUnless { it.isNaN() }
+            ?.coerceIn(readerLineSpacing) ?: DEFAULT_LINE_SPACING,
+        marginDp = marginDp.coerceIn(readerMarginDp),
+        paragraphSpacing = paragraphSpacing.takeUnless { it.isNaN() }
+            ?.coerceIn(readerParagraphSpacing) ?: 1f,
+        letterSpacing = letterSpacing.coerceIn(readerLetterSpacing)
     )
 }
 
