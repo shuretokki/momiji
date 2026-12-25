@@ -42,7 +42,7 @@ internal fun EntryProviderScope<NavKey>.shelfEntries(
     bottomPadding: State<Dp>,
     onBrowse: () -> Unit
 ) {
-    entry<Home> {
+    entry<Home>(metadata = { mapOf(ROUTE_KEY to it) }) {
         val app = sonnetApp()
         val plugins = installedPlugins() ?: return@entry
         val model = viewModel { homeModel(app) }
@@ -75,7 +75,7 @@ private fun EntryProviderScope<NavKey>.libraryEntries(
     bottomPadding: State<Dp>,
     onBrowse: () -> Unit
 ) {
-    entry<Library> {
+    entry<Library>(metadata = { mapOf(ROUTE_KEY to it) }) {
         val today = sonnetApp().novels.today()
         WithShelf(stack) { shelf, callbacks ->
             LibraryScreen(

@@ -23,16 +23,21 @@ private const val PAGE_LEAVE_MS = 120
 
 internal val NavEntry<*>.route get() = metadata[ROUTE_KEY]
 
+private val Any?.isShelf
+    get() = this == Home || this == Library || this is ShelfPage
+
+/** Whether a cover or a chapter opens in place, without a slide. */
 internal fun isFadeMotion(from: Any?, to: Any?, pop: Boolean): Boolean {
     val lower = if (pop) to else from
     val upper = if (pop) from else to
     return when (upper) {
         is NovelPage ->
-            lower is SearchPage ||
+            lower.isShelf || lower is SearchPage ||
                 (lower as? SourcePage)?.source == upper.source
 
         is ReadPage ->
-            (lower as? NovelPage)?.source == upper.novel.source
+            lower.isShelf ||
+                (lower as? NovelPage)?.source == upper.novel.source
 
         else -> false
     }

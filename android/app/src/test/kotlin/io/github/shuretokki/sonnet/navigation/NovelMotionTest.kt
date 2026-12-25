@@ -1,6 +1,7 @@
 package io.github.shuretokki.sonnet.navigation
 
 import io.github.shuretokki.sonnet.library.ReadingPlace
+import io.github.shuretokki.sonnet.library.ShelfKind
 import io.github.shuretokki.sonnet.plugin.SourceKey
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -33,6 +34,19 @@ class NovelMotionTest {
         val search = SearchPage("term")
         assertTrue(isFadeMotion(search, novel, pop = false))
         assertTrue(isFadeMotion(novel, search, pop = true))
+    }
+
+    @Test
+    fun isFadeMotion_opensFromShelves() {
+        val read =
+            ReadPage(novel, ReadingPlace("/ch", "", listPage = 1))
+        val shelves = listOf(Home, Library, ShelfPage(ShelfKind.All))
+        for (shelf in shelves) {
+            assertTrue(isFadeMotion(shelf, novel, pop = false))
+            assertTrue(isFadeMotion(novel, shelf, pop = true))
+            assertTrue(isFadeMotion(shelf, read, pop = false))
+        }
+        assertFalse(isFadeMotion(Library, shelves.last(), pop = false))
     }
 
     @Test
