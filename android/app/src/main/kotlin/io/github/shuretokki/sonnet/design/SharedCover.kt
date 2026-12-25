@@ -2,7 +2,6 @@ package io.github.shuretokki.sonnet.design
 
 import androidx.compose.animation.BoundsTransform
 import androidx.compose.animation.EnterExitState
-import androidx.compose.animation.SharedTransitionScope
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.spring
@@ -24,7 +23,7 @@ import androidx.compose.ui.unit.Density
 import androidx.navigation3.ui.LocalNavAnimatedContentScope
 
 internal val LocalSharedCover =
-    compositionLocalOf<SharedTransitionScope?> { null }
+    compositionLocalOf<CoverStage?> { null }
 
 private const val COVER_SPRING_PERIOD_MS = 230
 private const val TEXT_FADE_MS = 100
@@ -44,7 +43,7 @@ internal fun Modifier.sharedCover(
         label = "Cover corners"
     ) { if ((it == EnterExitState.Visible) == tile) 1f else 0f }
     val morph = rememberCoverShape(SonnetTheme.shapes.medium, frac)
-    val cover = scope.rememberSharedContentState(path)
+    val cover = scope.rememberSharedContentState(path, scope.config)
     return with(scope) {
         sharedElement(cover, nav, boundsTransform = coverBounds)
     }.graphicsLayer {

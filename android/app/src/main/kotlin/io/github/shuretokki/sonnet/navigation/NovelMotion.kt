@@ -11,9 +11,12 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.MotionDurationScale
 import androidx.navigation3.runtime.NavEntry
+import androidx.navigation3.runtime.NavKey
+import io.github.shuretokki.sonnet.design.CoverStage
 import io.github.shuretokki.sonnet.design.LocalSharedCover
 
 internal const val ROUTE_KEY = "sonnet.route"
@@ -56,13 +59,18 @@ internal fun AnimatedContentTransitionScope<*>.routeFade(
 }
 
 @Composable
-internal fun CoverTransitions(content: @Composable () -> Unit) {
+internal fun CoverTransitions(
+    top: NavKey,
+    content: @Composable () -> Unit
+) {
     val ctx = rememberCoroutineScope().coroutineContext
     val scale = ctx[MotionDurationScale]
+    val moves = rememberCoverMoves(top)
     SharedTransitionLayout {
-        val scope = this.takeUnless { scale?.scaleFactor == 0f }
+        val stage = remember(this, moves) { CoverStage(this, moves) }
+        val still = scale?.scaleFactor == 0f
         CompositionLocalProvider(
-            LocalSharedCover provides scope,
+            LocalSharedCover provides stage.takeUnless { still },
             content = content
         )
     }

@@ -88,7 +88,7 @@ private fun AppShell(
     ) { pad ->
         val space = rememberUpdatedState(pad.calculateBottomPadding())
         val pages = stack.screenEntries(prefs, space, onChange)
-        CoverTransitions {
+        CoverTransitions(stack.last()) {
             AppDisplay(stack, bar, pages)
         }
     }
