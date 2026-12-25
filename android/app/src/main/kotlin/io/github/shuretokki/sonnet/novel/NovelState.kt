@@ -15,6 +15,7 @@ import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 
 internal const val FIRST_CHAPTER_PAGE = 1
 private const val MAX_RATING_POINTS = 5.0
+private const val UNKNOWN_STATUS = "Unknown"
 
 internal data class NovelState(
     val route: NovelPage,
@@ -46,7 +47,8 @@ internal fun String.novelText(): String =
 internal fun SourceNovel.cleanNovel() = copy(
     name = name.novelText(),
     author = author?.novelText(),
-    status = status?.novelText(),
+    status = status?.novelText()
+        ?.takeUnless { it.equals(UNKNOWN_STATUS, ignoreCase = true) },
     summary = summary?.novelText(),
     genres = genres?.novelText(),
     rating = rating?.takeIf { it in 0.0..MAX_RATING_POINTS },

@@ -59,7 +59,8 @@
     <string name="search_chapters">Search chapters</string>
     <string name="no_chapters">No chapters found</string>
     <string name="chapter_page">Page %1$d</string>
-    <string name="status_on_source">%1$s on %2$s</string>
+    <string name="stars">★ %1$.1f</string>
+    <string name="chapter_order">Order and jumps</string>
     <string name="rating">Rated %1$.1f of 5</string>
     <string name="show_more">Show more</string>
     <string name="show_less">Show less</string>
@@ -95,8 +96,8 @@
     <string name="plugins_confirm_uninstall">Uninstall %1$s?</string>
     <string name="uninstall_note">You can install it again at any time.</string>
     <string name="plugins_cancel">Cancel</string>
-    <string name="first_chapter">First chapter</string>
-    <string name="last_chapter">Last chapter</string>
+    <string name="first_chapter">Go to first chapter</string>
+    <string name="last_chapter">Go to last chapter</string>
     <string name="health_check">Check plugin</string>
     <string name="health_check_all">Check all</string>
     <string name="health_progress">Checking %1$s · %2$s</string>

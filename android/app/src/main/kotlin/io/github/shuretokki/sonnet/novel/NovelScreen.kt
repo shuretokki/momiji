@@ -14,6 +14,7 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -56,17 +57,20 @@ internal fun NovelScreen(
     } else {
         stringResource(R.string.chapters_title)
     }
+    val coverText = remember { mutableIntStateOf(0) }
     NovelChapters(
         ChapterLinks(state.chapters),
         NovelChapterHeading(
+            state.title,
             title.takeIf { state.novel != null },
             NOVEL_HEADER_COUNT,
-            showEmpty = state.load is LoadState.Ready
+            showEmpty = state.load is LoadState.Ready,
+            coverText
         ),
         onRead,
         onBack
     ) {
-        item { NovelBanner(state, onRead, enter) }
+        item { NovelBanner(state, onRead, coverText, enter) }
         item {
             AnimatedVisibility(state.novel != null, enter = fadeIn()) {
                 state.novel?.let { About(it) }

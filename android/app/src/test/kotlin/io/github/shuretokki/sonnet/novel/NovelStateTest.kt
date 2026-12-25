@@ -2,9 +2,11 @@ package io.github.shuretokki.sonnet.novel
 
 import io.github.shuretokki.sonnet.chapters.chapterEdge
 import io.github.shuretokki.sonnet.chapters.chapterStart
+import io.github.shuretokki.sonnet.plugin.SourceNovel
 import java.time.ZoneOffset
 import java.util.Locale
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Test
 
 class NovelStateTest {
@@ -23,5 +25,13 @@ class NovelStateTest {
         assertEquals(9, chapterEdge(10, false, true))
         assertEquals(9, chapterEdge(10, true, false))
         assertEquals(0, chapterEdge(10, true, true))
+    }
+
+    @Test
+    fun cleanNovel_dropsUnknownStatus() {
+        fun status(text: String) =
+            SourceNovel("n", "p", status = text).cleanNovel().status
+        assertNull(status("Unknown"))
+        assertEquals("Ongoing", status("Ongoing"))
     }
 }

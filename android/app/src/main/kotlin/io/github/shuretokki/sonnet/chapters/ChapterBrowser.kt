@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyItemScope
 import androidx.compose.foundation.lazy.LazyListScope
@@ -15,9 +16,11 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.clearText
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.IntState
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.State
@@ -35,6 +38,7 @@ import androidx.compose.ui.res.stringResource
 import io.github.shuretokki.sonnet.R
 import io.github.shuretokki.sonnet.novel.visibleChapters
 import io.github.shuretokki.sonnet.plugin.ChapterLink
+import io.github.shuretokki.sonnet.shared.Dimens
 import kotlinx.coroutines.flow.drop
 
 private const val LEADING_ROWS = 2
@@ -42,9 +46,11 @@ private const val LEADING_ROWS = 2
 internal data class ChapterLinks(val links: List<ChapterLink>)
 
 internal data class NovelChapterHeading(
+    val name: String,
     val title: String?,
     val precedingRows: Int,
-    val showEmpty: Boolean
+    val showEmpty: Boolean,
+    val coverText: IntState
 )
 
 internal class ChapterBrowserState(
@@ -52,21 +58,54 @@ internal class ChapterBrowserState(
     val scroll: LazyListState,
     newest: MutableState<Boolean>,
     hasHeading: State<Boolean>,
-    private val headingRow: Int?
+    private val headingRow: Int?,
+    private val coverText: IntState?
 ) {
     var newestFirst by newest
         private set
     var focused by mutableStateOf(false)
+    var searching by mutableStateOf(false)
+        private set
     val pinned by derivedStateOf {
         headingRow != null && hasHeading.value &&
-            scroll.firstVisibleItemIndex >= headingRow
+            isBehindBar(headingRow)
+    }
+    val behindBar by derivedStateOf {
+        coverText != null && textTop(coverText.intValue) < barHeightPx
     }
     val firstRow = headingRow?.plus(1) ?: 0
     var barHeightPx by mutableIntStateOf(0)
 
-    fun toggleSort() {
+    private fun isBehindBar(row: Int): Boolean {
+        val rows = scroll.layoutInfo.visibleItemsInfo
+        val item = rows.find { it.index == row }
+            ?: return scroll.firstVisibleItemIndex > row
+        return item.offset + item.size <= barHeightPx
+    }
+
+    private fun textTop(textHeightPx: Int): Int {
+        val banner = scroll.layoutInfo.visibleItemsInfo.firstOrNull()
+        return when (banner?.index) {
+            null -> Int.MAX_VALUE
+            0 -> banner.offset + banner.size - textHeightPx
+            else -> 0
+        }
+    }
+
+    fun openSearch() {
+        focused = true
+        searching = true
+    }
+
+    fun closeSearch() {
+        focused = false
+        searching = false
+        field.clearText()
+    }
+
+    fun sort(newest: Boolean) {
         val stay = headingRow != null && !pinned
-        newestFirst = !newestFirst
+        newestFirst = newest
         if (stay) {
             scroll.requestScrollToItem(
                 scroll.firstVisibleItemIndex,
@@ -99,7 +138,8 @@ private fun rememberChapterBrowserState(
             scroll,
             order,
             show,
-            heading?.precedingRows
+            heading?.precedingRows,
+            heading?.coverText
         )
     }
 }
@@ -143,8 +183,9 @@ internal fun NovelChapters(
                         ChapterTools(
                             heading.title,
                             state,
-                            shown,
+                            shown.links.size,
                             Modifier.appearing(this)
+                                .padding(horizontal = Dimens.spaceMd)
                         )
                     }
                 }
@@ -158,7 +199,7 @@ internal fun NovelChapters(
                 }
             }
         }
-        ChapterBar(state, onBack)
+        ChapterBar(state, heading, shown.links.size, onBack)
     }
 }
 
@@ -176,7 +217,12 @@ internal fun ReaderChapters(
     }
     Box(Modifier.fillMaxSize()) {
         Column {
-            ChapterTools(null, state, shown)
+            ChapterTools(
+                stringResource(R.string.chapters_title),
+                state,
+                shown.links.size,
+                Modifier.padding(horizontal = Dimens.spaceMd)
+            )
             ChapterList(state, shown, Modifier.weight(1f)) {
                 chapterRows(shown, onOpen, activePath)
             }

@@ -5,19 +5,14 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.Button
-import androidx.compose.material3.Icon
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.IntState
-import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.MutableIntState
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -30,19 +25,12 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalUriHandler
-import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.navigation3.ui.LocalNavAnimatedContentScope
 import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
 import coil3.request.crossfade
 import coil3.request.transformations
-import io.github.shuretokki.sonnet.R
 import io.github.shuretokki.sonnet.design.SonnetTheme
 import io.github.shuretokki.sonnet.design.coverTravel
 import io.github.shuretokki.sonnet.design.overCover
@@ -59,10 +47,10 @@ private val FADE_HEIGHT = 120.dp
 internal fun NovelBanner(
     state: NovelState,
     onRead: (ChapterLink) -> Unit,
+    textHeight: MutableIntState,
     opening: Boolean = false
 ) = Box(Modifier.fillMaxWidth().heightIn(min = 500.dp)) {
     val page = SonnetTheme.colors.page
-    val textHeight = remember { mutableIntStateOf(0) }
     BannerCover(
         state,
         opening,
@@ -149,90 +137,4 @@ private fun BannerCover(
         alignment = Alignment.TopCenter,
         contentScale = ContentScale.Crop
     )
-}
-
-@Composable
-private fun BannerText(state: NovelState, opening: Boolean) {
-    val novel = state.novel
-    Text(
-        state.title,
-        Modifier.reveal(opening, Reveal.Title).semantics { heading() },
-        color = SonnetTheme.colors.text,
-        maxLines = 4,
-        overflow = TextOverflow.Ellipsis,
-        style = SonnetTheme.text.title
-    )
-    val status = novel?.status.orEmpty()
-    val source = if (status.isBlank()) {
-        state.sourceName
-    } else {
-        stringResource(
-            R.string.status_on_source,
-            status,
-            state.sourceName
-        )
-    }
-    val rating = novel?.rating?.let {
-        stringResource(R.string.rating, it)
-    }
-    val facts = listOfNotNull(novel?.author, source, rating)
-        .filter(String::isNotBlank)
-    if (facts.isNotEmpty()) {
-        Column(
-            Modifier.reveal(opening, Reveal.Actions),
-            Arrangement.spacedBy(Dimens.spaceXs)
-        ) {
-            for (fact in facts) {
-                Text(
-                    fact,
-                    color = SonnetTheme.colors.text,
-                    style = SonnetTheme.text.note
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun BannerButtons(
-    state: NovelState,
-    onRead: (ChapterLink) -> Unit,
-    opening: Boolean
-) = Row(
-    Modifier.reveal(opening, Reveal.Actions).fillMaxWidth()
-        .padding(vertical = Dimens.spaceSm),
-    Arrangement.spacedBy(Dimens.spaceSm)
-) {
-    val first = state.firstChapter
-    if (first != null) {
-        Button({ onRead(first) }, Modifier.weight(1f)) {
-            Icon(
-                painterResource(R.drawable.ph_play_fill),
-                null,
-                Modifier.size(18.dp)
-            )
-            Text(
-                stringResource(R.string.read),
-                Modifier.padding(start = Dimens.spaceSm)
-            )
-        }
-    }
-    val website = state.website
-    if (website != null) {
-        val browser = LocalUriHandler.current
-        OutlinedButton(
-            { browser.openUri(website) },
-            Modifier.weight(1f)
-        ) {
-            Icon(
-                painterResource(R.drawable.ph_globe),
-                null,
-                Modifier.size(18.dp)
-            )
-            Text(
-                stringResource(R.string.website),
-                Modifier.padding(start = Dimens.spaceSm)
-            )
-        }
-    }
 }

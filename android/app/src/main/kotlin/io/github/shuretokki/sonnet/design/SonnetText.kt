@@ -24,6 +24,7 @@ class SonnetText internal constructor(style: Style) {
             Font(id, FontWeight(it), variationSettings = axes)
         }
     )
+    val display = textStyle(29, FontWeight.Bold)
     val title = textStyle(27, FontWeight.SemiBold)
     val heading = textStyle(20, FontWeight.Medium)
     val body = textStyle(16, FontWeight.Normal)
