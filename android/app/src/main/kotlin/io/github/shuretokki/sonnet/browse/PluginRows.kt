@@ -4,10 +4,8 @@ import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -38,10 +36,10 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
-import coil3.compose.AsyncImage
 import io.github.shuretokki.sonnet.R
 import io.github.shuretokki.sonnet.browse.health.HealthNote
 import io.github.shuretokki.sonnet.design.CompactButton
+import io.github.shuretokki.sonnet.design.PluginIcon
 import io.github.shuretokki.sonnet.design.SonnetTheme
 import io.github.shuretokki.sonnet.plugin.InstalledPlugin
 import io.github.shuretokki.sonnet.plugin.SourceKey
@@ -89,6 +87,7 @@ internal data class PluginList(
         path[0] in setOf("raw.githubusercontent.com", "github.com")
     val name = if (onGitHub) path[2] else path[0]
     val owner = path[1].takeIf { onGitHub }
+    val repository = owner?.let { "https://github.com/$it/$name" }
 }
 
 internal data class PluginsState(
@@ -214,32 +213,6 @@ internal fun PluginLine(
         subtitle()
     }
     action()
-}
-
-@Composable
-internal fun PluginIcon(
-    name: String,
-    url: String,
-    modifier: Modifier = Modifier
-) = Box(
-    modifier.clip(SonnetTheme.shapes.medium)
-        .background(SonnetTheme.colors.raised),
-    Alignment.Center
-) {
-    var loaded by remember(url) { mutableStateOf(false) }
-    if (!loaded) {
-        Text(
-            name.take(1),
-            color = SonnetTheme.colors.textSoft,
-            style = SonnetTheme.text.label
-        )
-    }
-    AsyncImage(
-        url,
-        null,
-        Modifier.fillMaxSize(),
-        onSuccess = { loaded = true }
-    )
 }
 
 @Composable

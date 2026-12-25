@@ -1,0 +1,206 @@
+package io.github.shuretokki.sonnet.browse.search
+
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
+import io.github.shuretokki.sonnet.R
+import io.github.shuretokki.sonnet.browse.PluginLine
+import io.github.shuretokki.sonnet.browse.health.healthOutcome
+import io.github.shuretokki.sonnet.browse.health.label
+import io.github.shuretokki.sonnet.browse.pluginCardRow
+import io.github.shuretokki.sonnet.design.NovelTile
+import io.github.shuretokki.sonnet.design.PluginIcon
+import io.github.shuretokki.sonnet.design.SearchField
+import io.github.shuretokki.sonnet.design.SonnetIconButton
+import io.github.shuretokki.sonnet.design.SonnetTheme
+import io.github.shuretokki.sonnet.plugin.InstalledPlugin
+import io.github.shuretokki.sonnet.plugin.NovelLink
+import io.github.shuretokki.sonnet.plugin.SourceKey
+import io.github.shuretokki.sonnet.plugin.picture
+import io.github.shuretokki.sonnet.shared.Dimens
+
+private val TILE_WIDTH = 104.dp
+
+internal class SearchCallbacks(
+    val onSearch: (String) -> Unit,
+    val onSource: (InstalledPlugin) -> Unit,
+    val onNovel: (SourceKey, NovelLink) -> Unit,
+    val onBack: () -> Unit
+)
+
+@Composable
+internal fun SearchScreen(
+    state: SearchState,
+    callbacks: SearchCallbacks,
+    modifier: Modifier = Modifier
+) = LazyColumn(
+    modifier.fillMaxSize().safeDrawingPadding(),
+    contentPadding = PaddingValues(vertical = Dimens.spaceSm)
+) {
+    item { SearchHeader(state.term, callbacks) }
+    items(state.hits, { it.plugin.rowKey() }) { hit ->
+        HitRow(hit, callbacks, Modifier.animateItem())
+    }
+    if (state.waiting > 0) item { Waiting(state.waiting) }
+    misses(state, callbacks.onSource)
+}
+
+@Composable
+private fun SearchHeader(term: String, callbacks: SearchCallbacks) =
+    Row(
+        Modifier.padding(horizontal = Dimens.spaceMd),
+        Arrangement.spacedBy(Dimens.spaceSm),
+        Alignment.CenterVertically
+    ) {
+        val field = rememberTextFieldState(term)
+        SonnetIconButton(
+            R.drawable.ph_arrow_left,
+            stringResource(R.string.back),
+            callbacks.onBack,
+            mirrorInRtl = true
+        )
+        SearchField(
+            field,
+            stringResource(R.string.search_all),
+            Modifier.weight(1f)
+        ) { callbacks.onSearch(field.text.toString()) }
+    }
+
+@Composable
+private fun HitRow(
+    hit: SearchHit,
+    callbacks: SearchCallbacks,
+    modifier: Modifier = Modifier
+) = Column(modifier.padding(top = Dimens.spaceSm)) {
+    val p = hit.plugin
+    val key = SourceKey(p.listUrl, p.id)
+    HitHeading(p) { callbacks.onSource(p) }
+    LazyRow(
+        contentPadding = PaddingValues(horizontal = Dimens.spaceMd),
+        horizontalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        items(hit.novels, { it.path }) { link ->
+            Box(Modifier.width(TILE_WIDTH)) {
+                NovelTile(
+                    link.cover.picture(key),
+                    link.name,
+                    { callbacks.onNovel(key, link) },
+                    key.coverKey(link.path)
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun HitHeading(plugin: InstalledPlugin, onClick: () -> Unit) =
+    Row(
+        Modifier.fillMaxWidth().heightIn(min = 48.dp)
+            .clickable(role = Role.Button, onClick = onClick)
+            .padding(horizontal = Dimens.spaceMd),
+        Arrangement.spacedBy(Dimens.spaceSm),
+        Alignment.CenterVertically
+    ) {
+        PluginIcon(plugin.name, plugin.iconUrl, Modifier.size(28.dp))
+        Text(
+            plugin.name,
+            Modifier.weight(1f).semantics { heading() },
+            color = SonnetTheme.colors.text,
+            style = SonnetTheme.text.heading
+        )
+        Caret()
+    }
+
+@Composable
+private fun Waiting(count: Int) = Row(
+    Modifier.padding(Dimens.spaceMd),
+    Arrangement.spacedBy(Dimens.spaceSm),
+    Alignment.CenterVertically
+) {
+    CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
+    Text(
+        pluralStringResource(R.plurals.searching, count, count),
+        Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+        color = SonnetTheme.colors.textSoft,
+        style = SonnetTheme.text.note
+    )
+}
+
+private fun LazyListScope.misses(
+    state: SearchState,
+    onSource: (InstalledPlugin) -> Unit
+) {
+    if (state.misses.isEmpty()) return
+    item {
+        Text(
+            stringResource(R.string.search_misses),
+            Modifier.padding(Dimens.spaceMd, Dimens.spaceSm)
+                .semantics { heading() },
+            color = SonnetTheme.colors.text,
+            style = SonnetTheme.text.heading
+        )
+    }
+    itemsIndexed(
+        state.misses,
+        { _, miss -> miss.plugin.rowKey() }
+    ) { i, miss ->
+        PluginLine(
+            miss.plugin.name,
+            { MissNote(miss) },
+            miss.plugin.iconUrl,
+            Modifier.animateItem()
+                .padding(horizontal = Dimens.spaceMd)
+                .pluginCardRow(i == 0, i == state.misses.lastIndex)
+                .clickable(role = Role.Button) { onSource(miss.plugin) }
+        ) { Caret() }
+    }
+}
+
+@Composable
+private fun MissNote(miss: SearchMiss) = Text(
+    miss.error?.healthOutcome()?.label()
+        ?: stringResource(R.string.no_novels),
+    color = SonnetTheme.colors.textSoft,
+    style = SonnetTheme.text.note
+)
+
+@Composable
+private fun Caret() = Icon(
+    painterResource(R.drawable.ph_caret_right),
+    null,
+    Modifier.size(18.dp),
+    SonnetTheme.colors.textSoft
+)
+
+private fun InstalledPlugin.rowKey() = "$listUrl $id"

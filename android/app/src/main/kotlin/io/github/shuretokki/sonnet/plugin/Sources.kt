@@ -12,7 +12,10 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.Serializable
 
 @Serializable
-data class SourceKey(val listUrl: String, val id: String)
+data class SourceKey(val listUrl: String, val id: String) {
+    /** Name one novel's cover. Two sources can use equal paths. */
+    fun coverKey(path: String) = "$listUrl $id $path"
+}
 
 class Sources(
     context: Context,

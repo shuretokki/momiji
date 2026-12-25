@@ -1,36 +1,74 @@
 package io.github.shuretokki.sonnet.design
 
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import io.github.shuretokki.sonnet.R
 import io.github.shuretokki.sonnet.plugin.HostApprovalNeeded
+import io.github.shuretokki.sonnet.shared.Dimens
+
+/** Icon address of a plugin whose page shows now. */
+internal val LocalSourceIcon = compositionLocalOf<String?> { null }
+
+private val choices = DialogChoices(R.string.deny, R.string.allow)
 
 @Composable
 fun HostApprovalDialog(
     sourceName: String,
     request: HostApprovalNeeded,
-    onAnswer: (allowed: Boolean) -> Unit
-) = AlertDialog(
-    onDismissRequest = {},
-    title = { Text(stringResource(R.string.approve, sourceName)) },
-    text = {
-        val text = request.hosts.sorted().joinToString("\n")
-        Text(text, Modifier.verticalScroll(rememberScrollState()))
-    },
-    confirmButton = {
-        TextButton({ onAnswer(true) }) {
-            Text(stringResource(R.string.allow))
-        }
-    },
-    dismissButton = {
-        TextButton({ onAnswer(false) }) {
-            Text(stringResource(R.string.deny))
-        }
+    onAnswer: (allowed: Boolean) -> Unit,
+    modifier: Modifier = Modifier
+) = SonnetDialog(choices, onAnswer, modifier) {
+    PluginToSite(sourceName)
+    val only = request.hosts.singleOrNull()
+    val note = stringResource(R.string.allow_note, sourceName)
+    if (only != null) {
+        DialogText(stringResource(R.string.allow_site, only), note)
+    } else {
+        val hosts = request.hosts.sorted().joinToString("\n")
+        DialogText(
+            stringResource(R.string.allow_sites),
+            "$hosts\n\n$note"
+        )
     }
-)
+}
+
+@Composable
+private fun PluginToSite(sourceName: String) = Row(
+    horizontalArrangement = Arrangement.spacedBy(Dimens.spaceSm),
+    verticalAlignment = Alignment.CenterVertically
+) {
+    val c = SonnetTheme.colors
+    LocalSourceIcon.current?.let { url ->
+        PluginIcon(sourceName, url, Modifier.size(DIALOG_ICON_SIZE))
+        Icon(
+            painterResource(R.drawable.ph_caret_right),
+            null,
+            Modifier.size(16.dp),
+            c.textSoft
+        )
+    }
+    val shape = SonnetTheme.shapes.small
+    Box(
+        Modifier.size(DIALOG_ICON_SIZE).background(c.raised, shape)
+            .outlined(shape),
+        Alignment.Center
+    ) {
+        Icon(
+            painterResource(R.drawable.ph_globe),
+            null,
+            Modifier.size(24.dp),
+            c.text
+        )
+    }
+}

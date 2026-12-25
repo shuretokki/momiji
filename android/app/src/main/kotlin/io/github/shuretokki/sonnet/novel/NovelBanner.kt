@@ -139,11 +139,12 @@ private fun BannerCover(
             .transformations(CoverSharpening)
             .crossfade(false).build()
     }
-    val path = route.path.takeIf { route.cover != null }
+    val name = route.source.coverKey(route.path)
+        .takeIf { route.cover != null }
     AsyncImage(
         req,
         contentDescription = null,
-        modifier.sharedCover(path, tile = false)
+        modifier.sharedCover(name, tile = false)
             .dissolveBelow(textHeight),
         alignment = Alignment.TopCenter,
         contentScale = ContentScale.Crop

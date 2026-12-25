@@ -3,10 +3,8 @@ package io.github.shuretokki.sonnet.navigation
 import androidx.compose.material3.Button
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -14,27 +12,32 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavKey
+import io.github.shuretokki.sonnet.BrowseCallbacks
 import io.github.shuretokki.sonnet.BrowseScreen
 import io.github.shuretokki.sonnet.R
 import io.github.shuretokki.sonnet.SonnetApplication
 import io.github.shuretokki.sonnet.browse.PluginsScreen
 import io.github.shuretokki.sonnet.browse.PluginsViewModel
 import io.github.shuretokki.sonnet.browse.SourceCallbacks
+import io.github.shuretokki.sonnet.browse.SourceQuery
 import io.github.shuretokki.sonnet.browse.SourceScreen
 import io.github.shuretokki.sonnet.browse.SourceViewModel
 import io.github.shuretokki.sonnet.browse.health.CheckControls
 import io.github.shuretokki.sonnet.browse.health.LastCheck
 import io.github.shuretokki.sonnet.browse.links
 import io.github.shuretokki.sonnet.browse.plainPopular
+import io.github.shuretokki.sonnet.browse.search.SearchCallbacks
+import io.github.shuretokki.sonnet.browse.search.SearchScreen
+import io.github.shuretokki.sonnet.browse.search.SearchViewModel
 import io.github.shuretokki.sonnet.novel.NovelScreen
 import io.github.shuretokki.sonnet.novel.novelViewModel
 import io.github.shuretokki.sonnet.plugin.HealthOutcome
 import io.github.shuretokki.sonnet.plugin.HealthStep
-import io.github.shuretokki.sonnet.plugin.PluginStore
 import io.github.shuretokki.sonnet.plugin.SourceKey
 import io.github.shuretokki.sonnet.plugin.pluginStore
 import io.github.shuretokki.sonnet.reader.ReaderScreen
 import io.github.shuretokki.sonnet.reader.readerViewModel
+import kotlinx.coroutines.flow.first
 
 internal fun EntryProviderScope<NavKey>.pluginEntries(
     stack: NavBackStack<NavKey>,
@@ -43,11 +46,11 @@ internal fun EntryProviderScope<NavKey>.pluginEntries(
     entry<Browse> {
         BrowseScreen(
             installedPlugins() ?: return@entry,
-            onOpen = { plugin ->
-                val key = SourceKey(plugin.listUrl, plugin.id)
-                stack.open(SourcePage(key, plugin.name))
-            },
-            onPlugins = { stack.open(PluginsPage) },
+            BrowseCallbacks(
+                onOpen = { plugin -> stack.open(plugin.page()) },
+                onSearch = { term -> stack.open(SearchPage(term)) },
+                onPlugins = { stack.open(PluginsPage) }
+            ),
             bottomPadding = bottomPadding.value
         )
     }
@@ -70,6 +73,7 @@ internal fun EntryProviderScope<NavKey>.novelEntries(
     stack: NavBackStack<NavKey>
 ) {
     sourceEntry(stack)
+    searchEntry(stack)
     entry<NovelPage>(
         metadata = { mapOf(ROUTE_KEY to it) }
     ) { route ->
@@ -79,16 +83,20 @@ internal fun EntryProviderScope<NavKey>.novelEntries(
             novelViewModel(route, plugins.find(route.source), gateway)
         }
         val state by model.state.collectAsStateWithLifecycle()
-        NovelScreen(
-            state,
-            model,
-            onBack = { val _ = stack.remove(route) },
-            onRead = {
-                val path = it.path
-                val key = route.source
-                stack.open(ReadPage(key, route.path, path, state.page))
-            }
-        )
+        WithSourceIcon(plugins.find(route.source)) {
+            NovelScreen(
+                state,
+                model,
+                onBack = { val _ = stack.remove(route) },
+                onRead = {
+                    val path = it.path
+                    val key = route.source
+                    stack.open(
+                        ReadPage(key, route.path, path, state.page)
+                    )
+                }
+            )
+        }
     }
 }
 
@@ -100,15 +108,43 @@ private fun EntryProviderScope<NavKey>.sourceEntry(
     val app = sonnetApp()
     val model = viewModel { sourceModel(app, route) }
     val state by model.state.collectAsStateWithLifecycle()
-    SourceScreen(
+    WithSourceIcon(installedPlugins()?.find(route.source)) {
+        SourceScreen(
+            state,
+            model,
+            SourceCallbacks(
+                onBack = { val _ = stack.remove(route) },
+                onOpen = { stack.open(it.page(route.source)) },
+                recovery = { SourceRecovery(app, route.source) }
+            )
+        )
+    }
+}
+
+private fun EntryProviderScope<NavKey>.searchEntry(
+    stack: NavBackStack<NavKey>
+) = entry<SearchPage>(
+    metadata = { mapOf(ROUTE_KEY to it) }
+) { route ->
+    val app = sonnetApp()
+    val model = viewModel {
+        SearchViewModel(
+            route.term,
+            { app.pluginStore.data.first().installed },
+            { p, term ->
+                val src = app.gateway(SourceKey(p.listUrl, p.id))
+                src.use { it.search(term, page = 1) }
+            }
+        )
+    }
+    val state by model.state.collectAsStateWithLifecycle()
+    SearchScreen(
         state,
-        model,
-        SourceCallbacks(
-            onBack = { val _ = stack.remove(route) },
-            onOpen = { (name, path, cover) ->
-                stack.open(NovelPage(route.source, path, name, cover))
-            },
-            recovery = { SourceRecovery(app, route.source) }
+        SearchCallbacks(
+            onSearch = model::search,
+            onSource = { stack.open(it.page(state.term)) },
+            onNovel = { key, link -> stack.open(link.page(key)) },
+            onBack = { val _ = stack.remove(route) }
         )
     )
 }
@@ -139,7 +175,8 @@ private fun sourceModel(
             } else {
                 fetch()
             }
-        }
+        },
+        first = SourceQuery(term = route.term)
     )
 }
 
@@ -187,18 +224,8 @@ internal fun EntryProviderScope<NavKey>.readerEntry(
             readerViewModel(route, plugins.find(route.source), app)
         }
         val state by model.state.collectAsStateWithLifecycle()
-        ReaderScreen(state, model, { val _ = stack.remove(route) })
+        WithSourceIcon(plugins.find(route.source)) {
+            ReaderScreen(state, model, { val _ = stack.remove(route) })
+        }
     }
 }
-
-private fun PluginStore.find(key: SourceKey) =
-    installed.find { it.listUrl == key.listUrl && it.id == key.id }
-
-@Composable
-private fun installedPlugins() = sonnetApp().pluginStore.data
-    .collectAsStateWithLifecycle(null).value
-
-@Composable
-@ReadOnlyComposable
-private fun sonnetApp() =
-    LocalContext.current.applicationContext as SonnetApplication

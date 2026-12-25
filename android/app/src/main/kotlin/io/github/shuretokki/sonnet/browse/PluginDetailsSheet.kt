@@ -9,11 +9,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -31,6 +29,11 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import io.github.shuretokki.sonnet.R
 import io.github.shuretokki.sonnet.browse.health.HealthRow
+import io.github.shuretokki.sonnet.design.DIALOG_ICON_SIZE
+import io.github.shuretokki.sonnet.design.DialogChoices
+import io.github.shuretokki.sonnet.design.DialogText
+import io.github.shuretokki.sonnet.design.PluginIcon
+import io.github.shuretokki.sonnet.design.SonnetDialog
 import io.github.shuretokki.sonnet.design.SonnetTheme
 import io.github.shuretokki.sonnet.design.pressFeedback
 import io.github.shuretokki.sonnet.plugin.InstalledPlugin
@@ -64,9 +67,12 @@ internal fun PluginDetailsSheet(
         NoticeLine(row.status.notice)
     }
     if (ask) {
-        ConfirmUninstall(p.name, { ask = false }) {
-            actions.uninstall(p)
-            close()
+        ConfirmUninstall(p) { accepted ->
+            ask = false
+            if (accepted) {
+                actions.uninstall(p)
+                close()
+            }
         }
     }
 }
@@ -103,7 +109,6 @@ private fun PluginHeading(plugin: InstalledPlugin) = Row(
 private fun PluginChoices(row: PluginRow, actions: PluginActions) =
     Column {
         val p = row.plugin
-        val browser = LocalUriHandler.current
         row.latest?.let { entry ->
             val label = if (row.hasUpdate) {
                 stringResource(
@@ -128,16 +133,32 @@ private fun PluginChoices(row: PluginRow, actions: PluginActions) =
                 Modifier.pluginCardRow(row.latest == null, last = false)
             )
         }
+        PluginLinks(p, row.latest == null && p.previous == null)
+    }
+
+@Composable
+private fun PluginLinks(
+    plugin: InstalledPlugin,
+    first: Boolean,
+    modifier: Modifier = Modifier
+) = Column(modifier) {
+    val browser = LocalUriHandler.current
+    val repository = PluginList(plugin.listUrl).repository
+    ActionRow(
+        R.drawable.ph_globe,
+        stringResource(R.string.open_website),
+        { browser.openUri(plugin.site) },
+        Modifier.pluginCardRow(first, last = repository == null)
+    )
+    repository?.let {
         ActionRow(
-            R.drawable.ph_arrow_square_out,
-            stringResource(R.string.open_website),
-            { browser.openUri(p.site) },
-            Modifier.pluginCardRow(
-                first = row.latest == null && p.previous == null,
-                last = true
-            )
+            R.drawable.ph_code,
+            stringResource(R.string.open_repository),
+            { browser.openUri(it) },
+            Modifier.pluginCardRow(first = false, last = true)
         )
     }
+}
 
 @Composable
 private fun ActionRow(
@@ -157,31 +178,28 @@ private fun ActionRow(
     Text(label, color = tint, style = SonnetTheme.text.body)
 }
 
+private val uninstallChoices = DialogChoices(
+    R.string.plugins_cancel,
+    R.string.uninstall,
+    destructive = true
+)
+
 @Composable
 private fun ConfirmUninstall(
-    name: String,
-    dismiss: () -> Unit,
-    confirm: () -> Unit
-) = AlertDialog(
-    onDismissRequest = dismiss,
-    confirmButton = {
-        TextButton(confirm) {
-            Text(
-                stringResource(R.string.uninstall),
-                color = MaterialTheme.colorScheme.error
-            )
-        }
-    },
-    dismissButton = {
-        TextButton(dismiss) {
-            Text(stringResource(R.string.plugins_cancel))
-        }
-    },
-    title = {
-        Text(
-            stringResource(R.string.plugins_confirm_uninstall, name),
-            color = SonnetTheme.colors.text,
-            style = SonnetTheme.text.heading
-        )
-    }
-)
+    plugin: InstalledPlugin,
+    onAnswer: (accepted: Boolean) -> Unit
+) = SonnetDialog(
+    uninstallChoices,
+    onAnswer,
+    onDismiss = { onAnswer(false) }
+) {
+    PluginIcon(
+        plugin.name,
+        plugin.iconUrl,
+        Modifier.size(DIALOG_ICON_SIZE)
+    )
+    DialogText(
+        stringResource(R.string.plugins_confirm_uninstall, plugin.name),
+        stringResource(R.string.uninstall_note)
+    )
+}

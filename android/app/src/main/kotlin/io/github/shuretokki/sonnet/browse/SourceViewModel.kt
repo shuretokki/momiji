@@ -67,7 +67,8 @@ internal class SourceViewModel(
     private val gateway: SourceGateway,
     private val fetch: suspend (SourceQuery, Int) -> List<NovelLink> =
         { query, page -> gateway.use { it.links(query, page) } },
-    scope: CoroutineScope = screenScope()
+    scope: CoroutineScope = screenScope(),
+    first: SourceQuery = SourceQuery()
 ) : ViewModel(scope),
     SourceActions {
     private val mutableState = MutableStateFlow(
@@ -78,7 +79,7 @@ internal class SourceViewModel(
     private var looking: Job? = null
 
     init {
-        show(SourceQuery())
+        show(first)
         loadFilters()
     }
 

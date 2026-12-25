@@ -27,8 +27,12 @@ internal fun isFadeMotion(from: Any?, to: Any?, pop: Boolean): Boolean {
     val lower = if (pop) to else from
     val upper = if (pop) from else to
     return when (upper) {
-        is NovelPage -> (lower as? SourcePage)?.source == upper.source
+        is NovelPage ->
+            lower is SearchPage ||
+                (lower as? SourcePage)?.source == upper.source
+
         is ReadPage -> (lower as? NovelPage)?.source == upper.source
+
         else -> false
     }
 }

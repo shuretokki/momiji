@@ -21,9 +21,8 @@
     <string name="sandbox">Plugin sandbox unavailable</string>
     <string name="sandbox_note">Update Android System WebView.</string>
     <string name="retry">Retry</string>
-    <string name="approve">Allow %1$s to access these sites?</string>
     <string name="allow">Allow</string>
-    <string name="deny">Deny</string>
+    <string name="deny">Don\'t allow</string>
     <string name="appearance">Appearance</string>
     <string name="appearance_mode">Mode</string>
     <string name="appearance_style">Style</string>
@@ -49,7 +48,6 @@
     <string name="check_code">Check code for changes</string>
     <string name="previous_version">Go back to version %1$s</string>
     <string name="filters">Filters</string>
-    <string name="apply">Apply</string>
     <string name="reset">Reset</string>
     <string name="without">Without %1$s</string>
     <string name="comma_separated">%1$s (separate with commas)</string>
@@ -95,6 +93,7 @@
     <string name="plugins_no_lists">No plugin lists</string>
     <string name="plugins_add">Add</string>
     <string name="plugins_confirm_uninstall">Uninstall %1$s?</string>
+    <string name="uninstall_note">You can install it again at any time.</string>
     <string name="plugins_cancel">Cancel</string>
     <string name="first_chapter">First chapter</string>
     <string name="last_chapter">Last chapter</string>
@@ -122,12 +121,30 @@
     <string name="remove_list">Remove %1$s</string>
     <string name="update_to_version">Update to version %1$s</string>
     <string name="open_website">Open website</string>
+    <string name="open_repository">Open repository</string>
     <string name="check">Check</string>
     <string name="health_never">Not checked yet</string>
     <string name="site_blocked">This site blocks Sonnet</string>
     <string name="site_blocked_note">It opens in a browser but refuses to load inside Sonnet.</string>
     <string name="health_blocked">Site blocks Sonnet</string>
+    <string name="allow_site">Allow %1$s?</string>
+    <string name="allow_sites">Allow these sites?</string>
+    <string name="allow_note">%1$s also loads pages from here, including subdomains. Sonnet asks once for each plugin.</string>
+    <string name="sources">Sources</string>
+    <string name="search_all">Search all sources</string>
+    <string name="search_misses">No results</string>
+    <string name="show_novels">Show novels</string>
+    <string name="filter_any">Any</string>
+    <string name="filter_wanted">Wanted</string>
+    <string name="filter_expanded">Expanded</string>
+    <string name="filter_collapsed">Collapsed</string>
+    <string name="filter_no">no %1$s</string>
+    <string name="filter_hint">Tap once to want it, twice to avoid it.</string>
     <string name="reload">Reload</string>
+    <plurals name="searching">
+        <item quantity="one">Searching %1$d more source</item>
+        <item quantity="other">Searching %1$d more sources</item>
+    </plurals>
     <plurals name="plugins">
         <item quantity="one">%1$d plugin</item>
         <item quantity="other">%1$d plugins</item>

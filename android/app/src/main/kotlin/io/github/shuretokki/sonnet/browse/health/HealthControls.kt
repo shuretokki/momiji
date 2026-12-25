@@ -39,23 +39,6 @@ private val WARN_ON_DARK = Color(0xfff0c065)
 private val WARN_ON_LIGHT = Color(0xff855700)
 
 @Composable
-internal fun HealthLabel(check: PluginCheck?) {
-    if (check == null || check.outcome == HealthOutcome.Working) return
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(Dimens.spaceSm)
-    ) {
-        Icon(
-            painterResource(android.R.drawable.ic_dialog_alert),
-            null,
-            Modifier.size(16.dp),
-            SonnetTheme.colors.text
-        )
-        Text(check.label(), style = SonnetTheme.text.note)
-    }
-}
-
-@Composable
 internal fun LastCheck(check: PluginCheck?) {
     if (check == null) return
     val time =
@@ -67,25 +50,36 @@ internal fun LastCheck(check: PluginCheck?) {
 
 @Composable
 @ReadOnlyComposable
-private fun PluginCheck.label(): String {
-    val res = when (outcome) {
-        HealthOutcome.Working -> R.string.health_working
-        HealthOutcome.MissingCover -> R.string.health_no_cover
-        HealthOutcome.Verification -> R.string.health_verification
-        HealthOutcome.Blocked -> R.string.health_blocked
-        HealthOutcome.Permission -> R.string.health_permission
-        HealthOutcome.Unavailable -> R.string.site_error
-        HealthOutcome.Broken -> R.string.health_broken
+private fun PluginCheck.label() = outcome.label(step)
+
+@Composable
+@ReadOnlyComposable
+internal fun HealthOutcome.label(step: HealthStep? = null): String =
+    when (this) {
+        HealthOutcome.Working -> stringResource(R.string.health_working)
+
+        HealthOutcome.MissingCover ->
+            stringResource(R.string.health_no_cover)
+
+        HealthOutcome.Verification ->
+            stringResource(R.string.health_verification)
+
+        HealthOutcome.Blocked -> stringResource(R.string.health_blocked)
+
+        HealthOutcome.Permission ->
+            stringResource(R.string.health_permission)
+
+        HealthOutcome.Unavailable -> stringResource(R.string.site_error)
+
+        HealthOutcome.Broken -> if (step == null) {
+            stringResource(R.string.source_error)
+        } else {
+            stringResource(
+                R.string.health_broken,
+                stringResource(step.label)
+            )
+        }
     }
-    return if (outcome == HealthOutcome.Broken) {
-        stringResource(
-            res,
-            stringResource((step ?: HealthStep.Code).label)
-        )
-    } else {
-        stringResource(res)
-    }
-}
 
 @Composable
 internal fun HealthNote(check: PluginCheck?, language: String) {

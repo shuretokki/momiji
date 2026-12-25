@@ -9,6 +9,7 @@ import io.github.shuretokki.sonnet.plugin.Revision
 import io.github.shuretokki.sonnet.plugin.SourceKey
 import java.util.Locale
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -54,6 +55,8 @@ class PluginsStateTest {
             "https://raw.githubusercontent.com/owner/repo/main/a.json"
         )
         assertEquals("repo" to "owner", hosted.name to hosted.owner)
+        assertEquals("https://github.com/owner/repo", hosted.repository)
+        assertNull(list.repository)
     }
 
     @Test

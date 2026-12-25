@@ -23,7 +23,14 @@ data object AppearancePage : NavKey
 data object PluginsPage : NavKey
 
 @Serializable
-data class SourcePage(val source: SourceKey, val name: String) : NavKey
+data class SourcePage(
+    val source: SourceKey,
+    val name: String,
+    val term: String = ""
+) : NavKey
+
+@Serializable
+data class SearchPage(val term: String) : NavKey
 
 @Serializable
 data class NovelPage(

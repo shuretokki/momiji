@@ -40,6 +40,7 @@ fun MainPage(
     @StringRes title: Int,
     modifier: Modifier = Modifier,
     bottomPadding: Dp = 0.dp,
+    action: @Composable () -> Unit = {},
     content: @Composable ColumnScope.() -> Unit
 ) {
     val edges = WindowInsetsSides.Top + WindowInsetsSides.Horizontal
@@ -50,7 +51,10 @@ fun MainPage(
             .padding(horizontal = Dimens.spaceMd)
             .padding(bottom = bottomPadding + Dimens.spaceSm)
     ) {
-        PageHeader(stringResource(title))
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            PageHeader(stringResource(title), Modifier.weight(1f))
+            action()
+        }
         content()
     }
 }

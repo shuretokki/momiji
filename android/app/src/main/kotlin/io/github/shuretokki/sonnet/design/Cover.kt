@@ -33,6 +33,7 @@ import coil3.compose.AsyncImage
 import coil3.decode.DataSource
 import coil3.request.ImageRequest
 import io.github.shuretokki.sonnet.R
+import io.github.shuretokki.sonnet.plugin.SourceKey
 import io.github.shuretokki.sonnet.plugin.SourcePicture
 import io.github.shuretokki.sonnet.shared.Dimens
 
@@ -44,8 +45,8 @@ internal fun NovelTile(
     picture: SourcePicture?,
     title: String,
     onClick: () -> Unit,
-    path: String? = null,
-    onQuickLook: () -> Unit
+    shareKey: String? = null,
+    onQuickLook: (() -> Unit)? = null
 ) = Column(
     Modifier.combinedClickable(
         role = Role.Button,
@@ -55,7 +56,7 @@ internal fun NovelTile(
     ).pressFeedback(),
     Arrangement.spacedBy(Dimens.spaceSm)
 ) {
-    Cover(picture, title, Modifier.fillMaxWidth(), path)
+    Cover(picture, title, Modifier.fillMaxWidth(), shareKey)
     Text(
         title,
         color = SonnetTheme.colors.text,
@@ -73,18 +74,18 @@ internal fun NovelTile(
  * @param picture Source picture, or null when a source has none.
  * @param title Novel name.
  * @param modifier Must set a width.
- * @param path Use a tile's novel path to share a cover. Use null when
- *   no tile shares this cover.
+ * @param shareKey Name from [SourceKey.coverKey] when this cover grows
+ *   into a novel page, or null.
  */
 @Composable
 internal fun Cover(
     picture: SourcePicture?,
     title: String,
     modifier: Modifier = Modifier,
-    path: String? = null
+    shareKey: String? = null
 ) = Box(
     modifier.aspectRatio(COVER_RATIO)
-        .sharedCover(path.takeIf { picture != null }, tile = true)
+        .sharedCover(shareKey.takeIf { picture != null }, tile = true)
         .background(SonnetTheme.colors.raised)
         .clearAndSetSemantics { },
     Alignment.Center
@@ -98,12 +99,12 @@ internal fun Cover(
         overflow = TextOverflow.Ellipsis,
         style = SonnetTheme.text.label
     )
-    CoverImage(tileRequest(picture), path)
+    CoverImage(tileRequest(picture), shareKey)
 }
 
 @Composable
-private fun CoverImage(req: ImageRequest, path: String?) {
-    val shared = LocalSharedCover.current.takeIf { path != null }
+private fun CoverImage(req: ImageRequest, shareKey: String?) {
+    val shared = LocalSharedCover.current.takeIf { shareKey != null }
     val moves = shared?.isTransitionActive == true
     val ctx = rememberCoroutineScope().coroutineContext
     val motion = ctx[MotionDurationScale]

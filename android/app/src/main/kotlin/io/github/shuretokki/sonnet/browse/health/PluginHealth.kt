@@ -139,7 +139,7 @@ internal fun ChapterContent.hasSample() = when (this) {
     }
 }
 
-private fun PluginException.healthOutcome() = when (this) {
+internal fun PluginException.healthOutcome() = when (this) {
     is ChallengeNeeded -> if (refused) {
         HealthOutcome.Blocked
     } else {

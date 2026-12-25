@@ -79,28 +79,39 @@ internal fun SourceScreen(
         }
         wide { QueryRow(state.query, actions::show) }
         items(state.novels, { it.path }) { link ->
-            val open = { callbacks.onOpen(link) }
-            val pic = link.cover.picture(state.sourceKey)
-            NovelTile(pic, link.name, open, link.path) {
-                actions.openQuickLook(link)
-            }
+            NovelTile(
+                link.cover.picture(state.sourceKey),
+                link.name,
+                { callbacks.onOpen(link) },
+                state.sourceKey.coverKey(link.path)
+            ) { actions.openQuickLook(link) }
         }
         wide { Footer(state, actions, callbacks.recovery) }
     }
-    val filters = state.filters
-    if (filtering && filters != null) {
-        FilterSheet(
-            state.query.filters ?: filters,
-            onApply = {
-                filtering = false
-                actions.show(state.query.copy(filters = it))
-            },
-            onDismiss = { filtering = false }
-        )
+    if (filtering) {
+        SourceFilters(state, actions::show) { filtering = false }
     }
     state.quickLook?.let {
         QuickLookSheet(it, state, actions, callbacks.onOpen)
     }
+}
+
+@Composable
+private fun SourceFilters(
+    state: SourceState,
+    onShow: (SourceQuery) -> Unit,
+    onClose: () -> Unit
+) {
+    val defaults = state.filters ?: return
+    FilterSheet(
+        state.query.filters ?: defaults,
+        defaults,
+        onApply = {
+            onClose()
+            onShow(state.query.copy(filters = it))
+        },
+        onDismiss = onClose
+    )
 }
 
 private fun LazyGridScope.wide(content: @Composable () -> Unit) =
