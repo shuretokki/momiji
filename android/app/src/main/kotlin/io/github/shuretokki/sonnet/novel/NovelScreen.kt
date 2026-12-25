@@ -1,5 +1,8 @@
 package io.github.shuretokki.sonnet.novel
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
@@ -11,15 +14,25 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.blur
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import coil3.compose.AsyncImage
+import coil3.request.ImageRequest
 import io.github.shuretokki.sonnet.R
 import io.github.shuretokki.sonnet.chapters.ChapterLinks
 import io.github.shuretokki.sonnet.chapters.NovelChapterHeading
 import io.github.shuretokki.sonnet.chapters.NovelChapters
 import io.github.shuretokki.sonnet.design.LoadState
 import io.github.shuretokki.sonnet.design.ProblemNotice
+import io.github.shuretokki.sonnet.design.SonnetTheme
 import io.github.shuretokki.sonnet.plugin.ChapterLink
 import io.github.shuretokki.sonnet.shared.Dimens
 
@@ -33,6 +46,8 @@ internal fun NovelScreen(
 ) = Box(modifier.fillMaxSize()) {
     val count = state.chapters.size
     val total = state.totalPages
+    val enter = novelOpening()
+    NovelBackdrop(state.route.cover ?: state.cover, enter)
     val title = if (total == 1 && count > 0) {
         pluralStringResource(R.plurals.chapters, count, count)
     } else {
@@ -48,14 +63,48 @@ internal fun NovelScreen(
         onRead,
         onBack
     ) {
-        item { NovelBanner(state, onRead) }
-        item { state.novel?.let { About(it) } }
+        item { NovelBanner(state, onRead, enter) }
+        item {
+            AnimatedVisibility(state.novel != null, enter = fadeIn()) {
+                state.novel?.let { About(it) }
+            }
+        }
         item { Loading(state, actions) }
         item { ChapterPages(state.page, total, actions::selectPage) }
     }
 }
 
 private const val NOVEL_HEADER_COUNT = 4
+private const val BACKDROP_DECODE_SIZE_PX = 32
+private const val BACKDROP_BLUR_DP = 32
+private const val BACKDROP_ALPHA = 0.35f
+
+@Composable
+private fun NovelBackdrop(url: String?, opening: Boolean) {
+    if (url == null) return
+    val ctx = LocalContext.current
+    val req = remember(ctx, url) {
+        ImageRequest.Builder(ctx).data(url)
+            .size(BACKDROP_DECODE_SIZE_PX)
+            .memoryCacheKey("backdrop:$url").build()
+    }
+    val page = SonnetTheme.colors.page
+    val brush = Brush.verticalGradient(
+        listOf(page.copy(alpha = 0f), page)
+    )
+    Box(
+        Modifier.fillMaxSize().alpha(BACKDROP_ALPHA)
+            .reveal(opening, Reveal.Backdrop, rise = false)
+    ) {
+        AsyncImage(
+            req,
+            contentDescription = null,
+            Modifier.matchParentSize().blur(BACKDROP_BLUR_DP.dp),
+            contentScale = ContentScale.Crop
+        )
+        Box(Modifier.matchParentSize().background(brush))
+    }
+}
 
 @Composable
 private fun Loading(state: NovelState, actions: NovelActions) =

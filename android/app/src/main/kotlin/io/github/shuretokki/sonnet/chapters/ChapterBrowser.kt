@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyItemScope
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
@@ -138,7 +139,14 @@ internal fun NovelChapters(
             ) {
                 header()
                 if (heading.title != null) {
-                    item { ChapterTools(heading.title, state, shown) }
+                    item {
+                        ChapterTools(
+                            heading.title,
+                            state,
+                            shown,
+                            Modifier.appearing(this)
+                        )
+                    }
                 }
                 chapterRows(
                     shown,
@@ -200,11 +208,19 @@ private fun LazyListScope.chapterRows(
     showEmpty: Boolean = true
 ) {
     items(shown.links, { it.path }) { link ->
-        ChapterRow(link, link.path == activePath) { onOpen(link) }
+        ChapterRow(
+            link,
+            link.path == activePath,
+            Modifier.appearing(this)
+        ) { onOpen(link) }
     }
     if (showEmpty && shown.links.isEmpty()) {
         item { Text(stringResource(R.string.no_chapters)) }
     }
+}
+
+private fun Modifier.appearing(scope: LazyItemScope) = with(scope) {
+    animateItem(placementSpec = null, fadeOutSpec = null)
 }
 
 internal fun chapterStart(row: Int) = maxOf(0, row - LEADING_ROWS)

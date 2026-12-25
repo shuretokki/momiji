@@ -33,6 +33,8 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import io.github.shuretokki.sonnet.R
+import io.github.shuretokki.sonnet.browse.health.CheckControls
+import io.github.shuretokki.sonnet.browse.health.LastCheck
 import io.github.shuretokki.sonnet.design.EntryField
 import io.github.shuretokki.sonnet.design.SonnetTheme
 import io.github.shuretokki.sonnet.shared.Dimens
@@ -60,6 +62,13 @@ internal fun PluginDetailsSheet(
             style = text.note
         )
         Text(p.site, color = c.text, style = text.body)
+        LastCheck(p.health)
+        CheckControls(
+            row.status,
+            R.string.health_check,
+            { actions.check(listOf(p)) },
+            actions::cancelCheck
+        )
         row.latest?.let { entry ->
             SheetAction(R.string.check_code) { actions.update(entry) }
         }

@@ -1,11 +1,10 @@
 package io.github.shuretokki.sonnet.novel
 
+import androidx.compose.animation.EnterExitState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -16,17 +15,21 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
+import androidx.compose.runtime.IntState
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -34,60 +37,120 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.navigation3.ui.LocalNavAnimatedContentScope
 import coil3.compose.AsyncImage
+import coil3.request.ImageRequest
+import coil3.request.crossfade
 import io.github.shuretokki.sonnet.R
 import io.github.shuretokki.sonnet.design.SonnetTheme
-import io.github.shuretokki.sonnet.design.outlined
+import io.github.shuretokki.sonnet.design.coverTravel
+import io.github.shuretokki.sonnet.design.overCover
+import io.github.shuretokki.sonnet.design.sharedCover
 import io.github.shuretokki.sonnet.plugin.ChapterLink
-import io.github.shuretokki.sonnet.plugin.SourceNovel
 import io.github.shuretokki.sonnet.shared.Dimens
 
-private const val SUMMARY_LINES = 4
-private const val TEXT_BACKING_ALPHA = 0.88f
+private const val COVER_BEHIND_TEXT_ALPHA = 0.12f
 private const val STATUS_BAR_ALPHA = 0.6f
+private val FADE_HEIGHT = 120.dp
 
 @Composable
 internal fun NovelBanner(
     state: NovelState,
-    onRead: (ChapterLink) -> Unit
+    onRead: (ChapterLink) -> Unit,
+    opening: Boolean = false
 ) = Box(Modifier.fillMaxWidth().heightIn(min = 500.dp)) {
     val page = SonnetTheme.colors.page
-    val clear = page.copy(alpha = 0f)
-    val backing = page.copy(alpha = TEXT_BACKING_ALPHA)
-    AsyncImage(
-        state.cover,
-        contentDescription = null,
-        Modifier.matchParentSize(),
-        alignment = Alignment.TopCenter,
-        contentScale = ContentScale.Crop
+    val textHeight = remember { mutableIntStateOf(0) }
+    BannerCover(
+        state,
+        opening,
+        textHeight,
+        Modifier.matchParentSize()
     )
-    Fade(page.copy(alpha = STATUS_BAR_ALPHA), clear)
-    Column(Modifier.align(Alignment.BottomStart)) {
-        Fade(clear, backing)
-        Column(
-            Modifier.fillMaxWidth().background(
-                Brush.verticalGradient(listOf(backing, page))
-            ).padding(horizontal = Dimens.spaceMd),
-            Arrangement.spacedBy(Dimens.spaceXs)
-        ) {
-            BannerText(state)
-            BannerButtons(state, onRead)
-        }
+    Box(
+        Modifier.overCover().fillMaxWidth().height(FADE_HEIGHT)
+            .background(
+                Brush.verticalGradient(
+                    listOf(
+                        page.copy(alpha = STATUS_BAR_ALPHA),
+                        page.copy(alpha = 0f)
+                    )
+                )
+            )
+    )
+    Column(
+        Modifier.align(Alignment.BottomStart)
+            .onSizeChanged { textHeight.intValue = it.height }
+            .overCover().fillMaxWidth()
+            .padding(horizontal = Dimens.spaceMd),
+        Arrangement.spacedBy(Dimens.spaceXs)
+    ) {
+        BannerText(state, opening)
+        BannerButtons(state, onRead, opening)
     }
 }
 
 @Composable
-private fun Fade(top: Color, bottom: Color) = Box(
-    Modifier.fillMaxWidth().height(120.dp)
-        .background(Brush.verticalGradient(listOf(top, bottom)))
-)
+private fun Modifier.dissolveBelow(textHeight: IntState): Modifier {
+    val travel = coverTravel()
+    return graphicsLayer {
+        compositingStrategy = CompositingStrategy.Offscreen
+    }.drawWithContent {
+        drawContent()
+        val top = size.height - textHeight.intValue
+        val solid = 1f - travel()
+        val faint = maxOf(solid, COVER_BEHIND_TEXT_ALPHA)
+        drawRect(
+            Brush.verticalGradient(
+                0f to Color.Black,
+                (top - FADE_HEIGHT.toPx()) / size.height to Color.Black,
+                top / size.height to Color.Black.copy(alpha = faint),
+                1f to Color.Black.copy(alpha = solid)
+            ),
+            blendMode = BlendMode.DstIn
+        )
+    }
+}
 
 @Composable
-private fun ColumnScope.BannerText(state: NovelState) {
+private fun BannerCover(
+    state: NovelState,
+    opening: Boolean,
+    textHeight: IntState,
+    modifier: Modifier = Modifier
+) {
+    val route = state.route
+    val enter = opening && LocalNavAnimatedContentScope.current
+        .transition.currentState == EnterExitState.PreEnter
+    val url = if (enter) {
+        route.cover ?: state.cover
+    } else {
+        state.cover
+    }
+    val ctx = LocalContext.current
+    val req = remember(ctx, url, route.cover) {
+        ImageRequest.Builder(ctx).data(url)
+            .memoryCacheKey("banner:$url")
+            .placeholderMemoryCacheKey(route.cover)
+            .crossfade(false).build()
+    }
+    val path = route.path.takeIf { route.cover != null }
+    AsyncImage(
+        req,
+        contentDescription = null,
+        modifier.sharedCover(path, tile = false)
+            .dissolveBelow(textHeight),
+        alignment = Alignment.TopCenter,
+        contentScale = ContentScale.Crop
+    )
+}
+
+@Composable
+private fun BannerText(state: NovelState, opening: Boolean) {
     val novel = state.novel
     Text(
         state.title,
-        Modifier.semantics { heading() },
+        Modifier.reveal(opening, Reveal.Title).semantics { heading() },
         color = SonnetTheme.colors.text,
         maxLines = 4,
         overflow = TextOverflow.Ellipsis,
@@ -106,22 +169,32 @@ private fun ColumnScope.BannerText(state: NovelState) {
     val rating = novel?.rating?.let {
         stringResource(R.string.rating, it)
     }
-    val lines = listOfNotNull(novel?.author, source, rating)
-    for (line in lines.filter(String::isNotBlank)) {
-        Text(
-            line,
-            color = SonnetTheme.colors.text,
-            style = SonnetTheme.text.note
-        )
+    val facts = listOfNotNull(novel?.author, source, rating)
+        .filter(String::isNotBlank)
+    if (facts.isNotEmpty()) {
+        Column(
+            Modifier.reveal(opening, Reveal.Actions),
+            Arrangement.spacedBy(Dimens.spaceXs)
+        ) {
+            for (fact in facts) {
+                Text(
+                    fact,
+                    color = SonnetTheme.colors.text,
+                    style = SonnetTheme.text.note
+                )
+            }
+        }
     }
 }
 
 @Composable
 private fun BannerButtons(
     state: NovelState,
-    onRead: (ChapterLink) -> Unit
+    onRead: (ChapterLink) -> Unit,
+    opening: Boolean
 ) = Row(
-    Modifier.fillMaxWidth().padding(vertical = Dimens.spaceSm),
+    Modifier.reveal(opening, Reveal.Actions).fillMaxWidth()
+        .padding(vertical = Dimens.spaceSm),
     Arrangement.spacedBy(Dimens.spaceSm)
 ) {
     val first = state.firstChapter
@@ -155,47 +228,5 @@ private fun BannerButtons(
                 Modifier.padding(start = Dimens.spaceSm)
             )
         }
-    }
-}
-
-@Composable
-internal fun About(novel: SourceNovel) = Column(
-    Modifier.padding(Dimens.spaceMd, Dimens.spaceSm),
-    Arrangement.spacedBy(Dimens.spaceSm)
-) {
-    val summary = novel.summary
-    if (!summary.isNullOrBlank()) Summary(summary)
-    FlowRow(
-        horizontalArrangement = Arrangement.spacedBy(Dimens.spaceSm),
-        verticalArrangement = Arrangement.spacedBy(Dimens.spaceSm)
-    ) {
-        for (genre in novel.genreNames()) {
-            val shape = SonnetTheme.shapes.small
-            Text(
-                genre,
-                Modifier.background(SonnetTheme.colors.card, shape)
-                    .outlined(shape).padding(12.dp, 6.dp),
-                color = SonnetTheme.colors.text,
-                style = SonnetTheme.text.label
-            )
-        }
-    }
-}
-
-@Composable
-private fun Summary(text: String) {
-    var open by rememberSaveable { mutableStateOf(false) }
-    var long by rememberSaveable { mutableStateOf(false) }
-    Text(
-        text,
-        color = SonnetTheme.colors.text,
-        maxLines = if (open) Int.MAX_VALUE else SUMMARY_LINES,
-        overflow = TextOverflow.Ellipsis,
-        onTextLayout = { if (it.hasVisualOverflow) long = true },
-        style = SonnetTheme.text.body
-    )
-    if (long) {
-        val label = if (open) R.string.show_less else R.string.show_more
-        TextButton({ open = !open }) { Text(stringResource(label)) }
     }
 }

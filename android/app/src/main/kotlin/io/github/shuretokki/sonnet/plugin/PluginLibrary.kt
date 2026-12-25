@@ -60,17 +60,18 @@ class PluginLibrary(
             old = p?.current
             code.write(rev, bytes)
             if (old == rev) return@change this
-            val next = p?.copy(current = rev, previous = old)
-                ?: InstalledPlugin(
-                    entry.id,
-                    entry.name,
-                    entry.site,
-                    entry.lang,
-                    entry.iconUrl,
-                    listUrl,
-                    rev,
-                    hosts = HostRules(entry.site)
-                )
+            val next =
+                p?.copy(current = rev, previous = old, lastCheck = null)
+                    ?: InstalledPlugin(
+                        entry.id,
+                        entry.name,
+                        entry.site,
+                        entry.lang,
+                        entry.iconUrl,
+                        listUrl,
+                        rev,
+                        hosts = HostRules(entry.site)
+                    )
             copy(installed = installed - listOfNotNull(p) + next)
         }
         val p = saved.installed.first { it.matches(listUrl, entry.id) }
@@ -82,7 +83,8 @@ class PluginLibrary(
         val p = installed.first { it.matches(listUrl, id) }
         val rev = checkNotNull(p.previous) { "No previous revision" }
         val _ = code.readVerified(rev)
-        val back = p.copy(current = rev, previous = null)
+        val back =
+            p.copy(current = rev, previous = null, lastCheck = null)
         copy(installed = installed - p + back)
     }
 

@@ -162,12 +162,13 @@ private fun BoxScope.ThumbLabel(name: String) = Text(
 internal fun ChapterRow(
     link: ChapterLink,
     active: Boolean,
+    modifier: Modifier = Modifier,
     onOpen: () -> Unit
 ) {
     val tone = SonnetTheme.colors
     Column(
-        Modifier.fillMaxWidth().heightIn(min = MIN_CHAPTER_HEIGHT_DP)
-            .background(if (active) tone.raised else tone.page)
+        modifier.fillMaxWidth().heightIn(min = MIN_CHAPTER_HEIGHT_DP)
+            .background(if (active) tone.raised else Color.Transparent)
             .selectable(active, role = Role.Button, onClick = onOpen)
             .padding(Dimens.spaceMd, Dimens.spaceSm),
         Arrangement.Center

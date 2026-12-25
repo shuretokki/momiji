@@ -59,7 +59,7 @@ private val pressSpring = spring<Float>(
     visibilityThreshold = PRESS_SCALE_THRESHOLD
 )
 
-private fun stiffness(durationMs: Int): Float {
+internal fun stiffness(durationMs: Int): Float {
     val duration = durationMs.milliseconds
     // see https://developer.apple.com/videos/play/wwdc2023/10158/
     val omega = 2 * PI / duration.toDouble(DurationUnit.SECONDS)

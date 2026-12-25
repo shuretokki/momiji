@@ -2,10 +2,17 @@ package io.github.shuretokki.sonnet
 
 import android.app.Application
 import android.content.Context
+import android.net.ConnectivityManager
 import android.webkit.WebSettings.getDefaultUserAgent
 import coil3.ImageLoader
 import coil3.SingletonImageLoader
+import coil3.imageLoader
 import coil3.network.okhttp.OkHttpNetworkFetcherFactory
+import coil3.request.CachePolicy
+import coil3.request.ImageRequest
+import coil3.request.SuccessResult
+import io.github.shuretokki.sonnet.browse.health.PluginHealth
+import io.github.shuretokki.sonnet.browse.health.probeHealth
 import io.github.shuretokki.sonnet.plugin.HostCheck
 import io.github.shuretokki.sonnet.plugin.InstalledSource
 import io.github.shuretokki.sonnet.plugin.PLUGIN_LIMIT_BYTES
@@ -32,6 +39,23 @@ class SonnetApplication :
         PluginLibrary(::download, dir, pluginStore)
     }
     val sources by lazy { Sources(this, pageLoader, pluginLibrary) }
+    internal val pluginHealth by lazy {
+        PluginHealth(pluginStore, ::isConnected) { key, step ->
+            sources.probeHealth(key, step, ::decodesCover)
+        }
+    }
+
+    private fun isConnected(): Boolean {
+        val net = getSystemService(ConnectivityManager::class.java)
+        return net?.activeNetwork != null
+    }
+
+    private suspend fun decodesCover(url: String): Boolean {
+        val req = ImageRequest.Builder(this).data(url)
+            .memoryCachePolicy(CachePolicy.DISABLED)
+            .diskCachePolicy(CachePolicy.DISABLED).build()
+        return imageLoader.execute(req) is SuccessResult
+    }
 
     internal fun gateway(key: SourceKey): SourceGateway =
         InstalledSource(sources, pluginLibrary, key)

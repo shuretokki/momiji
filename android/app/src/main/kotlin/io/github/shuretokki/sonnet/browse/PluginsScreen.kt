@@ -15,6 +15,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -31,6 +32,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import io.github.shuretokki.sonnet.R
+import io.github.shuretokki.sonnet.browse.health.CheckControls
 import io.github.shuretokki.sonnet.design.EmptyNotice
 import io.github.shuretokki.sonnet.design.PageHeader
 import io.github.shuretokki.sonnet.design.SearchField
@@ -53,6 +55,18 @@ internal fun PluginsScreen(
     ) {
         item { PluginsHeader(onBack, open) }
         if (!show) item { StatusLine(state.status) }
+        if (state.installed.isNotEmpty()) {
+            item {
+                CheckControls(
+                    state.status,
+                    R.string.health_check_all,
+                    {
+                        actions.check(state.installed.map { it.plugin })
+                    },
+                    actions::cancelCheck
+                )
+            }
+        }
         installed(state, actions)
         if (state.lists.isEmpty()) {
             item {
@@ -126,7 +140,7 @@ private fun LazyListScope.available(
     itemsIndexed(state.available, key) { i, entry ->
         PluginLine(
             entry.plugin.name,
-            entry.plugin.lang,
+            { PluginLanguage(entry.plugin.lang) },
             entry.plugin.iconUrl,
             Modifier.pluginCardRow(
                 first = i == 0,
@@ -167,7 +181,10 @@ private fun Languages(
 ) = Box {
     var open by remember { mutableStateOf(false) }
     val all = stringResource(R.string.all_languages)
-    Button({ open = true }) { Text(state.selectedLanguage ?: all) }
+    OutlinedButton(
+        { open = true },
+        Modifier.padding(vertical = Dimens.spaceSm)
+    ) { Text(state.selectedLanguage ?: all) }
     DropdownMenu(open, { open = false }) {
         val count = state.languageCounts.values.sum()
         for (lang in listOf(null) + state.languageCounts.keys) {

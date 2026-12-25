@@ -3,6 +3,8 @@ package io.github.shuretokki.sonnet.browse
 import android.os.LocaleList
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import io.github.shuretokki.sonnet.browse.health.PluginHealth
+import io.github.shuretokki.sonnet.plugin.HealthStep
 import io.github.shuretokki.sonnet.plugin.InstalledPlugin
 import io.github.shuretokki.sonnet.plugin.ListedPlugin
 import io.github.shuretokki.sonnet.plugin.PluginLibrary
@@ -10,10 +12,10 @@ import io.github.shuretokki.sonnet.plugin.PluginStore
 import io.github.shuretokki.sonnet.plugin.SourceKey
 import java.io.IOException
 import java.util.Locale
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
-import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
@@ -42,11 +44,22 @@ internal interface PluginActions {
     fun uninstall(plugin: InstalledPlugin)
 
     fun search(search: PluginSearch)
+
+    fun check(plugins: List<InstalledPlugin>)
+
+    fun cancelCheck()
 }
+
+internal data class HealthProgress(
+    val pluginName: String,
+    val step: HealthStep
+)
 
 internal class PluginsViewModel(
     private val library: PluginLibrary,
-    store: Flow<PluginStore>
+    store: Flow<PluginStore>,
+    private val health: PluginHealth,
+    listUrl: String? = null
 ) : ViewModel(),
     PluginActions {
     private val listed =
@@ -54,11 +67,13 @@ internal class PluginsViewModel(
     private val search = MutableStateFlow(PluginSearch())
     private val status = MutableStateFlow(PluginStatus())
 
-    val state: StateFlow<PluginsState> =
-        combine(store, listed, search, status) { saved, lists, q, st ->
+    private var checkJob: Job? = null
+
+    val state =
+        combine(store, listed, search, status) { db, lists, q, st ->
             val phone = LocaleList.getDefault()
             val langs = (0 until phone.size()).mapNotNull(phone::get)
-            pluginsState(saved, lists, q, st, langs)
+            pluginsState(db, lists, q, st, langs)
         }.stateIn(
             viewModelScope,
             SharingStarted.WhileSubscribed(KEEP_STATE_MS),
@@ -68,7 +83,9 @@ internal class PluginsViewModel(
     init {
         val _ = viewModelScope.launch {
             store.map { it.lists }.distinctUntilChanged().collect {
-                for (url in it - listed.value.keys) load(url)
+                for (url in it - listed.value.keys) {
+                    if (listUrl == null || url == listUrl) load(url)
+                }
             }
         }
     }
@@ -109,6 +126,38 @@ internal class PluginsViewModel(
 
     override fun search(search: PluginSearch) {
         this.search.value = search
+    }
+
+    override fun check(plugins: List<InstalledPlugin>) {
+        if (checkJob?.isActive == true) return
+        status.update { it.copy(offline = false) }
+        checkJob = viewModelScope.launch {
+            try {
+                for (p in plugins) {
+                    val online = health.check(p) { step ->
+                        status.update {
+                            it.copy(
+                                checking = HealthProgress(p.name, step)
+                            )
+                        }
+                    }
+                    if (!online) {
+                        status.update { it.copy(offline = true) }
+                        break
+                    }
+                }
+            } catch (_: IOException) {
+                status.update {
+                    it.copy(notice = PluginNotice.Unreachable)
+                }
+            } finally {
+                status.update { it.copy(checking = null) }
+            }
+        }
+    }
+
+    override fun cancelCheck() {
+        checkJob?.cancel()
     }
 
     private fun load(url: String) = run {
@@ -164,7 +213,9 @@ internal fun pluginsState(
         }
     }.associateBy { it.key }
     val installed = store.installed.sortedBy { it.name.lowercase() }
-        .map { PluginRow(it, entries[SourceKey(it.listUrl, it.id)]) }
+        .map {
+            PluginRow(it, entries[SourceKey(it.listUrl, it.id)], status)
+        }
     val taken = store.installed.map { SourceKey(it.listUrl, it.id) }
     val term = search.term.trim()
     val found = (entries - taken.toSet()).values.filter {

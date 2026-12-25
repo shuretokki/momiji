@@ -169,7 +169,10 @@ private fun SourceState.withPage(
     }
 }
 
-private suspend fun PluginSource.links(query: SourceQuery, page: Int) =
+internal val SourceQuery.plainPopular get() =
+    !latest && term.isBlank() && filters == null
+
+internal suspend fun PluginSource.links(query: SourceQuery, page: Int) =
     if (query.term.isBlank()) {
         popular(page, query.latest, query.filters?.entries)
     } else {

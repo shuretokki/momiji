@@ -40,6 +40,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import io.github.shuretokki.sonnet.R
+import io.github.shuretokki.sonnet.browse.health.HealthLabel
 import io.github.shuretokki.sonnet.design.SonnetTheme
 import io.github.shuretokki.sonnet.plugin.InstalledPlugin
 import io.github.shuretokki.sonnet.plugin.SourceKey
@@ -53,7 +54,8 @@ internal enum class PluginNotice(@StringRes val text: Int) {
 
 internal data class PluginRow(
     val plugin: InstalledPlugin,
-    val latest: PluginEntry?
+    val latest: PluginEntry?,
+    val status: PluginStatus = PluginStatus()
 ) {
     val hasUpdate get() = latest != null &&
         latest.plugin.version != plugin.current.version
@@ -68,7 +70,9 @@ internal data class PluginSearch(
 internal data class PluginStatus(
     val pendingOperations: Int = 0,
     val notice: PluginNotice? = null,
-    val installing: Set<SourceKey> = emptySet()
+    val installing: Set<SourceKey> = emptySet(),
+    val checking: HealthProgress? = null,
+    val offline: Boolean = false
 ) {
     val busy get() = pendingOperations > 0
 }
@@ -150,7 +154,10 @@ internal fun InstalledPluginRow(
     var show by remember { mutableStateOf(false) }
     PluginLine(
         p.name,
-        p.lang,
+        {
+            HealthLabel(p.health)
+            PluginLanguage(p.lang)
+        },
         p.iconUrl,
         modifier.clickable(role = Role.Button) { show = true }
     ) {
@@ -168,7 +175,7 @@ internal fun InstalledPluginRow(
 @Composable
 internal fun PluginLine(
     title: String,
-    language: String,
+    subtitle: @Composable () -> Unit,
     iconUrl: String,
     modifier: Modifier = Modifier,
     action: @Composable () -> Unit
@@ -185,12 +192,27 @@ internal fun PluginLine(
             .background(c.raised),
         Alignment.Center
     ) {
-        Text(title.take(1), color = c.textSoft, style = text.label)
-        AsyncImage(iconUrl, null, Modifier.fillMaxSize())
+        var loaded by remember(iconUrl) { mutableStateOf(false) }
+        if (!loaded) {
+            Text(title.take(1), color = c.textSoft, style = text.label)
+        }
+        AsyncImage(
+            iconUrl,
+            null,
+            Modifier.fillMaxSize(),
+            onSuccess = { loaded = true }
+        )
     }
     Column(Modifier.weight(1f)) {
         Text(title, color = c.text, style = text.body)
-        Text(language, color = c.textSoft, style = text.note)
+        subtitle()
     }
     action()
 }
+
+@Composable
+internal fun PluginLanguage(language: String) = Text(
+    language,
+    color = SonnetTheme.colors.textSoft,
+    style = SonnetTheme.text.note
+)

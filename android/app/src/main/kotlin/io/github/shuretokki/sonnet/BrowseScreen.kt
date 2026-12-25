@@ -19,6 +19,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
+import io.github.shuretokki.sonnet.browse.health.HealthLabel
 import io.github.shuretokki.sonnet.design.EmptyNotice
 import io.github.shuretokki.sonnet.design.MainPage
 import io.github.shuretokki.sonnet.design.SettingsGroup
@@ -92,5 +93,6 @@ private fun SourceRow(plugin: InstalledPlugin, onClick: () -> Unit) =
                 color = SonnetTheme.colors.textSoft,
                 style = SonnetTheme.text.note
             )
+            HealthLabel(plugin.health)
         }
     }

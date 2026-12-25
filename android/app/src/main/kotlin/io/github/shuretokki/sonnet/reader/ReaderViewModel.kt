@@ -11,6 +11,8 @@ import io.github.shuretokki.sonnet.novel.FIRST_CHAPTER_PAGE
 import io.github.shuretokki.sonnet.novel.cleanNovel
 import io.github.shuretokki.sonnet.novel.novelText
 import io.github.shuretokki.sonnet.novel.novelWebsite
+import io.github.shuretokki.sonnet.plugin.HealthOutcome
+import io.github.shuretokki.sonnet.plugin.HealthStep
 import io.github.shuretokki.sonnet.plugin.HostApprovalNeeded
 import io.github.shuretokki.sonnet.plugin.InstalledPlugin
 import io.github.shuretokki.sonnet.plugin.SourceGateway
@@ -195,9 +197,18 @@ internal fun readerViewModel(
             ChapterList(route.listPage)
         ),
         fetchBlocks = { path ->
-            val content = gateway.use { it.chapter(path) }
-            withContext(compute) {
-                content.blocks { novelWebsite(plugin?.site, it) }
+            val fetch = suspend {
+                val content = gateway.use { it.chapter(path) }
+                withContext(compute) {
+                    content.blocks { novelWebsite(plugin?.site, it) }
+                }
+            }
+            app.pluginHealth.observeLoad(
+                route.source,
+                HealthStep.Chapter,
+                fetch
+            ) { body ->
+                HealthOutcome.Working.takeIf { body.isNotEmpty() }
             }
         },
         fetchList = {

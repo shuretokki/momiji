@@ -1,0 +1,108 @@
+package io.github.shuretokki.sonnet.design
+
+import androidx.compose.animation.BoundsTransform
+import androidx.compose.animation.EnterExitState
+import androidx.compose.animation.SharedTransitionScope
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.shape.CornerBasedShape
+import androidx.compose.foundation.shape.CornerSize
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.State
+import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.unit.Density
+import androidx.navigation3.ui.LocalNavAnimatedContentScope
+
+internal val LocalSharedCover =
+    compositionLocalOf<SharedTransitionScope?> { null }
+
+private const val COVER_SPRING_PERIOD_MS = 230
+private const val TEXT_FADE_MS = 100
+private const val TRAVEL_MS = 160
+
+@Composable
+internal fun Modifier.sharedCover(
+    path: String?,
+    tile: Boolean
+): Modifier {
+    val rest = if (tile) SonnetTheme.shapes.medium else RectangleShape
+    val scope = LocalSharedCover.current
+    if (scope == null || path == null) return clip(rest)
+    val nav = LocalNavAnimatedContentScope.current
+    val frac = nav.transition.animateFloat(
+        transitionSpec = { coverSpring() },
+        label = "Cover corners"
+    ) { if ((it == EnterExitState.Visible) == tile) 1f else 0f }
+    val morph = rememberCoverShape(SonnetTheme.shapes.medium, frac)
+    val cover = scope.rememberSharedContentState(path)
+    return with(scope) {
+        sharedElement(cover, nav, boundsTransform = coverBounds)
+    }.graphicsLayer {
+        clip = true
+        shape = if (cover.isMatchFound) morph.value else rest
+    }
+}
+
+/**
+ * Track how visible page content is while a cover travels.
+ *
+ * @return Reader of opacity, from 0 to 1. Always 1 at rest.
+ */
+@Composable
+internal fun coverTravel(): () -> Float {
+    val scope = LocalSharedCover.current ?: return { 1f }
+    val fade = LocalNavAnimatedContentScope.current.transition
+        .animateFloat(
+            transitionSpec = {
+                val enter = targetState == EnterExitState.Visible
+                tween(TEXT_FADE_MS, if (enter) TRAVEL_MS else 0)
+            },
+            label = "Content over cover"
+        ) { if (it == EnterExitState.Visible) 1f else 0f }
+    return { if (scope.isTransitionActive) fade.value else 1f }
+}
+
+/** Draw content above a traveling cover. */
+@Composable
+internal fun Modifier.overCover(): Modifier {
+    val scope = LocalSharedCover.current ?: return this
+    val travel = coverTravel()
+    return with(scope) {
+        renderInSharedTransitionScopeOverlay(zIndexInOverlay = 1f)
+    }.graphicsLayer { alpha = travel() }
+}
+
+@Composable
+private fun rememberCoverShape(
+    round: CornerBasedShape,
+    fraction: State<Float>
+): State<CornerBasedShape> = remember(round, fraction) {
+    derivedStateOf {
+        val scale = fraction.value
+        round.copy(object : CornerSize {
+            override fun toPx(
+                shapeSize: Size,
+                density: Density
+            ): Float = round.topStart.toPx(shapeSize, density) * scale
+        })
+    }
+}
+
+private val coverBounds = BoundsTransform { _, _ ->
+    coverSpring<Rect>()
+}
+
+private fun <T> coverSpring() = spring<T>(
+    dampingRatio = Spring.DampingRatioNoBouncy,
+    stiffness = stiffness(COVER_SPRING_PERIOD_MS)
+)

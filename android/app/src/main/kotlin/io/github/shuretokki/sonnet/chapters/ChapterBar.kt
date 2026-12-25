@@ -32,6 +32,7 @@ import io.github.shuretokki.sonnet.design.ProblemNotice
 import io.github.shuretokki.sonnet.design.SearchField
 import io.github.shuretokki.sonnet.design.SonnetIconButton
 import io.github.shuretokki.sonnet.design.SonnetTheme
+import io.github.shuretokki.sonnet.design.overCover
 import io.github.shuretokki.sonnet.novel.ChapterPages
 import io.github.shuretokki.sonnet.reader.ReaderActions
 import io.github.shuretokki.sonnet.reader.ReaderState
@@ -44,7 +45,9 @@ internal fun ChapterBar(
 ) {
     val shown = state.pinned
     val size = Modifier.onSizeChanged { state.barHeightPx = it.height }
-    if (!shown) ChapterBack(onBack, size.statusBarsPadding())
+    if (!shown) {
+        ChapterBack(onBack, size.overCover().statusBarsPadding())
+    }
     AnimatedVisibility(shown, enter = fadeIn(), exit = fadeOut()) {
         Row(
             size.background(SonnetTheme.colors.page)
@@ -107,9 +110,10 @@ private fun ChapterSort(
 internal fun ChapterTools(
     title: String?,
     state: ChapterBrowserState,
-    shown: ChapterLinks
+    shown: ChapterLinks,
+    modifier: Modifier = Modifier
 ) = Column(
-    Modifier.fillMaxWidth().background(SonnetTheme.colors.page)
+    modifier.fillMaxWidth()
         .padding(horizontal = Dimens.spaceMd)
 ) {
     title?.let {

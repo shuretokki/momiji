@@ -45,7 +45,8 @@ import io.github.shuretokki.sonnet.design.tabFade
 import kotlinx.coroutines.launch
 
 private val tabs = setOf<NavKey>(Home, Browse, Library, Settings)
-private val tabContentKeys = tabs.map { it.toString() }.toSet()
+private val tabContentKeys =
+    tabs.map { NavEntry(it) { }.contentKey }.toSet()
 
 @Composable
 fun SonnetApp(modifier: Modifier = Modifier) {
@@ -85,7 +86,10 @@ private fun AppShell(
         }
     ) { pad ->
         val space = rememberUpdatedState(pad.calculateBottomPadding())
-        AppDisplay(stack, stack.screenEntries(prefs, space, onChange))
+        val pages = stack.screenEntries(prefs, space, onChange)
+        CoverTransitions {
+            AppDisplay(stack, pages)
+        }
     }
 }
 
@@ -94,14 +98,9 @@ private fun AppDisplay(
     stack: NavBackStack<NavKey>,
     entries: (NavKey) -> NavEntry<NavKey>
 ) {
-    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
-    val endSign = if (rtl) {
-        -1
-    } else {
-        1
-    }
-    val scope = rememberCoroutineScope()
-    val scale = scope.coroutineContext[MotionDurationScale]
+    val ltr = LocalLayoutDirection.current == LayoutDirection.Ltr
+    val endSign = if (ltr) 1 else -1
+    val ctx = rememberCoroutineScope().coroutineContext
     NavDisplay(
         stack,
         // keep black behind pages. A lighter fill can brighten pages.
@@ -114,7 +113,7 @@ private fun AppDisplay(
         transitionSpec = { pageMotion(endSign, isPop = false) },
         popTransitionSpec = { pageMotion(endSign, isPop = true) },
         predictivePopTransitionSpec = {
-            if (scale?.scaleFactor == 0f) {
+            if (ctx[MotionDurationScale]?.scaleFactor == 0f) {
                 EnterTransition.None togetherWith ExitTransition.None
             } else {
                 pageMotion(
@@ -144,13 +143,18 @@ private fun AnimatedContentTransitionScope<Scene<NavKey>>.pageMotion(
     endSign: Int,
     isPop: Boolean,
     isPredictiveBack: Boolean = false
-): ContentTransform = if (
-    initialState.entries.last().contentKey in tabContentKeys &&
-    targetState.entries.last().contentKey in tabContentKeys
-) {
-    tabFade(isPop)
-} else {
-    pageSlide(endSign, isPop, isPredictiveBack)
+): ContentTransform {
+    val from = initialState.entries.last()
+    val to = targetState.entries.last()
+    val isTab = from.contentKey in tabContentKeys
+    return when {
+        isNovelMotion(from.coverRoute, to.coverRoute, isPop) ->
+            novelFade(isPop, isPredictiveBack)
+
+        isTab && to.contentKey in tabContentKeys -> tabFade(isPop)
+
+        else -> pageSlide(endSign, isPop, isPredictiveBack)
+    }
 }
 
 private fun NavBackStack<NavKey>.screenEntries(

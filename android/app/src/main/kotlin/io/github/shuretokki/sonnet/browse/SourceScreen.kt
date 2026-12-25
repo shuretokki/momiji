@@ -18,6 +18,7 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Text
@@ -47,12 +48,17 @@ import io.github.shuretokki.sonnet.shared.Dimens
 
 private const val ITEMS_AHEAD = 9
 
+internal class SourceCallbacks(
+    val onBack: () -> Unit,
+    val onOpen: (NovelLink) -> Unit,
+    val recovery: @Composable (() -> Unit)? = null
+)
+
 @Composable
 internal fun SourceScreen(
     state: SourceState,
     actions: SourceActions,
-    onBack: () -> Unit,
-    onOpen: (NovelLink) -> Unit,
+    callbacks: SourceCallbacks,
     modifier: Modifier = Modifier
 ) {
     val grid = rememberLazyGridState()
@@ -66,14 +72,17 @@ internal fun SourceScreen(
         verticalArrangement = Arrangement.spacedBy(Dimens.spaceMd),
         horizontalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        wide { SourceHeader(state, onBack, { filtering = true }) }
+        wide {
+            SourceHeader(state, callbacks.onBack, { filtering = true })
+        }
         wide { QueryRow(state.query, actions::show) }
         items(state.novels, { it.path }) { link ->
-            NovelTile(link.cover, link.name, { onOpen(link) }) {
+            val open = { callbacks.onOpen(link) }
+            NovelTile(link.cover, link.name, open, link.path) {
                 actions.openQuickLook(link)
             }
         }
-        wide { Footer(state, actions) }
+        wide { Footer(state, actions, callbacks.recovery) }
     }
     val filters = state.filters
     if (filtering && filters != null) {
@@ -86,7 +95,9 @@ internal fun SourceScreen(
             onDismiss = { filtering = false }
         )
     }
-    state.quickLook?.let { QuickLookSheet(it, state, actions, onOpen) }
+    state.quickLook?.let {
+        QuickLookSheet(it, state, actions, callbacks.onOpen)
+    }
 }
 
 private fun LazyGridScope.wide(content: @Composable () -> Unit) =
@@ -165,7 +176,11 @@ private fun OrderChip(
 )
 
 @Composable
-private fun Footer(state: SourceState, actions: SourceActions) {
+private fun Footer(
+    state: SourceState,
+    actions: SourceActions,
+    recoveryActions: @Composable (() -> Unit)?
+) {
     when (val load = state.load) {
         LoadState.Loading -> Box(
             Modifier.fillMaxWidth().padding(Dimens.spaceLg),
@@ -185,11 +200,35 @@ private fun Footer(state: SourceState, actions: SourceActions) {
         )
 
         is LoadState.Ready -> if (state.novels.isEmpty()) {
-            EmptyNotice(
-                R.drawable.ph_magnifying_glass,
-                stringResource(R.string.no_novels),
-                stringResource(R.string.no_novels_note)
+            EmptySource(
+                state.query.plainPopular,
+                actions::retry,
+                recoveryActions
             )
         }
+    }
+}
+
+@Composable
+private fun EmptySource(
+    plain: Boolean,
+    onRetry: () -> Unit,
+    recovery: @Composable (() -> Unit)?
+) {
+    if (plain) {
+        EmptyNotice(
+            R.drawable.ph_magnifying_glass,
+            stringResource(R.string.health_empty),
+            stringResource(R.string.health_empty_note)
+        ) {
+            Button(onRetry) { Text(stringResource(R.string.retry)) }
+            recovery?.invoke()
+        }
+    } else {
+        EmptyNotice(
+            R.drawable.ph_magnifying_glass,
+            stringResource(R.string.no_novels),
+            stringResource(R.string.no_novels_note)
+        )
     }
 }

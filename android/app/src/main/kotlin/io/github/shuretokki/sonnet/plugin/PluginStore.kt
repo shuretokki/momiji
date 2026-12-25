@@ -1,6 +1,7 @@
 package io.github.shuretokki.sonnet.plugin
 
 import android.content.Context
+import androidx.datastore.core.DataStore
 import androidx.datastore.core.handlers.ReplaceFileCorruptionHandler
 import androidx.datastore.dataStore
 import io.github.shuretokki.sonnet.storage.JsonSerializer
@@ -22,8 +23,66 @@ data class InstalledPlugin(
     val listUrl: String,
     val current: Revision,
     val previous: Revision? = null,
-    val hosts: HostRules
+    val hosts: HostRules,
+    val lastCheck: PluginCheck? = null
+) {
+    val health get() = lastCheck?.takeIf { it.revision == current }
+}
+
+@Serializable
+data class PluginCheck(
+    val revision: Revision,
+    val outcome: HealthOutcome,
+    val step: HealthStep?,
+    val checkedAtMs: Long
 )
+
+@Serializable
+enum class HealthOutcome {
+    Working,
+    MissingCover,
+    Verification,
+    Permission,
+    Unavailable,
+    Broken
+}
+
+@Serializable
+enum class HealthStep { Code, Popular, Novel, Chapter, Cover }
+
+internal suspend fun DataStore<PluginStore>.recordHealth(
+    plugin: InstalledPlugin,
+    outcome: HealthOutcome,
+    step: HealthStep? = null,
+    fromUse: Boolean = false
+) {
+    val check = PluginCheck(
+        plugin.current,
+        outcome,
+        step,
+        System.currentTimeMillis()
+    )
+    val _ = updateData { store ->
+        store.copy(
+            installed = store.installed.map {
+                val old = it.health?.outcome
+                val other = it.id != plugin.id ||
+                    it.listUrl != plugin.listUrl ||
+                    it.current != plugin.current
+                val known = old == outcome ||
+                    (
+                        old == HealthOutcome.MissingCover &&
+                            outcome == HealthOutcome.Working
+                        )
+                if (other || (fromUse && known)) {
+                    it
+                } else {
+                    it.copy(lastCheck = check)
+                }
+            }
+        )
+    }
+}
 
 @Serializable
 data class Revision(val version: String, val sha256: String)
