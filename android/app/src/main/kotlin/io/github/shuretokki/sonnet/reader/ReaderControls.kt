@@ -30,6 +30,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import io.github.shuretokki.sonnet.R
 import io.github.shuretokki.sonnet.chapters.ChapterSheet
+import io.github.shuretokki.sonnet.design.SliderScale
 import io.github.shuretokki.sonnet.design.SonnetColors
 import io.github.shuretokki.sonnet.design.SonnetIconButton
 import io.github.shuretokki.sonnet.design.SonnetTheme
@@ -120,17 +121,19 @@ private fun PlaceRow(
             }
         }
     }
+    val scale = SliderScale { frac ->
+        val last = place.layoutInfo.totalItemsCount - 1
+        (frac * last).roundToInt().coerceAtLeast(0)
+    }
     StepButton(state, -1, onMove)
     ValueSlider(
         share,
         label,
         {
-            val last = place.layoutInfo.totalItemsCount - 1
-            val _ = scope.launch {
-                val item = (it * last).roundToInt().coerceAtLeast(0)
-                place.scrollToItem(item)
-            }
+            val idx = scale.shownStep(it)
+            val _ = scope.launch { place.scrollToItem(idx) }
         },
+        scale,
         Modifier.weight(1f)
     )
     StepButton(state, 1, onMove)

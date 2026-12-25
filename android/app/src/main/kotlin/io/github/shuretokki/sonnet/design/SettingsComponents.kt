@@ -24,6 +24,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
@@ -124,6 +126,7 @@ fun Segment(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val haptic = LocalHapticFeedback.current
     val colors = SonnetTheme.colors
     val shape = SonnetTheme.shapes.small
     val base = modifier.heightIn(min = 48.dp).clip(shape)
@@ -132,7 +135,14 @@ fun Segment(
             .selectable(
                 selected,
                 role = Role.RadioButton,
-                onClick = onClick
+                onClick = {
+                    if (!selected) {
+                        haptic.performHapticFeedback(
+                            HapticFeedbackType.SegmentTick
+                        )
+                    }
+                    onClick()
+                }
             )
             .padding(Dimens.spaceXs, Dimens.spaceSm),
         contentAlignment = Alignment.Center
@@ -152,20 +162,27 @@ fun SwitchRow(
     checked: Boolean,
     modifier: Modifier = Modifier,
     onChange: (Boolean) -> Unit
-) = Row(
-    modifier.fillMaxWidth().heightIn(min = 48.dp)
-        .toggleable(
-            checked,
-            role = Role.Switch,
-            onValueChange = onChange
-        ).pressFeedback(),
-    verticalAlignment = Alignment.CenterVertically
 ) {
-    Text(
-        label,
-        Modifier.weight(1f),
-        color = SonnetTheme.colors.text,
-        style = SonnetTheme.text.body
-    )
-    Switch(checked, null)
+    val haptic = LocalHapticFeedback.current
+    Row(
+        modifier.fillMaxWidth().heightIn(min = 48.dp)
+            .toggleable(checked, role = Role.Switch) { on ->
+                val type = if (on) {
+                    HapticFeedbackType.ToggleOn
+                } else {
+                    HapticFeedbackType.ToggleOff
+                }
+                haptic.performHapticFeedback(type)
+                onChange(on)
+            }.pressFeedback(),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(
+            label,
+            Modifier.weight(1f),
+            color = SonnetTheme.colors.text,
+            style = SonnetTheme.text.body
+        )
+        Switch(checked, null)
+    }
 }

@@ -20,6 +20,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -32,8 +33,11 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.hapticfeedback.HapticFeedback
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
@@ -47,16 +51,18 @@ import kotlinx.coroutines.delay
 
 private const val FAST_SCROLL_THRESHOLD = 50
 private const val THUMB_LINGER_MS = 700L
+private const val THUMB_TICK_INTERVAL_MS = 75L
 private val THUMB_SIZE = 48.dp
 private val MIN_CHAPTER_HEIGHT_DP = 64.dp
 
 private class ThumbPosition(
     private val state: ChapterBrowserState,
-    val lastIndex: Int
+    private val chapters: ChapterLinks
 ) {
-    var dragIndex by mutableIntStateOf(-1)
-        private set
+    private var dragIndex by mutableIntStateOf(-1)
     private val scroll = state.scroll
+    val lastIndex get() = chapters.links.lastIndex
+    val label get() = chapters.links.getOrNull(dragIndex)?.name
     val busy get() = scroll.isScrollInProgress || dragIndex >= 0
 
     fun row(): Int = when {
@@ -85,7 +91,7 @@ internal fun BoxScope.ChapterThumb(
 ) {
     if (chapters.links.size <= FAST_SCROLL_THRESHOLD) return
     val pos = remember(chapters, state) {
-        ThumbPosition(state, chapters.links.lastIndex)
+        ThumbPosition(state, chapters)
     }
     val busy = pos.busy
     var shown by remember { mutableStateOf(false) }
@@ -104,45 +110,50 @@ internal fun BoxScope.ChapterThumb(
         val span = with(LocalDensity.current) {
             (maxHeight - THUMB_SIZE).toPx().coerceAtLeast(0f)
         }
-
         Box(
             Modifier.offset {
                 val y = span * pos.row() / pos.lastIndex
                 IntOffset(0, y.roundToInt())
             }
                 .size(THUMB_SIZE).drawThumb(color)
-                .dragThumb(chapters, pos, span)
+                .dragThumb(pos, span)
         )
     }
-    chapters.links.getOrNull(pos.dragIndex)?.let { ThumbLabel(it.name) }
+    pos.label?.let { ThumbLabel(it) }
 }
 
 private fun Modifier.drawThumb(color: Color) = drawBehind {
     val w = Dimens.spaceSm.toPx()
     val rtl = layoutDirection == LayoutDirection.Rtl
     val x = if (rtl) 0f else size.width - w
-    drawRoundRect(
-        color,
-        Offset(x, 0f),
-        Size(w, size.height),
-        CornerRadius(w / 2)
-    )
+    val bar = Size(w, size.height)
+    drawRoundRect(color, Offset(x, 0f), bar, CornerRadius(w / 2))
 }
 
+@Composable
+@ReadOnlyComposable
 private fun Modifier.dragThumb(
-    chapters: ChapterLinks,
     pos: ThumbPosition,
-    span: Float
-) = pointerInput(chapters, pos, span) {
+    span: Float,
+    haptic: HapticFeedback = LocalHapticFeedback.current
+) = pointerInput(pos, span, haptic) {
     if (span == 0f) return@pointerInput
     var y = 0f
+    var due = 0L
     detectVerticalDragGestures(
         onDragStart = { y = span * pos.row() / pos.lastIndex },
         onDragEnd = pos::release,
         onDragCancel = pos::release
-    ) { _, dy ->
+    ) { e, dy ->
         y += dy
+        val prior = pos.label
         pos.move((y / span).coerceIn(0f, 1f))
+        if (pos.label != prior && e.uptimeMillis >= due) {
+            due = e.uptimeMillis + THUMB_TICK_INTERVAL_MS
+            haptic.performHapticFeedback(
+                HapticFeedbackType.SegmentFrequentTick
+            )
+        }
     }
 }
 

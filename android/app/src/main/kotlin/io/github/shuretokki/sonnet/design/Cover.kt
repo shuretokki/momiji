@@ -1,5 +1,8 @@
 package io.github.shuretokki.sonnet.design
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.LinearOutSlowInEasing
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
@@ -11,9 +14,14 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.MotionDurationScale
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -22,12 +30,14 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import coil3.compose.AsyncImage
+import coil3.decode.DataSource
 import coil3.request.ImageRequest
 import io.github.shuretokki.sonnet.R
 import io.github.shuretokki.sonnet.plugin.SourcePicture
 import io.github.shuretokki.sonnet.shared.Dimens
 
 private const val COVER_RATIO = 2f / 3f
+private const val COVER_FADE_MS = 150
 
 @Composable
 internal fun NovelTile(
@@ -88,10 +98,38 @@ internal fun Cover(
         overflow = TextOverflow.Ellipsis,
         style = SonnetTheme.text.label
     )
+    CoverImage(tileRequest(picture), path)
+}
+
+@Composable
+private fun CoverImage(req: ImageRequest, path: String?) {
+    val shared = LocalSharedCover.current.takeIf { path != null }
+    val moves = shared?.isTransitionActive == true
+    val ctx = rememberCoroutineScope().coroutineContext
+    val motion = ctx[MotionDurationScale]
+    val network = remember(req) { mutableStateOf(false) }
+    val fade = remember(req) { Animatable(0f) }
+    LaunchedEffect(fade, network.value, moves) {
+        if (moves || motion?.scaleFactor == 0f) {
+            fade.snapTo(1f)
+        } else if (network.value) {
+            val _ = fade.animateTo(
+                1f,
+                tween(COVER_FADE_MS, easing = LinearOutSlowInEasing)
+            )
+        }
+    }
     AsyncImage(
-        tileRequest(picture),
+        req,
         contentDescription = null,
-        Modifier.fillMaxSize(),
+        Modifier.fillMaxSize().graphicsLayer {
+            val blend = network.value && motion?.scaleFactor != 0f &&
+                shared?.isTransitionActive != true
+            alpha = if (blend) fade.value else 1f
+        },
+        onSuccess = {
+            network.value = it.result.dataSource == DataSource.NETWORK
+        },
         contentScale = ContentScale.Crop
     )
 }

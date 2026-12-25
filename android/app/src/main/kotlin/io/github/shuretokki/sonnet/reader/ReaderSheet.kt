@@ -35,6 +35,7 @@ import androidx.compose.ui.unit.dp
 import io.github.shuretokki.sonnet.R
 import io.github.shuretokki.sonnet.design.Segment
 import io.github.shuretokki.sonnet.design.SegmentedChoice
+import io.github.shuretokki.sonnet.design.SliderScale
 import io.github.shuretokki.sonnet.design.SonnetColors
 import io.github.shuretokki.sonnet.design.SonnetTheme
 import io.github.shuretokki.sonnet.design.SwitchRow
@@ -190,7 +191,7 @@ private fun TextSpace(settings: ReaderSettings, onEdit: Edit) = Column {
         size.toFloat(),
         sizeLabel,
         { onEdit { old -> old.copy(textSizeSp = it.roundToInt()) } },
-        range = readerTextSizeSp.floats()
+        SliderScale(readerTextSizeSp.floats(), Float::roundToInt)
     )
     val spacing = settings.lineSpacing
     val spacingLabel = stringResource(R.string.line_spacing)
@@ -202,7 +203,7 @@ private fun TextSpace(settings: ReaderSettings, onEdit: Edit) = Column {
         spacing,
         spacingLabel,
         { onEdit { old -> old.copy(lineSpacing = it) } },
-        range = readerLineSpacing
+        SliderScale(readerLineSpacing) { (it * TENTHS).roundToInt() }
     )
     val margin = settings.marginDp
     val marginLabel = stringResource(R.string.margins)
@@ -211,7 +212,7 @@ private fun TextSpace(settings: ReaderSettings, onEdit: Edit) = Column {
         margin.toFloat(),
         marginLabel,
         { onEdit { old -> old.copy(marginDp = it.roundToInt()) } },
-        range = readerMarginDp.floats()
+        SliderScale(readerMarginDp.floats(), Float::roundToInt)
     )
 }
 

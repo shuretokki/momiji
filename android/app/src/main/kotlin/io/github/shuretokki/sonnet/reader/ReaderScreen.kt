@@ -24,7 +24,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.keepScreenOn
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
@@ -49,6 +51,7 @@ internal fun ReaderScreen(
     modifier: Modifier = Modifier
 ) {
     val settings = state.settings ?: return
+    ChapterChangeFeedback(state.path)
     var controls by rememberSaveable { mutableStateOf(true) }
     val app = SonnetTheme.colors
     val colors = settings.background.colors(app)
@@ -83,6 +86,17 @@ internal fun ReaderScreen(
                 ReaderControls(state, settings, app, place, actions)
             }
         }
+    }
+}
+
+@Composable
+private fun ChapterChangeFeedback(path: String) {
+    val touch = LocalHapticFeedback.current
+    var prior by remember { mutableStateOf(path) }
+    LaunchedEffect(path) {
+        if (path == prior) return@LaunchedEffect
+        prior = path
+        touch.performHapticFeedback(HapticFeedbackType.Confirm)
     }
 }
 
