@@ -49,14 +49,17 @@ internal data class SourcePicture(
 }
 
 internal fun String?.picture(key: SourceKey?): SourcePicture? =
-    if (this != null && key != null) SourcePicture(this, key) else null
+    key?.takeUnless { isNullOrBlank() }
+        ?.let { SourcePicture(orEmpty(), it) }
 
 @Serializable
 data class NovelLink(
     val name: String,
     val path: String,
     val cover: String? = null
-)
+) {
+    val hasCover get() = !cover.isNullOrBlank()
+}
 
 @Serializable
 data class SourceNovel(

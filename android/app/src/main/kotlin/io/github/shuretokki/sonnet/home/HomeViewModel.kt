@@ -91,7 +91,8 @@ internal class HomeViewModel(
  * @param offers Popular novels by source.
  * @param shelf Novels to leave out.
  * @return A mix that takes turns between sources, then what is left of
- *   each source. No novel appears twice.
+ *   each source. No novel appears twice. Novels without a cover appear
+ *   only when no source has covers.
  */
 internal fun suggest(
     offers: List<Popular>,
@@ -100,7 +101,7 @@ internal fun suggest(
     val known = shelf.novels.mapTo(mutableSetOf()) { it.key }
     val open = offers.map { p ->
         p.novels.map { Offer(p.plugin, it) }.filter { it.key !in known }
-    }.filter { it.isNotEmpty() }
+    }.preferCovers()
     val share =
         if (open.size == 1) MIXED_FROM_ONE_SOURCE else MIXED_PER_SOURCE
     val mixed = (0 until share).flatMap { turn ->
@@ -110,4 +111,10 @@ internal fun suggest(
         .filter { it.size >= MIN_RAIL_NOVELS }
         .map { rail -> Popular(rail[0].plugin, rail.map { it.link }) }
     return Suggestions(mixed, rails)
+}
+
+private fun List<List<Offer>>.preferCovers(): List<List<Offer>> {
+    val covered = map { row -> row.filter { it.link.hasCover } }
+    return (if (covered.any { it.isNotEmpty() }) covered else this)
+        .filter { it.isNotEmpty() }
 }

@@ -28,8 +28,8 @@ const FilterTypes = {
   MultiText: "MultiText",
 };
 
-const DEFAULT_COVER =
-  "https://github.com/LNReader/lnreader-plugins/blob/main/icons/src/coverNotAvailable.jpg?raw=true";
+// empty means no cover. Our app draws a title in its place.
+const DEFAULT_COVER = "";
 const ABSOLUTE_URL = /^(?:[a-z][a-z\d+.-]*:)?\/\//iu;
 const pluginError = {
   PluginError,
