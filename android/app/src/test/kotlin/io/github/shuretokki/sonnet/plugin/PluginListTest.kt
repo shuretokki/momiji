@@ -1,6 +1,7 @@
 package io.github.shuretokki.sonnet.plugin
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -15,5 +16,12 @@ class PluginListTest {
             .map { it.id }
         assertEquals(listOf("a"), ids)
         assertTrue(parsePluginList(good).isFailure)
+    }
+
+    @Test
+    fun isHttps_acceptsBracketsAndRejectsSignIns() {
+        assertTrue(isHttps("https://js.test/ArNovel[madara].js"))
+        assertFalse(isHttps("https://user:key@js.test/a.js"))
+        assertFalse(isHttps("not an address"))
     }
 }

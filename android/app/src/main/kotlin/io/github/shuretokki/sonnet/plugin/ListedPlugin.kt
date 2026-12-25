@@ -1,10 +1,10 @@
 package io.github.shuretokki.sonnet.plugin
 
-import java.net.URI
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.decodeFromJsonElement
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 
 @Serializable
 data class ListedPlugin(
@@ -34,8 +34,8 @@ fun parsePluginList(text: String) = runCatching {
     }
 }
 
-internal fun isHttps(url: String): Boolean {
-    val uri = runCatching { URI(url) }.getOrNull() ?: return false
-    return uri.scheme.equals("https", ignoreCase = true) &&
-        uri.host != null && uri.userInfo == null
+internal fun isHttps(address: String): Boolean {
+    val url = address.toHttpUrlOrNull() ?: return false
+    return url.isHttps && url.username.isEmpty() &&
+        url.password.isEmpty()
 }
