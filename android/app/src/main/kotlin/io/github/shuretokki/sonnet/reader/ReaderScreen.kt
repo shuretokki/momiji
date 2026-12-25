@@ -4,6 +4,8 @@ import androidx.activity.compose.LocalActivity
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -30,6 +32,8 @@ import io.github.shuretokki.sonnet.design.LoadState
 import io.github.shuretokki.sonnet.design.ProblemNotice
 import io.github.shuretokki.sonnet.design.RecoloredTheme
 import io.github.shuretokki.sonnet.design.SonnetTheme
+import io.github.shuretokki.sonnet.design.pageFadeSpring
+import io.github.shuretokki.sonnet.design.pageSlideSpring
 
 private const val LOAD_AHEAD_SHARE = 0.8f
 
@@ -86,8 +90,12 @@ private fun BoxScope.Overlay(
 ) = AnimatedVisibility(
     visible,
     Modifier.align(alignment),
-    fadeIn(),
-    fadeOut()
+    fadeIn(pageFadeSpring) + slideInVertically(pageSlideSpring) {
+        if (alignment == Alignment.TopCenter) -it else it
+    },
+    fadeOut(pageFadeSpring) + slideOutVertically(pageSlideSpring) {
+        if (alignment == Alignment.TopCenter) -it else it
+    }
 ) { content() }
 
 @Composable

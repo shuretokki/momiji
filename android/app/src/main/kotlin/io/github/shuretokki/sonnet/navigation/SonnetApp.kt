@@ -1,6 +1,12 @@
 package io.github.shuretokki.sonnet.navigation
 
+import androidx.compose.animation.AnimatedContentTransitionScope
+import androidx.compose.animation.ContentTransform
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Scaffold
@@ -10,9 +16,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.MotionDurationScale
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.NavBackStack
@@ -21,6 +31,7 @@ import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
+import androidx.navigation3.scene.Scene
 import androidx.navigation3.ui.NavDisplay
 import io.github.shuretokki.sonnet.HomeScreen
 import io.github.shuretokki.sonnet.LibraryScreen
@@ -29,9 +40,12 @@ import io.github.shuretokki.sonnet.appearance.Appearance
 import io.github.shuretokki.sonnet.appearance.AppearanceScreen
 import io.github.shuretokki.sonnet.appearance.appearanceStore
 import io.github.shuretokki.sonnet.design.SonnetTheme
+import io.github.shuretokki.sonnet.design.pageSlide
+import io.github.shuretokki.sonnet.design.tabFade
 import kotlinx.coroutines.launch
 
 private val tabs = setOf<NavKey>(Home, Browse, Library, Settings)
+private val tabContentKeys = tabs.map { it.toString() }.toSet()
 
 @Composable
 fun SonnetApp(modifier: Modifier = Modifier) {
@@ -71,15 +85,72 @@ private fun AppShell(
         }
     ) { pad ->
         val space = rememberUpdatedState(pad.calculateBottomPadding())
-        NavDisplay(
-            stack,
-            entryDecorators = listOf(
-                rememberSaveableStateHolderNavEntryDecorator(),
-                rememberViewModelStoreNavEntryDecorator()
-            ),
-            entryProvider = stack.screenEntries(prefs, space, onChange)
-        )
+        AppDisplay(stack, stack.screenEntries(prefs, space, onChange))
     }
+}
+
+@Composable
+private fun AppDisplay(
+    stack: NavBackStack<NavKey>,
+    entries: (NavKey) -> NavEntry<NavKey>
+) {
+    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    val endSign = if (rtl) {
+        -1
+    } else {
+        1
+    }
+    val scope = rememberCoroutineScope()
+    val scale = scope.coroutineContext[MotionDurationScale]
+    NavDisplay(
+        stack,
+        // keep black behind pages. A lighter fill can brighten pages.
+        modifier = Modifier.fillMaxSize().clipToBounds()
+            .background(Color.Black),
+        entryDecorators = listOf(
+            rememberSaveableStateHolderNavEntryDecorator(),
+            rememberViewModelStoreNavEntryDecorator()
+        ),
+        transitionSpec = { pageMotion(endSign, isPop = false) },
+        popTransitionSpec = { pageMotion(endSign, isPop = true) },
+        predictivePopTransitionSpec = {
+            if (scale?.scaleFactor == 0f) {
+                EnterTransition.None togetherWith ExitTransition.None
+            } else {
+                pageMotion(
+                    endSign,
+                    isPop = true,
+                    isPredictiveBack = true
+                )
+            }
+        },
+        entryProvider = { key ->
+            val entry = entries(key)
+            NavEntry(navEntry = entry) { PageContent(entry) }
+        }
+    )
+}
+
+@Composable
+private fun PageContent(entry: NavEntry<NavKey>) {
+    Box(
+        Modifier.fillMaxSize().background(SonnetTheme.colors.pageFill)
+    ) {
+        entry.Content()
+    }
+}
+
+private fun AnimatedContentTransitionScope<Scene<NavKey>>.pageMotion(
+    endSign: Int,
+    isPop: Boolean,
+    isPredictiveBack: Boolean = false
+): ContentTransform = if (
+    initialState.entries.last().contentKey in tabContentKeys &&
+    targetState.entries.last().contentKey in tabContentKeys
+) {
+    tabFade(isPop)
+} else {
+    pageSlide(endSign, isPop, isPredictiveBack)
 }
 
 private fun NavBackStack<NavKey>.screenEntries(

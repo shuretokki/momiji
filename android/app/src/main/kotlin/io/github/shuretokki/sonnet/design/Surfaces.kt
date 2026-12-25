@@ -41,8 +41,9 @@ fun SonnetIconButton(
         LocalLayoutDirection.current == LayoutDirection.Rtl
     Box(
         modifier.size(48.dp).clip(shape)
-            .background(SonnetTheme.colors.card).outlined(shape)
-            .clickable(role = Role.Button, onClick = onClick),
+            .clickable(role = Role.Button, onClick = onClick)
+            .pressFeedback()
+            .background(SonnetTheme.colors.card, shape).outlined(shape),
         contentAlignment = Alignment.Center
     ) {
         Icon(

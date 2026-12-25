@@ -1,7 +1,6 @@
 package io.github.shuretokki.sonnet.browse
 
 import androidx.annotation.StringRes
-import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -33,17 +32,15 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.github.shuretokki.sonnet.R
-import io.github.shuretokki.sonnet.design.Cover
 import io.github.shuretokki.sonnet.design.EmptyNotice
 import io.github.shuretokki.sonnet.design.EntryField
 import io.github.shuretokki.sonnet.design.LoadState
+import io.github.shuretokki.sonnet.design.NovelTile
 import io.github.shuretokki.sonnet.design.PageHeader
 import io.github.shuretokki.sonnet.design.ProblemNotice
 import io.github.shuretokki.sonnet.design.SonnetIconButton
-import io.github.shuretokki.sonnet.design.SonnetTheme
 import io.github.shuretokki.sonnet.plugin.HostApprovalNeeded
 import io.github.shuretokki.sonnet.plugin.NovelLink
 import io.github.shuretokki.sonnet.shared.Dimens
@@ -72,7 +69,9 @@ internal fun SourceScreen(
         wide { SourceHeader(state, onBack, { filtering = true }) }
         wide { QueryRow(state.query, actions::show) }
         items(state.novels, { it.path }) { link ->
-            NovelCell(link, onOpen, actions::openQuickLook)
+            NovelTile(link.cover, link.name, { onOpen(link) }) {
+                actions.openQuickLook(link)
+            }
         }
         wide { Footer(state, actions) }
     }
@@ -166,29 +165,6 @@ private fun OrderChip(
 )
 
 @Composable
-private fun NovelCell(
-    link: NovelLink,
-    onOpen: (NovelLink) -> Unit,
-    onQuickLook: (NovelLink) -> Unit
-) = Column(
-    Modifier.combinedClickable(
-        onLongClickLabel = stringResource(R.string.quick_look),
-        onLongClick = { onQuickLook(link) },
-        onClick = { onOpen(link) }
-    ),
-    Arrangement.spacedBy(Dimens.spaceSm)
-) {
-    Cover(link.cover, link.name, Modifier.fillMaxWidth())
-    Text(
-        link.name,
-        color = SonnetTheme.colors.text,
-        maxLines = 2,
-        overflow = TextOverflow.Ellipsis,
-        style = SonnetTheme.text.note
-    )
-}
-
-@Composable
 private fun Footer(state: SourceState, actions: SourceActions) {
     when (val load = state.load) {
         LoadState.Loading -> Box(
@@ -202,9 +178,7 @@ private fun Footer(state: SourceState, actions: SourceActions) {
             actions::retry,
             { allowed ->
                 val request = load.error as? HostApprovalNeeded
-                if (request !=
-                    null
-                ) {
+                if (request != null) {
                     actions.answerHosts(request, allowed)
                 }
             }

@@ -1,0 +1,148 @@
+package io.github.shuretokki.sonnet.design
+
+import androidx.compose.animation.AnimatedContentTransitionScope
+import androidx.compose.animation.ContentTransform
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.waitForUpOrCancellation
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.MotionDurationScale
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.unit.IntOffset
+import kotlin.coroutines.coroutineContext
+import kotlin.math.PI
+import kotlin.math.roundToInt
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.DurationUnit
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
+
+private const val PAGE_DURATION_MS = 350
+private const val PRESS_DURATION_MS = 200
+private const val PRESS_DELAY_MS = 60L
+private const val TAP_PRESS_MS = 60L
+private const val PRESSED_SCALE = 0.97f
+private const val PRESS_SCALE_THRESHOLD = 0.001f
+private const val TAB_FADE_MS = 100
+private const val UNDERLAY_SHIFT_FRACTION = 0.3f
+private const val UNDERLAY_ALPHA = 0.9f
+
+internal val pageSlideSpring = spring<IntOffset>(
+    dampingRatio = Spring.DampingRatioNoBouncy,
+    stiffness = stiffness(PAGE_DURATION_MS)
+)
+internal val pageFadeSpring = spring<Float>(
+    dampingRatio = Spring.DampingRatioNoBouncy,
+    stiffness = stiffness(PAGE_DURATION_MS)
+)
+private val pressSpring = spring<Float>(
+    dampingRatio = Spring.DampingRatioNoBouncy,
+    stiffness = stiffness(PRESS_DURATION_MS),
+    visibilityThreshold = PRESS_SCALE_THRESHOLD
+)
+
+private fun stiffness(durationMs: Int): Float {
+    val duration = durationMs.milliseconds
+    // see https://developer.apple.com/videos/play/wwdc2023/10158/
+    val omega = 2 * PI / duration.toDouble(DurationUnit.SECONDS)
+    return (omega * omega).toFloat()
+}
+
+internal fun AnimatedContentTransitionScope<*>.tabFade(
+    isPop: Boolean
+): ContentTransform {
+    val fade = tween<Float>(TAB_FADE_MS, easing = LinearEasing)
+    return if (isPop) {
+        EnterTransition.None togetherWith fadeOut(fade)
+    } else {
+        fadeIn(fade) togetherWith
+            ExitTransition.KeepUntilTransitionsFinished
+    }
+}
+
+internal fun pageSlide(
+    endSign: Int,
+    isPop: Boolean,
+    isPredictiveBack: Boolean
+): ContentTransform {
+    val slide = if (isPredictiveBack) {
+        tween<IntOffset>(PAGE_DURATION_MS, easing = LinearEasing)
+    } else {
+        pageSlideSpring
+    }
+    val fade = if (isPredictiveBack) {
+        tween<Float>(PAGE_DURATION_MS, easing = LinearEasing)
+    } else {
+        pageFadeSpring
+    }
+    val below: (Int) -> Int = {
+        (-endSign * it * UNDERLAY_SHIFT_FRACTION).roundToInt()
+    }
+    val edge: (Int) -> Int = { endSign * it }
+    return if (isPop) {
+        val enter = slideInHorizontally(slide, below) +
+            fadeIn(fade, initialAlpha = UNDERLAY_ALPHA)
+        enter togetherWith slideOutHorizontally(slide, edge)
+    } else {
+        val exit = slideOutHorizontally(slide, below) +
+            fadeOut(fade, targetAlpha = UNDERLAY_ALPHA)
+        slideInHorizontally(slide, edge) togetherWith exit
+    }
+}
+
+@Composable
+internal fun Modifier.pressFeedback(): Modifier {
+    val zoom = remember { Animatable(1f) }
+    return pointerInput(zoom) {
+        val scale = coroutineContext[MotionDurationScale]
+        if (scale?.scaleFactor == 0f) return@pointerInput
+        coroutineScope {
+            var release: Job? = null
+            awaitEachGesture {
+                val down = awaitFirstDown(requireUnconsumed = false)
+                release?.cancel()
+                val press = launch { zoom.pressWhenHeld() }
+                val up = waitForUpOrCancellation()
+                press.cancel()
+                val tap = up != null &&
+                    up.uptimeMillis - down.uptimeMillis < PRESS_DELAY_MS
+                release = launch {
+                    if (tap) zoom.pressBriefly()
+                    val _ = zoom.animateTo(1f, pressSpring)
+                }
+            }
+        }
+    }.graphicsLayer {
+        scaleX = zoom.value
+        scaleY = zoom.value
+    }
+}
+
+private suspend fun Animatable<Float, *>.pressWhenHeld() {
+    delay(PRESS_DELAY_MS)
+    val _ = animateTo(PRESSED_SCALE, pressSpring)
+}
+
+private suspend fun Animatable<Float, *>.pressBriefly() {
+    val _ = withTimeoutOrNull(TAP_PRESS_MS) {
+        animateTo(PRESSED_SCALE, pressSpring)
+    }
+}

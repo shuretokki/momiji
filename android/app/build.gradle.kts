@@ -31,6 +31,13 @@ android {
                 "proguard-rules.pro"
             )
         }
+        create("preview") {
+            initWith(getByName("release"))
+            signingConfig = signingConfigs.getByName("debug")
+            applicationIdSuffix = ".preview"
+            isDebuggable = false
+            isMinifyEnabled = false
+        }
     }
     compileOptions {
         isCoreLibraryDesugaringEnabled = true
