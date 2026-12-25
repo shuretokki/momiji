@@ -1,6 +1,9 @@
 package io.github.shuretokki.sonnet
 
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
@@ -17,6 +20,7 @@ import io.github.shuretokki.sonnet.design.SearchField
 import io.github.shuretokki.sonnet.design.SettingGroup
 import io.github.shuretokki.sonnet.design.SettingNote
 import io.github.shuretokki.sonnet.design.SettingRow
+import io.github.shuretokki.sonnet.design.SonnetTheme
 import io.github.shuretokki.sonnet.library.CheckRate
 import io.github.shuretokki.sonnet.reader.ReaderSettings
 
@@ -90,15 +94,29 @@ private fun Topics(state: SettingsState, callbacks: SettingsCallbacks) {
             pluralStringResource(R.plurals.installed, plugins, plugins)
         )
     }
-    SettingGroup(stringResource(R.string.data)) {
-        ClearSettings(state.picturesSize, callbacks)
-    }
+    DataSettings(state.picturesSize, callbacks)
     SettingGroup(stringResource(R.string.about)) {
         SettingRow(
             stringResource(R.string.version),
             icon = R.drawable.ph_info
         ) { SettingNote(state.version) }
     }
+}
+
+@Composable
+private fun DataSettings(
+    picturesSize: String,
+    callbacks: SettingsCallbacks
+) = Column {
+    SettingGroup(stringResource(R.string.data)) {
+        ClearSettings(picturesSize, callbacks)
+    }
+    Text(
+        stringResource(R.string.backup_note),
+        Modifier.padding(4.dp, 6.dp),
+        color = SonnetTheme.colors.textSoft,
+        style = SonnetTheme.text.label
+    )
 }
 
 @Composable

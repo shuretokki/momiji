@@ -8,7 +8,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
@@ -129,7 +129,7 @@ private fun Toggle(open: Boolean) {
     val fill = c.action.copy(alpha = TINT_ALPHA).compositeOver(c.page)
     Row(
         Modifier.background(fill, SonnetTheme.shapes.small)
-            .padding(start = 14.dp, end = 10.dp).height(28.dp),
+            .padding(start = 14.dp, end = 10.dp).heightIn(min = 28.dp),
         Arrangement.spacedBy(Dimens.spaceXs),
         Alignment.CenterVertically
     ) {

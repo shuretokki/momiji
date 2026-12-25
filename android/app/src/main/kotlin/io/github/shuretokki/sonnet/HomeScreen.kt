@@ -1,6 +1,5 @@
 package io.github.shuretokki.sonnet
 
-import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
@@ -24,8 +23,11 @@ import io.github.shuretokki.sonnet.design.PageHeader
 import io.github.shuretokki.sonnet.design.keyedItems
 import io.github.shuretokki.sonnet.home.AlsoReading
 import io.github.shuretokki.sonnet.home.ContinueCard
+import io.github.shuretokki.sonnet.home.MissingSources
 import io.github.shuretokki.sonnet.home.Popular
 import io.github.shuretokki.sonnet.home.Suggestions
+import io.github.shuretokki.sonnet.home.TitleShelf
+import io.github.shuretokki.sonnet.home.WaitingShelf
 import io.github.shuretokki.sonnet.library.CoverOrigin
 import io.github.shuretokki.sonnet.library.NovelRecord
 import io.github.shuretokki.sonnet.library.NovelShelf
@@ -39,7 +41,7 @@ import io.github.shuretokki.sonnet.library.page
 import io.github.shuretokki.sonnet.library.rememberCoverOrigin
 import io.github.shuretokki.sonnet.navigation.page
 import io.github.shuretokki.sonnet.plugin.InstalledPlugin
-import io.github.shuretokki.sonnet.plugin.SourceKey
+import io.github.shuretokki.sonnet.plugin.source
 import io.github.shuretokki.sonnet.shared.Dimens
 
 private const val ALSO_READING_COUNT = 4
@@ -51,27 +53,23 @@ private const val MIXED = "mixed"
  *
  * @property today Days since 1970, for ranking.
  * @property step What a new person has to do next, or null.
+ * @property waiting Whether some sources have not answered yet.
+ * @property missing Sources that failed.
  */
 internal data class HomeState(
     val shelf: NovelShelf,
     val suggestions: Suggestions,
     val today: Long,
-    val step: FirstStep?
+    val step: FirstStep?,
+    val waiting: Boolean = false,
+    val missing: List<InstalledPlugin> = emptyList()
 )
-
-/** Setup that must happen before Home can show novels. */
-internal enum class FirstStep(
-    @StringRes val note: Int,
-    @StringRes val action: Int
-) {
-    AddList(R.string.first_list_note, R.string.plugins_add_list),
-    Install(R.string.first_plugin_note, R.string.first_plugin)
-}
 
 internal class HomeCallbacks(
     val shelf: ShelfCallbacks,
     val onSource: (InstalledPlugin) -> Unit,
-    val onPlugins: () -> Unit
+    val onPlugins: () -> Unit,
+    val onRetry: () -> Unit
 )
 
 @Composable
@@ -108,8 +106,28 @@ internal fun HomeScreen(
         }
         freshShelf(shelf.fresh, callbacks.shelf, origin)
         suggestions(state.suggestions, callbacks, origin)
+        sourceStatus(state, callbacks.onRetry)
         state.step?.let {
             item { NextStep(it, callbacks.onPlugins) }
+        }
+    }
+}
+
+/** Say which sources still load, and which ones failed. */
+private fun LazyListScope.sourceStatus(
+    state: HomeState,
+    onRetry: () -> Unit
+) {
+    if (state.waiting && state.suggestions == Suggestions()) {
+        item { WaitingShelf() }
+    }
+    if (state.missing.isNotEmpty()) {
+        item {
+            MissingSources(
+                state.missing.joinToString { it.name },
+                state.missing.size,
+                onRetry
+            )
         }
     }
 }
@@ -188,6 +206,10 @@ private fun PopularShelf(
     val plugin = rail.plugin
     val key = plugin.source
     val shelf = key.toString()
+    if (rail.novels.none { it.hasCover }) {
+        TitleShelf(rail, callbacks, modifier)
+        return
+    }
     Shelf(
         stringResource(R.string.popular_on, plugin.name),
         modifier,
@@ -208,8 +230,6 @@ private fun PopularShelf(
         }
     }
 }
-
-private val InstalledPlugin.source get() = SourceKey(listUrl, id)
 
 @Composable
 private fun NextStep(step: FirstStep, onClick: () -> Unit) =

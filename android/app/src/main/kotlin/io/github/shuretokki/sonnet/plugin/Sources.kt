@@ -17,6 +17,8 @@ data class SourceKey(val listUrl: String, val id: String) {
     fun coverKey(path: String) = "$listUrl $id $path"
 }
 
+internal val InstalledPlugin.source get() = SourceKey(listUrl, id)
+
 class Sources(
     context: Context,
     private val pageLoader: PageLoader,
@@ -91,7 +93,7 @@ internal data class SourceRevision(
 
 internal fun PluginStore.revisions() = installed.map {
     SourceRevision(
-        SourceKey(it.listUrl, it.id),
+        it.source,
         it.current,
         it.hosts,
         it.settings

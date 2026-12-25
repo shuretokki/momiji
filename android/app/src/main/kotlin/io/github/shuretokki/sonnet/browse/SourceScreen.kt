@@ -35,6 +35,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import io.github.shuretokki.sonnet.R
 import io.github.shuretokki.sonnet.design.EmptyNotice
+import io.github.shuretokki.sonnet.design.Hold
 import io.github.shuretokki.sonnet.design.LoadState
 import io.github.shuretokki.sonnet.design.NovelTile
 import io.github.shuretokki.sonnet.design.PageHeader
@@ -43,6 +44,7 @@ import io.github.shuretokki.sonnet.design.SearchField
 import io.github.shuretokki.sonnet.design.SonnetIconButton
 import io.github.shuretokki.sonnet.design.SonnetTheme
 import io.github.shuretokki.sonnet.design.keyedItems
+import io.github.shuretokki.sonnet.library.TitleRow
 import io.github.shuretokki.sonnet.plugin.HostApprovalNeeded
 import io.github.shuretokki.sonnet.plugin.NovelLink
 import io.github.shuretokki.sonnet.plugin.picture
@@ -78,14 +80,7 @@ internal fun SourceScreen(
             SourceHeader(state, callbacks.onBack, { filtering = true })
         }
         wide { QueryRow(state.query, actions::show) }
-        keyedItems(state.novels, { it.path }) { link ->
-            NovelTile(
-                link.cover.picture(state.sourceKey),
-                link.name,
-                { callbacks.onOpen(link) },
-                state.sourceKey.coverKey(link.path)
-            ) { actions.openQuickLook(link) }
-        }
+        novels(state, actions, callbacks.onOpen)
         wide { Footer(state, actions, callbacks.recovery) }
     }
     if (filtering) {
@@ -112,6 +107,32 @@ private fun SourceFilters(
         },
         onDismiss = onClose
     )
+}
+
+private fun LazyGridScope.novels(
+    state: SourceState,
+    actions: SourceActions,
+    onOpen: (NovelLink) -> Unit
+) {
+    val titles = state.novels.none { it.hasCover }
+    keyedItems(state.novels, { it.path }, titles) { link ->
+        if (titles) {
+            TitleRow(
+                link.name,
+                Modifier.pluginCardRow(first = true, last = true),
+                Hold(stringResource(R.string.quick_look)) {
+                    actions.openQuickLook(link)
+                }
+            ) { onOpen(link) }
+            return@keyedItems
+        }
+        NovelTile(
+            link.cover.picture(state.sourceKey),
+            link.name,
+            { onOpen(link) },
+            state.sourceKey.coverKey(link.path)
+        ) { actions.openQuickLook(link) }
+    }
 }
 
 private fun LazyGridScope.wide(content: @Composable () -> Unit) =

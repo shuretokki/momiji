@@ -14,7 +14,6 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavKey
-import io.github.shuretokki.sonnet.FirstStep
 import io.github.shuretokki.sonnet.HomeCallbacks
 import io.github.shuretokki.sonnet.HomeScreen
 import io.github.shuretokki.sonnet.HomeState
@@ -22,7 +21,9 @@ import io.github.shuretokki.sonnet.LibraryScreen
 import io.github.shuretokki.sonnet.SonnetApplication
 import io.github.shuretokki.sonnet.design.LoadState
 import io.github.shuretokki.sonnet.design.loadState
+import io.github.shuretokki.sonnet.firstStep
 import io.github.shuretokki.sonnet.home.HomeViewModel
+import io.github.shuretokki.sonnet.home.homeSources
 import io.github.shuretokki.sonnet.home.suggest
 import io.github.shuretokki.sonnet.library.NovelKey
 import io.github.shuretokki.sonnet.library.NovelRecord
@@ -30,11 +31,11 @@ import io.github.shuretokki.sonnet.library.NovelShelf
 import io.github.shuretokki.sonnet.library.RecordSheet
 import io.github.shuretokki.sonnet.library.ShelfCallbacks
 import io.github.shuretokki.sonnet.library.ShelfListScreen
+import io.github.shuretokki.sonnet.library.editAloud
 import io.github.shuretokki.sonnet.library.page
-import io.github.shuretokki.sonnet.plugin.PluginStore
 import io.github.shuretokki.sonnet.plugin.SourceKey
 import io.github.shuretokki.sonnet.plugin.pluginStore
-import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 
 internal fun EntryProviderScope<NavKey>.shelfEntries(
@@ -50,18 +51,23 @@ internal fun EntryProviderScope<NavKey>.shelfEntries(
         LaunchedEffect(Unit) { model.refresh() }
         WithShelf(stack) { shelf, callbacks ->
             val picks =
-                remember(offers, shelf) { suggest(offers, shelf) }
+                remember(offers, shelf) {
+                    suggest(offers.popular, shelf, app.novels.today())
+                }
             HomeScreen(
                 HomeState(
                     shelf,
                     picks,
                     app.novels.today(),
-                    plugins.firstStep()
+                    plugins.firstStep(),
+                    offers.waiting > 0,
+                    offers.missing
                 ),
                 HomeCallbacks(
                     callbacks,
                     onSource = { stack.open(it.page()) },
-                    onPlugins = { stack.open(PluginsPage) }
+                    onPlugins = { stack.open(PluginsPage) },
+                    onRetry = model::retry
                 ),
                 bottomPadding = bottomPadding.value
             )
@@ -99,14 +105,10 @@ private fun EntryProviderScope<NavKey>.libraryEntries(
     }
 }
 
-private fun PluginStore.firstStep() = when {
-    installed.isNotEmpty() -> null
-    lists.isEmpty() -> FirstStep.AddList
-    else -> FirstStep.Install
-}
-
 private fun homeModel(app: SonnetApplication) = HomeViewModel(
-    app.pluginStore.data.map { it.installed },
+    combine(app.pluginStore.data, app.novels.shelf) { store, shelf ->
+        homeSources(store.installed, shelf, app.novels.today())
+    },
     popular = { p ->
         app.gateway(SourceKey(p.listUrl, p.id)).use {
             it.popular(1, latest = false)
@@ -131,7 +133,8 @@ private fun WithShelf(
     stack: NavBackStack<NavKey>,
     content: @Composable (NovelShelf, ShelfCallbacks) -> Unit
 ) {
-    val novels = sonnetApp().novels
+    val app = sonnetApp()
+    val novels = app.novels
     val shelf by novels.shelf.collectAsStateWithLifecycle(null)
     var held by remember { mutableStateOf<NovelRecord?>(null) }
     val scope = rememberCoroutineScope()
@@ -150,7 +153,9 @@ private fun WithShelf(
     content(shelf ?: return, callbacks)
     held?.let { novel ->
         RecordSheet(novel, { held = null }) { change ->
-            val _ = scope.launch { novels.edit(novel, change) }
+            val _ = scope.launch {
+                novels.editAloud(novel, app.notices, change)
+            }
         }
     }
 }

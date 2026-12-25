@@ -6,6 +6,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -66,7 +67,7 @@ internal fun SettingGroup(
 }
 
 /**
- * Show a setting name with its control beside it.
+ * Show a setting name with its control beside or below it.
  *
  * @param label Name of this setting.
  * @param icon Picture before that name, or null.
@@ -80,11 +81,13 @@ internal fun SettingRow(
     content: @Composable RowScope.() -> Unit = {}
 ) {
     val c = SonnetTheme.colors
-    Row(
+    val gap = 12.dp
+    FlowRow(
         modifier.fillMaxWidth().lineOnTop(afterIcon = icon != null)
             .heightIn(min = SETTING_HEIGHT)
             .padding(horizontal = 14.dp),
-        Arrangement.spacedBy(12.dp),
+        Arrangement.spacedBy(gap, Alignment.End),
+        Arrangement.Center,
         Alignment.CenterVertically
     ) {
         icon?.let {
@@ -101,7 +104,11 @@ internal fun SettingRow(
             color = c.text,
             style = SonnetTheme.text.setting
         )
-        content()
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(gap),
+            verticalAlignment = Alignment.CenterVertically,
+            content = content
+        )
     }
 }
 

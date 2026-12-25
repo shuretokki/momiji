@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -92,7 +91,6 @@ internal fun ContinueCard(
         )
         Column(Modifier.weight(1f)) {
             CardNames(novel)
-            Spacer(Modifier.height(Dimens.spaceSm))
             CardButtons({ callbacks.onRead(novel) }) {
                 origin.set(CARD)
                 callbacks.onNovel(novel.page())
@@ -128,7 +126,7 @@ private fun CardButtons(onRead: () -> Unit, onNovel: () -> Unit) = Row(
 ) {
     Button(
         onRead,
-        Modifier.height(38.dp),
+        Modifier.heightIn(min = 38.dp),
         colors = ButtonDefaults.buttonColors(
             containerColor = Color.White,
             contentColor = Color.Black

@@ -8,7 +8,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
@@ -48,6 +48,7 @@ import io.github.shuretokki.sonnet.design.SonnetIconButton
 import io.github.shuretokki.sonnet.design.SonnetTheme
 import io.github.shuretokki.sonnet.design.keyedItemsIndexed
 import io.github.shuretokki.sonnet.design.menuSpring
+import io.github.shuretokki.sonnet.plugin.InstalledPlugin
 import io.github.shuretokki.sonnet.shared.Dimens
 
 @Composable
@@ -55,6 +56,7 @@ internal fun PluginsScreen(
     state: PluginsState,
     actions: PluginActions,
     onBack: () -> Unit,
+    onBrowse: (InstalledPlugin) -> Unit,
     modifier: Modifier = Modifier
 ) {
     var show by remember { mutableStateOf(false) }
@@ -65,6 +67,10 @@ internal fun PluginsScreen(
     ) {
         item { PluginsHeader(onBack, open) }
         if (!show) item { StatusLine(state.status) }
+        // a first source needs a way on. Later ones do not.
+        state.installed.singleOrNull()?.let {
+            item { BrowseFirst(it.plugin, onBrowse) }
+        }
         installed(state, actions)
         if (state.lists.isEmpty()) {
             item {
@@ -146,7 +152,7 @@ private fun LazyListScope.available(
     }
     item {
         PluginSearchField(state.search, actions::search)
-        Spacer(Modifier.height(Dimens.spaceSm))
+        Spacer(Modifier.size(Dimens.spaceSm))
     }
     val key: (Int, PluginEntry) -> String = { _, entry ->
         "available ${entry.key.listUrl} ${entry.key.id}"
@@ -237,3 +243,12 @@ private fun Section(title: String, action: @Composable () -> Unit) =
         )
         action()
     }
+
+@Composable
+private fun BrowseFirst(
+    plugin: InstalledPlugin,
+    onBrowse: (InstalledPlugin) -> Unit
+) = Button(
+    { onBrowse(plugin) },
+    Modifier.padding(top = Dimens.spaceMd).fillMaxWidth()
+) { Text(stringResource(R.string.browse_source, plugin.name)) }

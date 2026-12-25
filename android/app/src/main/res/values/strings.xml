@@ -10,7 +10,6 @@
     <string name="first_plugin_note">Your list is ready. Install a plugin to see its novels here.</string>
     <string name="first_plugin">Install a plugin</string>
     <string name="browse_empty">No novels to browse</string>
-    <string name="browse_empty_note">Add a plugin list, then install a source.</string>
     <string name="library_empty">Your library is empty</string>
     <string name="library_empty_note">Saved novels will appear here.</string>
     <string name="browse_novels">Browse novels</string>
@@ -65,6 +64,18 @@
     <string name="also_reading">Also reading</string>
     <string name="new_chapters">New chapters</string>
     <string name="new_to_you">New to you</string>
+    <string name="undo">Undo</string>
+    <string name="save_failed">That change was not saved. Try again.</string>
+    <string name="removed_saved">Removed from library</string>
+    <string name="removed_history">Removed from history</string>
+    <string name="controls_hint">Tap a page to show controls</string>
+    <string name="backup_note">Your phone\'s backup can include your library and history.</string>
+    <string name="home_waiting">Loading novels</string>
+    <plurals name="home_missing">
+        <item quantity="one">%s did not answer.</item>
+        <item quantity="other">%s did not answer.</item>
+    </plurals>
+    <string name="browse_source">Browse %s</string>
     <string name="popular_on">Popular on %1$s</string>
     <string name="reading_now">Reading</string>
     <string name="not_started">Not started</string>

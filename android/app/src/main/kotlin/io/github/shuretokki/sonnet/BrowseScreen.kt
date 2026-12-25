@@ -2,7 +2,6 @@ package io.github.shuretokki.sonnet
 
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.text.input.clearText
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
@@ -48,14 +47,15 @@ internal fun BrowseScreen(
     }
 ) {
     val rows = plugins.installed.sortedBy { it.name.lowercase() }
-    if (rows.isEmpty()) {
+    val step = plugins.firstStep()
+    if (step != null) {
         EmptyNotice(
             R.drawable.ph_compass,
             stringResource(R.string.browse_empty),
-            stringResource(R.string.browse_empty_note)
+            stringResource(step.note)
         ) {
             Button(callbacks.onPlugins) {
-                Text(stringResource(R.string.plugins_add_list))
+                Text(stringResource(step.action))
             }
         }
         return@MainPage
@@ -97,10 +97,7 @@ private fun SearchAll(onSearch: (String) -> Unit) {
         Modifier.padding(top = Dimens.spaceSm),
         onDone = {
             val term = field.text.toString()
-            if (term.isNotBlank()) {
-                onSearch(term)
-                field.clearText()
-            }
+            if (term.isNotBlank()) onSearch(term)
         }
     )
 }

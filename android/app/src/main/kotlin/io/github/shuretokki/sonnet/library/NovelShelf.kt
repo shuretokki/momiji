@@ -103,6 +103,11 @@ internal data class NovelShelf(
     val fresh get() = saved.filter { it.newCount > 0 }
     val unread get() = saved.filter { it.place == null }
 
+    /** Weigh how much a person reads from one source. */
+    fun use(source: SourceKey, today: Long): Double =
+        history.filter { it.key.source == source }
+            .sumOf { it.habit(today) }
+
     fun find(key: NovelKey) = novels.find { it.key == key }
 
     /** Forget all reading, and keep saved novels. */
