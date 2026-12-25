@@ -90,12 +90,19 @@ internal class PluginsViewModel(
         }
     }
 
-    override fun addList(url: String) = run {
+    override fun addList(url: String) {
         val address = url.trim()
-        val entries = library.loadList(address)
-        listed.update { it + (address to entries) }
-        val _ = library.addList(address)
-        null
+        status.update { it.copy(adding = address) }
+        run {
+            try {
+                val entries = library.loadList(address)
+                listed.update { it + (address to entries) }
+                val _ = library.addList(address)
+            } finally {
+                status.update { it.copy(adding = null) }
+            }
+            null
+        }
     }
 
     override fun removeList(url: String) = run {
@@ -220,15 +227,15 @@ internal fun pluginsState(
     val term = search.term.trim()
     val found = (entries - taken.toSet()).values.filter {
         it.plugin.name.contains(term, ignoreCase = true)
-    }
-    val langs = entries.values.map { it.plugin.lang }
-        .distinct().sorted()
+    }.sortedBy { it.plugin.name.lowercase() }
+    val sizes = entries.values.groupingBy { it.plugin.lang }.eachCount()
+    val langs = sizes.keys.sorted().sortedByDescending(sizes::getValue)
     val lang = search.language ?: locales
         .takeIf { search.usePhoneLanguage }
         ?.firstNotNullOfOrNull { it.matchLanguage(langs) }
     val tally = found.groupingBy { it.plugin.lang }.eachCount()
     return PluginsState(
-        lists = store.lists,
+        lists = store.lists.map { PluginList(it, listed[it]?.size) },
         installed = installed,
         available = found.filter {
             lang == null || it.plugin.lang == lang

@@ -37,11 +37,22 @@ class PluginsStateTest {
     fun separatesInstalledFromAvailable() {
         val s = state(PluginSearch())
         assertTrue(s.installed.single().hasUpdate)
-        assertEquals(listOf("Two", "Tiga"), s.names())
+        assertEquals(listOf("Tiga", "Two"), s.names())
         assertEquals(
             mapOf("English" to 1, "Indonesian" to 1),
             s.languageCounts
         )
+    }
+
+    @Test
+    fun namesListsAndCountsTheirPlugins() {
+        val list = state(PluginSearch()).lists.single()
+        assertEquals("plugins.example", list.name)
+        assertEquals(3, list.count)
+        val hosted = PluginList(
+            "https://raw.githubusercontent.com/owner/repo/main/a.json"
+        )
+        assertEquals("repo" to "owner", hosted.name to hosted.owner)
     }
 
     @Test
@@ -68,9 +79,9 @@ class PluginsStateTest {
             state(PluginSearch(), phone).names()
         )
         val all = PluginSearch(usePhoneLanguage = false)
-        assertEquals(listOf("Two", "Tiga"), state(all, phone).names())
+        assertEquals(listOf("Tiga", "Two"), state(all, phone).names())
         assertEquals(
-            listOf("Two", "Tiga"),
+            listOf("Tiga", "Two"),
             state(
                 PluginSearch(),
                 listOf(Locale.FRENCH)

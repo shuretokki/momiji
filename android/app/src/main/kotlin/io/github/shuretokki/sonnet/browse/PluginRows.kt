@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CornerBasedShape
 import androidx.compose.foundation.shape.CornerSize
-import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -40,7 +39,8 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import io.github.shuretokki.sonnet.R
-import io.github.shuretokki.sonnet.browse.health.HealthLabel
+import io.github.shuretokki.sonnet.browse.health.HealthNote
+import io.github.shuretokki.sonnet.design.CompactButton
 import io.github.shuretokki.sonnet.design.SonnetTheme
 import io.github.shuretokki.sonnet.plugin.InstalledPlugin
 import io.github.shuretokki.sonnet.plugin.SourceKey
@@ -71,14 +71,26 @@ internal data class PluginStatus(
     val pendingOperations: Int = 0,
     val notice: PluginNotice? = null,
     val installing: Set<SourceKey> = emptySet(),
+    val adding: String? = null,
     val checking: HealthProgress? = null,
     val offline: Boolean = false
 ) {
     val busy get() = pendingOperations > 0
 }
 
+internal data class PluginList(
+    val url: String,
+    val count: Int? = null
+) {
+    private val path = url.substringAfter("://").split('/')
+    private val onGitHub = path.size > 3 &&
+        path[0] in setOf("raw.githubusercontent.com", "github.com")
+    val name = if (onGitHub) path[2] else path[0]
+    val owner = path[1].takeIf { onGitHub }
+}
+
 internal data class PluginsState(
-    val lists: List<String> = emptyList(),
+    val lists: List<PluginList> = emptyList(),
     val installed: List<PluginRow> = emptyList(),
     val available: List<PluginEntry> = emptyList(),
     val languageCounts: Map<String, Int> = emptyMap(),
@@ -154,19 +166,22 @@ internal fun InstalledPluginRow(
     var show by remember { mutableStateOf(false) }
     PluginLine(
         p.name,
-        {
-            HealthLabel(p.health)
-            PluginLanguage(p.lang)
-        },
+        { HealthNote(p.health, p.lang) },
         p.iconUrl,
         modifier.clickable(role = Role.Button) { show = true }
     ) {
         if (row.hasUpdate && row.latest != null) {
-            Button({ actions.update(row.latest) }) {
-                Text(stringResource(R.string.update))
-            }
+            CompactButton(
+                stringResource(R.string.update),
+                { actions.update(row.latest) }
+            )
         } else {
-            Icon(painterResource(R.drawable.ph_caret_right), null)
+            Icon(
+                painterResource(R.drawable.ph_caret_right),
+                null,
+                Modifier.padding(end = Dimens.spaceXs).size(18.dp),
+                SonnetTheme.colors.textSoft
+            )
         }
     }
     if (show) PluginDetailsSheet(row, actions) { show = false }
@@ -187,22 +202,7 @@ internal fun PluginLine(
 ) {
     val c = SonnetTheme.colors
     val text = SonnetTheme.text
-    Box(
-        Modifier.size(40.dp).clip(SonnetTheme.shapes.medium)
-            .background(c.raised),
-        Alignment.Center
-    ) {
-        var loaded by remember(iconUrl) { mutableStateOf(false) }
-        if (!loaded) {
-            Text(title.take(1), color = c.textSoft, style = text.label)
-        }
-        AsyncImage(
-            iconUrl,
-            null,
-            Modifier.fillMaxSize(),
-            onSuccess = { loaded = true }
-        )
-    }
+    PluginIcon(title, iconUrl, Modifier.size(40.dp))
     Column(Modifier.weight(1f)) {
         Text(title, color = c.text, style = text.body)
         subtitle()
@@ -211,8 +211,37 @@ internal fun PluginLine(
 }
 
 @Composable
+internal fun PluginIcon(
+    name: String,
+    url: String,
+    modifier: Modifier = Modifier
+) = Box(
+    modifier.clip(SonnetTheme.shapes.medium)
+        .background(SonnetTheme.colors.raised),
+    Alignment.Center
+) {
+    var loaded by remember(url) { mutableStateOf(false) }
+    if (!loaded) {
+        Text(
+            name.take(1),
+            color = SonnetTheme.colors.textSoft,
+            style = SonnetTheme.text.label
+        )
+    }
+    AsyncImage(
+        url,
+        null,
+        Modifier.fillMaxSize(),
+        onSuccess = { loaded = true }
+    )
+}
+
+@Composable
 internal fun PluginLanguage(language: String) = Text(
     language,
     color = SonnetTheme.colors.textSoft,
     style = SonnetTheme.text.note
 )
+
+internal fun String.siteName() =
+    substringAfter("://").substringBefore('/').removePrefix("www.")
