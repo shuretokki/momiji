@@ -1,0 +1,93 @@
+package io.github.shuretokki.sonnet.verify
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import io.github.shuretokki.sonnet.R
+import io.github.shuretokki.sonnet.design.SonnetTheme
+import io.github.shuretokki.sonnet.design.outlined
+import io.github.shuretokki.sonnet.shared.Dimens
+
+@Composable
+internal fun VerificationHeader(
+    host: String,
+    loading: Boolean,
+    onReload: () -> Unit,
+    onDone: () -> Unit
+) = Row(
+    Modifier.fillMaxWidth().padding(Dimens.spaceXs),
+    verticalAlignment = Alignment.CenterVertically
+) {
+    TextButton(onDone) { Text(stringResource(R.string.verify_done)) }
+    AddressBar(host, loading, Modifier.weight(1f))
+    IconButton(onReload) {
+        Icon(
+            painterResource(R.drawable.ph_arrow_clockwise),
+            stringResource(R.string.reload),
+            Modifier.size(20.dp),
+            SonnetTheme.colors.action
+        )
+    }
+}
+
+@Composable
+private fun AddressBar(
+    host: String,
+    loading: Boolean,
+    modifier: Modifier = Modifier
+) {
+    val c = SonnetTheme.colors
+    val shape = SonnetTheme.shapes.medium
+    Box(
+        modifier.height(38.dp).clip(shape).background(c.raised)
+            .outlined(shape),
+        Alignment.Center
+    ) {
+        Row(
+            Modifier.padding(horizontal = Dimens.spaceSm),
+            Arrangement.spacedBy(Dimens.spaceXs),
+            Alignment.CenterVertically
+        ) {
+            Icon(
+                painterResource(R.drawable.ph_lock_simple),
+                null,
+                Modifier.size(14.dp),
+                c.textSoft
+            )
+            Text(
+                host,
+                color = c.text,
+                maxLines = 1,
+                // a long name keeps its end, which shows who owns a site.
+                overflow = TextOverflow.StartEllipsis,
+                style = SonnetTheme.text.note
+            )
+        }
+        if (loading) {
+            LinearProgressIndicator(
+                Modifier.align(Alignment.BottomCenter).fillMaxWidth()
+                    .height(2.dp),
+                trackColor = Color.Transparent
+            )
+        }
+    }
+}

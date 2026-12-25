@@ -199,3 +199,11 @@ test("host includes the challenged page URL", async () => {
   const err = await readMessage();
   expect(err).toMatchObject({ type: "error", code: "challenge", url });
 });
+
+test("a page with an ordinary Cloudflare script is no challenge", () => {
+  const src = "/cdn-cgi/challenge-platform/scripts/jsd/main.js";
+  const html = `<title>Works</title><script src="${src}"></script>`;
+  expect(() => {
+    pluginErrors.assertNoChallenge(html);
+  }).not.toThrow();
+});

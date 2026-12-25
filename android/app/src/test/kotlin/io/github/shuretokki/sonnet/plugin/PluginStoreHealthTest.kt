@@ -36,6 +36,27 @@ class PluginStoreHealthTest {
     }
 
     @Test
+    fun recordHealth_goodLoadClearsProblemUpToItsStep() = runBlocking {
+        val cases = listOf(
+            HealthStep.Popular to HealthOutcome.Working,
+            HealthStep.Chapter to HealthOutcome.Verification
+        )
+        for ((failed, want) in cases) {
+            val p = checkedPlugin(HealthOutcome.Verification, failed)
+            val db = MemoryPluginStore(
+                PluginStore(installed = listOf(p))
+            )
+            db.recordHealth(
+                p,
+                HealthOutcome.Working,
+                HealthStep.Popular,
+                fromUse = true
+            )
+            assertEquals(want, db.plugin.health?.outcome)
+        }
+    }
+
+    @Test
     fun recordHealth_manualCheckRefreshesTime() = runBlocking {
         val p = checkedPlugin(HealthOutcome.Working)
         val db = MemoryPluginStore(PluginStore(installed = listOf(p)))
@@ -75,15 +96,17 @@ class PluginStoreHealthTest {
         assertNull(db.plugin.lastCheck)
     }
 
-    private fun checkedPlugin(outcome: HealthOutcome) =
-        healthTestPlugin.copy(
-            lastCheck = PluginCheck(
-                healthTestPlugin.current,
-                outcome,
-                HealthStep.Cover,
-                checkedAtMs = 0
-            )
+    private fun checkedPlugin(
+        outcome: HealthOutcome,
+        step: HealthStep = HealthStep.Cover
+    ) = healthTestPlugin.copy(
+        lastCheck = PluginCheck(
+            healthTestPlugin.current,
+            outcome,
+            step,
+            checkedAtMs = 0
         )
+    )
 }
 
 internal val healthTestPlugin = InstalledPlugin(

@@ -130,7 +130,11 @@ private fun sourceModel(
                     HealthStep.Popular,
                     fetch
                 ) { links ->
-                    HealthOutcome.Broken.takeIf { links.isEmpty() }
+                    if (links.isEmpty()) {
+                        HealthOutcome.Broken
+                    } else {
+                        HealthOutcome.Working
+                    }
                 }
             } else {
                 fetch()

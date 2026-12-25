@@ -91,9 +91,11 @@ sealed class PluginException(
 class HostApprovalNeeded(val hosts: Set<String>) :
     PluginException("Approve hosts ${hosts.joinToString()}")
 
+/** Report a browser check. [refused] means a person already did it. */
 class ChallengeNeeded internal constructor(
     message: String,
     url: HttpUrl,
+    val refused: Boolean = false,
     internal val onVerified: () -> Unit
 ) : PluginException(message) {
     val url = url.also { require(it.isHttps) }
@@ -130,7 +132,9 @@ internal fun PluginMessage.Failure.toException(
         if (url == null) {
             SiteFailed(message)
         } else {
-            ChallengeNeeded(message, url) { cookies.allowOrigin(url) }
+            ChallengeNeeded(message, url, cookies.isVerified(url)) {
+                cookies.allowOrigin(url)
+            }
         }
     }
 

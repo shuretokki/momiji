@@ -35,7 +35,11 @@ fun ProblemNotice(
 
         is SiteFailed -> R.string.site_error to R.string.site_note
 
-        is ChallengeNeeded -> R.string.challenge to R.string.check_note
+        is ChallengeNeeded -> if (error.refused) {
+            R.string.site_blocked to R.string.site_blocked_note
+        } else {
+            R.string.challenge to R.string.check_note
+        }
 
         is SourceBroken -> R.string.source_error to R.string.source_note
 
@@ -61,7 +65,7 @@ fun ProblemNotice(
         }
     }
     if (open && error is ChallengeNeeded) {
-        VerificationDialog(error.url, onClose = { open = false }) {
+        VerificationDialog(error.url) {
             open = false
             error.onVerified()
             onRetry()

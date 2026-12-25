@@ -90,7 +90,6 @@
     <string name="full_screen">Hide system bars while reading</string>
     <string name="bold_word_starts">Bold word starts</string>
     <string name="verify_open">Open site to verify</string>
-    <string name="verify_close">Close</string>
     <string name="verify_done">Done</string>
     <string name="clear_search">Clear search</string>
     <string name="plugins_no_lists">No plugin lists</string>
@@ -125,6 +124,10 @@
     <string name="open_website">Open website</string>
     <string name="check">Check</string>
     <string name="health_never">Not checked yet</string>
+    <string name="site_blocked">This site blocks Sonnet</string>
+    <string name="site_blocked_note">It opens in a browser but refuses to load inside Sonnet.</string>
+    <string name="health_blocked">Site blocks Sonnet</string>
+    <string name="reload">Reload</string>
     <plurals name="plugins">
         <item quantity="one">%1$d plugin</item>
         <item quantity="other">%1$d plugins</item>

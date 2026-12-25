@@ -10,81 +10,57 @@ import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.safeDrawingPadding
-import androidx.compose.material3.LinearProgressIndicator
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
-import io.github.shuretokki.sonnet.R
-import io.github.shuretokki.sonnet.design.PageHeader
-import io.github.shuretokki.sonnet.design.SonnetIconButton
 import io.github.shuretokki.sonnet.design.SonnetTheme
 import okhttp3.HttpUrl
 
+/**
+ * Let a person complete a site's browser check.
+ *
+ * @param url Page that asked for a check.
+ * @param onDone Call when a person leaves, in any way. A check can pass
+ *   without a visible question, and its caller then loads again.
+ */
 @Composable
-internal fun VerificationDialog(
-    url: HttpUrl,
-    onClose: () -> Unit,
-    onDone: () -> Unit
-) {
+internal fun VerificationDialog(url: HttpUrl, onDone: () -> Unit) {
     var host by remember(url) { mutableStateOf(url.host) }
     var loading by remember(url) { mutableStateOf(true) }
-    Dialog(onClose, DialogProperties(usePlatformDefaultWidth = false)) {
+    var web by remember(url) { mutableStateOf<WebView?>(null) }
+    Dialog(onDone, DialogProperties(usePlatformDefaultWidth = false)) {
         Column(
-            Modifier.fillMaxSize().background(
-                SonnetTheme.colors.pageFill
-            )
+            Modifier.fillMaxSize()
+                .background(SonnetTheme.colors.pageFill)
                 .safeDrawingPadding()
         ) {
-            VerificationHeader(host, onClose, onDone)
-            if (loading) {
-                LinearProgressIndicator(
-                    Modifier.fillMaxWidth()
-                )
-            }
+            VerificationHeader(host, loading, { web?.reload() }, onDone)
             AndroidView(
                 factory = { ctx ->
                     WebView(ctx).apply {
-                        configure(url, onClose) { next ->
+                        web = this
+                        configure(url, onDone) { next ->
                             loading = next != null
                             if (next != null) host = next
                         }
                     }
                 },
                 modifier = Modifier.fillMaxSize(),
-                onRelease = WebView::destroy
+                onRelease = {
+                    web = null
+                    it.destroy()
+                }
             )
         }
     }
-}
-
-@Composable
-private fun VerificationHeader(
-    host: String,
-    onClose: () -> Unit,
-    onDone: () -> Unit
-) = Row(verticalAlignment = Alignment.CenterVertically) {
-    PageHeader(host, Modifier.weight(1f)) {
-        SonnetIconButton(
-            R.drawable.ph_x,
-            stringResource(R.string.verify_close),
-            onClose
-        )
-    }
-    TextButton(onDone) { Text(stringResource(R.string.verify_done)) }
 }
 
 private fun WebView.configure(

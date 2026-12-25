@@ -42,6 +42,7 @@ enum class HealthOutcome {
     Working,
     MissingCover,
     Verification,
+    Blocked,
     Permission,
     Unavailable,
     Broken
@@ -66,6 +67,7 @@ internal suspend fun DataStore<PluginStore>.recordHealth(
         store.copy(
             installed = store.installed.map {
                 val old = it.health?.outcome
+                val later = it.health?.step.isAfter(step)
                 val other = it.id != plugin.id ||
                     it.listUrl != plugin.listUrl ||
                     it.current != plugin.current
@@ -74,7 +76,8 @@ internal suspend fun DataStore<PluginStore>.recordHealth(
                         old == HealthOutcome.MissingCover &&
                             outcome == HealthOutcome.Working
                         )
-                if (other || (fromUse && known)) {
+                val keeps = known || later
+                if (other || (fromUse && keeps)) {
                     it
                 } else {
                     it.copy(lastCheck = check)
@@ -83,6 +86,10 @@ internal suspend fun DataStore<PluginStore>.recordHealth(
         )
     }
 }
+
+// a good load says nothing about steps that come after it.
+private fun HealthStep?.isAfter(step: HealthStep?) =
+    this != null && step != null && this > step
 
 @Serializable
 data class Revision(val version: String, val sha256: String)

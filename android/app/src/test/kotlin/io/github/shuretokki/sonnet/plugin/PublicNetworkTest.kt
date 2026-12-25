@@ -1,5 +1,6 @@
 package io.github.shuretokki.sonnet.plugin
 
+import io.github.shuretokki.sonnet.verify.VerificationCookies
 import java.io.IOException
 import java.net.HttpURLConnection.HTTP_MOVED_TEMP
 import java.net.InetAddress
@@ -93,7 +94,8 @@ class PublicNetworkTest {
                 dst.enqueue(MockResponse(body = "unexpected request"))
                 val hosts = CallHosts(HostRules(site))
                 val pages = PageLoader("test", Dispatchers.IO)
-                val http = pages.newPluginClient().newBuilder()
+                val cookies = VerificationCookies { null }
+                val http = pages.newPluginClient(cookies).newBuilder()
                     .dns(Dns { listOf(loop) }).build()
                 val req = PluginMessage.Fetch(
                     id = 1,

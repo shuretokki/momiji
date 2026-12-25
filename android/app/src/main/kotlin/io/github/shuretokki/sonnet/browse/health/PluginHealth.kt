@@ -140,8 +140,15 @@ internal fun ChapterContent.hasSample() = when (this) {
 }
 
 private fun PluginException.healthOutcome() = when (this) {
-    is ChallengeNeeded -> HealthOutcome.Verification
+    is ChallengeNeeded -> if (refused) {
+        HealthOutcome.Blocked
+    } else {
+        HealthOutcome.Verification
+    }
+
     is HostApprovalNeeded -> HealthOutcome.Permission
+
     is SiteFailed -> HealthOutcome.Unavailable
+
     else -> HealthOutcome.Broken
 }

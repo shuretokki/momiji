@@ -13,6 +13,7 @@ import okhttp3.Request
 import okhttp3.Response
 import okhttp3.ResponseBody.Companion.toResponseBody
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -23,18 +24,21 @@ class VerificationCookiesTest {
 
     @Test
     fun intercept_usesCookiesOnlyForVerifiedOrigin() {
-        val reads = mutableListOf<String>()
-        val cookies = VerificationCookies {
-            val _ = reads.add(it.encodedPath)
-            "clearance=web"
-        }
+        val cookies = VerificationCookies { "clearance=web" }
         val http = client(cookies)
         assertNull(send(http).header("Cookie"))
         cookies.allowOrigin(site)
         val other = send(http, "https://example.com:8443/books/one")
         assertNull(other.header("Cookie"))
         assertEquals("clearance=web", send(http).header("Cookie"))
-        assertEquals(listOf("/books/one"), reads)
+    }
+
+    @Test
+    fun intercept_remembersClearanceAfterRestart() {
+        val cookies = VerificationCookies { "cf_clearance=web" }
+        val req = send(client(cookies))
+        assertEquals("cf_clearance=web", req.header("Cookie"))
+        assertEquals("WebView", req.header("User-Agent"))
     }
 
     @Test
@@ -129,6 +133,21 @@ class VerificationCookiesTest {
         val err = checkNotNull(page.challengeFailure())
             .toException(rules, VerificationCookies { null })
         assertEquals(site, (err as? ChallengeNeeded)?.url)
+    }
+
+    @Test
+    fun toException_reportsRefusalAfterVerification() {
+        val cookies = VerificationCookies { null }
+        val msg = PluginMessage.Failure(
+            "challenge",
+            "Check browser",
+            site.toString()
+        )
+        val first = msg.toException(rules, cookies) as ChallengeNeeded
+        assertFalse(first.refused)
+        first.onVerified()
+        val next = msg.toException(rules, cookies) as ChallengeNeeded
+        assertTrue(next.refused)
     }
 
     @Test

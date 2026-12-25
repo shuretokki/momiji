@@ -6,6 +6,8 @@ import okhttp3.HttpUrl
 import okhttp3.Interceptor
 import okhttp3.Response
 
+private const val CLEARANCE_COOKIE = "cf_clearance="
+
 internal class VerificationCookies(
     private val readWebCookies: (HttpUrl) -> String? = {
         CookieManager.getInstance().getCookie(it.toString())
@@ -17,13 +19,16 @@ internal class VerificationCookies(
         val _ = verifiedOrigins.add(url.origin())
     }
 
+    fun isVerified(url: HttpUrl) = url.origin() in verifiedOrigins
+
     fun intercept(
         chain: Interceptor.Chain,
         webViewUserAgent: String
     ): Response {
         val req = chain.request()
-        val web = req.url.takeIf { it.origin() in verifiedOrigins }
-            ?.let(readWebCookies)?.split(';')
+        val verified = isVerified(req.url)
+        val web = readWebCookies(req.url)
+            ?.takeIf { verified || CLEARANCE_COOKIE in it }?.split(';')
             ?.map { it.trim(' ', '\t') }
             ?.filter { part ->
                 part.isNotEmpty() && part.all {

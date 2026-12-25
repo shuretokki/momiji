@@ -72,6 +72,7 @@ private fun PluginCheck.label(): String {
         HealthOutcome.Working -> R.string.health_working
         HealthOutcome.MissingCover -> R.string.health_no_cover
         HealthOutcome.Verification -> R.string.health_verification
+        HealthOutcome.Blocked -> R.string.health_blocked
         HealthOutcome.Permission -> R.string.health_permission
         HealthOutcome.Unavailable -> R.string.site_error
         HealthOutcome.Broken -> R.string.health_broken
