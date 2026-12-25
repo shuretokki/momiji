@@ -41,6 +41,7 @@ import androidx.navigation3.ui.LocalNavAnimatedContentScope
 import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
 import coil3.request.crossfade
+import coil3.request.transformations
 import io.github.shuretokki.sonnet.R
 import io.github.shuretokki.sonnet.design.SonnetTheme
 import io.github.shuretokki.sonnet.design.coverTravel
@@ -135,6 +136,7 @@ private fun BannerCover(
         ImageRequest.Builder(ctx).data(pic)
             .memoryCacheKey(pic?.let { "banner:${it.cacheKey()}" })
             .placeholderMemoryCacheKey(key)
+            .transformations(CoverSharpening)
             .crossfade(false).build()
     }
     val path = route.path.takeIf { route.cover != null }
