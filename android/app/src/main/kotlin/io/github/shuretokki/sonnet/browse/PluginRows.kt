@@ -25,6 +25,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipRect
@@ -36,7 +38,6 @@ import io.github.shuretokki.sonnet.R
 import io.github.shuretokki.sonnet.browse.health.HealthNote
 import io.github.shuretokki.sonnet.design.CompactButton
 import io.github.shuretokki.sonnet.design.PluginIcon
-import io.github.shuretokki.sonnet.design.SonnetColors
 import io.github.shuretokki.sonnet.design.SonnetTheme
 import io.github.shuretokki.sonnet.design.pressRow
 import io.github.shuretokki.sonnet.plugin.InstalledPlugin
@@ -106,8 +107,11 @@ internal fun Modifier.pluginCardRow(
 ): Modifier {
     val shape = SonnetTheme.shapes.large.rowShape(first, last)
     val c = SonnetTheme.colors
+    val low = SolidColor(c.outline.bottom)
+    // only a first row fades. Later rows continue its lower tone.
+    val edge = if (first) c.edge else low
     return clip(shape).background(c.card)
-        .rowRim(shape, c, first, last)
+        .rowRim(shape, edge, low, first, last)
 }
 
 private fun CornerBasedShape.rowShape(
@@ -125,11 +129,11 @@ private fun CornerBasedShape.rowShape(
 
 private fun Modifier.rowRim(
     shape: CornerBasedShape,
-    colors: SonnetColors,
+    edge: Brush,
+    low: Brush,
     first: Boolean,
     last: Boolean
 ): Modifier = drawWithCache {
-    val edge = colors.rim(first, last)
     val w = 1.dp.roundToPx().toFloat()
     val inset = w / 2
     val top = if (first) inset else -w
@@ -147,7 +151,7 @@ private fun Modifier.rowRim(
             }
             if (!last) {
                 drawRect(
-                    colors.outline.dim,
+                    low,
                     topLeft = Offset(w, size.height - w),
                     size = Size(size.width - w - w, w)
                 )

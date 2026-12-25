@@ -7,19 +7,13 @@ import androidx.compose.ui.graphics.LinearGradientShader
 import androidx.compose.ui.graphics.ShaderBrush
 
 /**
- * Outline light on two opposite corners.
+ * Cover outline light on two opposite corners.
  *
  * @property lit Color at a top left and a bottom right corner.
  * @property dim Color at both other corners.
- * @property start Whether a top left corner is lit.
- * @property end Whether a bottom right corner is lit.
  */
-internal data class RimLight(
-    val lit: Color,
-    val dim: Color,
-    val start: Boolean = true,
-    val end: Boolean = true
-) : ShaderBrush() {
+internal data class RimLight(val lit: Color, val dim: Color) :
+    ShaderBrush() {
     override fun createShader(size: Size): android.graphics.Shader {
         val (w, h) = size
         // both dim corners project onto its middle for any shape.
@@ -27,11 +21,7 @@ internal data class RimLight(
         return LinearGradientShader(
             from = Offset.Zero,
             to = Offset(h * reach, w * reach),
-            colors = listOf(
-                if (start) lit else dim,
-                dim,
-                if (end) lit else dim
-            )
+            colors = listOf(lit, dim, lit)
         )
     }
 }

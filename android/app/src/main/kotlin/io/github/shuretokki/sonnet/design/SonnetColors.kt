@@ -13,6 +13,7 @@ import io.github.shuretokki.sonnet.appearance.Style
 private const val MAX_LUMINANCE_WITH_WHITE_TEXT = 1.05f / 4.5f - 0.05f
 private const val CARD_ALPHA = 0.07f
 private const val RAISED_ALPHA = 0.18f
+private const val EDGE_ALPHA = 0.14f
 private const val SOFT_TEXT_ALPHA = 0.78f
 private const val ACCENT_TEXT_SHARE = 0.4f
 private const val FILL_LIGHTNESS_STEP = 0.01f
@@ -36,7 +37,9 @@ data class SonnetColors internal constructor(
 ) {
     val onHero = Color.White
     val onPicked = if (pick == null) onHero else text
-    val edge: Brush = rim()
+    val edge = Brush.verticalGradient(
+        listOf(outline.top, outline.bottom)
+    )
     val hero = if (heroMiddle == null || heroEnd == null) {
         SolidColor(heroStart)
     } else {
@@ -45,10 +48,6 @@ data class SonnetColors internal constructor(
 
     /** Fill behind a selected choice. */
     val picked = pick?.let(::SolidColor) ?: hero
-
-    /** Light an outline. Rows of one card share its two lit corners. */
-    internal fun rim(first: Boolean = true, last: Boolean = true) =
-        RimLight(outline.lit, outline.dim, first, last)
 }
 
 internal fun SonnetColors.onPage(
@@ -69,7 +68,7 @@ internal fun SonnetColors.onPage(
         ),
         action = lerp(heroStart, text, ACCENT_TEXT_SHARE),
         outline = if (pick == null) {
-            paletteFor(Style.Crisp, isDark).edge
+            Edge(text.copy(alpha = EDGE_ALPHA))
         } else {
             outline
         },
@@ -102,7 +101,7 @@ fun sonnetColors(
         text = neutrals.text.resolve(seed),
         textSoft = neutrals.textSoft.resolve(seed),
         action = palette.action.resolve(seed),
-        outline = palette.edge,
+        outline = palette.edge(seed),
         shine = palette.shine,
         pick = palette.pick?.resolve(seed),
         heroStart = heroColor(
