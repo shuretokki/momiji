@@ -10,9 +10,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.*
 
 object DarkColors {
-  val colorAction = Color(0xff6cb0ff)
-  val colorCard = Color(0xff1c1c1e)
-  val colorPage = Color(0xff000000)
-  val colorText = Color(0xfff5f5f7)
-  val colorTextSoft = Color(0xffa1a1a8)
+  val colorAction = Color(0xff72dd98)
+  val colorCard = Color(0xff111214)
+  val colorPage = Color(0xff07080a)
+  val colorRaised = Color(0xff1b1c1e)
+  val colorText = Color(0xfff4f4f6)
+  val colorTextSoft = Color(0xff9c9c9d)
 }

@@ -10,9 +10,10 @@
   --space-xl: 40px;
   --radius-control: 12px;
   --radius-sheet: 24px;
-  --color-page: #ffffff;
-  --color-card: #f2f2f7;
-  --color-text: #1c1c1e;
-  --color-text-soft: #5f5f66;
-  --color-action: #0a5fd1;
+  --color-page: #f6f7f8;
+  --color-card: #ffffff;
+  --color-raised: #e6e8ea;
+  --color-text: #0c0d0f;
+  --color-text-soft: #5e6366;
+  --color-action: #157536;
 }
