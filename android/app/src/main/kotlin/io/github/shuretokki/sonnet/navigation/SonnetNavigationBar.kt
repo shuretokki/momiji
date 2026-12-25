@@ -2,6 +2,14 @@ package io.github.shuretokki.sonnet.navigation
 
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.expandHorizontally
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -22,20 +30,28 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawOutline
+import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.navigation3.runtime.NavKey
 import io.github.shuretokki.sonnet.R
 import io.github.shuretokki.sonnet.appearance.NavigationStyle
 import io.github.shuretokki.sonnet.design.SonnetTheme
 import io.github.shuretokki.sonnet.design.outlined
+import io.github.shuretokki.sonnet.design.pageFadeSpring
 import io.github.shuretokki.sonnet.shared.Dimens
 
 private class Tab(
@@ -43,6 +59,11 @@ private class Tab(
     @StringRes val label: Int,
     @DrawableRes val icon: Int,
     @DrawableRes val selectedIcon: Int
+)
+
+private val tabSizeSpring = spring<IntSize>(
+    dampingRatio = pageFadeSpring.dampingRatio,
+    stiffness = pageFadeSpring.stiffness
 )
 
 private val navigationTabs = listOf(
@@ -113,15 +134,43 @@ private fun Dock(
             .wrapContentWidth().padding(Dimens.spaceSm)
             .widthIn(max = 320.dp).fillMaxWidth()
             .background(SonnetTheme.colors.card, shape).outlined(shape)
-            .padding(Dimens.spaceXs).selectableGroup()
+            .padding(Dimens.spaceXs).dockHighlight(selected, labels)
+            .selectableGroup()
     ) {
         navigationTabs.forEach { tab ->
             val on = tab.key == selected
             val label = labels && on
-            val share = if (label) 2f else 1f
+            val share by animateFloatAsState(
+                if (label) 2f else 1f,
+                pageFadeSpring
+            )
             DockTab(tab, on, label, Modifier.weight(share)) {
                 onSelect(tab.key)
             }
+        }
+    }
+}
+
+/** Draw one highlight that glides to a selected tab. */
+@Composable
+private fun Modifier.dockHighlight(
+    selected: NavKey,
+    labels: Boolean
+): Modifier {
+    val idx = navigationTabs.indexOfFirst { it.key == selected }
+    val pos by animateFloatAsState(idx.toFloat(), pageFadeSpring)
+    val shape = SonnetTheme.shapes.small
+    val brush = SonnetTheme.colors.hero
+    val span = if (labels) 2 else 1
+    val total = navigationTabs.size + span - 1
+    return drawBehind {
+        val unit = size.width / total
+        val area = Size(unit * span, size.height)
+        val x = unit * pos
+        val rtl = layoutDirection == LayoutDirection.Rtl
+        translate(if (rtl) size.width - area.width - x else x) {
+            val pill = shape.createOutline(area, layoutDirection, this)
+            drawOutline(pill, brush)
         }
     }
 }
@@ -140,21 +189,36 @@ private fun DockTab(
     onClick: () -> Unit
 ) {
     val colors = SonnetTheme.colors
-    val tint = if (selected) colors.onHero else colors.textSoft
-    val base = modifier.heightIn(min = 50.dp)
+    val tint = tabTint(selected, colors.onHero)
+    val cell = modifier.heightIn(min = 50.dp)
         .clip(SonnetTheme.shapes.small)
-    val cell = (if (selected) base.background(colors.hero) else base)
-        .selectable(selected, role = Role.Tab, onClick = onClick)
+        .selectable(
+            selected,
+            interactionSource = null,
+            indication = null,
+            role = Role.Tab,
+            onClick = onClick
+        )
         .padding(Dimens.spaceXs)
     Row(
         cell,
-        Arrangement.spacedBy(
-            Dimens.spaceXs,
-            Alignment.CenterHorizontally
-        ),
+        Arrangement.Center,
         Alignment.CenterVertically
     ) {
-        TabContent(tab, selected, showLabel, tint)
+        TabIcon(tab, selected, showLabel, tint)
+        AnimatedVisibility(
+            showLabel,
+            enter = fadeIn(pageFadeSpring) +
+                expandHorizontally(tabSizeSpring),
+            exit = fadeOut(pageFadeSpring) +
+                shrinkHorizontally(tabSizeSpring)
+        ) {
+            TabLabel(
+                tab,
+                tint,
+                Modifier.padding(start = Dimens.spaceXs)
+            )
+        }
     }
 }
 
@@ -166,7 +230,7 @@ private fun BarTab(
     onClick: () -> Unit
 ) {
     val colors = SonnetTheme.colors
-    val tint = if (selected) colors.action else colors.textSoft
+    val tint = tabTint(selected, colors.action)
     Column(
         modifier.heightIn(min = 50.dp).clip(SonnetTheme.shapes.small)
             .selectable(selected, role = Role.Tab, onClick = onClick)
@@ -177,31 +241,41 @@ private fun BarTab(
         ),
         Alignment.CenterHorizontally
     ) {
-        TabContent(tab, selected, showLabel = true, tint = tint)
+        TabIcon(tab, selected, labelled = true, tint)
+        TabLabel(tab, tint)
     }
 }
 
 @Composable
-private fun TabContent(
+private fun tabTint(selected: Boolean, active: Color): Color {
+    val soft = SonnetTheme.colors.textSoft
+    return animateColorAsState(if (selected) active else soft).value
+}
+
+@Composable
+private fun TabIcon(
     tab: Tab,
     selected: Boolean,
-    showLabel: Boolean,
+    labelled: Boolean,
     tint: Color
-) {
-    val label = stringResource(tab.label)
-    val glyph = if (selected) tab.selectedIcon else tab.icon
-    Icon(
-        painterResource(glyph),
-        if (showLabel) null else label,
-        Modifier.size(22.dp),
-        tint
-    )
-    if (showLabel) {
-        Text(
-            label,
-            color = tint,
-            style = SonnetTheme.text.label,
-            textAlign = TextAlign.Center
-        )
-    }
-}
+) = Icon(
+    painterResource(if (selected) tab.selectedIcon else tab.icon),
+    if (labelled) null else stringResource(tab.label),
+    Modifier.size(22.dp),
+    tint
+)
+
+@Composable
+private fun TabLabel(
+    tab: Tab,
+    tint: Color,
+    modifier: Modifier = Modifier
+) = Text(
+    stringResource(tab.label),
+    modifier,
+    color = tint,
+    maxLines = 1,
+    softWrap = false,
+    style = SonnetTheme.text.label,
+    textAlign = TextAlign.Center
+)

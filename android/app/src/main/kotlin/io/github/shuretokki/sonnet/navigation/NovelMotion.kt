@@ -18,24 +18,24 @@ import androidx.compose.ui.MotionDurationScale
 import androidx.navigation3.runtime.NavEntry
 import io.github.shuretokki.sonnet.design.LocalSharedCover
 
-internal const val COVER_ROUTE_KEY = "sonnet.cover-route"
+internal const val ROUTE_KEY = "sonnet.route"
 
 private const val PAGE_FADE_MS = 300
 private const val PAGE_LEAVE_MS = 120
 
-internal val NavEntry<*>.coverRoute get() = metadata[COVER_ROUTE_KEY]
+internal val NavEntry<*>.route get() = metadata[ROUTE_KEY]
 
-internal fun isNovelMotion(
-    from: Any?,
-    to: Any?,
-    pop: Boolean
-): Boolean {
-    val src = (if (pop) to else from) as? SourcePage
-    val novel = (if (pop) from else to) as? NovelPage
-    return src != null && src.source == novel?.source
+internal fun isFadeMotion(from: Any?, to: Any?, pop: Boolean): Boolean {
+    val lower = if (pop) to else from
+    val upper = if (pop) from else to
+    return when (upper) {
+        is NovelPage -> (lower as? SourcePage)?.source == upper.source
+        is ReadPage -> (lower as? NovelPage)?.source == upper.source
+        else -> false
+    }
 }
 
-internal fun AnimatedContentTransitionScope<*>.novelFade(
+internal fun AnimatedContentTransitionScope<*>.routeFade(
     pop: Boolean,
     predictive: Boolean
 ): ContentTransform {

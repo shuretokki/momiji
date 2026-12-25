@@ -11,32 +11,33 @@ class NovelMotionTest {
     private val novel = NovelPage(source, "/novel", "Novel", null)
 
     @Test
-    fun isNovelMotion_opensNovelFromItsSourceList() {
-        assertTrue(isNovelMotion(sourcePage, novel, pop = false))
+    fun isFadeMotion_opensNovelFromItsSourceList() {
+        assertTrue(isFadeMotion(sourcePage, novel, pop = false))
     }
 
     @Test
-    fun isNovelMotion_returnsToItsSourceList() {
-        assertTrue(isNovelMotion(novel, sourcePage, pop = true))
+    fun isFadeMotion_returnsToItsSourceList() {
+        assertTrue(isFadeMotion(novel, sourcePage, pop = true))
     }
 
     @Test
-    fun isNovelMotion_excludesAnotherSource() {
+    fun isFadeMotion_excludesAnotherSource() {
         val other = sourcePage.copy(source = source.copy(id = "other"))
-        assertFalse(isNovelMotion(other, novel, pop = false))
-        assertFalse(isNovelMotion(novel, other, pop = true))
+        assertFalse(isFadeMotion(other, novel, pop = false))
+        assertFalse(isFadeMotion(novel, other, pop = true))
     }
 
     @Test
-    fun isNovelMotion_excludesTabs() {
-        assertFalse(isNovelMotion(Home, Browse, pop = false))
-        assertFalse(isNovelMotion(Browse, Home, pop = true))
+    fun isFadeMotion_excludesTabs() {
+        assertFalse(isFadeMotion(Home, Browse, pop = false))
+        assertFalse(isFadeMotion(Browse, Home, pop = true))
     }
 
     @Test
-    fun isNovelMotion_excludesReader() {
+    fun isFadeMotion_opensAndClosesChapter() {
         val read = ReadPage(source, novel.path, "/ch", listPage = 1)
-        assertFalse(isNovelMotion(novel, read, pop = false))
-        assertFalse(isNovelMotion(read, novel, pop = true))
+        assertTrue(isFadeMotion(novel, read, pop = false))
+        assertTrue(isFadeMotion(read, novel, pop = true))
+        assertFalse(isFadeMotion(sourcePage, read, pop = false))
     }
 }

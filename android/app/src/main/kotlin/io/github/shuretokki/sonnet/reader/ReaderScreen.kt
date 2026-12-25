@@ -18,6 +18,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
@@ -34,7 +35,10 @@ import io.github.shuretokki.sonnet.design.RecoloredTheme
 import io.github.shuretokki.sonnet.design.SonnetTheme
 import io.github.shuretokki.sonnet.design.pageFadeSpring
 import io.github.shuretokki.sonnet.design.pageSlideSpring
+import io.github.shuretokki.sonnet.design.riseIn
+import kotlinx.coroutines.delay
 
+private const val SPINNER_DELAY_MS = 300L
 private const val LOAD_AHEAD_SHARE = 0.8f
 
 @Composable
@@ -105,7 +109,7 @@ private fun Chapter(
     place: LazyListState,
     actions: ReaderActions
 ) = when (val load = state.blocks) {
-    LoadState.Loading -> CircularProgressIndicator()
+    LoadState.Loading -> LateSpinner()
 
     is LoadState.Failed -> ProblemNotice(
         load.error,
@@ -114,11 +118,23 @@ private fun Chapter(
         actions::answerHosts
     )
 
-    is LoadState.Ready -> ChapterView(
-        ReadyChapter(state.title, load.value, state.canMove(1)),
-        settings,
-        place
-    ) { actions.move(1) }
+    is LoadState.Ready -> Box(Modifier.riseIn(state.path)) {
+        ChapterView(
+            ReadyChapter(state.title, load.value, state.canMove(1)),
+            settings,
+            place
+        ) { actions.move(1) }
+    }
+}
+
+@Composable
+private fun LateSpinner() {
+    var late by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        delay(SPINNER_DELAY_MS)
+        late = true
+    }
+    if (late) CircularProgressIndicator()
 }
 
 @Composable

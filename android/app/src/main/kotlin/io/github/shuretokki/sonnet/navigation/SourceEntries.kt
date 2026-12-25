@@ -71,7 +71,7 @@ internal fun EntryProviderScope<NavKey>.novelEntries(
 ) {
     sourceEntry(stack)
     entry<NovelPage>(
-        metadata = { mapOf(COVER_ROUTE_KEY to it) }
+        metadata = { mapOf(ROUTE_KEY to it) }
     ) { route ->
         val gateway = sonnetApp().gateway(route.source)
         val plugins = installedPlugins() ?: return@entry
@@ -95,7 +95,7 @@ internal fun EntryProviderScope<NavKey>.novelEntries(
 private fun EntryProviderScope<NavKey>.sourceEntry(
     stack: NavBackStack<NavKey>
 ) = entry<SourcePage>(
-    metadata = { mapOf(COVER_ROUTE_KEY to it) }
+    metadata = { mapOf(ROUTE_KEY to it) }
 ) { route ->
     val app = sonnetApp()
     val model = viewModel { sourceModel(app, route) }
@@ -174,7 +174,9 @@ private fun SourceRecovery(
 internal fun EntryProviderScope<NavKey>.readerEntry(
     stack: NavBackStack<NavKey>
 ) {
-    entry<ReadPage> { route ->
+    entry<ReadPage>(
+        metadata = { mapOf(ROUTE_KEY to it) }
+    ) { route ->
         val app = sonnetApp()
         val plugins = installedPlugins() ?: return@entry
         val model = viewModel {

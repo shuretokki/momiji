@@ -1,9 +1,6 @@
 package io.github.shuretokki.sonnet.design
 
-import androidx.compose.animation.AnimatedContentTransitionScope
 import androidx.compose.animation.ContentTransform
-import androidx.compose.animation.EnterTransition
-import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.Spring
@@ -18,12 +15,18 @@ import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.waitForUpOrCancellation
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.MotionDurationScale
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.dp
 import kotlin.coroutines.coroutineContext
 import kotlin.math.PI
 import kotlin.math.roundToInt
@@ -41,7 +44,7 @@ private const val PRESS_DELAY_MS = 60L
 private const val TAP_PRESS_MS = 60L
 private const val PRESSED_SCALE = 0.97f
 private const val PRESS_SCALE_THRESHOLD = 0.001f
-private const val TAB_FADE_MS = 100
+private val RISE = 12.dp
 private const val UNDERLAY_SHIFT_FRACTION = 0.3f
 private const val UNDERLAY_ALPHA = 0.9f
 
@@ -64,18 +67,6 @@ internal fun stiffness(durationMs: Int): Float {
     // see https://developer.apple.com/videos/play/wwdc2023/10158/
     val omega = 2 * PI / duration.toDouble(DurationUnit.SECONDS)
     return (omega * omega).toFloat()
-}
-
-internal fun AnimatedContentTransitionScope<*>.tabFade(
-    isPop: Boolean
-): ContentTransform {
-    val fade = tween<Float>(TAB_FADE_MS, easing = LinearEasing)
-    return if (isPop) {
-        EnterTransition.None togetherWith fadeOut(fade)
-    } else {
-        fadeIn(fade) togetherWith
-            ExitTransition.KeepUntilTransitionsFinished
-    }
 }
 
 internal fun pageSlide(
@@ -105,6 +96,25 @@ internal fun pageSlide(
         val exit = slideOutHorizontally(slide, below) +
             fadeOut(fade, targetAlpha = UNDERLAY_ALPHA)
         slideInHorizontally(slide, edge) togetherWith exit
+    }
+}
+
+/**
+ * Fade content in while it rises a little.
+ *
+ * @param key Play again when this changes. Rotation does not replay.
+ */
+@Composable
+internal fun Modifier.riseIn(key: String): Modifier {
+    var played by rememberSaveable(key) { mutableStateOf(false) }
+    val seen = remember(key) { Animatable(if (played) 1f else 0f) }
+    LaunchedEffect(seen) {
+        val _ = seen.animateTo(1f, pageFadeSpring)
+        played = true
+    }
+    return graphicsLayer {
+        alpha = seen.value
+        translationY = RISE.toPx() * (1f - seen.value)
     }
 }
 

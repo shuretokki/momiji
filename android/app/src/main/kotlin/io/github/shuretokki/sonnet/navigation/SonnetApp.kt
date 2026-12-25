@@ -6,19 +6,21 @@ import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.MotionDurationScale
 import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.Dp
@@ -41,7 +43,6 @@ import io.github.shuretokki.sonnet.appearance.AppearanceScreen
 import io.github.shuretokki.sonnet.appearance.appearanceStore
 import io.github.shuretokki.sonnet.design.SonnetTheme
 import io.github.shuretokki.sonnet.design.pageSlide
-import io.github.shuretokki.sonnet.design.tabFade
 import kotlinx.coroutines.launch
 
 private val tabs = setOf<NavKey>(Home, Browse, Library, Settings)
@@ -71,24 +72,26 @@ private fun AppShell(
 ) {
     val stack = rememberNavBackStack(Home)
     val prefs = rememberUpdatedState(appearance)
+    val bar = remember { BarMotion() }
     Scaffold(
         modifier.fillMaxSize().background(SonnetTheme.colors.pageFill),
         containerColor = Color.Transparent,
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         bottomBar = {
-            if (stack.last() in tabs) {
-                SonnetNavigationBar(
-                    stack.last(),
-                    appearance.navigation,
-                    stack::selectTab
-                )
-            }
+            SonnetNavigationBar(
+                stack.last { it in tabs },
+                appearance.navigation,
+                stack::selectTab,
+                Modifier.graphicsLayer {
+                    translationY = (1f - bar.shown()) * size.height
+                }.focusProperties { canFocus = stack.last() in tabs }
+            )
         }
     ) { pad ->
         val space = rememberUpdatedState(pad.calculateBottomPadding())
         val pages = stack.screenEntries(prefs, space, onChange)
         CoverTransitions {
-            AppDisplay(stack, pages)
+            AppDisplay(stack, bar, pages)
         }
     }
 }
@@ -96,6 +99,7 @@ private fun AppShell(
 @Composable
 private fun AppDisplay(
     stack: NavBackStack<NavKey>,
+    bar: BarMotion,
     entries: (NavKey) -> NavEntry<NavKey>
 ) {
     val ltr = LocalLayoutDirection.current == LayoutDirection.Ltr
@@ -125,18 +129,12 @@ private fun AppDisplay(
         },
         entryProvider = { key ->
             val entry = entries(key)
-            NavEntry(navEntry = entry) { PageContent(entry) }
+            val isTab = entry.contentKey in tabContentKeys
+            NavEntry(navEntry = entry) {
+                PageContent(bar, isTab) { entry.Content() }
+            }
         }
     )
-}
-
-@Composable
-private fun PageContent(entry: NavEntry<NavKey>) {
-    Box(
-        Modifier.fillMaxSize().background(SonnetTheme.colors.pageFill)
-    ) {
-        entry.Content()
-    }
 }
 
 private fun AnimatedContentTransitionScope<Scene<NavKey>>.pageMotion(
@@ -148,10 +146,11 @@ private fun AnimatedContentTransitionScope<Scene<NavKey>>.pageMotion(
     val to = targetState.entries.last()
     val isTab = from.contentKey in tabContentKeys
     return when {
-        isNovelMotion(from.coverRoute, to.coverRoute, isPop) ->
-            novelFade(isPop, isPredictiveBack)
+        isFadeMotion(from.route, to.route, isPop) ->
+            routeFade(isPop, isPredictiveBack)
 
-        isTab && to.contentKey in tabContentKeys -> tabFade(isPop)
+        isTab && to.contentKey in tabContentKeys ->
+            EnterTransition.None togetherWith ExitTransition.None
 
         else -> pageSlide(endSign, isPop, isPredictiveBack)
     }

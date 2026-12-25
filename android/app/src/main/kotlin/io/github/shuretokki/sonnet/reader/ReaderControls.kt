@@ -111,10 +111,13 @@ private fun PlaceRow(
     val label = stringResource(R.string.place_in_chapter)
     val share by remember(place) {
         derivedStateOf {
-            val last = (place.layoutInfo.totalItemsCount - 1)
-                .coerceAtLeast(1)
+            val count = place.layoutInfo.totalItemsCount
             val first = place.firstVisibleItemIndex.toFloat()
-            if (place.canScrollForward) first / last else 1f
+            when {
+                count == 0 -> 0f
+                place.canScrollForward -> first / (count - 1)
+                else -> 1f
+            }
         }
     }
     StepButton(state, -1, onMove)
