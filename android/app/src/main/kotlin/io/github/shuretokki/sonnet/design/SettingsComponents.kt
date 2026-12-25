@@ -15,7 +15,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.Icon
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -141,4 +143,28 @@ fun Segment(
             style = SonnetTheme.text.label
         )
     }
+}
+
+@Composable
+fun SwitchRow(
+    label: String,
+    checked: Boolean,
+    modifier: Modifier = Modifier,
+    onChange: (Boolean) -> Unit
+) = Row(
+    modifier.fillMaxWidth().heightIn(min = 48.dp)
+        .toggleable(
+            checked,
+            role = Role.Switch,
+            onValueChange = onChange
+        ),
+    verticalAlignment = Alignment.CenterVertically
+) {
+    Text(
+        label,
+        Modifier.weight(1f),
+        color = SonnetTheme.colors.text,
+        style = SonnetTheme.text.body
+    )
+    Switch(checked, null)
 }

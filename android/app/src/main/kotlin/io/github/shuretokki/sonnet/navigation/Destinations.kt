@@ -37,5 +37,6 @@ data class NovelPage(
 data class ReadPage(
     val source: SourceKey,
     val novelPath: String,
-    val chapterPath: String
+    val chapterPath: String,
+    val listPage: Int
 ) : NavKey

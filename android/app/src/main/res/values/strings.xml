@@ -8,7 +8,7 @@
     <string name="home_empty">Nothing to continue</string>
     <string name="home_empty_note">Novels you start reading will appear here.</string>
     <string name="browse_empty">No novels to browse</string>
-    <string name="browse_empty_note">Novel sources are unavailable.</string>
+    <string name="browse_empty_note">Add a plugin list, then install a source.</string>
     <string name="library_empty">Your library is empty</string>
     <string name="library_empty_note">Saved novels will appear here.</string>
     <string name="browse_novels">Browse novels</string>
@@ -32,6 +32,68 @@
     <string name="back">Back</string>
     <string name="colour">Colour</string>
     <string name="black_background">Black background in dark mode</string>
+    <string name="plugins">Plugins</string>
+    <string name="plugins_unreachable">Could not download. Check the address and your connection.</string>
+    <string name="plugins_invalid_list">This address has no valid plugin list.</string>
+    <string name="plugins_code_changed">This plugin\'s code changed but its version number did not.</string>
+    <string name="plugins_installed">Installed</string>
+    <string name="plugins_available">Available</string>
+    <string name="plugins_address">Plugin list address</string>
+    <string name="plugins_address_note">Sonnet ships with no list. The owner of a list decides what is in it.</string>
+    <string name="plugins_add_list">Add a plugin list</string>
+    <string name="plugins_search">Search plugins</string>
+    <string name="all_languages">All</string>
+    <string name="remove">Remove</string>
+    <string name="install">Install</string>
+    <string name="uninstall">Uninstall</string>
+    <string name="update">Update</string>
+    <string name="check_code">Check code</string>
+    <string name="previous_version">Go back to previous version</string>
+    <string name="filters">Filters</string>
+    <string name="apply">Apply</string>
+    <string name="reset">Reset</string>
+    <string name="without">Without %1$s</string>
+    <string name="comma_separated">%1$s (separate with commas)</string>
+    <string name="website">Website</string>
+    <string name="read">Read</string>
+    <string name="chapters_title">Chapters</string>
+    <string name="newest_first">Newest first</string>
+    <string name="oldest_first">Oldest first</string>
+    <string name="search_chapters">Search chapters</string>
+    <string name="no_chapters">No chapters found</string>
+    <string name="chapter_page">Page %1$d</string>
+    <string name="status_on_source">%1$s on %2$s</string>
+    <string name="rating">Rated %1$.1f of 5</string>
+    <string name="show_more">Show more</string>
+    <string name="show_less">Show less</string>
+    <string name="search_novels">Search novels</string>
+    <string name="popular">Popular</string>
+    <string name="latest">Latest</string>
+    <string name="quick_look">Quick look</string>
+    <string name="open_novel">Open novel</string>
+    <string name="no_novels">No novels found</string>
+    <string name="no_novels_note">Try another search or other filters.</string>
+    <string name="previous_chapter">Previous chapter</string>
+    <string name="next_chapter">Next chapter</string>
+    <string name="place_in_chapter">Place in chapter</string>
+    <string name="toggle_controls">Show or hide controls</string>
+    <string name="empty_chapter">This chapter is empty</string>
+    <string name="empty_chapter_note">The source returned no text or pictures.</string>
+    <string name="reading_settings">Reading settings</string>
+    <string name="reading_text">Text</string>
+    <string name="reading_display">Display</string>
+    <string name="background">Background</string>
+    <string name="font">Font</string>
+    <string name="alignment">Alignment</string>
+    <string name="text_size">Text size</string>
+    <string name="line_spacing">Line spacing</string>
+    <string name="margins">Margins</string>
+    <string name="full_screen">Hide system bars while reading</string>
+    <string name="bold_word_starts">Bold word starts</string>
+    <plurals name="chapters">
+        <item quantity="one">%1$d chapter</item>
+        <item quantity="other">%1$d chapters</item>
+    </plurals>
     <string-array name="modes">
         <item>System</item>
         <item>Light</item>
@@ -58,5 +120,21 @@
         <item>Red</item>
         <item>Amber</item>
         <item>Grey</item>
+    </string-array>
+    <string-array name="reader_backgrounds">
+        <item>Same as app</item>
+        <item>Black</item>
+        <item>Grey</item>
+        <item>Paper</item>
+        <item>White</item>
+    </string-array>
+    <string-array name="reader_fonts">
+        <item>Inter</item>
+        <item>Outfit</item>
+        <item>Serif</item>
+    </string-array>
+    <string-array name="reader_alignments">
+        <item>Left</item>
+        <item>Both sides</item>
     </string-array>
 </resources>

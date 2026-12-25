@@ -1,0 +1,15 @@
+package io.github.shuretokki.sonnet.reader
+
+import androidx.compose.ui.text.AnnotatedString
+
+internal sealed interface ChapterBlock {
+    data class Paragraph(val text: AnnotatedString) : ChapterBlock
+
+    data class Heading(val text: AnnotatedString) : ChapterBlock
+
+    data class Quote(val text: AnnotatedString) : ChapterBlock
+
+    data object Separator : ChapterBlock
+
+    data class Picture(val url: String) : ChapterBlock
+}

@@ -7,9 +7,12 @@ import coil3.ImageLoader
 import coil3.SingletonImageLoader
 import coil3.network.okhttp.OkHttpNetworkFetcherFactory
 import io.github.shuretokki.sonnet.plugin.HostCheck
+import io.github.shuretokki.sonnet.plugin.InstalledSource
 import io.github.shuretokki.sonnet.plugin.PLUGIN_LIMIT_BYTES
 import io.github.shuretokki.sonnet.plugin.PageLoader
 import io.github.shuretokki.sonnet.plugin.PluginLibrary
+import io.github.shuretokki.sonnet.plugin.SourceGateway
+import io.github.shuretokki.sonnet.plugin.SourceKey
 import io.github.shuretokki.sonnet.plugin.Sources
 import io.github.shuretokki.sonnet.plugin.pluginStore
 import io.github.shuretokki.sonnet.plugin.publicNetwork
@@ -29,6 +32,9 @@ class SonnetApplication :
         PluginLibrary(::download, dir, pluginStore)
     }
     val sources by lazy { Sources(this, pageLoader, pluginLibrary) }
+
+    internal fun gateway(key: SourceKey): SourceGateway =
+        InstalledSource(sources, pluginLibrary, key)
 
     override fun newImageLoader(context: Context): ImageLoader =
         ImageLoader.Builder(context).components {

@@ -58,6 +58,7 @@ fun SonnetTheme(
     val square = corners == Corners.Square
     val shapes = Shapes(
         small = if (square) RoundedCornerShape(11.dp) else CircleShape,
+        medium = RoundedCornerShape(if (square) 6.dp else 12.dp),
         large = RoundedCornerShape(if (square) 14.dp else 22.dp)
     )
     val win = LocalActivity.current?.window
@@ -82,6 +83,25 @@ fun SonnetTheme(
     }
 }
 
+/**
+ * Show part of this app in other colors.
+ *
+ * @param colors Colors for content.
+ * @param content Part that uses these colors.
+ */
+@Composable
+internal fun RecoloredTheme(
+    colors: SonnetColors,
+    content: @Composable () -> Unit
+) = CompositionLocalProvider(LocalColors provides colors) {
+    MaterialTheme(
+        colors.colorScheme(colors.dark),
+        MaterialTheme.shapes,
+        MaterialTheme.typography,
+        content
+    )
+}
+
 @Composable
 @ReadOnlyComposable
 internal fun wallpaperAccent(): Color? =
@@ -100,5 +120,12 @@ private fun SonnetColors.colorScheme(dark: Boolean) =
         onBackground = text,
         surface = card,
         onSurface = text,
-        onSurfaceVariant = textSoft
+        onSurfaceVariant = textSoft,
+        secondaryContainer = raised,
+        onSecondaryContainer = text,
+        surfaceContainerLow = card,
+        surfaceContainerHigh = card,
+        surfaceContainerHighest = raised,
+        outline = textSoft,
+        outlineVariant = raised
     )

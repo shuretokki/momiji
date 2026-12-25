@@ -1,0 +1,149 @@
+package io.github.shuretokki.sonnet.reader
+
+import androidx.activity.compose.LocalActivity
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.keepScreenOn
+import androidx.compose.ui.res.stringResource
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import io.github.shuretokki.sonnet.R
+import io.github.shuretokki.sonnet.design.LoadState
+import io.github.shuretokki.sonnet.design.ProblemNotice
+import io.github.shuretokki.sonnet.design.RecoloredTheme
+import io.github.shuretokki.sonnet.design.SonnetTheme
+
+private const val LOAD_AHEAD_SHARE = 0.8f
+
+@Composable
+internal fun ReaderScreen(
+    state: ReaderState,
+    actions: ReaderActions,
+    onBack: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val settings = state.settings ?: return
+    var controls by rememberSaveable { mutableStateOf(true) }
+    val app = SonnetTheme.colors
+    val colors = settings.background.colors(app)
+    val place =
+        rememberSaveable(state.path, saver = LazyListState.Saver) {
+            LazyListState()
+        }
+    LoadAhead(state, place, actions)
+    SystemBars(
+        hidden = settings.fullScreen && !controls,
+        dark = colors.dark,
+        darkAfter = app.dark
+    )
+    RecoloredTheme(colors) {
+        Box(
+            modifier.fillMaxSize().background(colors.pageFill)
+                .keepScreenOn()
+                .clickable(
+                    interactionSource = null,
+                    indication = null,
+                    onClickLabel = stringResource(
+                        R.string.toggle_controls
+                    )
+                ) { controls = !controls },
+            Alignment.Center
+        ) {
+            Chapter(state, settings, place, actions)
+            Overlay(controls, Alignment.TopCenter) {
+                ReaderTopBar(state.title, onBack)
+            }
+            Overlay(controls, Alignment.BottomCenter) {
+                ReaderControls(state, settings, app, place, actions)
+            }
+        }
+    }
+}
+
+@Composable
+private fun BoxScope.Overlay(
+    visible: Boolean,
+    alignment: Alignment,
+    content: @Composable () -> Unit
+) = AnimatedVisibility(
+    visible,
+    Modifier.align(alignment),
+    fadeIn(),
+    fadeOut()
+) { content() }
+
+@Composable
+private fun Chapter(
+    state: ReaderState,
+    settings: ReaderSettings,
+    place: LazyListState,
+    actions: ReaderActions
+) = when (val load = state.blocks) {
+    LoadState.Loading -> CircularProgressIndicator()
+
+    is LoadState.Failed -> ProblemNotice(
+        load.error,
+        state.sourceName,
+        actions::retry,
+        actions::answerHosts
+    )
+
+    is LoadState.Ready -> ChapterView(
+        ReadyChapter(state.title, load.value, state.canMove(1)),
+        settings,
+        place
+    ) { actions.move(1) }
+}
+
+@Composable
+private fun LoadAhead(
+    state: ReaderState,
+    place: LazyListState,
+    actions: ReaderActions
+) = LaunchedEffect(place, state.listLoad, state.blocks) {
+    if (state.blocks !is LoadState.Ready) return@LaunchedEffect
+    snapshotFlow {
+        val info = place.layoutInfo
+        val last = info.visibleItemsInfo.lastOrNull()?.index ?: 0
+        last > info.totalItemsCount * LOAD_AHEAD_SHARE
+    }.collect { if (it) actions.loadAhead() }
+}
+
+@Composable
+private fun SystemBars(
+    hidden: Boolean,
+    dark: Boolean,
+    darkAfter: Boolean
+) {
+    val win = LocalActivity.current?.window ?: return
+    DisposableEffect(win, hidden, dark, darkAfter) {
+        val bars = WindowCompat.getInsetsController(win, win.decorView)
+        val all = WindowInsetsCompat.Type.systemBars()
+        bars.isAppearanceLightStatusBars = !dark
+        bars.isAppearanceLightNavigationBars = !dark
+        if (hidden) bars.hide(all) else bars.show(all)
+        onDispose {
+            bars.isAppearanceLightStatusBars = !darkAfter
+            bars.isAppearanceLightNavigationBars = !darkAfter
+            bars.show(all)
+        }
+    }
+}
