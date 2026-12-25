@@ -3,24 +3,30 @@ package io.github.shuretokki.sonnet.home
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.BiasAlignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -31,7 +37,9 @@ import androidx.compose.ui.unit.dp
 import io.github.shuretokki.sonnet.R
 import io.github.shuretokki.sonnet.Started
 import io.github.shuretokki.sonnet.design.Cover
+import io.github.shuretokki.sonnet.design.RecoloredTheme
 import io.github.shuretokki.sonnet.design.SonnetTheme
+import io.github.shuretokki.sonnet.design.onPage
 import io.github.shuretokki.sonnet.design.outlined
 import io.github.shuretokki.sonnet.design.pressFeedback
 import io.github.shuretokki.sonnet.library.NovelRecord
@@ -44,6 +52,15 @@ import io.github.shuretokki.sonnet.plugin.picture
 import io.github.shuretokki.sonnet.shared.Dimens
 
 private const val HERO_NOTE_ALPHA = 0.78f
+private val TILE_HEIGHT = 112.dp
+
+// faces and titles sit in an upper part of most covers.
+private val coverPart = BiasAlignment.Vertical(bias = -0.5f)
+private val tileShade = Brush.verticalGradient(
+    0f to Color.Transparent,
+    0.45f to Color.Black.copy(alpha = 0.6f),
+    1f to Color.Black.copy(alpha = 0.88f)
+)
 
 /** Offer to go on with a novel that was read last. */
 @Composable
@@ -162,31 +179,51 @@ private fun ReadingTile(
 ) {
     val c = SonnetTheme.colors
     val shape = SonnetTheme.shapes.medium
-    Row(
-        modifier.clip(shape).background(c.card).outlined(shape)
-            .novelClick(novel, callbacks)
-            .padding(end = Dimens.spaceSm),
-        Arrangement.spacedBy(10.dp),
-        Alignment.CenterVertically
-    ) {
-        Cover(
-            novel.cover.picture(novel.key.source),
-            novel.name,
-            Modifier.width(44.dp)
-        )
-        Column(Modifier.weight(1f)) {
-            Text(
-                novel.name,
-                color = c.text,
-                fontWeight = FontWeight.Medium,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                style = SonnetTheme.text.note
+    val onCover = remember(c) { c.onPage(Color.Black, Color.White) }
+    RecoloredTheme(onCover) {
+        Box(
+            modifier.heightIn(min = TILE_HEIGHT).clip(shape)
+                .background(c.card).outlined(shape)
+                .novelClick(novel, callbacks)
+        ) {
+            Cover(
+                novel.cover.picture(novel.key.source),
+                title = "",
+                Modifier.matchParentSize()
+                    .wrapContentHeight(coverPart, unbounded = true)
             )
-            RecordNote(novel)
+            TileText(novel, Modifier.align(Alignment.BottomStart))
+            if (novel.pinned) {
+                PinMark(
+                    Modifier.align(Alignment.TopEnd)
+                        .padding(Dimens.spaceSm)
+                )
+            }
         }
-        if (novel.pinned) PinMark()
     }
+}
+
+@Composable
+private fun TileText(
+    novel: NovelRecord,
+    modifier: Modifier = Modifier
+) = Column(
+    modifier.fillMaxWidth().background(tileShade).padding(
+        start = 12.dp,
+        top = 40.dp,
+        end = 12.dp,
+        bottom = 10.dp
+    )
+) {
+    Text(
+        novel.name,
+        color = SonnetTheme.colors.text,
+        fontWeight = FontWeight.SemiBold,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+        style = SonnetTheme.text.note
+    )
+    RecordNote(novel)
 }
 
 @Composable

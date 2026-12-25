@@ -137,7 +137,12 @@ private fun SummaryText(
         },
         style = SonnetTheme.text.body
     )
-    if (open && long) Toggle(R.string.read_less)
+    if (open && long) {
+        Toggle(
+            R.string.read_less,
+            Modifier.padding(top = Dimens.spaceSm)
+        )
+    }
 }
 
 @Composable
