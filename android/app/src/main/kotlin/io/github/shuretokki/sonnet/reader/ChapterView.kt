@@ -1,8 +1,12 @@
 package io.github.shuretokki.sonnet.reader
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBarsIgnoringVisibility
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
@@ -26,9 +30,8 @@ import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.Hyphens
 import androidx.compose.ui.text.style.LineBreak
-import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextIndent
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
@@ -39,13 +42,6 @@ import io.github.shuretokki.sonnet.design.rememberFontFamily
 import io.github.shuretokki.sonnet.shared.Dimens
 
 private const val HEADING_SCALE = 1.3f
-private const val INDENT_EM = 1.5f
-
-// paragraphs without a gap need full height on first and last lines.
-private val evenLines = LineHeightStyle(
-    LineHeightStyle.Alignment.Center,
-    LineHeightStyle.Trim.None
-)
 
 /**
  * Loaded text and what surrounds it.
@@ -75,7 +71,8 @@ internal fun ChapterView(
     LazyColumn(
         Modifier.fillMaxSize().pulls(pull),
         place,
-        PaddingValues(top = 116.dp, bottom = 200.dp)
+        PaddingValues(top = 116.dp, bottom = endInset),
+        verticalArrangement = EndAtBottom
     ) {
         for ((i, chapter) in chapters.withIndex()) {
             item(chapter.path) {
@@ -90,6 +87,31 @@ internal fun ChapterView(
         }
     }
 }
+
+/** Keep an ending at its place below a chapter shorter than a page. */
+private object EndAtBottom : Arrangement.Vertical {
+    override fun Density.arrange(
+        totalSize: Int,
+        sizes: IntArray,
+        outPositions: IntArray
+    ) {
+        var top = 0
+        for ((i, height) in sizes.withIndex()) {
+            outPositions[i] = top
+            top += height
+        }
+        if (sizes.isNotEmpty()) {
+            outPositions[sizes.lastIndex] = totalSize - sizes.last()
+        }
+    }
+}
+
+/** Space that lets an ending rest where reading controls sit. */
+@OptIn(ExperimentalLayoutApi::class)
+private val endInset
+    @Composable get() = Dimens.spaceMd +
+        WindowInsets.navigationBarsIgnoringVisibility.asPaddingValues()
+            .calculateBottomPadding()
 
 private fun Modifier.pulls(pull: PullState?) =
     if (pull == null) this else nestedScroll(pull)
@@ -109,7 +131,7 @@ private fun LazyListScope.blocks(
     val list = chapter.blocks
     // pages of a comic join into one strip.
     val comic = list.all { it is ChapterBlock.Picture }
-    itemsIndexed(list, { i, _ -> "${chapter.path} $i" }) { i, block ->
+    itemsIndexed(list, { i, _ -> "${chapter.path} $i" }) { _, block ->
         if (block is ChapterBlock.Picture) {
             val inset = Modifier.padding(
                 settings.marginDp.dp,
@@ -117,32 +139,22 @@ private fun LazyListScope.blocks(
             ).clip(SonnetTheme.shapes.medium)
             ChapterPicture(block, if (comic) Modifier else inset)
         } else {
-            val after = list.getOrNull(i - 1) is ChapterBlock.Paragraph
-            Block(block, settings, style, Lead(i == 0, after))
+            Block(block, settings, style)
         }
     }
 }
-
-/** What comes before a paragraph. */
-private data class Lead(val opens: Boolean, val followsText: Boolean)
 
 @Composable
 private fun Block(
     block: ChapterBlock,
     settings: ReaderSettings,
-    style: TextStyle,
-    lead: Lead
+    style: TextStyle
 ) {
     val side = settings.marginDp.dp
     val gap = Modifier.padding(side, (settings.textSizeSp / 2).dp)
     when (block) {
         is ChapterBlock.Paragraph ->
-            Paragraph(
-                marked(block.text, settings),
-                settings,
-                style,
-                lead
-            )
+            Text(marked(block.text, settings), gap, style = style)
 
         is ChapterBlock.Quote -> Text(
             marked(block.text, settings),
@@ -164,34 +176,6 @@ private fun Block(
             HorizontalDivider(gap, color = SonnetTheme.colors.textSoft)
 
         is ChapterBlock.Picture -> Unit
-    }
-}
-
-@Composable
-private fun Paragraph(
-    text: AnnotatedString,
-    settings: ReaderSettings,
-    style: TextStyle,
-    lead: Lead
-) {
-    val side = settings.marginDp.dp
-    if (settings.layout == ReaderLayout.Book) {
-        val indent = if (lead.followsText) INDENT_EM else 0f
-        Text(
-            text,
-            Modifier.fillMaxWidth().padding(horizontal = side),
-            style = style.copy(
-                lineHeightStyle = evenLines,
-                textIndent = TextIndent(indent.em)
-            )
-        )
-        return
-    }
-    val gap = Modifier.padding(side, (settings.textSizeSp / 2).dp)
-    if (lead.opens && text.firstOrNull()?.isLetter() == true) {
-        DropCap(text, style, gap)
-    } else {
-        Text(text, gap, style = style)
     }
 }
 

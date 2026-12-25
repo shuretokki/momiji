@@ -16,6 +16,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -70,7 +71,7 @@ internal fun ReaderScreen(
     )
     RecoloredTheme(colors) {
         Box(
-            modifier.fillMaxSize().background(colors.pageFill)
+            modifier.fillMaxSize().background(colors.page)
                 .keepScreenOn()
                 .clickable(
                     interactionSource = null,
@@ -82,9 +83,7 @@ internal fun ReaderScreen(
             Alignment.Center
         ) {
             PlainWeight { Chapter(state, settings, place, actions) }
-            Overlay(!controls, Alignment.BottomCenter) {
-                ReaderFooter(state, settings.layout, place)
-            }
+            Footer(!controls, state, settings.layout, place)
             Overlay(controls, Alignment.TopCenter) {
                 ReaderTopBar(state.title, onBack)
             }
@@ -93,6 +92,24 @@ internal fun ReaderScreen(
             }
         }
     }
+}
+
+/** Show a footer until an ending takes its place. */
+@Composable
+private fun BoxScope.Footer(
+    visible: Boolean,
+    state: ReaderState,
+    layout: ReaderLayout,
+    place: LazyListState
+) {
+    val atEnd by remember(place) { derivedStateOf(place::showsLast) }
+    Overlay(visible && !atEnd, Alignment.BottomCenter) {
+        ReaderFooter(state, layout, place)
+    }
+}
+
+private fun LazyListState.showsLast() = layoutInfo.run {
+    visibleItemsInfo.lastOrNull()?.index == totalItemsCount - 1
 }
 
 /** Start a chapter at its top, or where reading stopped. */

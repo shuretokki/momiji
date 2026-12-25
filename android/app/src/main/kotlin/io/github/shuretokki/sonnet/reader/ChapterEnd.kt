@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -36,8 +37,9 @@ import io.github.shuretokki.sonnet.design.outlined
 import io.github.shuretokki.sonnet.design.pressFeedback
 import io.github.shuretokki.sonnet.shared.Dimens
 
-private const val NOTE_ALPHA = 0.78f
-private val END_GAP = 104.dp
+private const val NOTE_ALPHA = 0.88f
+private val END_GAP = 48.dp
+private val JOIN_GAP = 104.dp
 
 /**
  * Ways on from a chapter.
@@ -64,33 +66,48 @@ internal fun ChapterEnd(
     modifier.fillMaxWidth()
         .padding(start = Dimens.spaceMd, end = Dimens.spaceMd)
         .padding(top = END_GAP),
-    Arrangement.spacedBy(Dimens.spaceMd),
-    Alignment.CenterHorizontally
+    horizontalAlignment = Alignment.CenterHorizontally
 ) {
-    val number = chapter.heading.number
-    EndNote(
-        if (number == null) {
-            stringResource(R.string.end_of_chapter)
-        } else {
-            stringResource(R.string.end_of_numbered, number)
+    val next = ways.next?.chapterName()
+    val links = @Composable { color: Color ->
+        EndLinks(ways, callbacks, color)
+    }
+    val soft = SonnetTheme.colors.textSoft
+    when {
+        next == null -> {
+            EndNote(chapter.endLabel())
+            links(soft)
         }
-    )
-    ways.next?.let { next ->
-        if (pull == null) {
-            NextCard(next.chapterName()) { callbacks.onMove(1) }
-        } else {
-            PullRing(next.chapterName(), pull) { callbacks.onMove(1) }
+
+        pull == null -> NextCard(next, { callbacks.onMove(1) }, links)
+
+        else -> {
+            PullRing(next, pull) { callbacks.onMove(1) }
+            links(soft)
         }
     }
-    Row {
-        if (ways.hasPrevious) {
-            TextButton({ callbacks.onMove(-1) }) {
-                EndNote(stringResource(R.string.previous_chapter))
-            }
+}
+
+@Composable
+@ReadOnlyComposable
+private fun ReadyChapter.endLabel() = heading.number?.let {
+    stringResource(R.string.end_of_numbered, it)
+} ?: stringResource(R.string.end_of_chapter)
+
+@Composable
+private fun EndLinks(
+    ways: Ways,
+    callbacks: EndCallbacks,
+    color: Color
+) = Row {
+    val colors = ButtonDefaults.textButtonColors(contentColor = color)
+    if (ways.hasPrevious) {
+        TextButton({ callbacks.onMove(-1) }, colors = colors) {
+            Text(stringResource(R.string.previous_chapter))
         }
-        TextButton(callbacks.onChapters) {
-            EndNote(stringResource(R.string.all_chapters))
-        }
+    }
+    TextButton(callbacks.onChapters, colors = colors) {
+        Text(stringResource(R.string.all_chapters))
     }
 }
 
@@ -108,42 +125,56 @@ private fun ChapterName.label() = number?.let {
 }
 
 @Composable
-private fun NextCard(next: ChapterName, onClick: () -> Unit) = Row(
+private fun NextCard(
+    next: ChapterName,
+    onClick: () -> Unit,
+    links: @Composable (Color) -> Unit
+) = Column(
     Modifier.fillMaxWidth().clip(SonnetTheme.shapes.large)
         .background(SonnetTheme.colors.hero)
         .outlined(SonnetTheme.shapes.large)
+) {
+    NextRow(next, onClick)
+    Box(Modifier.padding(start = Dimens.spaceSm)) {
+        links(SonnetTheme.colors.onHero.copy(alpha = NOTE_ALPHA))
+    }
+}
+
+@Composable
+private fun NextRow(next: ChapterName, onClick: () -> Unit) = Row(
+    Modifier.fillMaxWidth()
         .clickable(role = Role.Button, onClick = onClick)
-        .pressFeedback().padding(20.dp, Dimens.spaceMd),
+        .pressFeedback().padding(start = 20.dp, end = Dimens.spaceMd)
+        .padding(top = 12.dp),
     Arrangement.spacedBy(Dimens.spaceMd),
     Alignment.CenterVertically
 ) {
     val c = SonnetTheme.colors
     val soft = c.onHero.copy(alpha = NOTE_ALPHA)
     Column(Modifier.weight(1f)) {
-        val note = SonnetTheme.text.label
+        val up = stringResource(R.string.up_next)
         Text(
-            stringResource(R.string.up_next),
+            listOfNotNull(up, next.label()).joinToString(" · "),
             color = soft,
-            style = note
+            style = SonnetTheme.text.label
         )
         Text(
             next.name.ifEmpty { stringResource(R.string.next_chapter) },
             color = c.onHero,
-            maxLines = 2,
+            maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             style = SonnetTheme.text.heading
         )
-        next.label()?.let { Text(it, color = soft, style = note) }
     }
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     Box(
-        Modifier.size(46.dp).background(Color.White, CircleShape),
+        Modifier.size(40.dp).background(Color.White, CircleShape),
         Alignment.Center
     ) {
         Icon(
             painterResource(R.drawable.ph_caret_right_bold),
             null,
-            Modifier.size(20.dp).scale(if (rtl) -1f else 1f, 1f),
+            Modifier.size(18.dp).scale(if (rtl) -1f else 1f, 1f),
             Color.Black
         )
     }
@@ -198,7 +229,7 @@ private fun PullRing(
 internal fun ChapterJoin(next: ReadyChapter) = Row(
     Modifier.fillMaxWidth().padding(
         start = Dimens.spaceMd,
-        top = END_GAP,
+        top = JOIN_GAP,
         end = Dimens.spaceMd
     ),
     Arrangement.spacedBy(Dimens.spaceMd),
