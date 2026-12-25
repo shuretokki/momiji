@@ -10,11 +10,11 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
@@ -51,12 +51,12 @@ private val THUMB_SIZE = 48.dp
 private val MIN_CHAPTER_HEIGHT_DP = 64.dp
 
 private class ThumbPosition(
-    private val scroll: LazyListState,
-    val firstRow: Int,
+    private val state: ChapterBrowserState,
     val lastIndex: Int
 ) {
     var dragIndex by mutableIntStateOf(-1)
         private set
+    private val scroll = state.scroll
     val busy get() = scroll.isScrollInProgress || dragIndex >= 0
 
     fun row(): Int = when {
@@ -64,13 +64,13 @@ private class ThumbPosition(
 
         !scroll.canScrollForward -> lastIndex
 
-        else -> (scroll.firstVisibleItemIndex - firstRow)
+        else -> (scroll.firstVisibleItemIndex - state.firstRow)
             .coerceIn(0, lastIndex)
     }
 
     fun move(share: Float) {
         dragIndex = (share * lastIndex).roundToInt()
-        scroll.requestScrollToItem(firstRow + dragIndex)
+        state.showChapter(dragIndex)
     }
 
     fun release() {
@@ -81,12 +81,11 @@ private class ThumbPosition(
 @Composable
 internal fun BoxScope.ChapterThumb(
     chapters: ChapterLinks,
-    scroll: LazyListState,
-    firstRow: Int
+    state: ChapterBrowserState
 ) {
     if (chapters.links.size <= FAST_SCROLL_THRESHOLD) return
-    val pos = remember(chapters, scroll, firstRow) {
-        ThumbPosition(scroll, firstRow, chapters.links.lastIndex)
+    val pos = remember(chapters, state) {
+        ThumbPosition(state, chapters.links.lastIndex)
     }
     val busy = pos.busy
     var shown by remember { mutableStateOf(false) }
@@ -96,8 +95,10 @@ internal fun BoxScope.ChapterThumb(
     }
     if (!busy && !shown) return
     val color = SonnetTheme.colors.action
+    val top = with(LocalDensity.current) { state.barHeightPx.toDp() }
     BoxWithConstraints(
         Modifier.align(Alignment.CenterEnd).fillMaxHeight()
+            .padding(top = top).navigationBarsPadding()
             .width(THUMB_SIZE)
     ) {
         val span = with(LocalDensity.current) {
@@ -132,7 +133,7 @@ private fun Modifier.dragThumb(
     chapters: ChapterLinks,
     pos: ThumbPosition,
     span: Float
-) = pointerInput(chapters, pos.firstRow, span) {
+) = pointerInput(chapters, pos, span) {
     if (span == 0f) return@pointerInput
     var y = 0f
     detectVerticalDragGestures(

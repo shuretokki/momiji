@@ -3,6 +3,7 @@ package io.github.shuretokki.sonnet.chapters
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
@@ -21,16 +22,19 @@ import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.State
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import io.github.shuretokki.sonnet.R
 import io.github.shuretokki.sonnet.novel.visibleChapters
 import io.github.shuretokki.sonnet.plugin.ChapterLink
+import kotlinx.coroutines.flow.drop
 
 private const val LEADING_ROWS = 2
 
@@ -54,23 +58,30 @@ internal class ChapterBrowserState(
     var focused by mutableStateOf(false)
     val pinned by derivedStateOf {
         headingRow != null && hasHeading.value &&
-            scroll.firstVisibleItemIndex > headingRow
+            scroll.firstVisibleItemIndex >= headingRow
     }
     val firstRow = headingRow?.plus(1) ?: 0
+    var barHeightPx by mutableIntStateOf(0)
 
     fun toggleSort() {
+        val stay = headingRow != null && !pinned
         newestFirst = !newestFirst
-        scroll.requestScrollToItem(
-            if (pinned) firstRow else headingRow ?: 0
-        )
+        if (stay) {
+            scroll.requestScrollToItem(
+                scroll.firstVisibleItemIndex,
+                scroll.firstVisibleItemScrollOffset
+            )
+        } else {
+            showChapter(0)
+        }
     }
 
     fun jumpToEdge(count: Int, last: Boolean) {
-        val idx = chapterEdge(firstRow, count, newestFirst, last)
-        scroll.requestScrollToItem(
-            if (idx == firstRow) headingRow ?: 0 else idx
-        )
+        showChapter(chapterEdge(count, newestFirst, last))
     }
+
+    fun showChapter(row: Int) =
+        scroll.requestScrollToItem(firstRow + row, -barHeightPx)
 }
 
 @Composable
@@ -113,6 +124,10 @@ internal fun NovelChapters(
 ) {
     val state = rememberChapterBrowserState(heading)
     val shown = state.visible(chapters)
+    LaunchedEffect(state) {
+        snapshotFlow { state.field.text.toString() }.drop(1)
+            .collect { state.showChapter(0) }
+    }
     Box(Modifier.fillMaxSize()) {
         Column {
             ChapterList(
@@ -130,6 +145,9 @@ internal fun NovelChapters(
                     onOpen,
                     showEmpty = heading.showEmpty
                 )
+                if (state.field.text.isNotEmpty()) {
+                    item { Spacer(Modifier.fillParentMaxHeight()) }
+                }
             }
         }
         ChapterBar(state, onBack)
@@ -172,7 +190,7 @@ private fun ChapterList(
         padding,
         content = content
     )
-    ChapterThumb(shown, state.scroll, state.firstRow)
+    ChapterThumb(shown, state)
 }
 
 private fun LazyListScope.chapterRows(
@@ -192,8 +210,7 @@ private fun LazyListScope.chapterRows(
 internal fun chapterStart(row: Int) = maxOf(0, row - LEADING_ROWS)
 
 internal fun chapterEdge(
-    firstRow: Int,
     count: Int,
     newestFirst: Boolean,
     last: Boolean
-): Int = firstRow + if (last.xor(newestFirst)) count - 1 else 0
+): Int = if (last.xor(newestFirst)) count - 1 else 0

@@ -19,9 +19,9 @@ class NovelStateTest {
     @Test
     fun chapterJumps_countRowsAndHeaders() {
         assertEquals(0 to 3, chapterStart(1) to chapterStart(5))
-        assertEquals(4, chapterEdge(4, 10, false, false))
-        assertEquals(13, chapterEdge(4, 10, false, true))
-        assertEquals(13, chapterEdge(4, 10, true, false))
-        assertEquals(4, chapterEdge(4, 10, true, true))
+        assertEquals(0, chapterEdge(10, false, false))
+        assertEquals(9, chapterEdge(10, false, true))
+        assertEquals(9, chapterEdge(10, true, false))
+        assertEquals(0, chapterEdge(10, true, true))
     }
 }

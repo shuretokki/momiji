@@ -5,6 +5,7 @@ import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
 import androidx.compose.material3.darkColorScheme
@@ -72,7 +73,8 @@ fun SonnetTheme(
     }
     CompositionLocalProvider(
         LocalColors provides colors,
-        LocalText provides text
+        LocalText provides text,
+        LocalContentColor provides colors.text
     ) {
         MaterialTheme(
             colors.colorScheme(dark),
@@ -93,7 +95,10 @@ fun SonnetTheme(
 internal fun RecoloredTheme(
     colors: SonnetColors,
     content: @Composable () -> Unit
-) = CompositionLocalProvider(LocalColors provides colors) {
+) = CompositionLocalProvider(
+    LocalColors provides colors,
+    LocalContentColor provides colors.text
+) {
     MaterialTheme(
         colors.colorScheme(colors.dark),
         MaterialTheme.shapes,

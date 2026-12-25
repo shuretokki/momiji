@@ -24,6 +24,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.res.stringResource
 import io.github.shuretokki.sonnet.R
 import io.github.shuretokki.sonnet.design.LoadState
@@ -42,11 +43,12 @@ internal fun ChapterBar(
     onBack: () -> Unit
 ) {
     val shown = state.pinned
-    if (!shown) ChapterBack(onBack, Modifier.statusBarsPadding())
+    val size = Modifier.onSizeChanged { state.barHeightPx = it.height }
+    if (!shown) ChapterBack(onBack, size.statusBarsPadding())
     AnimatedVisibility(shown, enter = fadeIn(), exit = fadeOut()) {
         Row(
-            Modifier.statusBarsPadding()
-                .background(SonnetTheme.colors.page),
+            size.background(SonnetTheme.colors.page)
+                .statusBarsPadding(),
             verticalAlignment = Alignment.CenterVertically
         ) {
             ChapterBack(onBack)
@@ -108,9 +110,15 @@ internal fun ChapterTools(
     shown: ChapterLinks
 ) = Column(
     Modifier.fillMaxWidth().background(SonnetTheme.colors.page)
-        .padding(horizontal = Dimens.spaceSm)
+        .padding(horizontal = Dimens.spaceMd)
 ) {
-    title?.let { Text(it, style = SonnetTheme.text.heading) }
+    title?.let {
+        Text(
+            it,
+            Modifier.padding(vertical = Dimens.spaceSm),
+            style = SonnetTheme.text.heading
+        )
+    }
     ChapterSearch(state, inBar = false)
     val count = shown.links.size
     val ready = count > 0
