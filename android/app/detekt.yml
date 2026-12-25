@@ -19,3 +19,31 @@ naming:
   FunctionNaming:
     ignoreAnnotated:
       - Composable
+style:
+  ForbiddenImport:
+    active: true
+    # design/ holds one tested version of each part.
+    excludes: ['**/design/**']
+    forbiddenImports:
+      - value: 'androidx.compose.foundation.clickable'
+        reason: 'Use pressRow, pressArea, pressQuiet or pressPage.'
+      - value: 'androidx.compose.foundation.combinedClickable'
+        reason: 'Use pressRow or pressQuiet with a Hold.'
+      - value: 'androidx.compose.foundation.selection.selectable'
+        reason: 'Use pickRow or pickQuiet.'
+      - value: 'androidx.compose.foundation.selection.toggleable'
+        reason: 'Use SwitchRow or SwitchSetting.'
+      - value: 'androidx.compose.foundation.indication'
+        reason: 'Use pressArea.'
+      - value: 'androidx.compose.material3.ripple'
+        reason: 'Use pressArea.'
+      - value: 'androidx.compose.foundation.lazy.items'
+        reason: 'Use keyedItems.'
+      - value: 'androidx.compose.foundation.lazy.itemsIndexed'
+        reason: 'Use keyedItemsIndexed.'
+      - value: 'androidx.compose.foundation.lazy.grid.items'
+        reason: 'Use keyedItems.'
+      - value: 'androidx.compose.foundation.lazy.grid.itemsIndexed'
+        reason: 'Use keyedItems.'
+      - value: 'androidx.compose.animation.SharedTransitionScope'
+        reason: 'Use sharedCover.'
