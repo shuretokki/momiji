@@ -56,7 +56,7 @@ internal fun NovelTile(
     ).pressFeedback(),
     Arrangement.spacedBy(Dimens.spaceSm)
 ) {
-    Cover(picture, title, Modifier.fillMaxWidth(), shareKey)
+    Cover(picture, title, Modifier.fillMaxWidth(), shareKey, true)
     Text(
         title,
         color = SonnetTheme.colors.text,
@@ -76,13 +76,16 @@ internal fun NovelTile(
  * @param modifier Must set a width.
  * @param shareKey Name from [SourceKey.coverKey] when this cover grows
  *   into a novel page, or null.
+ * @param glass Whether its edge bends and catches light. Covers inside
+ *   a card or a row stay flat.
  */
 @Composable
 internal fun Cover(
     picture: SourcePicture?,
     title: String,
     modifier: Modifier = Modifier,
-    shareKey: String? = null
+    shareKey: String? = null,
+    glass: Boolean = false
 ) = Box(
     modifier.aspectRatio(COVER_RATIO)
         .sharedCover(shareKey.takeIf { picture != null }, tile = true)
@@ -99,21 +102,24 @@ internal fun Cover(
         overflow = TextOverflow.Ellipsis,
         style = SonnetTheme.text.label
     )
-    CoverImage(tileRequest(picture), shareKey)
+    CoverImage(tileRequest(picture), shareKey, glass)
 }
 
 @Composable
-private fun CoverImage(req: ImageRequest, shareKey: String?) {
+private fun Modifier.rim(on: Boolean) =
+    if (on) glassRim(SonnetTheme.shapes.medium) else this
+
+@Composable
+private fun CoverImage(
+    req: ImageRequest,
+    shareKey: String?,
+    glass: Boolean
+) {
     val shared = LocalSharedCover.current.takeIf { shareKey != null }
     val moves = shared?.isTransitionActive == true
     val ctx = rememberCoroutineScope().coroutineContext
     val motion = ctx[MotionDurationScale]
     val source = remember(req) { mutableStateOf<DataSource?>(null) }
-    val rim = if (source.value != null) {
-        Modifier.glassRim(SonnetTheme.shapes.medium)
-    } else {
-        Modifier
-    }
     val fade = remember(req) { Animatable(0f) }
     val net = source.value == DataSource.NETWORK
     LaunchedEffect(fade, net, moves) {
@@ -136,7 +142,7 @@ private fun CoverImage(req: ImageRequest, shareKey: String?) {
                     shared?.isTransitionActive != true
                 alpha = if (blend) fade.value else 1f
             }
-            .then(rim),
+            .rim(glass && source.value != null),
         onLoading = { source.value = null },
         onError = { source.value = null },
         onSuccess = { source.value = it.result.dataSource },

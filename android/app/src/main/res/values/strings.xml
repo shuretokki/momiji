@@ -83,7 +83,8 @@
     <string name="chapter_order">Order and jumps</string>
     <string name="rating">Rated %1$.1f of 5</string>
     <string name="show_more">Show more</string>
-    <string name="show_less">Show less</string>
+    <string name="read_more">Read More</string>
+    <string name="read_less">Read Less</string>
     <string name="search_novels">Search novels</string>
     <string name="popular">Popular</string>
     <string name="latest">Latest</string>

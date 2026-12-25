@@ -106,7 +106,8 @@ internal fun ShelfTile(
         novel.cover.picture(novel.source),
         novel.name,
         Modifier.fillMaxWidth(),
-        novel.source.coverKey(novel.path).takeIf { shares }
+        novel.source.coverKey(novel.path).takeIf { shares },
+        glass = true
     )
     Text(
         novel.name,
