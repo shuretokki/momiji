@@ -24,6 +24,7 @@ import io.github.shuretokki.sonnet.appearance.Appearance
 import io.github.shuretokki.sonnet.appearance.Corners
 import io.github.shuretokki.sonnet.appearance.Mode
 import io.github.shuretokki.sonnet.appearance.Scheme.Wallpaper
+import io.github.shuretokki.sonnet.appearance.Style
 
 private val LocalColors = compositionLocalOf<SonnetColors?> { null }
 private val LocalText = compositionLocalOf<SonnetText?> { null }
@@ -56,7 +57,9 @@ fun SonnetTheme(
         sonnetColors(style, scheme, dark, appearance.black, accent)
     }
     val family = rememberFontFamily(appearance.typeface)
-    val text = remember(family) { SonnetText(family) }
+    val text = remember(family, style) {
+        SonnetText(family, heavy = style == Style.Soft)
+    }
     val square = corners == Corners.Square
     val shapes = Shapes(
         small = if (square) RoundedCornerShape(11.dp) else CircleShape,

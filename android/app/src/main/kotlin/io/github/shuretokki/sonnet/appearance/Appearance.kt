@@ -12,11 +12,8 @@ data class Appearance(
     val black: Boolean = false,
     val font: Typeface? = null
 ) {
-    /** Picked font, or a font that suits this style. */
-    val typeface get() = font ?: when (style) {
-        Style.Crisp -> Typeface.Inter
-        Style.Soft -> Typeface.Outfit
-    }
+    /** Picked font, or a default. */
+    val typeface get() = font ?: Typeface.Inter
 }
 
 @Serializable

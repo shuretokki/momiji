@@ -72,7 +72,7 @@ private fun Modifier.tabSwitch(
     return graphicsLayer {
         // hide a left tab at once. Two sets of text would overlap.
         alpha = if (leaving && active()) 0f else 1f
-    }.background(SonnetTheme.colors.pageFill).graphicsLayer {
+    }.background(SonnetTheme.colors.page).graphicsLayer {
         if (active()) {
             alpha = 1f - rise
             translationY = TAB_RISE.toPx() * rise

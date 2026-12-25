@@ -31,16 +31,23 @@ data class SonnetColors internal constructor(
     val outline: Edge,
     val shine: Brush?,
     val heroStart: Color,
-    val heroEnd: Color,
     val heroMiddle: Color? = null,
-    val pageFill: Brush = SolidColor(page)
+    val heroEnd: Color? = null,
+    val pick: Color? = null
 ) {
     val onHero = Color.White
+    val onPicked = if (pick == null) onHero else text
     val edge = Brush.verticalGradient(
         listOf(outline.top, outline.bottom)
     )
-    val hero = heroMiddle?.let { Glow(heroStart, it, heroEnd) }
-        ?: Brush.verticalGradient(listOf(heroStart, heroEnd))
+    val hero = if (heroMiddle == null || heroEnd == null) {
+        SolidColor(heroStart)
+    } else {
+        Glow(heroStart, heroMiddle, heroEnd)
+    }
+
+    /** Fill behind a selected choice. */
+    val picked = pick?.let(::SolidColor) ?: hero
 }
 
 internal fun SonnetColors.onPage(
@@ -48,19 +55,25 @@ internal fun SonnetColors.onPage(
     text: Color
 ): SonnetColors {
     val card = text.copy(alpha = CARD_ALPHA).compositeOver(page)
+    val raised = text.copy(alpha = RAISED_ALPHA).compositeOver(page)
+    val isDark = page.luminance() < text.luminance()
     return copy(
-        dark = page.luminance() < text.luminance(),
+        dark = isDark,
         page = page,
         card = card,
-        raised = text.copy(alpha = RAISED_ALPHA).compositeOver(page),
+        raised = raised,
         text = text,
         textSoft = text.copy(alpha = SOFT_TEXT_ALPHA).compositeOver(
             page
         ),
         action = lerp(heroStart, text, ACCENT_TEXT_SHARE),
-        outline = Edge(text.copy(alpha = EDGE_ALPHA)),
+        outline = if (pick == null) {
+            Edge(text.copy(alpha = EDGE_ALPHA))
+        } else {
+            outline
+        },
         shine = null,
-        pageFill = SolidColor(page)
+        pick = pick?.let { if (isDark) raised else page }
     )
 }
 
@@ -90,17 +103,13 @@ fun sonnetColors(
         action = palette.action.resolve(seed),
         outline = palette.edge(seed),
         shine = palette.shine,
-        pageFill = if (black) {
-            SolidColor(page)
-        } else {
-            palette.pageStops?.gradient(seed, page) ?: SolidColor(page)
-        },
+        pick = palette.pick?.resolve(seed),
         heroStart = heroColor(
             seed.hue,
             stops.start.saturation * seed.depth,
             stops.start.lightness
         ),
-        heroEnd = stops.end.resolve(seed),
+        heroEnd = stops.end?.resolve(seed),
         heroMiddle = stops.middle?.resolve(seed)
     )
 }

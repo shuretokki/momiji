@@ -72,7 +72,7 @@ private fun AppShell(
     val prefs = rememberUpdatedState(appearance)
     val bar = remember { BarMotion() }
     Scaffold(
-        modifier.fillMaxSize().background(SonnetTheme.colors.pageFill),
+        modifier.fillMaxSize().background(SonnetTheme.colors.page),
         containerColor = Color.Transparent,
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         bottomBar = {

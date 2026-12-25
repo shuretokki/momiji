@@ -165,7 +165,7 @@ private fun Modifier.dockHighlight(
     val idx = navigationTabs.indexOfFirst { it.key == selected }
     val pos by animateFloatAsState(idx.toFloat(), dockSpring)
     val shape = SonnetTheme.shapes.small
-    val brush = SonnetTheme.colors.hero
+    val brush = SonnetTheme.colors.picked
     val span = if (labels) 2 else 1
     val total = navigationTabs.size + span - 1
     return drawBehind {
@@ -194,7 +194,7 @@ private fun DockTab(
     onClick: () -> Unit
 ) {
     val colors = SonnetTheme.colors
-    val tint = tabTint(selected, colors.onHero)
+    val tint = tabTint(selected, colors.onPicked)
     val cell = modifier.heightIn(min = 50.dp)
         .clip(SonnetTheme.shapes.small)
         .selectable(
