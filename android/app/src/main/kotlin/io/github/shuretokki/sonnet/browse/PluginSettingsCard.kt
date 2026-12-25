@@ -79,7 +79,6 @@ private fun SettingRows(
             setting,
             saved.values[key],
             Modifier.pluginCardRow(i == 0, i == last)
-                .padding(horizontal = Dimens.spaceMd)
         ) { onSave(key, it) }
     }
 }
@@ -143,7 +142,7 @@ private fun SelectLine(
     Row(
         modifier.fillMaxWidth().heightIn(min = 56.dp)
             .clickable(role = Role.Button, onClick = onClick)
-            .padding(vertical = Dimens.spaceSm),
+            .padding(Dimens.spaceMd, Dimens.spaceSm),
         Arrangement.spacedBy(Dimens.spaceSm),
         Alignment.CenterVertically
     ) {
@@ -185,7 +184,7 @@ private fun TextRow(
     EntryField(
         field,
         label,
-        modifier.padding(vertical = Dimens.spaceSm),
+        modifier.padding(Dimens.spaceMd, Dimens.spaceSm),
         password = label.contains("password", ignoreCase = true),
         onDone = { save(field.text.toString()) }
     )

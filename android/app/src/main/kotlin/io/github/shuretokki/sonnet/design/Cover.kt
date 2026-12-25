@@ -48,7 +48,9 @@ internal fun NovelTile(
     shareKey: String? = null,
     onQuickLook: (() -> Unit)? = null
 ) = Column(
-    Modifier.combinedClickable(
+    Modifier.focusRing().combinedClickable(
+        interactionSource = null,
+        indication = null,
         role = Role.Button,
         onLongClickLabel = stringResource(R.string.quick_look),
         onLongClick = onQuickLook,

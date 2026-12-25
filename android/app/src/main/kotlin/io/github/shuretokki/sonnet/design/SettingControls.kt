@@ -3,8 +3,8 @@ package io.github.shuretokki.sonnet.design
 import androidx.annotation.ArrayRes
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -41,6 +41,7 @@ private const val DISABLED_ALPHA = 0.35f
 private val TRACK_INSET = 6.dp
 private val TRACK_RADIUS = 10.dp
 private val PILL_SHAPE = RoundedCornerShape(8.dp)
+private val pillInset = PaddingValues(vertical = TRACK_INSET + 2.dp)
 
 /** Pick one of a few short choices beside a setting name. */
 @Composable
@@ -107,7 +108,7 @@ internal fun Segment(
                 )
             }
             onClick()
-        }.padding(vertical = TRACK_INSET + 2.dp).clip(PILL_SHAPE)
+        }.padding(pillInset).clip(PILL_SHAPE)
             .then(fill).padding(horizontal = 11.dp),
         Alignment.Center
     ) {
@@ -170,7 +171,7 @@ private fun StepButton(
     }
     val tint = SonnetTheme.colors.text
     Box(
-        Modifier.fillMaxHeight().clickable(on, role = Role.Button) {
+        Modifier.fillMaxHeight().pressArea(PILL_SHAPE, pillInset, on) {
             haptic.performHapticFeedback(
                 HapticFeedbackType.SegmentFrequentTick
             )

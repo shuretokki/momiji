@@ -14,7 +14,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -24,6 +23,8 @@ import androidx.compose.ui.unit.dp
 import io.github.shuretokki.sonnet.R
 import io.github.shuretokki.sonnet.design.SonnetColors
 import io.github.shuretokki.sonnet.design.SonnetTheme
+import io.github.shuretokki.sonnet.design.focusRing
+import io.github.shuretokki.sonnet.design.pressFeedback
 
 /**
  * Show page colors side by side.
@@ -60,9 +61,11 @@ private fun Swatch(
     val c = SonnetTheme.colors
     val ring = if (selected) c.action else c.textSoft
     Box(
-        modifier.clip(CircleShape)
+        modifier.pressFeedback().focusRing(CircleShape)
             .selectable(
                 selected,
+                interactionSource = null,
+                indication = null,
                 role = Role.RadioButton,
                 onClick = onClick
             )

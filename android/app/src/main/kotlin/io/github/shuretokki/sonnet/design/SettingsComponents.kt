@@ -59,7 +59,6 @@ fun SettingsRow(
     Row(
         modifier.fillMaxWidth().heightIn(min = 56.dp)
             .clickable(role = Role.Button, onClick = onClick)
-            .pressFeedback()
             .padding(Dimens.spaceMd, Dimens.spaceSm),
         horizontalArrangement = Arrangement.spacedBy(Dimens.spaceSm),
         verticalAlignment = Alignment.CenterVertically
@@ -107,7 +106,7 @@ fun SwitchRow(
                 }
                 haptic.performHapticFeedback(type)
                 onChange(on)
-            }.pressFeedback(),
+            }.padding(horizontal = Dimens.spaceMd),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Text(

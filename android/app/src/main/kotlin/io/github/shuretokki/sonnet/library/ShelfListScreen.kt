@@ -26,7 +26,6 @@ import io.github.shuretokki.sonnet.design.EmptyNotice
 import io.github.shuretokki.sonnet.design.PageHeader
 import io.github.shuretokki.sonnet.design.SonnetIconButton
 import io.github.shuretokki.sonnet.design.SonnetTheme
-import io.github.shuretokki.sonnet.design.pressFeedback
 import io.github.shuretokki.sonnet.home.PinMark
 import io.github.shuretokki.sonnet.plugin.picture
 import io.github.shuretokki.sonnet.shared.Dimens
@@ -81,7 +80,7 @@ private fun NovelRow(
         onLongClickLabel = stringResource(R.string.options),
         onLongClick = { callbacks.onHold(novel) },
         onClick = { callbacks.onNovel(novel.page()) }
-    ).pressFeedback().padding(Dimens.spaceMd, Dimens.spaceSm),
+    ).padding(Dimens.spaceMd, Dimens.spaceSm),
     Arrangement.spacedBy(14.dp),
     Alignment.CenterVertically
 ) {

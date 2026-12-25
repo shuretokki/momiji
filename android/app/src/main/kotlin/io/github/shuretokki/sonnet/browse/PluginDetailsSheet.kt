@@ -35,7 +35,6 @@ import io.github.shuretokki.sonnet.design.DialogText
 import io.github.shuretokki.sonnet.design.PluginIcon
 import io.github.shuretokki.sonnet.design.SonnetDialog
 import io.github.shuretokki.sonnet.design.SonnetTheme
-import io.github.shuretokki.sonnet.design.pressFeedback
 import io.github.shuretokki.sonnet.plugin.InstalledPlugin
 import io.github.shuretokki.sonnet.shared.Dimens
 
@@ -170,7 +169,7 @@ private fun ActionRow(
 ) = Row(
     modifier.fillMaxWidth().heightIn(min = 56.dp)
         .clickable(role = Role.Button, onClick = onClick)
-        .pressFeedback().padding(Dimens.spaceMd, Dimens.spaceSm),
+        .padding(Dimens.spaceMd, Dimens.spaceSm),
     Arrangement.spacedBy(Dimens.spaceMd),
     Alignment.CenterVertically
 ) {
