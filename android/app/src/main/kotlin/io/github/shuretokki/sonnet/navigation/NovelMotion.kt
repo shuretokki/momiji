@@ -31,7 +31,8 @@ internal fun isFadeMotion(from: Any?, to: Any?, pop: Boolean): Boolean {
             lower is SearchPage ||
                 (lower as? SourcePage)?.source == upper.source
 
-        is ReadPage -> (lower as? NovelPage)?.source == upper.source
+        is ReadPage ->
+            (lower as? NovelPage)?.source == upper.novel.source
 
         else -> false
     }

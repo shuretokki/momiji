@@ -5,8 +5,10 @@
     <string name="browse">Browse</string>
     <string name="library">Library</string>
     <string name="settings">Settings</string>
-    <string name="home_empty">Nothing to continue</string>
-    <string name="home_empty_note">Novels you start reading will appear here.</string>
+    <string name="home_empty">Start your first novel</string>
+    <string name="first_list_note">Novels come from plugins. Add a list address to see its plugins.</string>
+    <string name="first_plugin_note">Your list is ready. Install a plugin to see its novels here.</string>
+    <string name="first_plugin">Install a plugin</string>
     <string name="browse_empty">No novels to browse</string>
     <string name="browse_empty_note">Add a plugin list, then install a source.</string>
     <string name="library_empty">Your library is empty</string>
@@ -53,6 +55,24 @@
     <string name="comma_separated">%1$s (separate with commas)</string>
     <string name="website">Website</string>
     <string name="read">Read</string>
+    <string name="resume">Continue</string>
+    <string name="save">Save to library</string>
+    <string name="unsave">Remove from library</string>
+    <string name="pin">Pin</string>
+    <string name="unpin">Unpin</string>
+    <string name="forget">Remove from history</string>
+    <string name="view_all">View all</string>
+    <string name="also_reading">Also reading</string>
+    <string name="new_chapters">New chapters</string>
+    <string name="new_to_you">New to you</string>
+    <string name="popular_on">Popular on %1$s</string>
+    <string name="reading_now">Reading</string>
+    <string name="not_started">Not started</string>
+    <string name="all_novels">All novels</string>
+    <string name="history">History</string>
+    <string name="shelf_empty">Nothing here yet</string>
+    <string name="pinned">Pinned</string>
+    <string name="options">Options</string>
     <string name="chapters_title">Chapters</string>
     <string name="newest_first">Newest first</string>
     <string name="oldest_first">Oldest first</string>
@@ -194,4 +214,8 @@
         <item>Left</item>
         <item>Both sides</item>
     </string-array>
+    <plurals name="new_count">
+        <item quantity="one">%1$d new</item>
+        <item quantity="other">%1$d new</item>
+    </plurals>
 </resources>

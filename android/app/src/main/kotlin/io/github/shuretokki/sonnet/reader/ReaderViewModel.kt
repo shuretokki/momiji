@@ -6,6 +6,8 @@ import io.github.shuretokki.sonnet.SonnetApplication
 import io.github.shuretokki.sonnet.design.LoadState
 import io.github.shuretokki.sonnet.design.loadState
 import io.github.shuretokki.sonnet.design.screenScope
+import io.github.shuretokki.sonnet.library.ReadingPlace
+import io.github.shuretokki.sonnet.library.record
 import io.github.shuretokki.sonnet.navigation.ReadPage
 import io.github.shuretokki.sonnet.novel.FIRST_CHAPTER_PAGE
 import io.github.shuretokki.sonnet.novel.cleanNovel
@@ -42,13 +44,17 @@ internal interface ReaderActions {
     fun answerHosts(allowed: Boolean)
 
     fun edit(change: (ReaderSettings) -> ReaderSettings)
+
+    fun keepPlace(item: Int, offsetPx: Int)
 }
 
-/** Where reading settings are kept. */
-internal interface SettingsStore {
+/** Where reading settings and places are kept. */
+internal interface ReaderStore {
     suspend fun read(): ReaderSettings
 
     suspend fun edit(change: (ReaderSettings) -> ReaderSettings)
+
+    suspend fun keep(place: ReadingPlace)
 }
 
 internal class ReaderViewModel(
@@ -56,7 +62,7 @@ internal class ReaderViewModel(
     private val fetchBlocks: suspend (String) -> List<ChapterBlock>,
     private val fetchList: suspend (page: Int) -> ChapterList,
     private val saveHost: suspend (String, Boolean) -> Unit,
-    private val store: SettingsStore,
+    private val store: ReaderStore,
     scope: CoroutineScope = screenScope()
 ) : ViewModel(scope),
     ReaderActions {
@@ -153,6 +159,18 @@ internal class ReaderViewModel(
         val _ = viewModelScope.launch { store.edit(change) }
     }
 
+    override fun keepPlace(item: Int, offsetPx: Int) {
+        val s = state.value
+        val place = ReadingPlace(
+            s.path,
+            s.title,
+            s.openPage.page,
+            item,
+            offsetPx
+        )
+        val _ = viewModelScope.launch { store.keep(place) }
+    }
+
     private fun loadList(page: Int, then: (ChapterList) -> Unit = {}) {
         listing?.cancel()
         mutableState.update {
@@ -188,22 +206,26 @@ internal fun readerViewModel(
     app: SonnetApplication,
     compute: CoroutineDispatcher = Dispatchers.Default
 ): ReaderViewModel {
-    val gateway = app.gateway(route.source)
+    val novel = route.novel
+    val source = novel.source
+    val gateway = app.gateway(source)
+    val sourceName = (plugin?.name ?: source.id).novelText()
     return ReaderViewModel(
         ReaderState(
-            (plugin?.name ?: route.source.id).novelText(),
-            route.chapterPath,
-            ChapterList(route.listPage)
+            sourceName,
+            route.place.path,
+            ChapterList(route.place.listPage),
+            start = route.place
         ),
         fetchBlocks = { path ->
             val fetch = suspend {
                 val content = gateway.use { it.chapter(path) }
                 withContext(compute) {
-                    content.blocks(route.source, path, plugin?.site)
+                    content.blocks(source, path, plugin?.site)
                 }
             }
             app.pluginHealth.observeLoad(
-                route.source,
+                source,
                 HealthStep.Chapter,
                 fetch
             ) { body ->
@@ -211,15 +233,18 @@ internal fun readerViewModel(
             }
         },
         fetchList = {
-            gateway.chapterList(route.novelPath, it, compute)
+            gateway.chapterList(novel.path, it, compute)
         },
         saveHost = gateway::saveHost,
-        store = object : SettingsStore {
+        store = object : ReaderStore {
             override suspend fun read() = app.readerSettings.first()
 
             override suspend fun edit(
                 change: (ReaderSettings) -> ReaderSettings
             ) = app.updateReaderSettings(change)
+
+            override suspend fun keep(place: ReadingPlace) =
+                app.novels.read(novel.record(sourceName), place)
         }
     )
 }

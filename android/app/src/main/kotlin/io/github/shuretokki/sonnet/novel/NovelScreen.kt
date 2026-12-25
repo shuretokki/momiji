@@ -34,6 +34,7 @@ import io.github.shuretokki.sonnet.chapters.NovelChapters
 import io.github.shuretokki.sonnet.design.LoadState
 import io.github.shuretokki.sonnet.design.ProblemNotice
 import io.github.shuretokki.sonnet.design.SonnetTheme
+import io.github.shuretokki.sonnet.library.ReadingPlace
 import io.github.shuretokki.sonnet.plugin.ChapterLink
 import io.github.shuretokki.sonnet.plugin.SourcePicture
 import io.github.shuretokki.sonnet.plugin.picture
@@ -43,8 +44,7 @@ import io.github.shuretokki.sonnet.shared.Dimens
 internal fun NovelScreen(
     state: NovelState,
     actions: NovelActions,
-    onBack: () -> Unit,
-    onRead: (ChapterLink) -> Unit,
+    callbacks: NovelCallbacks,
     modifier: Modifier = Modifier
 ) = Box(modifier.fillMaxSize()) {
     val count = state.chapters.size
@@ -68,10 +68,10 @@ internal fun NovelScreen(
             showEmpty = state.load is LoadState.Ready,
             coverText
         ),
-        onRead,
-        onBack
+        callbacks.onRead,
+        callbacks.onBack
     ) {
-        item { NovelBanner(state, onRead, coverText, enter) }
+        item { NovelBanner(state, callbacks, coverText, enter) }
         item {
             AnimatedVisibility(state.novel != null, enter = fadeIn()) {
                 state.novel?.let { About(it) }
@@ -81,6 +81,13 @@ internal fun NovelScreen(
         item { ChapterPages(state.page, total, actions::selectPage) }
     }
 }
+
+internal class NovelCallbacks(
+    val onBack: () -> Unit,
+    val onRead: (ChapterLink) -> Unit,
+    val onContinue: (ReadingPlace) -> Unit,
+    val onSave: () -> Unit
+)
 
 private const val NOVEL_HEADER_COUNT = 4
 private const val BACKDROP_DECODE_SIZE_PX = 32

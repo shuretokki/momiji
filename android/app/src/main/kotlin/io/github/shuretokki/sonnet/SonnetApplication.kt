@@ -13,6 +13,8 @@ import coil3.request.ImageRequest
 import coil3.request.SuccessResult
 import io.github.shuretokki.sonnet.browse.health.PluginHealth
 import io.github.shuretokki.sonnet.browse.health.probeHealth
+import io.github.shuretokki.sonnet.library.NovelLibrary
+import io.github.shuretokki.sonnet.library.novelStore
 import io.github.shuretokki.sonnet.plugin.HostCheck
 import io.github.shuretokki.sonnet.plugin.HostRules
 import io.github.shuretokki.sonnet.plugin.InstalledSource
@@ -51,6 +53,7 @@ class SonnetApplication :
         PluginLibrary(::download, dir, pluginStore)
     }
     val sources by lazy { Sources(this, pageLoader, pluginLibrary) }
+    internal val novels by lazy { NovelLibrary(novelStore) }
     internal val pluginHealth by lazy {
         PluginHealth(pluginStore, ::isConnected) { key, step ->
             sources.probeHealth(key, step, ::decodesCover)

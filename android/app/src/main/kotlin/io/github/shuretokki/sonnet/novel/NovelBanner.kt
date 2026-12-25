@@ -35,7 +35,6 @@ import io.github.shuretokki.sonnet.design.SonnetTheme
 import io.github.shuretokki.sonnet.design.coverTravel
 import io.github.shuretokki.sonnet.design.overCover
 import io.github.shuretokki.sonnet.design.sharedCover
-import io.github.shuretokki.sonnet.plugin.ChapterLink
 import io.github.shuretokki.sonnet.plugin.picture
 import io.github.shuretokki.sonnet.shared.Dimens
 
@@ -46,7 +45,7 @@ private val FADE_HEIGHT = 120.dp
 @Composable
 internal fun NovelBanner(
     state: NovelState,
-    onRead: (ChapterLink) -> Unit,
+    callbacks: NovelCallbacks,
     textHeight: MutableIntState,
     opening: Boolean = false
 ) = Box(Modifier.fillMaxWidth().heightIn(min = 500.dp)) {
@@ -76,7 +75,7 @@ internal fun NovelBanner(
         Arrangement.spacedBy(Dimens.spaceXs)
     ) {
         BannerText(state, opening)
-        BannerButtons(state, onRead, opening)
+        BannerButtons(state, callbacks, opening)
     }
 }
 

@@ -1,0 +1,76 @@
+package io.github.shuretokki.sonnet.library
+
+import android.content.Context
+import androidx.datastore.core.DataStore
+import androidx.datastore.core.Serializer
+import androidx.datastore.core.handlers.ReplaceFileCorruptionHandler
+import androidx.datastore.dataStore
+import io.github.shuretokki.sonnet.navigation.NovelPage
+import io.github.shuretokki.sonnet.storage.JsonSerializer
+import java.time.Clock
+import java.time.LocalDate
+import kotlinx.coroutines.flow.first
+
+private const val CHECK_INTERVAL_MS = 3_600_000L
+
+internal val Context.novelStore: DataStore<NovelShelf> by dataStore(
+    fileName = "novels.json",
+    serializer = NovelShelfSerializer,
+    corruptionHandler = ReplaceFileCorruptionHandler { NovelShelf() }
+)
+
+internal object NovelShelfSerializer : Serializer<NovelShelf> by
+JsonSerializer(NovelShelf(), NovelShelf.serializer(), "novels")
+
+/** Saved novels and reading places on this phone. */
+internal class NovelLibrary(
+    private val store: DataStore<NovelShelf>,
+    private val clock: Clock = Clock.systemDefaultZone()
+) {
+    val shelf = store.data
+
+    fun today(): Long = LocalDate.now(clock).toEpochDay()
+
+    suspend fun edit(
+        seed: NovelRecord,
+        change: (NovelRecord) -> NovelRecord
+    ) {
+        val _ = store.updateData { it.edit(seed, change) }
+    }
+
+    suspend fun read(seed: NovelRecord, at: ReadingPlace) =
+        edit(seed) { it.read(at, clock.millis(), today()) }
+
+    /** Remember how many chapters a person has seen of a kept novel. */
+    suspend fun look(seed: NovelRecord, count: Int) = edit(seed) {
+        if (it.kept) it.looked(count) else it
+    }
+
+    /**
+     * Ask each saved novel for new chapters, at most once an hour.
+     *
+     * @param count Chapters that a source lists now, or null when a
+     *   source cannot tell.
+     */
+    suspend fun check(count: suspend (NovelKey) -> Int?) {
+        val now = clock.millis()
+        val old = shelf.first()
+        if (now - old.checkedAtMs in 0..<CHECK_INTERVAL_MS) return
+        val _ = store.updateData { it.copy(checkedAtMs = now) }
+        for (novel in old.saved) {
+            val total = count(novel.key) ?: continue
+            val _ = store.updateData { it.counted(novel.key, total) }
+        }
+    }
+}
+
+private fun NovelShelf.counted(key: NovelKey, count: Int) = copy(
+    novels = novels.map { if (it.key == key) it.counted(count) else it }
+)
+
+/** Describe this novel for a shelf that may not know it yet. */
+internal fun NovelPage.record(sourceName: String) =
+    NovelRecord(NovelKey(source, path), name, sourceName, cover)
+
+internal fun NovelRecord.page() =
+    NovelPage(key.source, key.path, name, cover)

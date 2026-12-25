@@ -2,6 +2,7 @@ package io.github.shuretokki.sonnet.novel
 
 import androidx.core.text.HtmlCompat
 import io.github.shuretokki.sonnet.design.LoadState
+import io.github.shuretokki.sonnet.library.NovelRecord
 import io.github.shuretokki.sonnet.navigation.NovelPage
 import io.github.shuretokki.sonnet.plugin.ChapterLink
 import io.github.shuretokki.sonnet.plugin.SourceNovel
@@ -17,6 +18,7 @@ internal const val FIRST_CHAPTER_PAGE = 1
 private const val MAX_RATING_POINTS = 5.0
 private const val UNKNOWN_STATUS = "Unknown"
 
+/** @property record What this phone keeps of this novel, or null. */
 internal data class NovelState(
     val route: NovelPage,
     val sourceName: String,
@@ -24,7 +26,8 @@ internal data class NovelState(
     val novel: SourceNovel? = null,
     val load: LoadState<Unit> = LoadState.Loading,
     val page: Int = FIRST_CHAPTER_PAGE,
-    val chapters: List<ChapterLink> = emptyList()
+    val chapters: List<ChapterLink> = emptyList(),
+    val record: NovelRecord? = null
 ) {
     val title get() = novel?.name?.ifBlank { route.name } ?: route.name
     val cover get() = novel?.cover ?: route.cover

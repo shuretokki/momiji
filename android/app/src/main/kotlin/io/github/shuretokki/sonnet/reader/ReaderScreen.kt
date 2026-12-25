@@ -38,9 +38,12 @@ import io.github.shuretokki.sonnet.design.SonnetTheme
 import io.github.shuretokki.sonnet.design.pageFadeSpring
 import io.github.shuretokki.sonnet.design.pageSlideSpring
 import io.github.shuretokki.sonnet.design.riseIn
+import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.debounce
 
 private const val SPINNER_DELAY_MS = 300L
+private const val KEEP_DELAY_MS = 300L
 private const val LOAD_AHEAD_SHARE = 0.8f
 
 @Composable
@@ -55,11 +58,9 @@ internal fun ReaderScreen(
     var controls by rememberSaveable { mutableStateOf(true) }
     val app = SonnetTheme.colors
     val colors = settings.background.colors(app)
-    val place =
-        rememberSaveable(state.path, saver = LazyListState.Saver) {
-            LazyListState()
-        }
+    val place = rememberPlace(state)
     LoadAhead(state, place, actions)
+    KeepPlace(state, place, actions)
     SystemBars(
         hidden = settings.fullScreen && !controls,
         dark = colors.dark,
@@ -88,6 +89,14 @@ internal fun ReaderScreen(
         }
     }
 }
+
+/** Start a chapter at its top, or where reading stopped. */
+@Composable
+private fun rememberPlace(state: ReaderState) =
+    rememberSaveable(state.path, saver = LazyListState.Saver) {
+        val at = state.start?.takeIf { it.path == state.path }
+        LazyListState(at?.item ?: 0, at?.offsetPx ?: 0)
+    }
 
 @Composable
 private fun ChapterChangeFeedback(path: String) {
@@ -163,6 +172,23 @@ private fun LoadAhead(
         val last = info.visibleItemsInfo.lastOrNull()?.index ?: 0
         last > info.totalItemsCount * LOAD_AHEAD_SHARE
     }.collect { if (it) actions.loadAhead() }
+}
+
+@OptIn(FlowPreview::class)
+@Composable
+private fun KeepPlace(
+    state: ReaderState,
+    place: LazyListState,
+    actions: ReaderActions
+) = LaunchedEffect(place, state.title, state.blocks) {
+    if (state.blocks !is LoadState.Ready) return@LaunchedEffect
+    if (state.title.isEmpty()) return@LaunchedEffect
+    snapshotFlow {
+        place.firstVisibleItemIndex to
+            place.firstVisibleItemScrollOffset
+    }.debounce(KEEP_DELAY_MS).collect { (item, offset) ->
+        actions.keepPlace(item, offset)
+    }
 }
 
 @Composable

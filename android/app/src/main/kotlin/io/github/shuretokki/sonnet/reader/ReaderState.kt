@@ -1,6 +1,7 @@
 package io.github.shuretokki.sonnet.reader
 
 import io.github.shuretokki.sonnet.design.LoadState
+import io.github.shuretokki.sonnet.library.ReadingPlace
 import io.github.shuretokki.sonnet.plugin.ChapterContent
 import io.github.shuretokki.sonnet.plugin.ChapterLink
 import io.github.shuretokki.sonnet.plugin.SourceKey
@@ -20,7 +21,8 @@ internal data class ReaderState(
     val listLoad: LoadState<ChapterList> = LoadState.Loading,
     val blocks: LoadState<List<ChapterBlock>> = LoadState.Loading,
     val settings: ReaderSettings? = null,
-    val openPage: ChapterList = list
+    val openPage: ChapterList = list,
+    val start: ReadingPlace? = null
 ) {
     private val idx = openPage.chapters.indexOfFirst { it.path == path }
     val title = openPage.chapters.getOrNull(idx)?.name.orEmpty()
