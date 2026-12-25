@@ -28,12 +28,19 @@ import io.github.shuretokki.sonnet.plugin.pluginStore
 import io.github.shuretokki.sonnet.plugin.publicNetwork
 import java.io.IOException
 import kotlinx.coroutines.flow.first
+import okhttp3.OkHttp
 import okhttp3.OkHttpClient
 import okhttp3.Request
 
 class SonnetApplication :
     Application(),
     SingletonImageLoader.Factory {
+    override fun onCreate() {
+        super.onCreate()
+        // some phones skip the startup provider that OkHttp relies on.
+        OkHttp.initialize(this)
+    }
+
     private val http by lazy {
         OkHttpClient.Builder().publicNetwork().build()
     }
