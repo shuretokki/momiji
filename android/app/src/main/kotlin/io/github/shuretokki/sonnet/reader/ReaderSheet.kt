@@ -33,6 +33,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import io.github.shuretokki.sonnet.R
+import io.github.shuretokki.sonnet.design.FontChoices
 import io.github.shuretokki.sonnet.design.Segment
 import io.github.shuretokki.sonnet.design.SegmentedChoice
 import io.github.shuretokki.sonnet.design.SliderScale
@@ -158,16 +159,8 @@ private fun Swatch(
 private fun TextShape(settings: ReaderSettings, onEdit: Edit) = Column(
     verticalArrangement = Arrangement.spacedBy(Dimens.spaceMd)
 ) {
-    val fonts = stringArrayResource(R.array.reader_fonts)
-    SegmentedChoice(stringResource(R.string.font)) {
-        for (font in ReaderFont.entries) {
-            Segment(
-                fonts[font.ordinal],
-                font == settings.font,
-                { onEdit { it.copy(font = font) } },
-                Modifier.weight(1f)
-            )
-        }
+    FontChoices(settings.font, forInterface = false) { font ->
+        onEdit { it.copy(font = font) }
     }
     val sides = stringArrayResource(R.array.reader_alignments)
     SegmentedChoice(stringResource(R.string.alignment)) {

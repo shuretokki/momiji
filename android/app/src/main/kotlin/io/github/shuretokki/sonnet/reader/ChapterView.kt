@@ -20,7 +20,6 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -28,10 +27,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import io.github.shuretokki.sonnet.R
-import io.github.shuretokki.sonnet.appearance.Style
 import io.github.shuretokki.sonnet.design.EmptyNotice
-import io.github.shuretokki.sonnet.design.SonnetText
 import io.github.shuretokki.sonnet.design.SonnetTheme
+import io.github.shuretokki.sonnet.design.rememberFontFamily
 import io.github.shuretokki.sonnet.shared.Dimens
 
 private const val HEADING_SCALE = 1.3f
@@ -143,13 +141,7 @@ private fun AnnotatedString.withBoldStarts() = buildAnnotatedString {
 
 @Composable
 private fun readingStyle(settings: ReaderSettings): TextStyle {
-    val family = remember(settings.font) {
-        when (settings.font) {
-            ReaderFont.Inter -> SonnetText(Style.Crisp).typeface
-            ReaderFont.Outfit -> SonnetText(Style.Soft).typeface
-            ReaderFont.Serif -> FontFamily.Serif
-        }
-    }
+    val family = rememberFontFamily(settings.font)
     return TextStyle(
         color = SonnetTheme.colors.text,
         fontFamily = family,

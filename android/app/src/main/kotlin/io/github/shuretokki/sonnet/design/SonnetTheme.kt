@@ -55,7 +55,8 @@ fun SonnetTheme(
     val colors = remember(appearance, dark, accent) {
         sonnetColors(style, scheme, dark, appearance.black, accent)
     }
-    val text = remember(style) { SonnetText(style) }
+    val family = rememberFontFamily(appearance.typeface)
+    val text = remember(family) { SonnetText(family) }
     val square = corners == Corners.Square
     val shapes = Shapes(
         small = if (square) RoundedCornerShape(11.dp) else CircleShape,

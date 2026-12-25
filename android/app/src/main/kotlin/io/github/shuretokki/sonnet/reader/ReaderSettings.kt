@@ -5,6 +5,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.datastore.core.Serializer
 import androidx.datastore.core.handlers.ReplaceFileCorruptionHandler
 import androidx.datastore.dataStore
+import io.github.shuretokki.sonnet.appearance.Typeface
 import io.github.shuretokki.sonnet.design.SonnetColors
 import io.github.shuretokki.sonnet.design.onPage
 import io.github.shuretokki.sonnet.storage.JsonSerializer
@@ -18,7 +19,7 @@ internal val readerMarginDp = 12..48
 @Serializable
 internal data class ReaderSettings(
     val background: ReaderBackground = ReaderBackground.App,
-    val font: ReaderFont = ReaderFont.Serif,
+    val font: Typeface = Typeface.Serif,
     val textSizeSp: Int = 19,
     val lineSpacing: Float = DEFAULT_LINE_SPACING,
     val marginDp: Int = 24,
@@ -41,9 +42,6 @@ private const val DEFAULT_LINE_SPACING = 1.6f
 
 @Serializable
 internal enum class ReaderBackground { App, Black, Grey, Paper, White }
-
-@Serializable
-internal enum class ReaderFont { Inter, Outfit, Serif }
 
 @Serializable
 internal enum class ReaderAlignment { Start, Justified }
