@@ -3,6 +3,7 @@ package io.github.shuretokki.sonnet.plugin
 import androidx.datastore.core.DataStore
 import java.io.File
 import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -18,7 +19,7 @@ class PluginLibrary(
     private val download: suspend (url: String) -> String,
     codeDirectory: File,
     private val store: DataStore<PluginStore>,
-    private val ioDispatcher: CoroutineDispatcher
+    private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO
 ) {
     private val lock = Mutex()
     private val code = PluginCode(codeDirectory)
