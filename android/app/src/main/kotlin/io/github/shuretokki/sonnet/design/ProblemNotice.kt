@@ -1,8 +1,14 @@
 package io.github.shuretokki.sonnet.design
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.material3.Button
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import io.github.shuretokki.sonnet.R
@@ -12,6 +18,8 @@ import io.github.shuretokki.sonnet.plugin.PluginException
 import io.github.shuretokki.sonnet.plugin.SandboxMissing
 import io.github.shuretokki.sonnet.plugin.SiteFailed
 import io.github.shuretokki.sonnet.plugin.SourceBroken
+import io.github.shuretokki.sonnet.shared.Dimens
+import io.github.shuretokki.sonnet.verify.VerificationDialog
 
 @Composable
 fun ProblemNotice(
@@ -22,10 +30,8 @@ fun ProblemNotice(
     modifier: Modifier = Modifier
 ) {
     val (title, note) = when (error) {
-        is HostApprovalNeeded -> {
-            HostApprovalDialog(sourceName, error, onAnswer)
-            return
-        }
+        is HostApprovalNeeded ->
+            return HostApprovalDialog(sourceName, error, onAnswer)
 
         is SiteFailed -> R.string.site_error to R.string.site_note
 
@@ -35,12 +41,30 @@ fun ProblemNotice(
 
         is SandboxMissing -> R.string.sandbox to R.string.sandbox_note
     }
+    var open by remember(error) { mutableStateOf(false) }
+    val icon = R.drawable.ph_compass
     EmptyNotice(
-        R.drawable.ph_compass,
+        icon,
         stringResource(title),
         stringResource(note),
         modifier
     ) {
-        Button(onRetry) { Text(stringResource(R.string.retry)) }
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(Dimens.spaceSm)
+        ) {
+            Button(onRetry) { Text(stringResource(R.string.retry)) }
+            if (error is ChallengeNeeded) {
+                Button({ open = true }) {
+                    Text(stringResource(R.string.verify_open))
+                }
+            }
+        }
+    }
+    if (open && error is ChallengeNeeded) {
+        VerificationDialog(error.url, onClose = { open = false }) {
+            open = false
+            error.onVerified()
+            onRetry()
+        }
     }
 }

@@ -1,5 +1,6 @@
 package io.github.shuretokki.sonnet.plugin
 
+import io.github.shuretokki.sonnet.verify.VerificationCookies
 import java.io.IOException
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.TimeUnit
@@ -48,8 +49,11 @@ class PageLoader(
             .callTimeout(PAGE_TIMEOUT_SEC, TimeUnit.SECONDS)
             .build()
 
-    internal fun newPluginClient(): OkHttpClient =
-        client.newBuilder().cookieJar(MemoryCookies()).build()
+    internal fun newPluginClient(
+        cookies: VerificationCookies = VerificationCookies()
+    ): OkHttpClient = client.newBuilder().cookieJar(MemoryCookies())
+        .addNetworkInterceptor { cookies.intercept(it, userAgent) }
+        .build()
 
     internal suspend fun load(
         request: PluginMessage.Fetch,
@@ -73,7 +77,8 @@ class PageLoader(
         return Page(
             res.code,
             res.request.url.toString(),
-            res.headers.toMap(),
+            res.headers.newBuilder().removeAll("Set-Cookie")
+                .build().toMap(),
             body.string()
         )
     }

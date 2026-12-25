@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { PluginError } from "./errors.ts";
+import { isChallengeHtml, PluginError } from "./errors.ts";
 
 const replySchema = z.union([
   z.object({ error: z.string() }),
@@ -27,7 +27,12 @@ type Message =
   | ({ type: "fetch"; id: number } & PageRequest)
   | { type: "sleep"; id: number; ms: number }
   | { type: "done"; value: z.infer<ReturnType<typeof z.json>> }
-  | { type: "error"; code: string; message: string };
+  | {
+      type: "error";
+      code: string;
+      message: string;
+      url: string | undefined;
+    };
 
 interface Waiter {
   resolve: (page: Page) => void;
@@ -39,6 +44,11 @@ const waiting = new Map<number, Waiter>();
 const sleeping = new Map<number, () => void>();
 let listener: ((message: string) => void) | undefined;
 let lastId = 0;
+let lastPageUrl: string | undefined;
+let challengedPageUrl: string | undefined;
+
+export const resolveChallengeUrl = (): string | undefined =>
+  challengedPageUrl ?? lastPageUrl;
 
 /** Drop pending messages, reads, fetches, and timers from a call. */
 export function resetChannel(): void {
@@ -46,6 +56,8 @@ export function resetChannel(): void {
   listener = undefined;
   waiting.clear();
   sleeping.clear();
+  lastPageUrl = undefined;
+  challengedPageUrl = undefined;
 }
 
 /**
@@ -112,7 +124,12 @@ export function reply(id: number, json: string): void {
   } else if ("error" in answer.data) {
     waiter.reject(new PluginError("network", answer.data.error));
   } else {
-    waiter.resolve(answer.data);
+    const page = answer.data;
+    lastPageUrl = page.url;
+    if (isChallengeHtml(page.body)) {
+      challengedPageUrl = page.url;
+    }
+    waiter.resolve(page);
   }
 }
 

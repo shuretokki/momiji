@@ -1,9 +1,12 @@
 package io.github.shuretokki.sonnet.plugin
 
+import io.github.shuretokki.sonnet.verify.VerificationCookies
+import io.github.shuretokki.sonnet.verify.parseVerificationUrl
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
+import okhttp3.HttpUrl
 
 @Serializable
 sealed interface PluginMessage {
@@ -29,7 +32,8 @@ sealed interface PluginMessage {
     @SerialName("error")
     data class Failure(
         val code: String = "broken",
-        val message: String
+        val message: String,
+        val url: String? = null
     ) : PluginMessage
 }
 
@@ -83,7 +87,13 @@ sealed class PluginException(
 class HostApprovalNeeded(val hosts: Set<String>) :
     PluginException("Approve hosts ${hosts.joinToString()}")
 
-class ChallengeNeeded(message: String) : PluginException(message)
+class ChallengeNeeded internal constructor(
+    message: String,
+    url: HttpUrl,
+    internal val onVerified: () -> Unit
+) : PluginException(message) {
+    val url = url.also { require(it.isHttps) }
+}
 
 class SiteFailed(message: String, cause: Throwable? = null) :
     PluginException(message, cause)
@@ -93,3 +103,34 @@ class SourceBroken(message: String, cause: Throwable? = null) :
 
 class SandboxMissing(message: String, cause: Throwable? = null) :
     PluginException(message, cause)
+
+internal fun Page.challengeFailure(): PluginMessage.Failure? {
+    val found = headers.any { (name, value) ->
+        name.equals("cf-mitigated", true) && value == "challenge"
+    }
+    if (!found) return null
+    return PluginMessage.Failure(
+        "challenge",
+        "Browser check needed",
+        url
+    )
+}
+
+internal fun PluginMessage.Failure.toException(
+    rules: HostRules,
+    cookies: VerificationCookies
+): PluginException = when (code) {
+    "challenge" -> {
+        val url = url?.let(::parseVerificationUrl)
+            ?.takeIf { rules.check(it) == HostAccess.Allowed }
+        if (url == null) {
+            SiteFailed(message)
+        } else {
+            ChallengeNeeded(message, url) { cookies.allowOrigin(url) }
+        }
+    }
+
+    "http", "network" -> SiteFailed(message)
+
+    else -> SourceBroken(message)
+}

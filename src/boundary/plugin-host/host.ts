@@ -1,7 +1,14 @@
 import "./polyfills.ts";
 import { ResultAsync } from "neverthrow";
 import { z } from "zod";
-import { next, reply, resetChannel, send, wake } from "./channel.ts";
+import {
+  next,
+  reply,
+  resetChannel,
+  resolveChallengeUrl,
+  send,
+  wake,
+} from "./channel.ts";
 import { PluginError } from "./errors.ts";
 import { fetchApi } from "./fetch.ts";
 import { createRequire } from "./modules.ts";
@@ -132,10 +139,12 @@ async function answer(json: string, id: number) {
   const res = await ResultAsync.fromPromise(sent, (err) => err);
   if (id === callId && res.isErr()) {
     const { error: err } = res;
+    const code = err instanceof PluginError ? err.code : "broken";
     send({
       type: "error",
-      code: err instanceof PluginError ? err.code : "broken",
+      code,
       message: String(err),
+      url: code === "challenge" ? resolveChallengeUrl() : undefined,
     });
   }
 }

@@ -1,5 +1,6 @@
 package io.github.shuretokki.sonnet.plugin
 
+import io.github.shuretokki.sonnet.verify.verificationDestination
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -7,6 +8,23 @@ import org.junit.Assert.assertThrows
 import org.junit.Test
 
 class HostRulesTest {
+    @Test
+    fun verificationDestination_requiresHttpsAndAllowedDomain() {
+        val site = "https://www.example.co.uk".toHttpUrl()
+        val hosts =
+            listOf("img.example.co.uk", "challenges.cloudflare.com")
+        for (host in hosts) {
+            val url = site.verificationDestination("https://$host")
+            assertEquals(host, url?.host)
+        }
+        assertNull(
+            site.verificationDestination("http://www.example.co.uk")
+        )
+        assertNull(site.verificationDestination("https://other.co.uk"))
+        assertNull(site.verificationDestination("https://127.0.0.1"))
+        assertNull(site.verificationDestination("https://localhost"))
+    }
+
     @Test
     fun check_registrableDomains() {
         val rules = HostRules(

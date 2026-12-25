@@ -1,0 +1,162 @@
+package io.github.shuretokki.sonnet.plugin
+
+import io.github.shuretokki.sonnet.verify.VerificationCookies
+import java.net.HttpURLConnection.HTTP_MOVED_TEMP
+import java.net.HttpURLConnection.HTTP_OK
+import java.net.HttpURLConnection.HTTP_UNAVAILABLE
+import kotlinx.coroutines.runBlocking
+import kotlinx.serialization.json.Json
+import okhttp3.HttpUrl.Companion.toHttpUrl
+import okhttp3.OkHttpClient
+import okhttp3.Protocol
+import okhttp3.Request
+import okhttp3.Response
+import okhttp3.ResponseBody.Companion.toResponseBody
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class VerificationCookiesTest {
+    private val site = "https://example.com/books/one".toHttpUrl()
+    private val rules = HostRules(site.toString())
+
+    @Test
+    fun intercept_usesCookiesOnlyForVerifiedOrigin() {
+        val reads = mutableListOf<String>()
+        val cookies = VerificationCookies {
+            val _ = reads.add(it.encodedPath)
+            "clearance=web"
+        }
+        val http = client(cookies)
+        assertNull(send(http).header("Cookie"))
+        cookies.allowOrigin(site)
+        val other = send(http, "https://example.com:8443/books/one")
+        assertNull(other.header("Cookie"))
+        assertEquals("clearance=web", send(http).header("Cookie"))
+        assertEquals(listOf("/books/one"), reads)
+    }
+
+    @Test
+    fun intercept_prefersWebViewCookieAndUserAgent() {
+        val cookies = VerificationCookies { "clearance=web" }
+        val http = client(cookies)
+        val req = Request.Builder().url(site)
+            .header("Cookie", "settings=dark; clearance=plugin")
+            .header("User-Agent", "Plugin").build()
+        http.newCall(req).execute().use { res ->
+            assertEquals("Plugin", res.request.header("User-Agent"))
+        }
+        cookies.allowOrigin(site)
+        http.newCall(req).execute().use { res ->
+            assertEquals("WebView", res.request.header("User-Agent"))
+            assertEquals(
+                "settings=dark; clearance=web",
+                res.request.header("Cookie")
+            )
+        }
+    }
+
+    @Test
+    fun load_preservesPluginUserAgentWithoutWebViewCookies() =
+        runBlocking {
+            val cookies = VerificationCookies { null }
+            cookies.allowOrigin(site)
+            val pages = PageLoader("WebView")
+            val http = pages.newPluginClient(cookies).newBuilder()
+                .addInterceptor { chain ->
+                    cookies.intercept(chain, "WebView")
+                }
+                .addInterceptor { chain ->
+                    val req = chain.request()
+                    assertEquals("Plugin", req.header("User-Agent"))
+                    response(req).build()
+                }.build()
+            val req = PluginMessage.Fetch(
+                id = 1,
+                url = site.toString(),
+                method = "GET",
+                headers = mapOf("User-Agent" to "Plugin"),
+                body = null
+            )
+            val res = pages.load(req, http, HostCheck {}).getOrThrow()
+            assertEquals(HTTP_OK, res.status)
+        }
+
+    @Test
+    fun intercept_dropsCookiesAcrossOrigins() {
+        val web = VerificationCookies { "clearance=web" }
+        web.allowOrigin(site)
+        val dst = "https://cdn.example.com/books/one"
+        val http = client(web) { req ->
+            if (req.url == site) {
+                assertEquals("clearance=web", req.header("Cookie"))
+                response(req).code(HTTP_MOVED_TEMP)
+                    .header("Location", dst).build()
+            } else {
+                response(req).build()
+            }
+        }
+        val req = send(http)
+        assertEquals(dst, req.url.toString())
+        assertNull(req.header("Cookie"))
+    }
+
+    @Test
+    fun challengeFailure_usesAddressFromMitigationResponse() {
+        val page = Page(
+            HTTP_UNAVAILABLE,
+            site.toString(),
+            mapOf("Cf-Mitigated" to "challenge"),
+            ""
+        )
+        val err = checkNotNull(page.challengeFailure())
+            .toException(rules, VerificationCookies { null })
+        assertEquals(site, (err as? ChallengeNeeded)?.url)
+    }
+
+    @Test
+    fun toException_usesAddressFromHostError() {
+        val json = Json { classDiscriminator = "type" }
+        val msg = json.decodeFromString<PluginMessage>(
+            """{
+                "type": "error",
+                "code": "challenge",
+                "message": "Check browser",
+                "url": "$site"
+            }
+            """.trimIndent()
+        ) as PluginMessage.Failure
+        val err = msg.toException(rules, VerificationCookies { null })
+        assertEquals(site, (err as? ChallengeNeeded)?.url)
+    }
+
+    @Test
+    fun toException_rejectsHttpAddress() {
+        val url = site.newBuilder().scheme("http").build().toString()
+        val msg =
+            PluginMessage.Failure("challenge", "Check browser", url)
+        val err = msg.toException(rules, VerificationCookies { null })
+        assertTrue(err is SiteFailed)
+    }
+
+    private fun send(
+        http: OkHttpClient,
+        url: String = site.toString()
+    ) = http.newCall(Request.Builder().url(url).build()).execute().use {
+        it.request
+    }
+
+    private fun client(
+        web: VerificationCookies,
+        reply: (Request) -> Response = { response(it).build() }
+    ): OkHttpClient = OkHttpClient.Builder().publicNetwork()
+        .addInterceptor { web.intercept(it, "WebView") }
+        .addInterceptor { reply(it.request()) }.build()
+
+    private fun response(req: Request): Response.Builder =
+        Response.Builder().request(req).protocol(Protocol.HTTP_1_1)
+            .message("Test response").code(HTTP_OK).body(
+                "".toResponseBody()
+            )
+}

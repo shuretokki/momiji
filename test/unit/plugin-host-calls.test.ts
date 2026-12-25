@@ -181,3 +181,21 @@ test.each(
     .parse(await readMessage());
   expect(err.code).toBe(code);
 });
+
+test("host includes the challenged page URL", async () => {
+  startCall(chapterCall, {
+    parseChapter: async () => {
+      const html = await fetchText("https://demo.test/start");
+      pluginErrors.assertNoChallenge(html);
+      return "";
+    },
+  });
+  const { id } = z
+    .object({ id: z.number() })
+    .parse(await readMessage());
+  const url = "https://demo.test/check";
+  const body = "<title>Just a moment</title>";
+  reply(id, JSON.stringify({ status: 200, url, headers: {}, body }));
+  const err = await readMessage();
+  expect(err).toMatchObject({ type: "error", code: "challenge", url });
+});

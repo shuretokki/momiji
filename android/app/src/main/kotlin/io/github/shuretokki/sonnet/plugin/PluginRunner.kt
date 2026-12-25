@@ -1,6 +1,7 @@
 package io.github.shuretokki.sonnet.plugin
 
 import androidx.javascriptengine.JavaScriptException
+import io.github.shuretokki.sonnet.verify.VerificationCookies
 import java.io.IOException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.cancelChildren
@@ -28,7 +29,8 @@ internal class PluginRunner(
     private val pages: PageLoader,
     private val rules: HostRules
 ) : AutoCloseable {
-    private val client = pages.newPluginClient()
+    private val cookies = VerificationCookies()
+    private val client = pages.newPluginClient(cookies)
     private val mutex = Mutex()
 
     suspend fun <T> run(
@@ -79,11 +81,8 @@ internal class PluginRunner(
 
                 is PluginMessage.Done -> return message.value
 
-                is PluginMessage.Failure -> throw when (message.code) {
-                    "challenge" -> ChallengeNeeded(message.message)
-                    "http", "network" -> SiteFailed(message.message)
-                    else -> SourceBroken(message.message)
-                }
+                is PluginMessage.Failure ->
+                    throw message.toException(rules, cookies)
             }
         }
     }
@@ -97,6 +96,9 @@ internal class PluginRunner(
             pages.load(request, client, hosts.check)
         } else {
             Result.failure(IOException("Blocked plugin host"))
+        }
+        page.getOrNull()?.challengeFailure()?.let {
+            throw it.toException(rules, cookies)
         }
         val reply = page.fold({ Json.encodeToString(it) }) { e ->
             Json.encodeToString(
