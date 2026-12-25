@@ -8,16 +8,21 @@ import { createRequire } from "./modules.ts";
 import type { PluginRequire } from "./modules.ts";
 
 type Json = z.infer<ReturnType<typeof z.json>>;
-type Filters = Record<string, { value: unknown }>;
+const filterValuesSchema = z.record(
+  z.string(),
+  z.object({ type: z.string(), value: z.json() }),
+);
+type FilterValues = z.infer<typeof filterValuesSchema>;
+type FilterDefinition = FilterValues[string] & Record<string, Json>;
 
 export interface Plugin {
   id: string;
-  filters?: Filters;
+  filters?: Record<string, FilterDefinition>;
   popularNovels: (
     page: number,
     options: {
       showLatestNovels: boolean;
-      filters: Filters | undefined;
+      filters: FilterValues | undefined;
     },
   ) => Promise<Json>;
   searchNovels: (term: string, page: number) => Promise<Json>;
@@ -37,10 +42,12 @@ export type Evaluate = (
 ) => void;
 
 const callSchema = z.discriminatedUnion("name", [
+  z.object({ name: z.literal("filters") }),
   z.object({
     name: z.literal("popularNovels"),
     page: z.number(),
     latest: z.boolean(),
+    filters: filterValuesSchema.optional(),
   }),
   z.object({
     name: z.literal("searchNovels"),
@@ -80,12 +87,15 @@ const pluginSchema = z.custom<Plugin>(
 let plugin: Plugin | undefined;
 let callId = 0;
 
-function filterDefaults(filters: Filters | undefined) {
+function filterDefaults(filters: Plugin["filters"]) {
   if (filters === undefined) {
     return undefined;
   }
   return Object.fromEntries(
-    Object.entries(filters).map(([key, { value }]) => [key, { value }]),
+    Object.entries(filters).map(([key, { type, value }]) => [
+      key,
+      { type, value },
+    ]),
   );
 }
 
@@ -93,10 +103,12 @@ async function run(json: string): Promise<Json> {
   const target = pluginSchema.parse(plugin);
   const call = callSchema.parse(JSON.parse(json));
   switch (call.name) {
+    case "filters":
+      return target.filters ?? {};
     case "popularNovels":
       return target.popularNovels(call.page, {
         showLatestNovels: call.latest,
-        filters: filterDefaults(target.filters),
+        filters: call.filters ?? filterDefaults(target.filters),
       });
     case "searchNovels":
       return target.searchNovels(call.term, call.page);

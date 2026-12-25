@@ -25,6 +25,7 @@ const FilterTypes = {
   CheckboxGroup: "Checkbox",
   Switch: "Switch",
   ExcludableCheckboxGroup: "XCheckbox",
+  MultiText: "MultiText",
 };
 
 const DEFAULT_COVER =

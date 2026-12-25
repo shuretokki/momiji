@@ -3,6 +3,7 @@ package io.github.shuretokki.sonnet.plugin
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonObject
 
 @Serializable
 sealed interface PluginMessage {
@@ -35,8 +36,16 @@ sealed interface PluginMessage {
 @Serializable
 sealed interface PluginCall {
     @Serializable
+    @SerialName("filters")
+    data object Filters : PluginCall
+
+    @Serializable
     @SerialName("popularNovels")
-    data class Popular(val page: Int, val latest: Boolean) : PluginCall
+    data class Popular(
+        val page: Int,
+        val latest: Boolean,
+        val filters: JsonObject? = null
+    ) : PluginCall
 
     @Serializable
     @SerialName("searchNovels")

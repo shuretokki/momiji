@@ -6,8 +6,22 @@ import kotlinx.serialization.json.decodeFromJsonElement
 class PluginSource internal constructor(
     private val runner: PluginRunner
 ) : AutoCloseable {
-    suspend fun popular(page: Int, latest: Boolean): List<NovelLink> =
-        links(PluginCall.Popular(page, latest))
+    suspend fun filters(): Map<String, SourceFilter> =
+        runner.run(PluginCall.Filters) { json, _ ->
+            decodeSourceFilters(json)
+        }
+
+    suspend fun popular(
+        page: Int,
+        latest: Boolean,
+        filters: Map<String, SourceFilter>? = null
+    ): List<NovelLink> = links(
+        PluginCall.Popular(
+            page,
+            latest,
+            filters?.let(::encodeFilterValues)
+        )
+    )
 
     suspend fun search(term: String, page: Int): List<NovelLink> =
         links(PluginCall.Search(term, page))

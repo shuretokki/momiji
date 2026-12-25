@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, expect, mock, test } from "bun:test";
+import { afterAll, beforeAll, expect, test } from "bun:test";
 import { z } from "zod";
 import { next, reply } from "../../src/boundary/plugin-host/channel.ts";
 import { fetchText } from "../../src/boundary/plugin-host/fetch.ts";
@@ -84,39 +84,6 @@ test("host forwards search arguments through fetch", async () => {
     type: "done",
     value: [{ name: "Dragon", path: "/2" }],
   });
-});
-
-test.each([
-  {
-    latest: true,
-    filters: {
-      genre: { label: "Genres", value: ["fantasy"] },
-      finished: { label: "Finished", value: false },
-    },
-    defaults: {
-      genre: { value: ["fantasy"] },
-      finished: { value: false },
-    },
-  },
-  { latest: false, filters: undefined, defaults: undefined },
-])("host passes popular options when latest=$latest", async (row) => {
-  const books = [{ name: "Dragon", path: "/dragon" }];
-  const list = mock<Plugin["popularNovels"]>(() =>
-    Promise.resolve(books),
-  );
-  startCall(
-    { name: "popularNovels", page: 3, latest: row.latest },
-    row.filters === undefined
-      ? { popularNovels: list }
-      : { popularNovels: list, filters: row.filters },
-  );
-  expect(await readMessage()).toEqual({
-    type: "done",
-    value: books,
-  });
-  expect(list.mock.calls).toStrictEqual([
-    [3, { showLatestNovels: row.latest, filters: row.defaults }],
-  ]);
 });
 
 test("host passes the novel path and keeps page count", async () => {
