@@ -110,28 +110,28 @@ private fun PlaceRow(
 ) = Row(verticalAlignment = Alignment.CenterVertically) {
     val scope = rememberCoroutineScope()
     val label = stringResource(R.string.place_in_chapter)
-    val share by remember(place) {
+    val strip = state.strip
+    val spot by remember(place, strip) {
+        derivedStateOf { strip?.spot(place.firstVisibleItemIndex) }
+    }
+    val last = spot?.last ?: 0
+    val share by remember(place, strip) {
         derivedStateOf {
-            val count = place.layoutInfo.totalItemsCount
-            val first = place.firstVisibleItemIndex.toFloat()
             when {
-                count == 0 -> 0f
-                place.canScrollForward -> first / (count - 1)
-                else -> 1f
+                !place.canScrollForward -> 1f
+                else -> spot?.run { item / last.toFloat() } ?: 0f
             }
         }
     }
-    val scale = SliderScale { frac ->
-        val last = place.layoutInfo.totalItemsCount - 1
-        (frac * last).roundToInt().coerceAtLeast(0)
-    }
+    val scale = SliderScale { frac -> (frac * last).roundToInt() }
     StepButton(state, -1, onMove)
     ValueSlider(
         share,
         label,
         {
             val idx = scale.shownStep(it)
-            val _ = scope.launch { place.scrollToItem(idx) }
+            val first = spot?.first ?: 0
+            val _ = scope.launch { place.scrollToItem(first + idx) }
         },
         scale,
         Modifier.weight(1f)

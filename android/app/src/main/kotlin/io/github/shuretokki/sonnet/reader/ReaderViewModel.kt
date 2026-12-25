@@ -45,7 +45,10 @@ internal interface ReaderActions {
 
     fun edit(change: (ReaderSettings) -> ReaderSettings)
 
-    fun keepPlace(item: Int, offsetPx: Int)
+    fun keepPlace(spot: Spot, offsetPx: Int)
+
+    /** Load one more chapter below those on screen. */
+    fun extend()
 }
 
 /** Where reading settings and places are kept. */
@@ -70,6 +73,7 @@ internal class ReaderViewModel(
     val state = mutableState.asStateFlow()
     private var reading: Job? = null
     private var listing: Job? = null
+    private var extending: Job? = null
     private var ahead: Ahead? = null
 
     init {
@@ -92,12 +96,15 @@ internal class ReaderViewModel(
 
     private fun open(path: String, page: ChapterList) {
         reading?.cancel()
+        extending?.cancel()
         val ready = ahead?.takeIf { it.path == path }
         if (ready == null) ahead?.blocks?.cancel()
         ahead = null
         mutableState.update {
             it.copy(
                 path = path,
+                opened = path,
+                later = emptyList(),
                 openPage = page,
                 blocks = LoadState.Loading
             )
@@ -159,13 +166,27 @@ internal class ReaderViewModel(
         val _ = viewModelScope.launch { store.edit(change) }
     }
 
-    override fun keepPlace(item: Int, offsetPx: Int) {
+    override fun extend() {
+        if (extending?.isActive == true) return
+        val next = state.value.following() ?: return
+        extending = viewModelScope.launch {
+            val load = loadState { fetchBlocks(next.path) }
+            if (load is LoadState.Ready) {
+                val more =
+                    ReadyChapter(next.path, next.name, load.value)
+                mutableState.update { it.copy(later = it.later + more) }
+            }
+        }
+    }
+
+    override fun keepPlace(spot: Spot, offsetPx: Int) {
+        mutableState.update { it.copy(path = spot.chapter.path) }
         val s = state.value
         val place = ReadingPlace(
             s.path,
             s.title,
             s.openPage.page,
-            item,
+            spot.item,
             offsetPx
         )
         val _ = viewModelScope.launch { store.keep(place) }
@@ -215,7 +236,8 @@ internal fun readerViewModel(
             sourceName,
             route.place.path,
             ChapterList(route.place.listPage),
-            start = route.place
+            start = route.place,
+            novelName = novel.name
         ),
         fetchBlocks = { path ->
             val fetch = suspend {

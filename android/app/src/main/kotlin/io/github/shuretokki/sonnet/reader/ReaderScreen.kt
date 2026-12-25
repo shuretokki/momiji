@@ -31,6 +31,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import io.github.shuretokki.sonnet.R
+import io.github.shuretokki.sonnet.chapters.ChapterSheet
 import io.github.shuretokki.sonnet.design.LoadState
 import io.github.shuretokki.sonnet.design.PlainWeight
 import io.github.shuretokki.sonnet.design.ProblemNotice
@@ -81,6 +82,9 @@ internal fun ReaderScreen(
             Alignment.Center
         ) {
             PlainWeight { Chapter(state, settings, place, actions) }
+            Overlay(!controls, Alignment.BottomCenter) {
+                ReaderFooter(state, settings.layout, place)
+            }
             Overlay(controls, Alignment.TopCenter) {
                 ReaderTopBar(state.title, onBack)
             }
@@ -94,8 +98,8 @@ internal fun ReaderScreen(
 /** Start a chapter at its top, or where reading stopped. */
 @Composable
 private fun rememberPlace(state: ReaderState) =
-    rememberSaveable(state.path, saver = LazyListState.Saver) {
-        val at = state.start?.takeIf { it.path == state.path }
+    rememberSaveable(state.opened, saver = LazyListState.Saver) {
+        val at = state.start?.takeIf { it.path == state.opened }
         LazyListState(at?.item ?: 0, at?.offsetPx ?: 0)
     }
 
@@ -142,12 +146,20 @@ private fun Chapter(
         actions::answerHosts
     )
 
-    is LoadState.Ready -> Box(Modifier.riseIn(state.path)) {
-        ChapterView(
-            ReadyChapter(state.title, load.value, state.canMove(1)),
-            settings,
-            place
-        ) { actions.move(1) }
+    is LoadState.Ready -> Box(Modifier.riseIn(state.opened)) {
+        var list by rememberSaveable { mutableStateOf(false) }
+        state.strip?.let {
+            ChapterView(
+                ReadingText(it, state.ways, state.novelName),
+                settings,
+                place,
+                EndCallbacks(actions::move) {
+                    actions.showListPage(state.openPage.page)
+                    list = true
+                }
+            )
+        }
+        if (list) ChapterSheet(state, actions) { list = false }
     }
 }
 
@@ -166,13 +178,27 @@ private fun LoadAhead(
     state: ReaderState,
     place: LazyListState,
     actions: ReaderActions
-) = LaunchedEffect(place, state.listLoad, state.blocks) {
+) = LaunchedEffect(
+    place,
+    state.listLoad,
+    state.strip,
+    state.settings?.ending
+) {
     if (state.blocks !is LoadState.Ready) return@LaunchedEffect
     snapshotFlow {
         val info = place.layoutInfo
         val last = info.visibleItemsInfo.lastOrNull()?.index ?: 0
         last > info.totalItemsCount * LOAD_AHEAD_SHARE
-    }.collect { if (it) actions.loadAhead() }
+    }.collect { near ->
+        when {
+            !near -> Unit
+
+            state.settings?.ending == ChapterEnding.Scroll ->
+                actions.extend()
+
+            else -> actions.loadAhead()
+        }
+    }
 }
 
 @OptIn(FlowPreview::class)
@@ -181,14 +207,14 @@ private fun KeepPlace(
     state: ReaderState,
     place: LazyListState,
     actions: ReaderActions
-) = LaunchedEffect(place, state.title, state.blocks) {
-    if (state.blocks !is LoadState.Ready) return@LaunchedEffect
+) = LaunchedEffect(place, state.title, state.strip) {
+    val strip = state.strip ?: return@LaunchedEffect
     if (state.title.isEmpty()) return@LaunchedEffect
     snapshotFlow {
         place.firstVisibleItemIndex to
             place.firstVisibleItemScrollOffset
     }.debounce(KEEP_DELAY_MS).collect { (item, offset) ->
-        actions.keepPlace(item, offset)
+        actions.keepPlace(strip.spot(item), offset)
     }
 }
 

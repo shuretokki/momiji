@@ -5,6 +5,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.compositeOver
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
 import io.github.shuretokki.sonnet.appearance.Scheme
 import io.github.shuretokki.sonnet.appearance.Style
@@ -14,6 +15,7 @@ private const val CARD_ALPHA = 0.07f
 private const val RAISED_ALPHA = 0.18f
 private const val EDGE_ALPHA = 0.14f
 private const val SOFT_TEXT_ALPHA = 0.78f
+private const val ACCENT_TEXT_SHARE = 0.4f
 private const val FILL_LIGHTNESS_STEP = 0.01f
 
 @Immutable
@@ -55,7 +57,7 @@ internal fun SonnetColors.onPage(
         textSoft = text.copy(alpha = SOFT_TEXT_ALPHA).compositeOver(
             page
         ),
-        action = text,
+        action = lerp(heroStart, text, ACCENT_TEXT_SHARE),
         outline = Edge(text.copy(alpha = EDGE_ALPHA)),
         shine = null,
         pageFill = SolidColor(page)
