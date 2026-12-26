@@ -1,10 +1,15 @@
 package io.github.shuretokki.sonnet.design
 
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.Text
@@ -23,6 +28,8 @@ import io.github.shuretokki.sonnet.shared.Dimens
  *
  * @param labels Short names, in order.
  * @param selected Index of an active name.
+ * @param hasLast Whether a last name applies. Null while that is unknown,
+ *   which shows a stand-in, because a name must not vanish later.
  * @param onSelect Action for a newly picked index. A press on an active
  *   name does nothing.
  */
@@ -31,15 +38,31 @@ internal fun WordTabs(
     labels: Array<String>,
     selected: Int,
     modifier: Modifier = Modifier,
+    hasLast: Boolean? = true,
     onSelect: (Int) -> Unit
 ) = FlowRow(
     modifier.selectableGroup(),
     Arrangement.spacedBy(Dimens.spaceMd)
 ) {
     for ((idx, label) in labels.withIndex()) {
-        Word(label, idx == selected) { onSelect(idx) }
+        AnimatedContent(
+            if (idx == labels.lastIndex) hasLast else true,
+            transitionSpec = { fadeIn() togetherWith fadeOut() }
+        ) { known ->
+            when (known) {
+                true -> Word(label, idx == selected) { onSelect(idx) }
+                null -> WordBone()
+                false -> Unit
+            }
+        }
     }
 }
+
+@Composable
+private fun WordBone() =
+    Box(Modifier.heightIn(min = 48.dp), Alignment.Center) {
+        TextBone(SonnetTheme.text.title, Modifier.width(80.dp).pulse())
+    }
 
 @Composable
 private fun Word(

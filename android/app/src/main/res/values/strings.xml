@@ -64,6 +64,7 @@
     <string name="also_reading">Also reading</string>
     <string name="new_chapters">New chapters</string>
     <string name="new_to_you">New to you</string>
+    <string name="close_message">Close message</string>
     <string name="undo">Undo</string>
     <string name="save_failed">Could not save</string>
     <string name="added_saved">Saved to library</string>
