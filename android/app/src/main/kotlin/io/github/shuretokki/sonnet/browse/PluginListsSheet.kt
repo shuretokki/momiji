@@ -78,6 +78,7 @@ internal fun PluginListsSheet(
             actions::addList
         )
     }
+    PluginFileRow(onFile = actions::addFile)
     NoticeLine(state.status.notice)
     Text(
         stringResource(R.string.plugins_address_note),

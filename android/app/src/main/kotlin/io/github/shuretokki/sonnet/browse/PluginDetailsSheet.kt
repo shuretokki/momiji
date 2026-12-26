@@ -48,6 +48,7 @@ internal fun PluginDetailsSheet(
         )
         PluginChoices(row, actions)
         PluginSettingsCard(p, actions.preferences)
+        SignInCard(p, actions.preferences)
         ActionRow(
             R.drawable.ph_trash,
             stringResource(R.string.uninstall),

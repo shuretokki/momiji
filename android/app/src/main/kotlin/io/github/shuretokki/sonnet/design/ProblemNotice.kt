@@ -54,11 +54,13 @@ fun ProblemNotice(
         }
     }
     if (open && error is ChallengeNeeded) {
-        VerificationDialog(error.url) {
+        // a check can pass without a visible question, so leaving counts
+        val leave = {
             open = false
             error.onVerified()
             onRetry()
         }
+        VerificationDialog(error.url, error.profile, leave, leave)
     }
 }
 

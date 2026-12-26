@@ -4,11 +4,18 @@ import kotlinx.serialization.Serializable
 import okhttp3.HttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 
+/**
+ * What one plugin may reach.
+ *
+ * @property signedIn Whether requests to its own site carry cookies
+ *   from a sign-in page. A plugin itself cannot read them.
+ */
 @Serializable
 data class HostRules(
     val site: String,
     val allowed: Set<String> = emptySet(),
-    val denied: Set<String> = emptySet()
+    val denied: Set<String> = emptySet(),
+    val signedIn: Boolean = false
 ) {
     fun check(url: HttpUrl): HostAccess {
         val base = url.takeUnless { it.isIpLiteral() }
@@ -29,9 +36,9 @@ data class HostRules(
         val name = host.trim().lowercase().trimEnd('.')
         require(name.isNotEmpty()) { "Expected a host name" }
         return if (allow) {
-            HostRules(site, allowed + name, denied - name)
+            copy(allowed = allowed + name, denied = denied - name)
         } else {
-            HostRules(site, allowed - name, denied + name)
+            copy(allowed = allowed - name, denied = denied + name)
         }
     }
 }

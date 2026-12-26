@@ -1,6 +1,7 @@
 package io.github.shuretokki.sonnet.plugin
 
 import androidx.javascriptengine.JavaScriptException
+import io.github.shuretokki.sonnet.verify.SiteAccount
 import io.github.shuretokki.sonnet.verify.VerificationCookies
 import java.io.IOException
 import kotlinx.coroutines.CoroutineScope
@@ -27,9 +28,10 @@ private val messages =
 internal class PluginRunner(
     private val channel: PluginChannel,
     private val pages: PageLoader,
-    private val rules: HostRules
+    private val rules: HostRules,
+    account: SiteAccount? = null
 ) : AutoCloseable {
-    internal val cookies = VerificationCookies()
+    internal val cookies = VerificationCookies(account)
     private val client = pages.newPluginClient(cookies)
     private val mutex = Mutex()
 

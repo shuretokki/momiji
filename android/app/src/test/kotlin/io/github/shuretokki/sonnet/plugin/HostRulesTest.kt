@@ -5,6 +5,7 @@ import okhttp3.HttpUrl.Companion.toHttpUrl
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertThrows
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class HostRulesTest {
@@ -67,5 +68,12 @@ class HostRulesTest {
             hosts.requireApproval()
         }
         assertEquals(setOf("example.co.uk"), err.hosts)
+    }
+
+    @Test
+    fun answered_keepsSignIn() {
+        val rules = HostRules("https://example.com", signedIn = true)
+        assertTrue(rules.answered("example.org", true).signedIn)
+        assertTrue(rules.answered("example.org", false).signedIn)
     }
 }

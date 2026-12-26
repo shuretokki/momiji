@@ -1,0 +1,37 @@
+package io.github.shuretokki.sonnet.browse
+
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts.OpenDocument
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import io.github.shuretokki.sonnet.R
+import io.github.shuretokki.sonnet.design.ActionRow
+import java.io.FileNotFoundException
+import java.io.InputStream
+
+// file apps disagree on a type for JSON.
+private val fileTypes =
+    arrayOf("application/json", "application/octet-stream", "text/*")
+
+/** Offer to add a plugin that a person keeps in a file. */
+@Composable
+internal fun PluginFileRow(
+    modifier: Modifier = Modifier,
+    onFile: (open: () -> InputStream) -> Unit
+) {
+    val files = LocalContext.current.contentResolver
+    val picker = rememberLauncherForActivityResult(OpenDocument()) {
+        val uri = it ?: return@rememberLauncherForActivityResult
+        onFile {
+            files.openInputStream(uri) ?: throw FileNotFoundException()
+        }
+    }
+    ActionRow(
+        R.drawable.ph_file_plus,
+        stringResource(R.string.plugins_add_file),
+        { picker.launch(fileTypes) },
+        modifier.pluginCardRow(first = true, last = true)
+    )
+}
