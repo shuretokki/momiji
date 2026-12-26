@@ -36,8 +36,8 @@ import io.github.shuretokki.sonnet.design.SonnetTheme
 import io.github.shuretokki.sonnet.design.SpokenStatus
 import io.github.shuretokki.sonnet.design.SubPage
 import io.github.shuretokki.sonnet.design.mirrorInRtl
-import io.github.shuretokki.sonnet.design.outlined
 import io.github.shuretokki.sonnet.design.searchResultText
+import io.github.shuretokki.sonnet.design.surface
 import io.github.shuretokki.sonnet.shared.Dimens
 
 private val PAGE_SAMPLE_HEIGHT_DP = 216.dp
@@ -81,7 +81,7 @@ internal val foundationSamples = listOf(
     ) { Fades() },
     Sample(
         "Corners",
-        "Small for controls, medium for covers, large for cards."
+        "Use surface to fill, clip and outline shapes."
     ) {
         Corners()
     },
@@ -255,7 +255,7 @@ private fun Corners() {
             ) {
                 Box(
                     Modifier.size(Dimens.spaceXl * 2, Dimens.spaceXl)
-                        .background(fill, shape).outlined(shape)
+                        .surface(shape, fill)
                 )
                 TokenLabel(name)
             }

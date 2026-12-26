@@ -18,13 +18,14 @@ import io.github.shuretokki.sonnet.design.EmptyNotice
 import io.github.shuretokki.sonnet.design.IconSize
 import io.github.shuretokki.sonnet.design.MainPage
 import io.github.shuretokki.sonnet.design.PageSize
+import io.github.shuretokki.sonnet.design.PressRow
+import io.github.shuretokki.sonnet.design.PressRowLayout
 import io.github.shuretokki.sonnet.design.SearchField
 import io.github.shuretokki.sonnet.design.SonnetButton
 import io.github.shuretokki.sonnet.design.SonnetIconButton
 import io.github.shuretokki.sonnet.design.SonnetTheme
 import io.github.shuretokki.sonnet.design.cardRow
 import io.github.shuretokki.sonnet.design.mirrorInRtl
-import io.github.shuretokki.sonnet.design.pressRow
 import io.github.shuretokki.sonnet.plugin.HealthState
 import io.github.shuretokki.sonnet.plugin.InstalledPlugin
 import io.github.shuretokki.sonnet.plugin.PluginStore
@@ -67,13 +68,11 @@ internal fun BrowseScreen(
     SearchAll(callbacks.onSearch)
     SourcesHeading()
     for ((i, plugin) in rows.withIndex()) {
-        SourceRow(
-            plugin,
-            Modifier.cardRow(i == 0, i == rows.lastIndex)
-                .pressRow {
-                    callbacks.onOpen(plugin)
-                }
-        )
+        PressRow(
+            { callbacks.onOpen(plugin) },
+            Modifier.cardRow(i == 0, i == rows.lastIndex),
+            PressRowLayout.Bare
+        ) { SourceRow(plugin) }
     }
 }
 
@@ -106,10 +105,7 @@ private fun SearchAll(onSearch: (String) -> Unit) {
 }
 
 @Composable
-private fun SourceRow(
-    plugin: InstalledPlugin,
-    modifier: Modifier = Modifier
-) = PluginLine(
+private fun SourceRow(plugin: InstalledPlugin) = PluginLine(
     plugin.name,
     {
         val problem = plugin.health?.takeUnless {
@@ -117,8 +113,7 @@ private fun SourceRow(
         }
         HealthNote(problem, plugin.lang)
     },
-    plugin.iconUrl,
-    modifier
+    plugin.iconUrl
 ) {
     Icon(
         painterResource(R.drawable.ph_caret_right),

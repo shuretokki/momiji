@@ -98,6 +98,16 @@ internal fun SettingRow(
 )
 
 @Composable
+internal fun SettingRow(
+    label: String,
+    onClick: () -> Unit,
+    @DrawableRes icon: Int,
+    content: @Composable RowScope.() -> Unit = {}
+) = SettingRow(label, Modifier.pressRow(onClick = onClick), icon) {
+    content()
+}
+
+@Composable
 private fun SettingRowContent(
     label: String,
     modifier: Modifier = Modifier,

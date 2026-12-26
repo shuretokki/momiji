@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
@@ -37,7 +36,8 @@ import io.github.shuretokki.sonnet.design.IconSize
 import io.github.shuretokki.sonnet.design.PageSize
 import io.github.shuretokki.sonnet.design.PluginIcon
 import io.github.shuretokki.sonnet.design.PluginSize
-import io.github.shuretokki.sonnet.design.RowSize
+import io.github.shuretokki.sonnet.design.PressRow
+import io.github.shuretokki.sonnet.design.PressRowLayout
 import io.github.shuretokki.sonnet.design.SearchField
 import io.github.shuretokki.sonnet.design.SonnetIconButton
 import io.github.shuretokki.sonnet.design.SonnetTheme
@@ -47,7 +47,6 @@ import io.github.shuretokki.sonnet.design.cardRow
 import io.github.shuretokki.sonnet.design.keyedItems
 import io.github.shuretokki.sonnet.design.keyedItemsIndexed
 import io.github.shuretokki.sonnet.design.mirrorInRtl
-import io.github.shuretokki.sonnet.design.pressRow
 import io.github.shuretokki.sonnet.design.searchResultText
 import io.github.shuretokki.sonnet.plugin.InstalledPlugin
 import io.github.shuretokki.sonnet.plugin.SourceKey
@@ -131,12 +130,11 @@ private fun HitRow(
 
 @Composable
 private fun HitHeading(plugin: InstalledPlugin, onClick: () -> Unit) =
-    Row(
-        Modifier.fillMaxWidth().heightIn(min = RowSize.touch)
-            .pressRow(onClick = onClick)
-            .padding(horizontal = Dimens.spaceMd),
-        Arrangement.spacedBy(Dimens.spaceSm),
-        Alignment.CenterVertically
+    PressRow(
+        onClick,
+        layout = PressRowLayout(
+            PaddingValues(horizontal = Dimens.spaceMd)
+        )
     ) {
         PluginIcon(
             plugin.name,
@@ -185,15 +183,19 @@ private fun LazyListScope.misses(
         state.misses,
         { _, miss -> miss.plugin.rowKey() }
     ) { i, miss ->
-        PluginLine(
-            miss.plugin.name,
-            { MissNote(miss) },
-            miss.plugin.iconUrl,
+        PressRow(
+            { onSource(miss.plugin) },
             Modifier.animateItem()
                 .padding(horizontal = Dimens.spaceMd)
-                .cardRow(i == 0, i == state.misses.lastIndex)
-                .pressRow { onSource(miss.plugin) }
-        ) { Caret() }
+                .cardRow(i == 0, i == state.misses.lastIndex),
+            PressRowLayout.Bare
+        ) {
+            PluginLine(
+                miss.plugin.name,
+                { MissNote(miss) },
+                miss.plugin.iconUrl
+            ) { Caret() }
+        }
     }
 }
 

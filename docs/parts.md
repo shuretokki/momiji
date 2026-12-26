@@ -28,6 +28,7 @@ Pick a part here, then read its note in "Sonnet gallery". Add a state when a pag
 | `Segment` | yes | no | yes | later | no | no |
 | `MenuRow` | yes | yes | yes | later | no | no |
 | `ActionRow` | yes | yes | no | yes | later | no |
+| `PressRow` | yes | yes | no | yes | no | no |
 | `LinkSetting` | yes | yes | no | yes | no | no |
 | `MenuSetting` | yes | yes | no | later | no | no |
 | `FontSetting` | yes | yes | yes | no | no | no |
@@ -48,6 +49,7 @@ Hover comes with our desktop version. Read-only fields come with a page that nee
 - Settings: `SettingGroup`, `SettingRow`, `SettingNote`, `Track`.
 - Waiting: `Spinner`, `ProgressRing`, `LoadingBar`, `TextBone`, `CoverBone`, `CapsuleBone`.
 - Small pieces: `PluginIcon`, `SonnetDivider`.
+- Surfaces: `surface` clips, fills and outlines a shape.
 
 ## References
 

@@ -25,10 +25,12 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import io.github.shuretokki.sonnet.R
 import io.github.shuretokki.sonnet.design.IconSize
+import io.github.shuretokki.sonnet.design.PressRow
+import io.github.shuretokki.sonnet.design.PressRowLayout
+import io.github.shuretokki.sonnet.design.RowPress
 import io.github.shuretokki.sonnet.design.RowSize
 import io.github.shuretokki.sonnet.design.SonnetTheme
 import io.github.shuretokki.sonnet.design.cardRow
-import io.github.shuretokki.sonnet.design.pressRow
 import io.github.shuretokki.sonnet.plugin.HealthOutcome
 import io.github.shuretokki.sonnet.plugin.HealthState
 import io.github.shuretokki.sonnet.plugin.HealthStep
@@ -54,15 +56,11 @@ internal fun HealthCard(
         val fine = check == null || check.state == HealthState.Working
         mutableStateOf(!fine)
     }
-    Row(
-        Modifier.fillMaxWidth().heightIn(min = RowSize.tall)
-            .pressRow(
-                stringResource(R.string.health_steps),
-                enabled = check != null
-            ) { open = !open }
-            .padding(Dimens.spaceMd, Dimens.spaceSm),
-        Arrangement.spacedBy(Dimens.spaceMd),
-        Alignment.CenterVertically
+    PressRow(
+        { open = !open }.takeIf { check != null },
+        Modifier.heightIn(min = RowSize.tall),
+        PressRowLayout.Spaced,
+        RowPress(stringResource(R.string.health_steps))
     ) {
         Summary(check, status, Modifier.weight(1f))
         if (check != null) {

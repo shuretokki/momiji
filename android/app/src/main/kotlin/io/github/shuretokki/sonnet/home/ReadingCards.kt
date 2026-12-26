@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -20,7 +21,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.BiasAlignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
@@ -34,13 +34,15 @@ import io.github.shuretokki.sonnet.design.CoverSize
 import io.github.shuretokki.sonnet.design.Hold
 import io.github.shuretokki.sonnet.design.IconSize
 import io.github.shuretokki.sonnet.design.PlainIconButton
+import io.github.shuretokki.sonnet.design.PressRow
+import io.github.shuretokki.sonnet.design.PressRowLayout
 import io.github.shuretokki.sonnet.design.RecoloredTheme
+import io.github.shuretokki.sonnet.design.RowPress
 import io.github.shuretokki.sonnet.design.SonnetButton
 import io.github.shuretokki.sonnet.design.SonnetTheme
 import io.github.shuretokki.sonnet.design.onPage
-import io.github.shuretokki.sonnet.design.outlined
 import io.github.shuretokki.sonnet.design.pressFeedback
-import io.github.shuretokki.sonnet.design.pressRow
+import io.github.shuretokki.sonnet.design.surface
 import io.github.shuretokki.sonnet.library.CoverOrigin
 import io.github.shuretokki.sonnet.library.NovelRecord
 import io.github.shuretokki.sonnet.library.PinMark
@@ -76,13 +78,15 @@ internal fun ContinueCard(
 ) {
     val c = SonnetTheme.colors
     val shape = SonnetTheme.shapes.large
-    Row(
-        modifier.padding(horizontal = Dimens.spaceMd).fillMaxWidth()
-            .clip(shape).background(c.hero).outlined(shape)
-            .novelClick(novel, callbacks)
-            .padding(Dimens.spaceTile),
-        Arrangement.spacedBy(Dimens.spaceTile),
-        Alignment.CenterVertically
+    PressRow(
+        { callbacks.onRead(novel) },
+        modifier.padding(horizontal = Dimens.spaceMd)
+            .surface(shape, c.hero),
+        PressRowLayout(
+            PaddingValues(Dimens.spaceTile),
+            Dimens.spaceTile
+        ),
+        novelPress(novel, callbacks)
     ) {
         Cover(
             novel.cover.picture(novel.key.source),
@@ -188,28 +192,32 @@ private fun ReadingTile(
     val shape = SonnetTheme.shapes.medium
     val onCover = remember(c) { c.onPage(Color.Black, Color.White) }
     RecoloredTheme(onCover) {
-        Box(
-            modifier.heightIn(min = TILE_HEIGHT)
-                .pressFeedback().clip(shape)
-                .background(c.card).outlined(shape)
-                .novelClick(novel, callbacks)
-        ) {
-            Cover(
-                novel.cover.picture(novel.key.source),
-                title = "",
-                Modifier.matchParentSize()
-                    .wrapContentHeight(coverPart, unbounded = true)
-            )
-            TileText(novel, Modifier.align(Alignment.BottomStart))
-            if (novel.pinned) {
-                PinMark(
-                    Modifier.align(Alignment.TopEnd)
-                        .padding(Dimens.spaceSm)
-                )
-            }
-        }
+        PressRow(
+            { callbacks.onRead(novel) },
+            modifier.pressFeedback().surface(shape, c.card),
+            PressRowLayout.Bare,
+            novelPress(novel, callbacks)
+        ) { TileFace(novel) }
     }
 }
+
+@Composable
+private fun TileFace(novel: NovelRecord) =
+    Box(Modifier.fillMaxWidth().heightIn(min = TILE_HEIGHT)) {
+        Cover(
+            novel.cover.picture(novel.key.source),
+            title = "",
+            Modifier.matchParentSize()
+                .wrapContentHeight(coverPart, unbounded = true)
+        )
+        TileText(novel, Modifier.align(Alignment.BottomStart))
+        if (novel.pinned) {
+            PinMark(
+                Modifier.align(Alignment.TopEnd)
+                    .padding(Dimens.spaceSm)
+            )
+        }
+    }
 
 @Composable
 private fun TileText(
@@ -235,12 +243,10 @@ private fun TileText(
 
 @Composable
 @ReadOnlyComposable
-private fun Modifier.novelClick(
-    novel: NovelRecord,
-    callbacks: ShelfCallbacks
-) = pressRow(
-    stringResource(R.string.resume),
-    hold = Hold(stringResource(R.string.options)) {
-        callbacks.onHold(novel)
-    }
-) { callbacks.onRead(novel) }
+private fun novelPress(novel: NovelRecord, callbacks: ShelfCallbacks) =
+    RowPress(
+        stringResource(R.string.resume),
+        hold = Hold(stringResource(R.string.options)) {
+            callbacks.onHold(novel)
+        }
+    )

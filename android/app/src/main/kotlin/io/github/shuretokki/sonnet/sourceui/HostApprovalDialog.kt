@@ -1,6 +1,5 @@
 package io.github.shuretokki.sonnet.sourceui
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -21,7 +20,7 @@ import io.github.shuretokki.sonnet.design.PluginIcon
 import io.github.shuretokki.sonnet.design.SonnetDialog
 import io.github.shuretokki.sonnet.design.SonnetTheme
 import io.github.shuretokki.sonnet.design.mirrorInRtl
-import io.github.shuretokki.sonnet.design.outlined
+import io.github.shuretokki.sonnet.design.surface
 import io.github.shuretokki.sonnet.plugin.HostApprovalNeeded
 import io.github.shuretokki.sonnet.shared.Dimens
 
@@ -68,8 +67,7 @@ private fun PluginToSite(sourceName: String) = Row(
     }
     val shape = SonnetTheme.shapes.small
     Box(
-        Modifier.size(DIALOG_ICON_SIZE).background(c.raised, shape)
-            .outlined(shape),
+        Modifier.size(DIALOG_ICON_SIZE).surface(shape, c.raised),
         Alignment.Center
     ) {
         Icon(
