@@ -5,9 +5,9 @@ import io.github.shuretokki.sonnet.design.News
 import io.github.shuretokki.sonnet.design.Notice
 import io.github.shuretokki.sonnet.design.NoticeAction
 import io.github.shuretokki.sonnet.design.undo
-import io.github.shuretokki.sonnet.navigation.page
 import io.github.shuretokki.sonnet.plugin.InstalledPlugin
 import io.github.shuretokki.sonnet.plugin.PluginUpdate
+import io.github.shuretokki.sonnet.routes.page
 
 internal fun InstalledPlugin.installedNotice() = Notice(
     R.string.plugin_installed,

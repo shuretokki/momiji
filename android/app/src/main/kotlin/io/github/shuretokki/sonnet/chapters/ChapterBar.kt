@@ -39,20 +39,12 @@ import io.github.shuretokki.sonnet.R
 import io.github.shuretokki.sonnet.design.AnchoredMenu
 import io.github.shuretokki.sonnet.design.ButtonLook
 import io.github.shuretokki.sonnet.design.ButtonSize
-import io.github.shuretokki.sonnet.design.LoadState
 import io.github.shuretokki.sonnet.design.MenuRow
-import io.github.shuretokki.sonnet.design.ProblemNotice
 import io.github.shuretokki.sonnet.design.SearchField
 import io.github.shuretokki.sonnet.design.SonnetButton
 import io.github.shuretokki.sonnet.design.SonnetIconButton
-import io.github.shuretokki.sonnet.design.SonnetSheet
 import io.github.shuretokki.sonnet.design.SonnetTheme
 import io.github.shuretokki.sonnet.design.overCover
-import io.github.shuretokki.sonnet.design.pulse
-import io.github.shuretokki.sonnet.novel.ChapterBones
-import io.github.shuretokki.sonnet.novel.ChapterPages
-import io.github.shuretokki.sonnet.reader.ReaderActions
-import io.github.shuretokki.sonnet.reader.ReaderState
 import io.github.shuretokki.sonnet.shared.Dimens
 
 @Composable
@@ -258,37 +250,3 @@ private fun ChapterMenu(state: ChapterBrowserState, count: Int) =
             )
         }
     }
-
-@Composable
-internal fun ChapterSheet(
-    state: ReaderState,
-    actions: ReaderActions,
-    onDismiss: () -> Unit
-) = SonnetSheet(onDismiss) {
-    ChapterPages(
-        state.list.page,
-        state.list.totalPages,
-        actions::showListPage
-    )
-    when (val load = state.listLoad) {
-        LoadState.Loading -> ChapterBones(Modifier.pulse())
-
-        is LoadState.Failed -> ProblemNotice(
-            load.error,
-            state.sourceName,
-            actions::retry,
-            actions::answerHosts
-        )
-
-        is LoadState.Ready -> ReaderChapters(
-            ChapterLinks(
-                state.list.chapters,
-                state.finished,
-                state.path
-            )
-        ) { link ->
-            actions.open(link.path)
-            onDismiss()
-        }
-    }
-}

@@ -1,4 +1,4 @@
-package io.github.shuretokki.sonnet.verify
+package io.github.shuretokki.sonnet.sourceui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement

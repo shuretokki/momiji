@@ -2,6 +2,7 @@ package io.github.shuretokki.sonnet.navigation
 
 import io.github.shuretokki.sonnet.library.ShelfKind
 import io.github.shuretokki.sonnet.plugin.SourceKey
+import io.github.shuretokki.sonnet.routes.NovelPage
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test

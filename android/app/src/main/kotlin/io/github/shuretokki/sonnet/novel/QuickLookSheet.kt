@@ -15,13 +15,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.github.shuretokki.sonnet.design.ButtonSize
-import io.github.shuretokki.sonnet.design.Cover
 import io.github.shuretokki.sonnet.design.SonnetSheet
 import io.github.shuretokki.sonnet.design.SonnetTheme
 import io.github.shuretokki.sonnet.design.pressFeedback
 import io.github.shuretokki.sonnet.design.pressQuiet
 import io.github.shuretokki.sonnet.plugin.picture
 import io.github.shuretokki.sonnet.shared.Dimens
+import io.github.shuretokki.sonnet.sourceui.Cover
 
 /**
  * Show what a novel is about without leaving a page.

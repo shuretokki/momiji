@@ -1,4 +1,4 @@
-package io.github.shuretokki.sonnet.verify
+package io.github.shuretokki.sonnet.sourceui
 
 import android.content.Context
 import android.view.MotionEvent
@@ -22,6 +22,7 @@ import io.github.shuretokki.sonnet.R
 import io.github.shuretokki.sonnet.design.SonnetSheet
 import io.github.shuretokki.sonnet.design.SonnetTheme
 import io.github.shuretokki.sonnet.shared.Dimens
+import io.github.shuretokki.sonnet.verify.VerificationCheck
 import okhttp3.HttpUrl
 
 private const val SHEET_HEIGHT_FRACTION = 0.60f

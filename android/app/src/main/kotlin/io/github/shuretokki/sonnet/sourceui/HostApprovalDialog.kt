@@ -1,4 +1,4 @@
-package io.github.shuretokki.sonnet.design
+package io.github.shuretokki.sonnet.sourceui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -14,6 +14,13 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import io.github.shuretokki.sonnet.R
+import io.github.shuretokki.sonnet.design.DIALOG_ICON_SIZE
+import io.github.shuretokki.sonnet.design.DialogChoices
+import io.github.shuretokki.sonnet.design.DialogText
+import io.github.shuretokki.sonnet.design.PluginIcon
+import io.github.shuretokki.sonnet.design.SonnetDialog
+import io.github.shuretokki.sonnet.design.SonnetTheme
+import io.github.shuretokki.sonnet.design.outlined
 import io.github.shuretokki.sonnet.plugin.HostApprovalNeeded
 import io.github.shuretokki.sonnet.shared.Dimens
 

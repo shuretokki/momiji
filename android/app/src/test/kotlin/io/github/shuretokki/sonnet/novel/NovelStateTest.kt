@@ -2,10 +2,13 @@ package io.github.shuretokki.sonnet.novel
 
 import io.github.shuretokki.sonnet.chapters.chapterEdge
 import io.github.shuretokki.sonnet.chapters.chapterStart
-import io.github.shuretokki.sonnet.navigation.NovelPage
+import io.github.shuretokki.sonnet.content.cleanChapters
+import io.github.shuretokki.sonnet.content.cleanNovel
+import io.github.shuretokki.sonnet.content.releaseDate
 import io.github.shuretokki.sonnet.plugin.ChapterLink
 import io.github.shuretokki.sonnet.plugin.SourceKey
 import io.github.shuretokki.sonnet.plugin.SourceNovel
+import io.github.shuretokki.sonnet.routes.NovelPage
 import java.time.ZoneOffset
 import java.util.Locale
 import org.junit.Assert.assertEquals

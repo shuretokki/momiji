@@ -3,12 +3,9 @@ package io.github.shuretokki.sonnet.novel
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
@@ -26,19 +23,19 @@ import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
 import io.github.shuretokki.sonnet.R
+import io.github.shuretokki.sonnet.chapters.ChapterBones
 import io.github.shuretokki.sonnet.chapters.ChapterLinks
+import io.github.shuretokki.sonnet.chapters.ChapterPages
 import io.github.shuretokki.sonnet.chapters.NovelChapterHeading
 import io.github.shuretokki.sonnet.chapters.NovelChapters
-import io.github.shuretokki.sonnet.design.LoadState
-import io.github.shuretokki.sonnet.design.PageChip
-import io.github.shuretokki.sonnet.design.ProblemNotice
 import io.github.shuretokki.sonnet.design.SonnetTheme
 import io.github.shuretokki.sonnet.design.pulse
 import io.github.shuretokki.sonnet.library.ReadingPlace
 import io.github.shuretokki.sonnet.plugin.ChapterLink
 import io.github.shuretokki.sonnet.plugin.SourcePicture
 import io.github.shuretokki.sonnet.plugin.picture
-import io.github.shuretokki.sonnet.shared.Dimens
+import io.github.shuretokki.sonnet.sourceui.LoadState
+import io.github.shuretokki.sonnet.sourceui.ProblemNotice
 
 @Composable
 internal fun NovelScreen(
@@ -152,26 +149,5 @@ internal fun Loading(
         )
 
         is LoadState.Ready -> Unit
-    }
-}
-
-@Composable
-internal fun ChapterPages(
-    selectedPage: Int,
-    totalPages: Int,
-    onSelect: (Int) -> Unit
-) {
-    if (totalPages == 1) return
-    LazyRow(
-        contentPadding = PaddingValues(horizontal = Dimens.spaceMd),
-        horizontalArrangement = Arrangement.spacedBy(Dimens.spaceSm)
-    ) {
-        items(totalPages) { index ->
-            val page = index + 1
-            PageChip(
-                stringResource(R.string.chapter_page, page),
-                page == selectedPage
-            ) { onSelect(page) }
-        }
     }
 }

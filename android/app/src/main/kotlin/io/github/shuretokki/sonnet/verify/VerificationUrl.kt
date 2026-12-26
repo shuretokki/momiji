@@ -1,6 +1,5 @@
 package io.github.shuretokki.sonnet.verify
 
-import io.github.shuretokki.sonnet.plugin.isIpLiteral
 import okhttp3.HttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 
@@ -27,3 +26,8 @@ internal fun HttpUrl.verificationDestination(
         it.host == "challenges.cloudflare.com" ||
         it.topPrivateDomain() == topPrivateDomain()
 }
+
+private val numericHost = Regex("[0-9.]+")
+
+internal fun HttpUrl.isIpLiteral(): Boolean =
+    ':' in host || numericHost.matches(host)

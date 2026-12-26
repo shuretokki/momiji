@@ -6,6 +6,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.navigation3.runtime.NavKey
+import io.github.shuretokki.sonnet.routes.NovelPage
 
 /**
  * Remember both ends of a page change.

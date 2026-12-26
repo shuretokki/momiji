@@ -1,6 +1,7 @@
 package io.github.shuretokki.sonnet.browse.health
 
 import androidx.datastore.core.DataStore
+import io.github.shuretokki.sonnet.content.pictureAddress
 import io.github.shuretokki.sonnet.plugin.ChallengeNeeded
 import io.github.shuretokki.sonnet.plugin.ChapterContent
 import io.github.shuretokki.sonnet.plugin.HealthOutcome
@@ -15,7 +16,6 @@ import io.github.shuretokki.sonnet.plugin.SourceKey
 import io.github.shuretokki.sonnet.plugin.recordCheck
 import io.github.shuretokki.sonnet.plugin.recordUse
 import io.github.shuretokki.sonnet.plugin.source
-import io.github.shuretokki.sonnet.reader.pictureAddress
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -78,9 +78,7 @@ internal class PluginHealth(
     }
 
     private suspend fun installed(key: SourceKey) =
-        store.data.first().installed.find {
-            it.listUrl == key.listUrl && it.id == key.id
-        }
+        store.data.first().find(key)
 
     private suspend fun saveDetails(
         plugin: InstalledPlugin,

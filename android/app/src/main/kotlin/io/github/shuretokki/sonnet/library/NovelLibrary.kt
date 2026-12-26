@@ -3,8 +3,8 @@ package io.github.shuretokki.sonnet.library
 import android.content.Context
 import androidx.datastore.core.DataStore
 import androidx.datastore.core.Serializer
-import io.github.shuretokki.sonnet.navigation.NovelPage
 import io.github.shuretokki.sonnet.plugin.ChapterLink
+import io.github.shuretokki.sonnet.routes.NovelPage
 import io.github.shuretokki.sonnet.storage.JsonSerializer
 import io.github.shuretokki.sonnet.storage.recoveringDataStore
 import java.time.Clock

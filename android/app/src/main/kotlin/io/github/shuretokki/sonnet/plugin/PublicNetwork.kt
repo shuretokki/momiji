@@ -1,5 +1,6 @@
 package io.github.shuretokki.sonnet.plugin
 
+import io.github.shuretokki.sonnet.verify.isIpLiteral
 import java.net.InetAddress
 import java.net.ProtocolException
 import java.net.Proxy
@@ -15,7 +16,6 @@ private const val MAX_REDIRECTS = 20
 private const val TEMPORARY_REDIRECT = 307
 private const val PERMANENT_REDIRECT = 308
 private const val OCTET_MASK = 0xff
-private val numericHost = Regex("[0-9.]+")
 
 // see https://www.iana.org/assignments/iana-ipv4-special-registry
 // and https://www.iana.org/assignments/iana-ipv6-special-registry
@@ -51,9 +51,6 @@ private class AddressPrefix(cidr: String) {
             (diff and OCTET_MASK) shr (Byte.SIZE_BITS - tailBits) == 0
     }
 }
-
-internal fun HttpUrl.isIpLiteral(): Boolean =
-    ':' in host || numericHost.matches(host)
 
 internal class PublicDns(private val upstream: Dns = Dns.SYSTEM) : Dns {
     override fun lookup(hostname: String): List<InetAddress> =

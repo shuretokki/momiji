@@ -2,9 +2,11 @@ package io.github.shuretokki.sonnet.novel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import io.github.shuretokki.sonnet.design.LoadState
-import io.github.shuretokki.sonnet.design.screenScope
-import io.github.shuretokki.sonnet.navigation.NovelPage
+import io.github.shuretokki.sonnet.content.FIRST_CHAPTER_PAGE
+import io.github.shuretokki.sonnet.content.cleanChapters
+import io.github.shuretokki.sonnet.content.cleanNovel
+import io.github.shuretokki.sonnet.content.novelText
+import io.github.shuretokki.sonnet.content.novelWebsite
 import io.github.shuretokki.sonnet.plugin.ChapterLink
 import io.github.shuretokki.sonnet.plugin.HostApprovalNeeded
 import io.github.shuretokki.sonnet.plugin.InstalledPlugin
@@ -12,6 +14,9 @@ import io.github.shuretokki.sonnet.plugin.PluginException
 import io.github.shuretokki.sonnet.plugin.SourceBroken
 import io.github.shuretokki.sonnet.plugin.SourceGateway
 import io.github.shuretokki.sonnet.plugin.SourceNovel
+import io.github.shuretokki.sonnet.routes.NovelPage
+import io.github.shuretokki.sonnet.sourceui.LoadState
+import io.github.shuretokki.sonnet.sourceui.screenScope
 import java.io.IOException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope

@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
@@ -80,3 +81,5 @@ internal fun CoverBone(modifier: Modifier = Modifier) = Box(
 @ReadOnlyComposable
 private fun boneColor() =
     SonnetTheme.colors.text.copy(alpha = SHAPE_ALPHA)
+
+internal const val COVER_RATIO = 2f / 3f

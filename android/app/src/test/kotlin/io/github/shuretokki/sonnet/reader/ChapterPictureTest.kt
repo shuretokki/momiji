@@ -1,5 +1,6 @@
 package io.github.shuretokki.sonnet.reader
 
+import io.github.shuretokki.sonnet.content.pictureAddress
 import io.github.shuretokki.sonnet.plugin.ChapterContent
 import io.github.shuretokki.sonnet.plugin.SourceKey
 import io.github.shuretokki.sonnet.plugin.SourcePicture

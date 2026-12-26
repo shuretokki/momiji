@@ -1,6 +1,7 @@
-package io.github.shuretokki.sonnet
+package io.github.shuretokki.sonnet.sourceui
 
 import androidx.annotation.StringRes
+import io.github.shuretokki.sonnet.R
 import io.github.shuretokki.sonnet.plugin.PluginStore
 
 /** Setup that must happen before a page can show novels. */

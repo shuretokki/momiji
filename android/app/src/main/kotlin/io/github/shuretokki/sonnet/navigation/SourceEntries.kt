@@ -11,10 +11,11 @@ import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavKey
 import io.github.shuretokki.sonnet.R
-import io.github.shuretokki.sonnet.SonnetApplication
 import io.github.shuretokki.sonnet.browse.AuthorNovels
 import io.github.shuretokki.sonnet.browse.BrowseCallbacks
 import io.github.shuretokki.sonnet.browse.BrowseScreen
+import io.github.shuretokki.sonnet.browse.CheckControls
+import io.github.shuretokki.sonnet.browse.LastCheck
 import io.github.shuretokki.sonnet.browse.PluginPreferences
 import io.github.shuretokki.sonnet.browse.PluginsScreen
 import io.github.shuretokki.sonnet.browse.PluginsViewModel
@@ -22,8 +23,6 @@ import io.github.shuretokki.sonnet.browse.SourceCallbacks
 import io.github.shuretokki.sonnet.browse.SourceQuery
 import io.github.shuretokki.sonnet.browse.SourceScreen
 import io.github.shuretokki.sonnet.browse.SourceViewModel
-import io.github.shuretokki.sonnet.browse.health.CheckControls
-import io.github.shuretokki.sonnet.browse.health.LastCheck
 import io.github.shuretokki.sonnet.browse.links
 import io.github.shuretokki.sonnet.browse.plainPopular
 import io.github.shuretokki.sonnet.browse.search.SearchCallbacks
@@ -35,9 +34,9 @@ import io.github.shuretokki.sonnet.plugin.HealthOutcome
 import io.github.shuretokki.sonnet.plugin.HealthStep
 import io.github.shuretokki.sonnet.plugin.SourceKey
 import io.github.shuretokki.sonnet.plugin.pluginStore
-import io.github.shuretokki.sonnet.reader.ReaderLinks
-import io.github.shuretokki.sonnet.reader.ReaderScreen
-import io.github.shuretokki.sonnet.reader.readerViewModel
+import io.github.shuretokki.sonnet.routes.SourcePage
+import io.github.shuretokki.sonnet.routes.page
+import io.github.shuretokki.sonnet.runtime.SonnetApplication
 import kotlinx.coroutines.flow.first
 
 internal fun EntryProviderScope<NavKey>.pluginEntries(
@@ -209,45 +208,5 @@ private fun SourceRecovery(
             stringResource(R.string.update),
             { model.update(entry) }
         )
-    }
-}
-
-internal fun EntryProviderScope<NavKey>.readerEntry(
-    stack: NavBackStack<NavKey>
-) {
-    entry<ReadPage>(
-        metadata = { mapOf(ROUTE_KEY to it) }
-    ) { route ->
-        val app = sonnetApp()
-        val plugins = installedPlugins() ?: return@entry
-        val model = viewModel {
-            readerViewModel(
-                route,
-                plugins.find(route.novel.source),
-                app
-            )
-        }
-        val state by model.state.collectAsStateWithLifecycle()
-        WithSourceIcon(plugins.find(route.novel.source)) {
-            ReaderScreen(
-                state,
-                model,
-                ReaderLinks(
-                    onBack = { val _ = stack.remove(route) },
-                    onSettings = { stack.open(ReaderSettingsPage) },
-                    onNovel = { stack.leaveFor(route) }
-                )
-            )
-        }
-    }
-}
-
-/** Close a reader and show its novel page, once, behind it. */
-private fun NavBackStack<NavKey>.leaveFor(reader: ReadPage) {
-    val novel = reader.novel
-    val _ = remove(reader)
-    val below = last() as? NovelPage
-    if (below?.source != novel.source || below.path != novel.path) {
-        open(novel)
     }
 }

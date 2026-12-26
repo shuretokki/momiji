@@ -24,8 +24,8 @@ import io.github.shuretokki.sonnet.design.cardRow
 import io.github.shuretokki.sonnet.design.quickLook
 import io.github.shuretokki.sonnet.library.ShelfHeading
 import io.github.shuretokki.sonnet.library.TitleRow
-import io.github.shuretokki.sonnet.navigation.page
 import io.github.shuretokki.sonnet.plugin.source
+import io.github.shuretokki.sonnet.routes.page
 import io.github.shuretokki.sonnet.shared.Dimens
 
 private const val WAITING_TILES = 3

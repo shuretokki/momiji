@@ -1,4 +1,4 @@
-package io.github.shuretokki.sonnet.design
+package io.github.shuretokki.sonnet.sourceui
 
 import io.github.shuretokki.sonnet.plugin.PluginException
 import io.github.shuretokki.sonnet.plugin.SourceBroken

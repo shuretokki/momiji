@@ -18,6 +18,8 @@ import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.runtime.NavKey
 import io.github.shuretokki.sonnet.design.CoverStage
 import io.github.shuretokki.sonnet.design.LocalSharedCover
+import io.github.shuretokki.sonnet.routes.NovelPage
+import io.github.shuretokki.sonnet.routes.SourcePage
 
 internal const val ROUTE_KEY = "sonnet.route"
 

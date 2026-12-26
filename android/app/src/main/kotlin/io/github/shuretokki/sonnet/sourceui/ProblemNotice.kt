@@ -1,4 +1,4 @@
-package io.github.shuretokki.sonnet.design
+package io.github.shuretokki.sonnet.sourceui
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.FlowRow
@@ -11,6 +11,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import io.github.shuretokki.sonnet.R
+import io.github.shuretokki.sonnet.design.EmptyNotice
+import io.github.shuretokki.sonnet.design.SonnetButton
 import io.github.shuretokki.sonnet.plugin.ChallengeNeeded
 import io.github.shuretokki.sonnet.plugin.HostApprovalNeeded
 import io.github.shuretokki.sonnet.plugin.PluginException
@@ -18,7 +20,6 @@ import io.github.shuretokki.sonnet.plugin.SandboxMissing
 import io.github.shuretokki.sonnet.plugin.SiteFailed
 import io.github.shuretokki.sonnet.plugin.SourceBroken
 import io.github.shuretokki.sonnet.shared.Dimens
-import io.github.shuretokki.sonnet.verify.VerificationSheet
 
 @Composable
 fun ProblemNotice(

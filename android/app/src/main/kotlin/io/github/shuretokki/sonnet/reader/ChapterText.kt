@@ -6,7 +6,8 @@ import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.BaselineShift
 import androidx.compose.ui.text.style.TextDecoration
-import io.github.shuretokki.sonnet.novel.novelWebsite
+import io.github.shuretokki.sonnet.content.novelWebsite
+import io.github.shuretokki.sonnet.content.pictureAddress
 import io.github.shuretokki.sonnet.plugin.SourcePicture
 import org.jsoup.Jsoup
 import org.jsoup.nodes.Element
@@ -123,34 +124,6 @@ private class ChapterText(
         space = false
         lineBreak = false
     }
-}
-
-private val lazyAttrs = listOf(
-    "data-src",
-    "data-lazy-src",
-    "data-original"
-)
-private val blankPixel = Regex(
-    "(?:blank|spacer|pixel|transparent)\\.",
-    RegexOption.IGNORE_CASE
-)
-
-internal fun Element.pictureAddress(): String {
-    val src = attr("src").trim()
-    val pixel = (attr("width") == "1" && attr("height") == "1") ||
-        blankPixel.containsMatchIn(src.substringAfterLast('/'))
-    if (src.isNotEmpty() && !src.startsWith("data:", true) && !pixel) {
-        return src
-    }
-    val srcset = attr("srcset").trim()
-    val token = srcset.takeWhile { !it.isWhitespace() }
-    val first = if (token.startsWith("data:", true)) {
-        token.trimEnd(',')
-    } else {
-        token.substringBefore(',')
-    }
-    return lazyAttrs.asSequence().map { attr(it).trim() }
-        .firstOrNull(String::isNotEmpty) ?: first.ifEmpty { src }
 }
 
 internal fun chapterPictureAddress(
