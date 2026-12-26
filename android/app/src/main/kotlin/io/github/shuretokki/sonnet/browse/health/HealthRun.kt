@@ -1,0 +1,142 @@
+package io.github.shuretokki.sonnet.browse.health
+
+import io.github.shuretokki.sonnet.plugin.HealthOutcome
+import io.github.shuretokki.sonnet.plugin.HealthStep
+import io.github.shuretokki.sonnet.plugin.NovelLink
+import io.github.shuretokki.sonnet.plugin.PluginException
+import io.github.shuretokki.sonnet.plugin.PluginSource
+import io.github.shuretokki.sonnet.plugin.SourceBroken
+import io.github.shuretokki.sonnet.plugin.SourceKey
+import io.github.shuretokki.sonnet.plugin.SourceNovel
+import io.github.shuretokki.sonnet.plugin.SourcePicture
+import io.github.shuretokki.sonnet.plugin.Sources
+import io.github.shuretokki.sonnet.plugin.picture
+import java.io.IOException
+
+private const val COMMON_WORD = "the"
+
+/**
+ * One check, where a failed step does not stop later ones.
+ *
+ * @param onStep Told about each step before it runs.
+ */
+internal class HealthRun(private val onStep: (HealthStep) -> Unit) {
+    private val seen = mutableMapOf<HealthStep, HealthOutcome>()
+
+    /** Every step in order. Steps that never ran count as skipped. */
+    val results get() = HealthStep.entries.associateWith {
+        seen[it] ?: HealthOutcome.Skipped
+    }
+
+    /**
+     * Run one step and note how it went.
+     *
+     * @param step Step to report.
+     * @param block Request that this step makes.
+     * @return Its value, or null when it failed.
+     */
+    suspend fun <T : Any> step(
+        step: HealthStep,
+        block: suspend () -> T
+    ): T? {
+        onStep(step)
+        return try {
+            block().also { seen[step] = HealthOutcome.Working }
+        } catch (e: PluginException) {
+            seen[step] = e.healthOutcome()
+            null
+        } catch (_: IOException) {
+            seen[step] = HealthOutcome.Unavailable
+            null
+        }
+    }
+}
+
+/** Find a novel in one source, then read it. */
+internal class HealthProbe(
+    private val sources: Sources,
+    private val key: SourceKey,
+    private val run: HealthRun,
+    private val decodesCover: suspend (SourcePicture) -> Boolean
+) {
+    suspend fun start() {
+        val opens = ask(HealthStep.Code) { } != null
+        if (opens) findNovel()?.let { read(it) }
+    }
+
+    private suspend fun findNovel(): NovelLink? {
+        val popular = ask(HealthStep.Popular) {
+            it.popular(page = 1, latest = false).sample()
+        }
+        val latest = ask(HealthStep.Latest) {
+            it.popular(page = 1, latest = true).sample()
+        }
+        val listed = popular ?: latest
+        val found = ask(HealthStep.Search) {
+            it.search(searchTerm(listed), page = 1).sample()
+        }
+        return listed ?: found
+    }
+
+    private suspend fun read(link: NovelLink) {
+        val novel =
+            ask(HealthStep.Novel) { it.titledNovel(link.path) }
+        novel?.let { n ->
+            val _ = ask(HealthStep.Chapter) {
+                it.readFirst(n, link.path)
+            }
+        }
+        val pic = (novel?.cover ?: link.cover).picture(key)
+        if (novel == null && pic == null) return
+        val _ = run.step(HealthStep.Cover) {
+            val shown = pic?.let { decodesCover(it) }
+            checkCover(shown == true)
+        }
+    }
+
+    private suspend fun <T : Any> ask(
+        step: HealthStep,
+        block: suspend (PluginSource) -> T
+    ) = run.step(step) { sources.use(key, block) }
+}
+
+private fun checkCover(shown: Boolean) {
+    if (!shown) throw SourceBroken("No cover")
+}
+
+private suspend fun PluginSource.titledNovel(path: String) =
+    novel(path).also {
+        if (it.name.isBlank()) throw SourceBroken("No title")
+    }
+
+private suspend fun PluginSource.readFirst(
+    novel: SourceNovel,
+    novelPath: String
+) {
+    val path = firstChapterPath(novel, novelPath)
+    if (!chapter(path).hasSample()) {
+        throw SourceBroken("Chapter has no readable sample")
+    }
+}
+
+private fun List<NovelLink>.sample(): NovelLink =
+    firstOrNull { it.name.isNotBlank() && it.path.isNotBlank() }
+        ?: throw SourceBroken("No novels")
+
+// a word from a listed title should find at least that novel.
+internal fun searchTerm(link: NovelLink?): String =
+    link?.name?.split(' ')?.maxByOrNull(String::length) ?: COMMON_WORD
+
+private suspend fun PluginSource.firstChapterPath(
+    novel: SourceNovel,
+    novelPath: String
+): String {
+    val path = novel.chapters.firstOrNull { it.path.isNotBlank() }?.path
+    val next = if (path == null && (novel.totalPages ?: 1) > 1) {
+        chapters(novelPath, "2")
+            .firstOrNull { it.path.isNotBlank() }?.path
+    } else {
+        null
+    }
+    return path ?: next ?: throw SourceBroken("No chapters")
+}

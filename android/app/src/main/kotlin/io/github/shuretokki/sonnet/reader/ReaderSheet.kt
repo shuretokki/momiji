@@ -1,5 +1,7 @@
 package io.github.shuretokki.sonnet.reader
 
+import androidx.annotation.ArrayRes
+import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -89,7 +91,17 @@ internal fun ReaderSheet(
 
 @Composable
 private fun DisplaySettings(settings: ReaderSettings, onEdit: Edit) =
-    Column {
+    Column(verticalArrangement = Arrangement.spacedBy(Dimens.spaceMd)) {
+        Choice(
+            R.string.reading_layout,
+            R.array.reader_layouts,
+            settings.layout.ordinal
+        ) { i -> onEdit { it.copy(layout = ReaderLayout.entries[i]) } }
+        Choice(
+            R.string.next_chapter,
+            R.array.chapter_endings,
+            settings.ending.ordinal
+        ) { i -> onEdit { it.copy(ending = ChapterEnding.entries[i]) } }
         SwitchRow(
             stringResource(R.string.full_screen),
             settings.fullScreen
@@ -162,16 +174,24 @@ private fun TextShape(settings: ReaderSettings, onEdit: Edit) = Column(
     FontChoices(settings.font, forInterface = false) { font ->
         onEdit { it.copy(font = font) }
     }
-    val sides = stringArrayResource(R.array.reader_alignments)
-    SegmentedChoice(stringResource(R.string.alignment)) {
-        for (side in ReaderAlignment.entries) {
-            Segment(
-                sides[side.ordinal],
-                side == settings.alignment,
-                { onEdit { it.copy(alignment = side) } },
-                Modifier.weight(1f)
-            )
-        }
+    Choice(
+        R.string.alignment,
+        R.array.reader_alignments,
+        settings.edges.ordinal
+    ) { i ->
+        onEdit { it.copy(alignment = ReaderAlignment.entries[i]) }
+    }
+}
+
+@Composable
+private fun Choice(
+    @StringRes title: Int,
+    @ArrayRes names: Int,
+    selected: Int,
+    onPick: (Int) -> Unit
+) = SegmentedChoice(stringResource(title)) {
+    for ((i, name) in stringArrayResource(names).withIndex()) {
+        Segment(name, i == selected, { onPick(i) }, Modifier.weight(1f))
     }
 }
 

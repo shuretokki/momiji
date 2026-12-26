@@ -33,36 +33,29 @@ internal data class Neutrals(
     val textSoft: PaletteColor
 )
 
+/** Fill for one main action. A start alone gives a flat fill. */
 internal data class HeroStops(
     val start: Tone,
-    val end: Tone,
-    val middle: Tone? = null
-)
-
-internal data class PageStops(
-    val top: Tone,
     val middle: Tone? = null,
-    val bottom: Tone? = null
-) {
-    fun gradient(seed: PaletteSeed, page: Color): Brush =
-        Brush.verticalGradient(
-            Pair(first = 0f, second = top.resolve(seed)),
-            Pair(first = 0.3f, second = middle?.resolve(seed) ?: page),
-            Pair(first = 1f, second = bottom?.resolve(seed) ?: page)
-        )
-}
+    val end: Tone? = null
+)
 
 /** Outline that runs from a top color to a bottom color. */
 @Immutable
 data class Edge(val top: Color, val bottom: Color = top)
 
+/**
+ * Colors of one style in one mode.
+ *
+ * @property pick Fill behind a selected choice. Null uses its hero.
+ */
 internal data class Palette(
     val neutrals: Neutrals,
     val action: Tone,
     val hero: HeroStops,
     val edge: (PaletteSeed) -> Edge,
     val shine: Brush? = null,
-    val pageStops: PageStops? = null,
+    val pick: PaletteColor? = null,
     val depthLimit: Float = Float.POSITIVE_INFINITY,
     val supportsBlackPage: Boolean = false
 )
@@ -119,51 +112,38 @@ private val CrispLight = Palette(
     depthLimit = 1f
 )
 
+private val SoftHero =
+    HeroStops(start = Tone(saturation = 0.62f, lightness = 0.28f))
+
 private val SoftDark = Palette(
     neutrals = Neutrals(
-        page = Tone(saturation = 0.22f, lightness = 0.035f),
-        card = Tone(saturation = 0.16f, lightness = 0.11f),
-        raised = Tone(saturation = 0.15f, lightness = 0.2f),
+        page = Color(color = 0xFF111113).fixed(),
+        card = Color(color = 0xFF1F1F22).fixed(),
+        raised = Color(color = 0xFF2F2F33).fixed(),
         text = Color.White.fixed(),
-        textSoft = Tone(saturation = 0.09f, lightness = 0.75f)
+        textSoft = Color(color = 0xFFA0A0A7).fixed()
     ),
-    action = Tone(saturation = 0.29f, lightness = 0.77f),
-    hero = HeroStops(
-        start = Tone(saturation = 0.12f, lightness = 0.46f),
-        end = Tone(saturation = 0.14f, lightness = 0.33f)
-    ),
-    edge = { Edge(Color(color = 0x30FFFFFF)) },
-    pageStops = PageStops(
-        top = Tone(saturation = 0.22f, lightness = 0.135f),
-        middle = Tone(saturation = 0.21f, lightness = 0.055f),
-        bottom = Tone(saturation = 0.2f, lightness = 0.02f)
-    ),
+    action = Tone(saturation = 0.6f, lightness = 0.68f),
+    hero = SoftHero,
+    edge = { Edge(Color.Transparent) },
+    pick = Color(color = 0xFF3A3A3F).fixed(),
+    depthLimit = 1f,
     supportsBlackPage = true
-)
-
-private val SoftLightOutline = Tone(
-    saturation = 0.2f,
-    lightness = 0.2f,
-    alpha = 0.2f
 )
 
 private val SoftLight = Palette(
     neutrals = Neutrals(
-        page = Tone(saturation = 0.22f, lightness = 0.97f),
-        card = Tone(saturation = 0.22f, lightness = 0.92f),
-        raised = Tone(saturation = 0.22f, lightness = 0.86f),
-        text = Tone(saturation = 0.25f, lightness = 0.09f),
-        textSoft = Tone(saturation = 0.09f, lightness = 0.36f)
+        page = Color.White.fixed(),
+        card = Color(color = 0xFFF2F2F7).fixed(),
+        raised = Color(color = 0xFFE4E4E9).fixed(),
+        text = Color.Black.fixed(),
+        textSoft = Color(color = 0xFF66666B).fixed()
     ),
-    action = Tone(saturation = 0.32f, lightness = 0.27f),
-    hero = HeroStops(
-        start = Tone(saturation = 0.17f, lightness = 0.4f),
-        end = Tone(saturation = 0.2f, lightness = 0.29f)
-    ),
-    edge = { Edge(SoftLightOutline.resolve(it)) },
-    pageStops = PageStops(
-        top = Tone(saturation = 0.24f, lightness = 0.89f)
-    )
+    action = Tone(saturation = 0.7f, lightness = 0.27f),
+    hero = SoftHero,
+    edge = { Edge(Color.Transparent) },
+    pick = Color.White.fixed(),
+    depthLimit = 1f
 )
 
 internal fun paletteFor(style: Style, dark: Boolean): Palette =

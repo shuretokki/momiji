@@ -16,6 +16,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -31,16 +32,21 @@ import androidx.compose.ui.res.stringResource
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import io.github.shuretokki.sonnet.R
+import io.github.shuretokki.sonnet.chapters.ChapterSheet
 import io.github.shuretokki.sonnet.design.LoadState
+import io.github.shuretokki.sonnet.design.PlainWeight
 import io.github.shuretokki.sonnet.design.ProblemNotice
 import io.github.shuretokki.sonnet.design.RecoloredTheme
 import io.github.shuretokki.sonnet.design.SonnetTheme
 import io.github.shuretokki.sonnet.design.pageFadeSpring
 import io.github.shuretokki.sonnet.design.pageSlideSpring
 import io.github.shuretokki.sonnet.design.riseIn
+import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.debounce
 
 private const val SPINNER_DELAY_MS = 300L
+private const val KEEP_DELAY_MS = 300L
 private const val LOAD_AHEAD_SHARE = 0.8f
 
 @Composable
@@ -55,11 +61,9 @@ internal fun ReaderScreen(
     var controls by rememberSaveable { mutableStateOf(true) }
     val app = SonnetTheme.colors
     val colors = settings.background.colors(app)
-    val place =
-        rememberSaveable(state.path, saver = LazyListState.Saver) {
-            LazyListState()
-        }
+    val place = rememberPlace(state)
     LoadAhead(state, place, actions)
+    KeepPlace(state, place, actions)
     SystemBars(
         hidden = settings.fullScreen && !controls,
         dark = colors.dark,
@@ -67,7 +71,7 @@ internal fun ReaderScreen(
     )
     RecoloredTheme(colors) {
         Box(
-            modifier.fillMaxSize().background(colors.pageFill)
+            modifier.fillMaxSize().background(colors.page)
                 .keepScreenOn()
                 .clickable(
                     interactionSource = null,
@@ -78,7 +82,8 @@ internal fun ReaderScreen(
                 ) { controls = !controls },
             Alignment.Center
         ) {
-            Chapter(state, settings, place, actions)
+            PlainWeight { Chapter(state, settings, place, actions) }
+            Footer(!controls, state, settings.layout, place)
             Overlay(controls, Alignment.TopCenter) {
                 ReaderTopBar(state.title, onBack)
             }
@@ -88,6 +93,32 @@ internal fun ReaderScreen(
         }
     }
 }
+
+/** Show a footer until an ending takes its place. */
+@Composable
+private fun BoxScope.Footer(
+    visible: Boolean,
+    state: ReaderState,
+    layout: ReaderLayout,
+    place: LazyListState
+) {
+    val atEnd by remember(place) { derivedStateOf(place::showsLast) }
+    Overlay(visible && !atEnd, Alignment.BottomCenter) {
+        ReaderFooter(state, layout, place)
+    }
+}
+
+private fun LazyListState.showsLast() = layoutInfo.run {
+    visibleItemsInfo.lastOrNull()?.index == totalItemsCount - 1
+}
+
+/** Start a chapter at its top, or where reading stopped. */
+@Composable
+private fun rememberPlace(state: ReaderState) =
+    rememberSaveable(state.opened, saver = LazyListState.Saver) {
+        val at = state.start?.takeIf { it.path == state.opened }
+        LazyListState(at?.item ?: 0, at?.offsetPx ?: 0)
+    }
 
 @Composable
 private fun ChapterChangeFeedback(path: String) {
@@ -132,12 +163,20 @@ private fun Chapter(
         actions::answerHosts
     )
 
-    is LoadState.Ready -> Box(Modifier.riseIn(state.path)) {
-        ChapterView(
-            ReadyChapter(state.title, load.value, state.canMove(1)),
-            settings,
-            place
-        ) { actions.move(1) }
+    is LoadState.Ready -> Box(Modifier.riseIn(state.opened)) {
+        var list by rememberSaveable { mutableStateOf(false) }
+        state.strip?.let {
+            ChapterView(
+                ReadingText(it, state.ways, state.novelName),
+                settings,
+                place,
+                EndCallbacks(actions::move) {
+                    actions.showListPage(state.openPage.page)
+                    list = true
+                }
+            )
+        }
+        if (list) ChapterSheet(state, actions) { list = false }
     }
 }
 
@@ -156,13 +195,44 @@ private fun LoadAhead(
     state: ReaderState,
     place: LazyListState,
     actions: ReaderActions
-) = LaunchedEffect(place, state.listLoad, state.blocks) {
+) = LaunchedEffect(
+    place,
+    state.listLoad,
+    state.strip,
+    state.settings?.ending
+) {
     if (state.blocks !is LoadState.Ready) return@LaunchedEffect
     snapshotFlow {
         val info = place.layoutInfo
         val last = info.visibleItemsInfo.lastOrNull()?.index ?: 0
         last > info.totalItemsCount * LOAD_AHEAD_SHARE
-    }.collect { if (it) actions.loadAhead() }
+    }.collect { near ->
+        when {
+            !near -> Unit
+
+            state.settings?.ending == ChapterEnding.Scroll ->
+                actions.extend()
+
+            else -> actions.loadAhead()
+        }
+    }
+}
+
+@OptIn(FlowPreview::class)
+@Composable
+private fun KeepPlace(
+    state: ReaderState,
+    place: LazyListState,
+    actions: ReaderActions
+) = LaunchedEffect(place, state.title, state.strip) {
+    val strip = state.strip ?: return@LaunchedEffect
+    if (state.title.isEmpty()) return@LaunchedEffect
+    snapshotFlow {
+        place.firstVisibleItemIndex to
+            place.firstVisibleItemScrollOffset
+    }.debounce(KEEP_DELAY_MS).collect { (item, offset) ->
+        actions.keepPlace(strip.spot(item), offset)
+    }
 }
 
 @Composable

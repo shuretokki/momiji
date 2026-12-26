@@ -39,7 +39,7 @@ internal fun VerificationDialog(url: HttpUrl, onDone: () -> Unit) {
     Dialog(onDone, DialogProperties(usePlatformDefaultWidth = false)) {
         Column(
             Modifier.fillMaxSize()
-                .background(SonnetTheme.colors.pageFill)
+                .background(SonnetTheme.colors.page)
                 .safeDrawingPadding()
         ) {
             VerificationHeader(host, loading, { web?.reload() }, onDone)

@@ -5,13 +5,31 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 
+private const val TIGHT_EM = -0.03f
+
 @Immutable
-class SonnetText internal constructor(private val family: FontFamily) {
-    val display = textStyle(29, FontWeight.Bold)
-    val title = textStyle(27, FontWeight.SemiBold)
-    val heading = textStyle(20, FontWeight.Medium)
+class SonnetText internal constructor(
+    private val family: FontFamily,
+    heavy: Boolean
+) {
+    val display = if (heavy) {
+        textStyle(30, FontWeight.ExtraBold).tight()
+    } else {
+        textStyle(29, FontWeight.Bold)
+    }
+    val title = if (heavy) {
+        textStyle(26, FontWeight.ExtraBold).tight()
+    } else {
+        textStyle(27, FontWeight.SemiBold)
+    }
+    val heading = if (heavy) {
+        textStyle(19, FontWeight.Bold).tight()
+    } else {
+        textStyle(20, FontWeight.Medium)
+    }
     val body = textStyle(16, FontWeight.Normal)
     val note = textStyle(14, FontWeight.Normal)
     val label = textStyle(13, FontWeight.Medium)
@@ -28,4 +46,6 @@ class SonnetText internal constructor(private val family: FontFamily) {
         fontSize = size.sp,
         fontWeight = weight
     )
+
+    private fun TextStyle.tight() = copy(letterSpacing = TIGHT_EM.em)
 }

@@ -56,7 +56,7 @@ internal fun NovelTile(
     ).pressFeedback(),
     Arrangement.spacedBy(Dimens.spaceSm)
 ) {
-    Cover(picture, title, Modifier.fillMaxWidth(), shareKey)
+    Cover(picture, title, Modifier.fillMaxWidth(), shareKey, true)
     Text(
         title,
         color = SonnetTheme.colors.text,
@@ -76,13 +76,16 @@ internal fun NovelTile(
  * @param modifier Must set a width.
  * @param shareKey Name from [SourceKey.coverKey] when this cover grows
  *   into a novel page, or null.
+ * @param glass Whether its edge bends and catches light. Covers inside
+ *   a card or a row stay flat.
  */
 @Composable
 internal fun Cover(
     picture: SourcePicture?,
     title: String,
     modifier: Modifier = Modifier,
-    shareKey: String? = null
+    shareKey: String? = null,
+    glass: Boolean = false
 ) = Box(
     modifier.aspectRatio(COVER_RATIO)
         .sharedCover(shareKey.takeIf { picture != null }, tile = true)
@@ -99,21 +102,30 @@ internal fun Cover(
         overflow = TextOverflow.Ellipsis,
         style = SonnetTheme.text.label
     )
-    CoverImage(tileRequest(picture), shareKey)
+    CoverImage(tileRequest(picture), shareKey, glass)
 }
 
 @Composable
-private fun CoverImage(req: ImageRequest, shareKey: String?) {
+private fun Modifier.rim(on: Boolean) =
+    if (on) glassRim(SonnetTheme.shapes.medium) else this
+
+@Composable
+private fun CoverImage(
+    req: ImageRequest,
+    shareKey: String?,
+    glass: Boolean
+) {
     val shared = LocalSharedCover.current.takeIf { shareKey != null }
     val moves = shared?.isTransitionActive == true
     val ctx = rememberCoroutineScope().coroutineContext
     val motion = ctx[MotionDurationScale]
-    val network = remember(req) { mutableStateOf(false) }
+    val source = remember(req) { mutableStateOf<DataSource?>(null) }
     val fade = remember(req) { Animatable(0f) }
-    LaunchedEffect(fade, network.value, moves) {
+    val net = source.value == DataSource.NETWORK
+    LaunchedEffect(fade, net, moves) {
         if (moves || motion?.scaleFactor == 0f) {
             fade.snapTo(1f)
-        } else if (network.value) {
+        } else if (net) {
             val _ = fade.animateTo(
                 1f,
                 tween(COVER_FADE_MS, easing = LinearOutSlowInEasing)
@@ -123,14 +135,17 @@ private fun CoverImage(req: ImageRequest, shareKey: String?) {
     AsyncImage(
         req,
         contentDescription = null,
-        Modifier.fillMaxSize().graphicsLayer {
-            val blend = network.value && motion?.scaleFactor != 0f &&
-                shared?.isTransitionActive != true
-            alpha = if (blend) fade.value else 1f
-        },
-        onSuccess = {
-            network.value = it.result.dataSource == DataSource.NETWORK
-        },
+        Modifier.fillMaxSize()
+            .graphicsLayer {
+                val blend = source.value == DataSource.NETWORK &&
+                    motion?.scaleFactor != 0f &&
+                    shared?.isTransitionActive != true
+                alpha = if (blend) fade.value else 1f
+            }
+            .rim(glass && source.value != null),
+        onLoading = { source.value = null },
+        onError = { source.value = null },
+        onSuccess = { source.value = it.result.dataSource },
         contentScale = ContentScale.Crop
     )
 }

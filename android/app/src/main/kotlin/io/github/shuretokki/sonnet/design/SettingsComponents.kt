@@ -31,6 +31,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
@@ -131,7 +132,7 @@ fun Segment(
     val shape = SonnetTheme.shapes.small
     val base = modifier.heightIn(min = 48.dp).clip(shape)
     Box(
-        (if (selected) base.background(colors.hero) else base)
+        (if (selected) base.background(colors.picked) else base)
             .selectable(
                 selected,
                 role = Role.RadioButton,
@@ -149,7 +150,8 @@ fun Segment(
     ) {
         Text(
             label,
-            color = if (selected) colors.onHero else colors.text,
+            color = if (selected) colors.onPicked else colors.text,
+            fontWeight = if (selected) FontWeight.SemiBold else null,
             textAlign = TextAlign.Center,
             style = SonnetTheme.text.label
         )

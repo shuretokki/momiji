@@ -1,6 +1,7 @@
 package io.github.shuretokki.sonnet.reader
 
 import io.github.shuretokki.sonnet.design.LoadState
+import io.github.shuretokki.sonnet.library.ReadingPlace
 import io.github.shuretokki.sonnet.plugin.ChapterContent
 import io.github.shuretokki.sonnet.plugin.ChapterLink
 import io.github.shuretokki.sonnet.plugin.SourceKey
@@ -13,6 +14,13 @@ internal data class ChapterList(
     val chapters: List<ChapterLink> = emptyList()
 )
 
+/**
+ * What a reading page shows.
+ *
+ * @property path Chapter that a person reads now.
+ * @property opened First chapter of a scrolling strip.
+ * @property later Chapters loaded below it.
+ */
 internal data class ReaderState(
     val sourceName: String,
     val path: String,
@@ -20,10 +28,51 @@ internal data class ReaderState(
     val listLoad: LoadState<ChapterList> = LoadState.Loading,
     val blocks: LoadState<List<ChapterBlock>> = LoadState.Loading,
     val settings: ReaderSettings? = null,
-    val openPage: ChapterList = list
+    val openPage: ChapterList = list,
+    val start: ReadingPlace? = null,
+    val novelName: String = "",
+    val opened: String = path,
+    val later: List<ReadyChapter> = emptyList()
 ) {
     private val idx = openPage.chapters.indexOfFirst { it.path == path }
-    val title = openPage.chapters.getOrNull(idx)?.name.orEmpty()
+    val title = titleOf(path)
+    val chapterCount = openPage.chapters.size
+
+    /** Place of this chapter in a full list, or null on paged lists. */
+    val position =
+        (idx + 1).takeIf { idx >= 0 && openPage.totalPages == 1 }
+
+    /** Opened chapter and those that scrolled in after it. */
+    val strip = (blocks as? LoadState.Ready)?.let {
+        Strip(
+            listOf(ReadyChapter(opened, titleOf(opened), it.value)) +
+                later
+        )
+    }
+
+    /** Ways on from a last loaded chapter. */
+    val ways: Ways
+        get() {
+            val end = later.lastOrNull()?.path ?: opened
+            val at = openPage.chapters.indexOfFirst { it.path == end }
+            val next = openPage.chapters.getOrNull(at + 1)?.name
+            val more = openPage.page < openPage.totalPages
+            return Ways(
+                next?.takeIf { at >= 0 }
+                    ?: "".takeIf { at >= 0 && more },
+                canMove(-1)
+            )
+        }
+
+    fun titleOf(path: String) =
+        openPage.chapters.find { it.path == path }?.name.orEmpty()
+
+    /** Chapter to load below a last loaded one, on this list page. */
+    fun following(): ChapterLink? {
+        val end = later.lastOrNull()?.path ?: opened
+        val at = openPage.chapters.indexOfFirst { it.path == end }
+        return if (at < 0) null else openPage.chapters.getOrNull(at + 1)
+    }
 
     fun neighbour(step: Int): ChapterLink? =
         if (idx < 0) null else openPage.chapters.getOrNull(idx + step)

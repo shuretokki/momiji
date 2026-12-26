@@ -5,8 +5,10 @@
     <string name="browse">Browse</string>
     <string name="library">Library</string>
     <string name="settings">Settings</string>
-    <string name="home_empty">Nothing to continue</string>
-    <string name="home_empty_note">Novels you start reading will appear here.</string>
+    <string name="home_empty">Start your first novel</string>
+    <string name="first_list_note">Novels come from plugins. Add a list address to see its plugins.</string>
+    <string name="first_plugin_note">Your list is ready. Install a plugin to see its novels here.</string>
+    <string name="first_plugin">Install a plugin</string>
     <string name="browse_empty">No novels to browse</string>
     <string name="browse_empty_note">Add a plugin list, then install a source.</string>
     <string name="library_empty">Your library is empty</string>
@@ -53,6 +55,24 @@
     <string name="comma_separated">%1$s (separate with commas)</string>
     <string name="website">Website</string>
     <string name="read">Read</string>
+    <string name="resume">Continue</string>
+    <string name="save">Save to library</string>
+    <string name="unsave">Remove from library</string>
+    <string name="pin">Pin</string>
+    <string name="unpin">Unpin</string>
+    <string name="forget">Remove from history</string>
+    <string name="view_all">View all</string>
+    <string name="also_reading">Also reading</string>
+    <string name="new_chapters">New chapters</string>
+    <string name="new_to_you">New to you</string>
+    <string name="popular_on">Popular on %1$s</string>
+    <string name="reading_now">Reading</string>
+    <string name="not_started">Not started</string>
+    <string name="all_novels">All novels</string>
+    <string name="history">History</string>
+    <string name="shelf_empty">Nothing here yet</string>
+    <string name="pinned">Pinned</string>
+    <string name="options">Options</string>
     <string name="chapters_title">Chapters</string>
     <string name="newest_first">Newest first</string>
     <string name="oldest_first">Oldest first</string>
@@ -63,7 +83,8 @@
     <string name="chapter_order">Order and jumps</string>
     <string name="rating">Rated %1$.1f of 5</string>
     <string name="show_more">Show more</string>
-    <string name="show_less">Show less</string>
+    <string name="read_more">Read More</string>
+    <string name="read_less">Read Less</string>
     <string name="search_novels">Search novels</string>
     <string name="popular">Popular</string>
     <string name="latest">Latest</string>
@@ -73,6 +94,16 @@
     <string name="no_novels_note">Try another search or other filters.</string>
     <string name="previous_chapter">Previous chapter</string>
     <string name="next_chapter">Next chapter</string>
+    <string name="all_chapters">All chapters</string>
+    <string name="up_next">Up next</string>
+    <string name="end_of_chapter">End of chapter</string>
+    <string name="end_of_numbered">End of chapter %1$s</string>
+    <string name="chapter_number">Chapter %1$s</string>
+    <string name="chapter_of">%1$d of %2$d</string>
+    <string name="minutes">%1$d min</string>
+    <string name="pull_for">Keep pulling for</string>
+    <string name="release_for">Release for</string>
+    <string name="reading_layout">Layout</string>
     <string name="place_in_chapter">Place in chapter</string>
     <string name="toggle_controls">Show or hide controls</string>
     <string name="empty_chapter">This chapter is empty</string>
@@ -103,17 +134,24 @@
     <string name="health_check">Check plugin</string>
     <string name="health_check_all">Check all</string>
     <string name="health_progress">Checking %1$s · %2$s</string>
-    <string name="health_no_cover">Working without covers</string>
     <string name="health_verification">Needs verification</string>
     <string name="health_permission">Needs permission</string>
-    <string name="health_broken">Broken at %1$s</string>
-    <string name="health_code">Load code</string>
-    <string name="health_chapter">Open chapter</string>
-    <string name="health_cover">Check cover</string>
     <string name="health_empty">This source returned nothing</string>
     <string name="health_empty_note">Check whether this plugin can still load novels.</string>
     <string name="health_offline">No internet connection</string>
     <string name="health_working">Working</string>
+    <string name="health_warnings">Working with warnings</string>
+    <string name="health_failed">Not working</string>
+    <string name="health_steps">Show checked steps</string>
+    <string name="health_unusable">No usable result</string>
+    <string name="health_skipped">Not tested</string>
+    <string name="health_code">Load plugin</string>
+    <string name="health_popular">Popular novels</string>
+    <string name="health_latest">Latest novels</string>
+    <string name="health_search">Search</string>
+    <string name="health_novel">Open a novel</string>
+    <string name="health_chapter">Open a chapter</string>
+    <string name="health_cover">Load a cover</string>
     <string name="health_last_check">%1$s · %2$s</string>
     <string name="chapter_picture">Chapter picture</string>
     <string name="chapter_picture_failed">Picture unavailable</string>
@@ -194,4 +232,21 @@
         <item>Left</item>
         <item>Both sides</item>
     </string-array>
+    <string-array name="reader_layouts">
+        <item>Book</item>
+        <item>Web novel</item>
+    </string-array>
+    <string-array name="chapter_endings">
+        <item>Card</item>
+        <item>Scroll</item>
+        <item>Pull</item>
+    </string-array>
+    <plurals name="minutes_left">
+        <item quantity="one">%1$d min left</item>
+        <item quantity="other">%1$d min left</item>
+    </plurals>
+    <plurals name="new_count">
+        <item quantity="one">%1$d new</item>
+        <item quantity="other">%1$d new</item>
+    </plurals>
 </resources>

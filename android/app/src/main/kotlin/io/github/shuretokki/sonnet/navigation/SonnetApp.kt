@@ -35,8 +35,6 @@ import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.scene.Scene
 import androidx.navigation3.ui.NavDisplay
-import io.github.shuretokki.sonnet.HomeScreen
-import io.github.shuretokki.sonnet.LibraryScreen
 import io.github.shuretokki.sonnet.SettingsScreen
 import io.github.shuretokki.sonnet.appearance.Appearance
 import io.github.shuretokki.sonnet.appearance.AppearanceScreen
@@ -74,7 +72,7 @@ private fun AppShell(
     val prefs = rememberUpdatedState(appearance)
     val bar = remember { BarMotion() }
     Scaffold(
-        modifier.fillMaxSize().background(SonnetTheme.colors.pageFill),
+        modifier.fillMaxSize().background(SonnetTheme.colors.page),
         containerColor = Color.Transparent,
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         bottomBar = {
@@ -151,16 +149,12 @@ private fun NavBackStack<NavKey>.screenEntries(
     bottomPadding: State<Dp>,
     onChange: ((Appearance) -> Appearance) -> Unit
 ): (NavKey) -> NavEntry<NavKey> = entryProvider {
-    entry<Home> { HomeScreen(bottomPadding = bottomPadding.value) }
+    shelfEntries(this@screenEntries, bottomPadding) {
+        selectTab(Browse)
+    }
     pluginEntries(this@screenEntries, bottomPadding)
     novelEntries(this@screenEntries)
     readerEntry(this@screenEntries)
-    entry<Library> {
-        LibraryScreen(
-            onBrowse = { selectTab(Browse) },
-            bottomPadding = bottomPadding.value
-        )
-    }
     entry<Settings> {
         SettingsScreen(
             appearance.value.mode,

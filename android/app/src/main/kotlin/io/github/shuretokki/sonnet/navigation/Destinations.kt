@@ -1,6 +1,8 @@
 package io.github.shuretokki.sonnet.navigation
 
 import androidx.navigation3.runtime.NavKey
+import io.github.shuretokki.sonnet.library.ReadingPlace
+import io.github.shuretokki.sonnet.library.ShelfKind
 import io.github.shuretokki.sonnet.plugin.SourceKey
 import kotlinx.serialization.Serializable
 
@@ -33,6 +35,9 @@ data class SourcePage(
 data class SearchPage(val term: String) : NavKey
 
 @Serializable
+internal data class ShelfPage(val kind: ShelfKind) : NavKey
+
+@Serializable
 data class NovelPage(
     val source: SourceKey,
     val path: String,
@@ -41,9 +46,7 @@ data class NovelPage(
 ) : NavKey
 
 @Serializable
-data class ReadPage(
-    val source: SourceKey,
-    val novelPath: String,
-    val chapterPath: String,
-    val listPage: Int
+internal data class ReadPage(
+    val novel: NovelPage,
+    val place: ReadingPlace
 ) : NavKey

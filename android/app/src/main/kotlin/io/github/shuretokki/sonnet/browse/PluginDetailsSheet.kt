@@ -28,7 +28,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import io.github.shuretokki.sonnet.R
-import io.github.shuretokki.sonnet.browse.health.HealthRow
+import io.github.shuretokki.sonnet.browse.health.HealthCard
 import io.github.shuretokki.sonnet.design.DIALOG_ICON_SIZE
 import io.github.shuretokki.sonnet.design.DialogChoices
 import io.github.shuretokki.sonnet.design.DialogText
@@ -49,12 +49,11 @@ internal fun PluginDetailsSheet(
     var ask by remember { mutableStateOf(false) }
     PluginSheet(close) {
         PluginHeading(p)
-        HealthRow(
+        HealthCard(
             p.health,
             row.status,
             { actions.check(listOf(p)) },
-            actions::cancelCheck,
-            Modifier.pluginCardRow(first = true, last = true)
+            actions::cancelCheck
         )
         PluginChoices(row, actions)
         PluginSettingsCard(p, actions.preferences)

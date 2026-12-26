@@ -10,6 +10,7 @@ import io.github.shuretokki.sonnet.design.SonnetColors
 import io.github.shuretokki.sonnet.design.onPage
 import io.github.shuretokki.sonnet.storage.JsonSerializer
 import java.io.InputStream
+import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 internal val readerTextSizeSp = 14..30
@@ -23,10 +24,18 @@ internal data class ReaderSettings(
     val textSizeSp: Int = 19,
     val lineSpacing: Float = DEFAULT_LINE_SPACING,
     val marginDp: Int = 24,
-    val alignment: ReaderAlignment = ReaderAlignment.Start,
+    @SerialName("edges") val alignment: ReaderAlignment? = null,
     val fullScreen: Boolean = true,
-    val boldWordStarts: Boolean = false
+    val boldWordStarts: Boolean = false,
+    val layout: ReaderLayout = ReaderLayout.Book,
+    val ending: ChapterEnding = ChapterEnding.Card
 ) {
+    /** Text edges that a person picked, or what a layout suits. */
+    val edges get() = alignment ?: when (layout) {
+        ReaderLayout.Book -> ReaderAlignment.Justified
+        ReaderLayout.Web -> ReaderAlignment.Start
+    }
+
     fun clamped() = copy(
         textSizeSp = textSizeSp.coerceIn(readerTextSizeSp),
         lineSpacing = if (lineSpacing.isNaN()) {
@@ -45,6 +54,14 @@ internal enum class ReaderBackground { App, Black, Grey, Paper, White }
 
 @Serializable
 internal enum class ReaderAlignment { Start, Justified }
+
+/** How paragraphs and a chapter title look. */
+@Serializable
+internal enum class ReaderLayout { Book, Web }
+
+/** How a next chapter opens at an end. */
+@Serializable
+internal enum class ChapterEnding { Card, Scroll, Pull }
 
 internal data class ReaderPalette(val page: Color, val text: Color)
 

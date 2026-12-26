@@ -1,5 +1,6 @@
 package io.github.shuretokki.sonnet.novel
 
+import androidx.annotation.DrawableRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
@@ -25,7 +26,6 @@ import androidx.compose.ui.unit.dp
 import io.github.shuretokki.sonnet.R
 import io.github.shuretokki.sonnet.design.QuietButton
 import io.github.shuretokki.sonnet.design.SonnetTheme
-import io.github.shuretokki.sonnet.plugin.ChapterLink
 import io.github.shuretokki.sonnet.shared.Dimens
 
 private val BUTTON_HEIGHT = 40.dp
@@ -88,41 +88,73 @@ private fun Facts(state: NovelState, modifier: Modifier = Modifier) {
 @Composable
 internal fun BannerButtons(
     state: NovelState,
-    onRead: (ChapterLink) -> Unit,
+    callbacks: NovelCallbacks,
     opening: Boolean
 ) = Row(
     Modifier.reveal(opening, Reveal.Actions)
         .padding(vertical = Dimens.spaceXs),
     Arrangement.spacedBy(Dimens.spaceSm)
 ) {
-    state.firstChapter?.let { first ->
-        Button(
-            { onRead(first) },
-            Modifier.height(BUTTON_HEIGHT),
-            contentPadding = PaddingValues(horizontal = 20.dp)
-        ) {
-            Icon(
-                painterResource(R.drawable.ph_play_fill),
-                null,
-                Modifier.size(16.dp)
-            )
-            Text(
-                stringResource(R.string.read),
-                Modifier.padding(start = Dimens.spaceSm)
-            )
-        }
-    }
+    ReadButton(state, callbacks)
+    SaveButton(state, callbacks.onSave)
     state.website?.let { website ->
         val browser = LocalUriHandler.current
-        QuietButton(
-            { browser.openUri(website) },
-            Modifier.size(ICON_BUTTON_WIDTH, BUTTON_HEIGHT)
-        ) {
-            Icon(
-                painterResource(R.drawable.ph_globe),
-                stringResource(R.string.website),
-                Modifier.size(20.dp)
-            )
-        }
+        IconCapsule(
+            R.drawable.ph_globe,
+            stringResource(R.string.website)
+        ) { browser.openUri(website) }
     }
 }
+
+@Composable
+private fun SaveButton(state: NovelState, onSave: () -> Unit) {
+    if (state.novel == null && state.record == null) return
+    val saved = state.record?.saved == true
+    val icon = if (saved) {
+        R.drawable.ph_bookmark_simple_fill
+    } else {
+        R.drawable.ph_bookmark_simple
+    }
+    val label = if (saved) R.string.unsave else R.string.save
+    IconCapsule(icon, stringResource(label), onSave)
+}
+
+@Composable
+private fun ReadButton(state: NovelState, callbacks: NovelCallbacks) {
+    val place = state.record?.place
+    val first = state.firstChapter
+    if (place == null && first == null) return
+    Button(
+        {
+            if (place != null) {
+                callbacks.onContinue(place)
+            } else if (first != null) {
+                callbacks.onRead(first)
+            }
+        },
+        Modifier.height(BUTTON_HEIGHT),
+        contentPadding = PaddingValues(horizontal = 20.dp)
+    ) {
+        Icon(
+            painterResource(R.drawable.ph_play_fill),
+            null,
+            Modifier.size(16.dp)
+        )
+        Text(
+            stringResource(
+                if (place == null) R.string.read else R.string.resume
+            ),
+            Modifier.padding(start = Dimens.spaceSm)
+        )
+    }
+}
+
+@Composable
+private fun IconCapsule(
+    @DrawableRes icon: Int,
+    label: String,
+    onClick: () -> Unit
+) = QuietButton(
+    onClick,
+    Modifier.size(ICON_BUTTON_WIDTH, BUTTON_HEIGHT)
+) { Icon(painterResource(icon), label, Modifier.size(20.dp)) }

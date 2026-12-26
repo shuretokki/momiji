@@ -5,6 +5,7 @@ import io.github.shuretokki.sonnet.plugin.HealthOutcome
 import io.github.shuretokki.sonnet.plugin.HealthStep
 import io.github.shuretokki.sonnet.plugin.HostApprovalNeeded
 import io.github.shuretokki.sonnet.plugin.MemoryPluginStore
+import io.github.shuretokki.sonnet.plugin.NovelLink
 import io.github.shuretokki.sonnet.plugin.PluginStore
 import io.github.shuretokki.sonnet.plugin.SiteFailed
 import io.github.shuretokki.sonnet.plugin.SourceBroken
@@ -28,27 +29,27 @@ class PluginHealthTest {
     )
 
     @Test
-    fun check_recordsFailedStep() = runBlocking {
-        for (step in HealthStep.entries) {
-            val seen = mutableListOf<HealthStep>()
-            val probe = PluginHealth(db, { true }) { _, at ->
-                for (s in HealthStep.entries) {
-                    if (s != HealthStep.Code) at(s)
-                    if (s == step) throw SourceBroken("Failed")
-                }
-                HealthOutcome.Working
+    fun check_keepsGoingAfterFailedStep() = runBlocking {
+        val seen = mutableListOf<HealthStep>()
+        val health = PluginHealth(db, { true }) { _, run ->
+            val _ = run.step(HealthStep.Popular) {
+                throw SourceBroken("Failed")
             }
-            val _ = probe.check(plugin) { seen += it }
-            val steps = HealthStep.entries.take(step.ordinal + 1)
-            val check = db.plugin.health
-            assertEquals(steps, seen)
-            assertEquals(step, check?.step)
-            assertEquals(HealthOutcome.Broken, check?.outcome)
+            val _ = run.step(HealthStep.Search) { }
         }
+        val _ = health.check(plugin) { seen += it }
+        val res = checkNotNull(db.plugin.health).results
+        assertEquals(
+            listOf(HealthStep.Popular, HealthStep.Search),
+            seen
+        )
+        assertEquals(HealthOutcome.Broken, res[HealthStep.Popular])
+        assertEquals(HealthOutcome.Working, res[HealthStep.Search])
+        assertEquals(HealthOutcome.Skipped, res[HealthStep.Chapter])
     }
 
     @Test
-    fun check_mapsReportedFailures() = runBlocking {
+    fun step_mapsReportedFailures() = runBlocking {
         val url = plugin.site.toHttpUrl()
         val cases = listOf(
             ChallengeNeeded("Verify", url) {} to
@@ -58,29 +59,27 @@ class PluginHealthTest {
             IOException() to HealthOutcome.Unavailable
         )
         for ((err, want) in cases) {
-            val probe = PluginHealth(db, { true }) { _, _ -> throw err }
-            val _ = probe.check(plugin) {}
-            assertEquals(want, db.plugin.health?.outcome)
+            val run = HealthRun { }
+            assertNull(run.step<Unit>(HealthStep.Novel) { throw err })
+            assertEquals(want, run.results[HealthStep.Novel])
         }
     }
 
     @Test
-    fun check_keepsCoverWarnings() = runBlocking {
-        val probe = PluginHealth(db, { true }) { _, at ->
-            at(HealthStep.Cover)
-            HealthOutcome.MissingCover
-        }
-        val _ = probe.check(plugin) {}
-        val check = db.plugin.health
-        assertEquals(HealthOutcome.MissingCover, check?.outcome)
+    fun searchTerm_picksLongestWord() {
+        val link = NovelLink("Mother of Learning", "/mol")
+        assertEquals("Learning", searchTerm(link))
+        assertEquals("the", searchTerm(null))
     }
 
     @Test
     fun check_leavesHealthUntouchedWhenNetworkDrops() = runBlocking {
         var online = true
-        val probe = PluginHealth(db, { online }) { _, _ ->
-            online = false
-            throw IOException()
+        val probe = PluginHealth(db, { online }) { _, run ->
+            val _ = run.step<Unit>(HealthStep.Popular) {
+                online = false
+                throw IOException()
+            }
         }
         assertFalse(probe.check(plugin) {})
         assertNull(db.plugin.health)

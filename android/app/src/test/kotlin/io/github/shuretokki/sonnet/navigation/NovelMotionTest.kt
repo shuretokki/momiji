@@ -1,5 +1,6 @@
 package io.github.shuretokki.sonnet.navigation
 
+import io.github.shuretokki.sonnet.library.ReadingPlace
 import io.github.shuretokki.sonnet.plugin.SourceKey
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -42,7 +43,8 @@ class NovelMotionTest {
 
     @Test
     fun isFadeMotion_opensAndClosesChapter() {
-        val read = ReadPage(source, novel.path, "/ch", listPage = 1)
+        val read =
+            ReadPage(novel, ReadingPlace("/ch", "", listPage = 1))
         assertTrue(isFadeMotion(novel, read, pop = false))
         assertTrue(isFadeMotion(read, novel, pop = true))
         assertFalse(isFadeMotion(sourcePage, read, pop = false))
