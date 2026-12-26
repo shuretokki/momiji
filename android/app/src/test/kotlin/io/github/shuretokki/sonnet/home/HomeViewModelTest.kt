@@ -47,6 +47,19 @@ class HomeViewModelTest {
         )
     }
 
+    @Test
+    fun suggest_prefersNovelsWithCovers() {
+        val bare = links("a", 9)
+        val covered = links("b", 9).map { it.copy(cover = "/c.jpg") }
+        val s = suggest(
+            listOf(Popular(a, bare), Popular(b, covered)),
+            NovelShelf()
+        )
+        assertTrue(s.mixed.all { it.plugin.id == "b" })
+        val alone = suggest(listOf(Popular(a, bare)), NovelShelf())
+        assertEquals("a0", alone.mixed.first().link.name)
+    }
+
     @Test(timeout = 5000)
     fun load_keepsGoingWhenOneSourceFails() = runBlocking {
         val vm = HomeViewModel(

@@ -1,8 +1,8 @@
 package io.github.shuretokki.sonnet.browse
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -18,12 +18,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
 import io.github.shuretokki.sonnet.R
 import io.github.shuretokki.sonnet.design.SonnetTheme
+import io.github.shuretokki.sonnet.design.pressArea
 import io.github.shuretokki.sonnet.shared.Dimens
 
 @Composable
@@ -47,10 +47,13 @@ internal fun FilterChip(
     }
     Row(
         modifier.widthIn(min = 48.dp)
-            .clickable(role = Role.Button, onClick = onClick)
             .semantics { stateDescription = state }
-            .padding(vertical = 7.dp)
-            .background(fill, SonnetTheme.shapes.small)
+            .pressArea(
+                SonnetTheme.shapes.small,
+                PaddingValues(vertical = 7.dp),
+                onClick = onClick
+            )
+            .background(fill)
             .heightIn(min = 34.dp)
             .padding(horizontal = Dimens.spaceSm),
         Arrangement.spacedBy(

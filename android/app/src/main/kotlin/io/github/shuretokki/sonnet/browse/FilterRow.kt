@@ -47,8 +47,7 @@ internal fun FilterRow(
     if (filter is SourceFilter.Switch) {
         SwitchRow(
             filter.label,
-            filter.value,
-            Modifier.padding(horizontal = Dimens.spaceMd)
+            filter.value
         ) { onChange(filter.copy(value = it)) }
     } else {
         FilterHeader(line, onToggle)

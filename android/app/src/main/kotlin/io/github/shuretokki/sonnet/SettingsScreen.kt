@@ -1,29 +1,126 @@
 package io.github.shuretokki.sonnet
 
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import io.github.shuretokki.sonnet.appearance.Mode
+import io.github.shuretokki.sonnet.appearance.Scheme
+import io.github.shuretokki.sonnet.design.LinkSetting
 import io.github.shuretokki.sonnet.design.MainPage
-import io.github.shuretokki.sonnet.design.SettingsGroup
-import io.github.shuretokki.sonnet.design.SettingsRow
+import io.github.shuretokki.sonnet.design.MenuRow
+import io.github.shuretokki.sonnet.design.MenuSetting
+import io.github.shuretokki.sonnet.design.SearchField
+import io.github.shuretokki.sonnet.design.SettingGroup
+import io.github.shuretokki.sonnet.design.SettingNote
+import io.github.shuretokki.sonnet.design.SettingRow
+import io.github.shuretokki.sonnet.library.CheckRate
+import io.github.shuretokki.sonnet.reader.ReaderSettings
+
+/**
+ * Values that a settings list shows beside its rows.
+ *
+ * @property picturesSize Room that kept covers and pictures take, as
+ *   text.
+ */
+internal data class SettingsState(
+    val reader: ReaderSettings,
+    val scheme: Scheme,
+    val checks: CheckRate,
+    val pluginCount: Int,
+    val picturesSize: String,
+    val version: String
+)
+
+internal enum class SettingsTopic { Reader, Appearance, Plugins }
+
+internal class SettingsCallbacks(
+    val onOpen: (SettingsTopic) -> Unit,
+    val onChecks: (CheckRate) -> Unit,
+    val onClearHistory: () -> Unit,
+    val onClearPictures: () -> Unit
+)
 
 @Composable
-fun SettingsScreen(
-    mode: Mode,
-    onAppearance: () -> Unit,
+internal fun SettingsScreen(
+    state: SettingsState,
+    callbacks: SettingsCallbacks,
     modifier: Modifier = Modifier,
     bottomPadding: Dp = 0.dp
 ) = MainPage(R.string.settings, modifier, bottomPadding) {
-    SettingsGroup {
-        SettingsRow(
-            R.drawable.ph_paint_brush,
-            stringResource(R.string.appearance),
-            onAppearance,
-            note = stringArrayResource(R.array.modes)[mode.ordinal]
+    val field = rememberTextFieldState()
+    SearchField(field, stringResource(R.string.search_settings))
+    val term = field.text.trim()
+    if (term.isEmpty()) {
+        Topics(state, callbacks)
+    } else {
+        SettingsMatches("$term", callbacks.onOpen)
+    }
+}
+
+@Composable
+private fun Topics(state: SettingsState, callbacks: SettingsCallbacks) {
+    val layouts = stringArrayResource(R.array.reader_layouts)
+    val schemes = stringArrayResource(R.array.appearance_schemes)
+    val reader = state.reader
+    val plugins = state.pluginCount
+    SettingGroup(stringResource(R.string.reading_now)) {
+        LinkSetting(
+            stringResource(R.string.reader),
+            { callbacks.onOpen(SettingsTopic.Reader) },
+            R.drawable.ph_book_open,
+            "${layouts[reader.layout.ordinal]}, ${reader.textSizeSp}"
         )
+    }
+    SettingGroup(stringResource(R.string.app)) {
+        LinkSetting(
+            stringResource(R.string.appearance),
+            { callbacks.onOpen(SettingsTopic.Appearance) },
+            R.drawable.ph_paint_brush,
+            schemes[state.scheme.ordinal]
+        )
+        ChecksSetting(state.checks, callbacks.onChecks)
+        LinkSetting(
+            stringResource(R.string.plugins),
+            { callbacks.onOpen(SettingsTopic.Plugins) },
+            R.drawable.ph_puzzle_piece,
+            pluralStringResource(R.plurals.installed, plugins, plugins)
+        )
+    }
+    SettingGroup(stringResource(R.string.data)) {
+        ClearSettings(state.picturesSize, callbacks)
+    }
+    SettingGroup(stringResource(R.string.about)) {
+        SettingRow(
+            stringResource(R.string.version),
+            icon = R.drawable.ph_info
+        ) { SettingNote(state.version) }
+    }
+}
+
+@Composable
+private fun ChecksSetting(
+    picked: CheckRate,
+    onPick: (CheckRate) -> Unit
+) {
+    val names = stringArrayResource(R.array.check_rates)
+    MenuSetting(
+        stringResource(R.string.check_rate),
+        names[picked.ordinal],
+        R.drawable.ph_arrow_clockwise
+    ) { close ->
+        for (rate in CheckRate.entries) {
+            MenuRow(
+                names[rate.ordinal],
+                {
+                    close()
+                    onPick(rate)
+                },
+                rate == picked
+            )
+        }
     }
 }

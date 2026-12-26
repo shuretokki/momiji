@@ -98,17 +98,15 @@ private const val COVER_GLASS = """
             (q.x > q.y ? float2(1.0, 0.0) : float2(0.0, 1.0));
         n *= sign(p);
         float2 push = n * (rim * BEND_FRACTION * pow(t, 2.5));
-        float f = -dot(n, float2(0.45, 0.9));
-        float lit = pow(saturate(f), 1.5) +
-                    0.35 * pow(saturate(-f), 2.0);
+        // same light as RimLight: two corners lit, both others dim.
+        float along = dot(xy, bounds.yx) / (bounds.x * bounds.y);
+        float lit = saturate(abs(along - 1.0));
         float e = saturate(1.0 - abs(d + LINE_OFFSET_DP * density) /
                            (LINE_HALF_WIDTH_DP * density));
         float add = SHINE_STRENGTH * pow(t, 3.0) * lit +
                     e * LINE_STRENGTH * (0.22 + 0.78 * lit);
-        float dim = 1.0;
-        if (f < 0.0) {
-            dim -= 0.88 * SHINE_STRENGTH * t * (1.0 - t);
-        }
+        float dim = 1.0 - 0.88 * SHINE_STRENGTH * t * (1.0 - t) *
+                    (1.0 - lit);
 
         half4 g = readPicture(xy - push);
         half r = readPicture(xy - push * (1.0 - COLOR_SPLIT)).r;

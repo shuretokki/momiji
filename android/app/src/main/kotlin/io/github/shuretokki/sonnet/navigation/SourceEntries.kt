@@ -46,6 +46,7 @@ import io.github.shuretokki.sonnet.plugin.HealthOutcome
 import io.github.shuretokki.sonnet.plugin.HealthStep
 import io.github.shuretokki.sonnet.plugin.SourceKey
 import io.github.shuretokki.sonnet.plugin.pluginStore
+import io.github.shuretokki.sonnet.reader.ReaderLinks
 import io.github.shuretokki.sonnet.reader.ReaderScreen
 import io.github.shuretokki.sonnet.reader.readerViewModel
 import kotlinx.coroutines.flow.first
@@ -286,7 +287,14 @@ internal fun EntryProviderScope<NavKey>.readerEntry(
         }
         val state by model.state.collectAsStateWithLifecycle()
         WithSourceIcon(plugins.find(route.novel.source)) {
-            ReaderScreen(state, model, { val _ = stack.remove(route) })
+            ReaderScreen(
+                state,
+                model,
+                ReaderLinks(
+                    onBack = { val _ = stack.remove(route) },
+                    onSettings = { stack.open(ReaderSettingsPage) }
+                )
+            )
         }
     }
 }

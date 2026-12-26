@@ -13,7 +13,8 @@ private const val TIGHT_EM = -0.03f
 @Immutable
 class SonnetText internal constructor(
     private val family: FontFamily,
-    heavy: Boolean
+    heavy: Boolean,
+    private val scale: Float
 ) {
     val display = if (heavy) {
         textStyle(30, FontWeight.ExtraBold).tight()
@@ -31,6 +32,7 @@ class SonnetText internal constructor(
         textStyle(20, FontWeight.Medium)
     }
     val body = textStyle(16, FontWeight.Normal)
+    val setting = textStyle(15, FontWeight.Normal)
     val note = textStyle(14, FontWeight.Normal)
     val label = textStyle(13, FontWeight.Medium)
     internal val typography = Typography(
@@ -43,7 +45,7 @@ class SonnetText internal constructor(
 
     private fun textStyle(size: Int, weight: FontWeight) = TextStyle(
         fontFamily = family,
-        fontSize = size.sp,
+        fontSize = (size * scale).sp,
         fontWeight = weight
     )
 

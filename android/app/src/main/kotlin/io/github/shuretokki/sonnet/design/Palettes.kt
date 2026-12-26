@@ -40,9 +40,9 @@ internal data class HeroStops(
     val end: Tone? = null
 )
 
-/** Outline that runs from a top color to a bottom color. */
+/** Outline colors for lit corners and for both others. */
 @Immutable
-data class Edge(val top: Color, val bottom: Color = top)
+data class Edge(val lit: Color, val dim: Color = lit)
 
 /**
  * Colors of one style in one mode.
@@ -53,7 +53,7 @@ internal data class Palette(
     val neutrals: Neutrals,
     val action: Tone,
     val hero: HeroStops,
-    val edge: (PaletteSeed) -> Edge,
+    val edge: Edge,
     val shine: Brush? = null,
     val pick: PaletteColor? = null,
     val depthLimit: Float = Float.POSITIVE_INFINITY,
@@ -78,9 +78,10 @@ private val CrispDark = Palette(
     ),
     action = Tone(saturation = 0.6f, lightness = 0.68f),
     hero = CrispHero,
-    edge = {
-        Edge(Color(color = 0x47FFFFFF), Color(color = 0x14FFFFFF))
-    },
+    edge = Edge(
+        lit = Color(color = 0x66FFFFFF),
+        dim = Color(color = 0x12FFFFFF)
+    ),
     shine = Brush.verticalGradient(
         colors = listOf(
             Color(color = 0x17FFFFFF),
@@ -100,9 +101,10 @@ private val CrispLight = Palette(
     ),
     action = Tone(saturation = 0.7f, lightness = 0.27f),
     hero = CrispHero,
-    edge = {
-        Edge(Color(color = 0x1F000000), Color(color = 0x3D000000))
-    },
+    edge = Edge(
+        lit = Color(color = 0x14000000),
+        dim = Color(color = 0x3D000000)
+    ),
     shine = Brush.verticalGradient(
         colors = listOf(
             Color(color = 0x0FFFFFFF),
@@ -125,8 +127,8 @@ private val SoftDark = Palette(
     ),
     action = Tone(saturation = 0.6f, lightness = 0.68f),
     hero = SoftHero,
-    edge = { Edge(Color.Transparent) },
-    pick = Color(color = 0xFF3A3A3F).fixed(),
+    edge = Edge(Color.Transparent),
+    pick = Color(color = 0xFF55555B).fixed(),
     depthLimit = 1f,
     supportsBlackPage = true
 )
@@ -141,7 +143,7 @@ private val SoftLight = Palette(
     ),
     action = Tone(saturation = 0.7f, lightness = 0.27f),
     hero = SoftHero,
-    edge = { Edge(Color.Transparent) },
+    edge = Edge(Color.Transparent),
     pick = Color.White.fixed(),
     depthLimit = 1f
 )

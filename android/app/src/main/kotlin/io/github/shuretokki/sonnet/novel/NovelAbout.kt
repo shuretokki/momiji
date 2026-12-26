@@ -36,6 +36,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import io.github.shuretokki.sonnet.R
 import io.github.shuretokki.sonnet.design.SonnetTheme
+import io.github.shuretokki.sonnet.design.focusRing
 import io.github.shuretokki.sonnet.design.outlined
 import io.github.shuretokki.sonnet.plugin.SourceNovel
 import io.github.shuretokki.sonnet.shared.Dimens
@@ -92,8 +93,14 @@ private fun Summary(text: String, open: Boolean, onToggle: () -> Unit) {
     var long by rememberSaveable { mutableStateOf(false) }
     val closed = long && !open
     Column(
-        Modifier.fillMaxWidth()
-            .clickable(long, role = Role.Button, onClick = onToggle)
+        Modifier.fillMaxWidth().focusRing()
+            .clickable(
+                interactionSource = null,
+                indication = null,
+                enabled = long,
+                role = Role.Button,
+                onClick = onToggle
+            )
             .padding(horizontal = Dimens.spaceMd).animateContentSize(),
         Arrangement.spacedBy(if (closed) TOGGLE_OVERLAP else 12.dp),
         Alignment.CenterHorizontally

@@ -21,6 +21,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.BiasAlignment
@@ -42,6 +43,7 @@ import io.github.shuretokki.sonnet.design.SonnetTheme
 import io.github.shuretokki.sonnet.design.onPage
 import io.github.shuretokki.sonnet.design.outlined
 import io.github.shuretokki.sonnet.design.pressFeedback
+import io.github.shuretokki.sonnet.library.CoverOrigin
 import io.github.shuretokki.sonnet.library.NovelRecord
 import io.github.shuretokki.sonnet.library.RecordNote
 import io.github.shuretokki.sonnet.library.ShelfCallbacks
@@ -53,6 +55,7 @@ import io.github.shuretokki.sonnet.shared.Dimens
 
 private const val HERO_NOTE_ALPHA = 0.78f
 private val TILE_HEIGHT = 112.dp
+private const val CARD = "continue"
 
 // faces and titles sit in an upper part of most covers.
 private val coverPart = BiasAlignment.Vertical(bias = -0.5f)
@@ -67,6 +70,7 @@ private val tileShade = Brush.verticalGradient(
 internal fun ContinueCard(
     novel: NovelRecord,
     callbacks: ShelfCallbacks,
+    origin: CoverOrigin,
     modifier: Modifier = Modifier
 ) {
     val c = SonnetTheme.colors
@@ -82,64 +86,74 @@ internal fun ContinueCard(
         Cover(
             novel.cover.picture(novel.key.source),
             novel.name,
-            Modifier.width(76.dp)
+            Modifier.width(76.dp),
+            novel.key.source.coverKey(novel.key.path)
+                .takeIf { origin.isFrom(CARD) }
         )
         Column(Modifier.weight(1f)) {
-            Text(
-                novel.name,
-                color = c.onHero,
-                fontWeight = FontWeight.SemiBold,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-                style = SonnetTheme.text.heading
-            )
-            Text(
-                novel.place?.name.orEmpty(),
-                color = c.onHero.copy(alpha = HERO_NOTE_ALPHA),
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                style = SonnetTheme.text.note
-            )
+            CardNames(novel)
             Spacer(Modifier.height(Dimens.spaceSm))
-            CardButtons(novel, callbacks)
+            CardButtons({ callbacks.onRead(novel) }) {
+                origin.set(CARD)
+                callbacks.onNovel(novel.page())
+            }
         }
     }
 }
 
 @Composable
-private fun CardButtons(novel: NovelRecord, callbacks: ShelfCallbacks) =
-    Row(
-        horizontalArrangement = Arrangement.spacedBy(Dimens.spaceXs),
-        verticalAlignment = Alignment.CenterVertically
+private fun CardNames(novel: NovelRecord) = Column {
+    val color = SonnetTheme.colors.onHero
+    Text(
+        novel.name,
+        color = color,
+        fontWeight = FontWeight.SemiBold,
+        maxLines = 2,
+        overflow = TextOverflow.Ellipsis,
+        style = SonnetTheme.text.heading
+    )
+    Text(
+        novel.place?.name.orEmpty(),
+        color = color.copy(alpha = HERO_NOTE_ALPHA),
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+        style = SonnetTheme.text.note
+    )
+}
+
+@Composable
+private fun CardButtons(onRead: () -> Unit, onNovel: () -> Unit) = Row(
+    horizontalArrangement = Arrangement.spacedBy(Dimens.spaceXs),
+    verticalAlignment = Alignment.CenterVertically
+) {
+    Button(
+        onRead,
+        Modifier.height(38.dp),
+        colors = ButtonDefaults.buttonColors(
+            containerColor = Color.White,
+            contentColor = Color.Black
+        ),
+        contentPadding = PaddingValues(horizontal = 16.dp)
     ) {
-        Button(
-            { callbacks.onRead(novel) },
-            Modifier.height(38.dp),
-            colors = ButtonDefaults.buttonColors(
-                containerColor = Color.White,
-                contentColor = Color.Black
-            ),
-            contentPadding = PaddingValues(horizontal = 16.dp)
-        ) {
-            Icon(
-                painterResource(R.drawable.ph_play_fill),
-                null,
-                Modifier.size(15.dp)
-            )
-            Text(
-                stringResource(R.string.resume),
-                Modifier.padding(start = 6.dp)
-            )
-        }
-        IconButton({ callbacks.onNovel(novel.page()) }) {
-            Icon(
-                painterResource(R.drawable.ph_list_bullets),
-                stringResource(R.string.chapters_title),
-                Modifier.size(22.dp),
-                SonnetTheme.colors.onHero
-            )
-        }
+        Icon(
+            painterResource(R.drawable.ph_play_fill),
+            null,
+            Modifier.size(15.dp)
+        )
+        Text(
+            stringResource(R.string.resume),
+            Modifier.padding(start = 6.dp)
+        )
     }
+    IconButton(onNovel) {
+        Icon(
+            painterResource(R.drawable.ph_list_bullets),
+            stringResource(R.string.chapters_title),
+            Modifier.size(22.dp),
+            SonnetTheme.colors.onHero
+        )
+    }
+}
 
 /** Show other started novels in two columns. */
 @Composable
@@ -182,7 +196,8 @@ private fun ReadingTile(
     val onCover = remember(c) { c.onPage(Color.Black, Color.White) }
     RecoloredTheme(onCover) {
         Box(
-            modifier.heightIn(min = TILE_HEIGHT).clip(shape)
+            modifier.heightIn(min = TILE_HEIGHT)
+                .pressFeedback().clip(shape)
                 .background(c.card).outlined(shape)
                 .novelClick(novel, callbacks)
         ) {
@@ -235,6 +250,7 @@ internal fun PinMark(modifier: Modifier = Modifier) = Icon(
 )
 
 @Composable
+@ReadOnlyComposable
 private fun Modifier.novelClick(
     novel: NovelRecord,
     callbacks: ShelfCallbacks
@@ -244,4 +260,4 @@ private fun Modifier.novelClick(
     onLongClickLabel = stringResource(R.string.options),
     onLongClick = { callbacks.onHold(novel) },
     onClick = { callbacks.onRead(novel) }
-).pressFeedback()
+)

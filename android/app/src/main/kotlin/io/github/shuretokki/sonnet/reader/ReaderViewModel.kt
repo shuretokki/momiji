@@ -23,9 +23,9 @@ import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -53,7 +53,7 @@ internal interface ReaderActions {
 
 /** Where reading settings and places are kept. */
 internal interface ReaderStore {
-    suspend fun read(): ReaderSettings
+    val settings: Flow<ReaderSettings>
 
     suspend fun edit(change: (ReaderSettings) -> ReaderSettings)
 
@@ -78,8 +78,9 @@ internal class ReaderViewModel(
 
     init {
         val _ = viewModelScope.launch {
-            val settings = store.read()
-            mutableState.update { it.copy(settings = settings) }
+            store.settings.collect { new ->
+                mutableState.update { it.copy(settings = new) }
+            }
         }
         open(initial.path, initial.openPage)
         loadList(initial.list.page)
@@ -160,9 +161,6 @@ internal class ReaderViewModel(
     }
 
     override fun edit(change: (ReaderSettings) -> ReaderSettings) {
-        mutableState.update {
-            it.copy(settings = it.settings?.let(change)?.clamped())
-        }
         val _ = viewModelScope.launch { store.edit(change) }
     }
 
@@ -259,7 +257,7 @@ internal fun readerViewModel(
         },
         saveHost = gateway::saveHost,
         store = object : ReaderStore {
-            override suspend fun read() = app.readerSettings.first()
+            override val settings = app.readerSettings
 
             override suspend fun edit(
                 change: (ReaderSettings) -> ReaderSettings

@@ -1,0 +1,81 @@
+package io.github.shuretokki.sonnet.appearance
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringArrayResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
+import io.github.shuretokki.sonnet.R
+import io.github.shuretokki.sonnet.design.SETTING_HEIGHT
+import io.github.shuretokki.sonnet.design.SettingRow
+import io.github.shuretokki.sonnet.design.SonnetTheme
+import io.github.shuretokki.sonnet.design.sonnetColors
+import io.github.shuretokki.sonnet.design.wallpaperAccent
+
+@Composable
+internal fun SchemeSetting(
+    appearance: Appearance,
+    onSelect: (Scheme) -> Unit
+) = SettingRow(stringResource(R.string.colour)) {
+    val accent = wallpaperAccent()
+    val names = stringArrayResource(R.array.appearance_schemes)
+    val dark = SonnetTheme.colors.dark
+    Row(Modifier.selectableGroup()) {
+        for (scheme in Scheme.entries) {
+            if (scheme == Scheme.Wallpaper && accent == null) continue
+            val fill = sonnetColors(
+                appearance.style,
+                scheme,
+                dark,
+                wallpaperAccent = accent
+            ).heroStart
+            Dot(
+                fill,
+                scheme == appearance.scheme,
+                Modifier.semantics {
+                    contentDescription = names[scheme.ordinal]
+                }
+            ) { onSelect(scheme) }
+        }
+    }
+}
+
+@Composable
+private fun Dot(
+    fill: Color,
+    selected: Boolean,
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit
+) {
+    val ring =
+        if (selected) SonnetTheme.colors.text else Color.Transparent
+    Box(
+        modifier.size(32.dp, SETTING_HEIGHT).selectable(
+            selected,
+            interactionSource = null,
+            indication = null,
+            role = Role.RadioButton,
+            onClick = onClick
+        ),
+        Alignment.Center
+    ) {
+        Box(
+            Modifier.size(28.dp).border(2.dp, ring, CircleShape)
+                .padding(4.dp).background(fill, CircleShape)
+        )
+    }
+}

@@ -33,6 +33,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import io.github.shuretokki.sonnet.R
 import io.github.shuretokki.sonnet.design.SonnetTheme
+import io.github.shuretokki.sonnet.design.focusRing
 import io.github.shuretokki.sonnet.design.outlined
 import io.github.shuretokki.sonnet.design.pressFeedback
 import io.github.shuretokki.sonnet.shared.Dimens
@@ -142,9 +143,13 @@ private fun NextCard(
 
 @Composable
 private fun NextRow(next: ChapterName, onClick: () -> Unit) = Row(
-    Modifier.fillMaxWidth()
-        .clickable(role = Role.Button, onClick = onClick)
-        .pressFeedback().padding(start = 20.dp, end = Dimens.spaceMd)
+    Modifier.fillMaxWidth().focusRing(SonnetTheme.shapes.large)
+        .clickable(
+            interactionSource = null,
+            indication = null,
+            role = Role.Button,
+            onClick = onClick
+        ).pressFeedback().padding(start = 20.dp, end = Dimens.spaceMd)
         .padding(top = 12.dp),
     Arrangement.spacedBy(Dimens.spaceMd),
     Alignment.CenterVertically
@@ -166,6 +171,11 @@ private fun NextRow(next: ChapterName, onClick: () -> Unit) = Row(
             style = SonnetTheme.text.heading
         )
     }
+    NextArrow()
+}
+
+@Composable
+private fun NextArrow() {
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     Box(
         Modifier.size(40.dp).background(Color.White, CircleShape),

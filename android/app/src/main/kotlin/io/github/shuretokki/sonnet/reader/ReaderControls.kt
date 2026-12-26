@@ -42,6 +42,12 @@ import kotlinx.coroutines.launch
 
 private enum class Sheet { Chapters, Settings }
 
+internal class SheetCallbacks(
+    val onEdit: ((ReaderSettings) -> ReaderSettings) -> Unit,
+    val onAll: () -> Unit,
+    val onDismiss: () -> Unit
+)
+
 @Composable
 internal fun ReaderTopBar(title: String, onBack: () -> Unit) = Row(
     Modifier.fillMaxWidth().background(SonnetTheme.colors.page)
@@ -67,10 +73,10 @@ internal fun ReaderTopBar(title: String, onBack: () -> Unit) = Row(
 @Composable
 internal fun ReaderControls(
     state: ReaderState,
-    settings: ReaderSettings,
     app: SonnetColors,
     place: LazyListState,
-    actions: ReaderActions
+    actions: ReaderActions,
+    links: ReaderLinks
 ) {
     var sheet by rememberSaveable { mutableStateOf<Sheet?>(null) }
     val shape = SonnetTheme.shapes.large
@@ -95,8 +101,18 @@ internal fun ReaderControls(
     when (sheet) {
         Sheet.Chapters -> ChapterSheet(state, actions) { sheet = null }
 
-        Sheet.Settings ->
-            ReaderSheet(settings, app, actions::edit) { sheet = null }
+        Sheet.Settings -> ReaderSheet(
+            state.settings ?: return,
+            app,
+            SheetCallbacks(
+                actions::edit,
+                onAll = {
+                    sheet = null
+                    links.onSettings()
+                },
+                onDismiss = { sheet = null }
+            )
+        )
 
         null -> Unit
     }

@@ -22,6 +22,9 @@ data object Settings : NavKey
 data object AppearancePage : NavKey
 
 @Serializable
+data object ReaderSettingsPage : NavKey
+
+@Serializable
 data object PluginsPage : NavKey
 
 @Serializable

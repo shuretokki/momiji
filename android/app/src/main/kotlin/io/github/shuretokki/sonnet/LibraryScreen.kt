@@ -1,6 +1,7 @@
 package io.github.shuretokki.sonnet
 
 import androidx.annotation.DrawableRes
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
@@ -10,6 +11,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Button
 import androidx.compose.material3.Text
@@ -22,17 +24,21 @@ import io.github.shuretokki.sonnet.design.EmptyNotice
 import io.github.shuretokki.sonnet.design.PageHeader
 import io.github.shuretokki.sonnet.design.SettingsGroup
 import io.github.shuretokki.sonnet.design.SettingsRow
+import io.github.shuretokki.sonnet.library.CoverOrigin
+import io.github.shuretokki.sonnet.library.NovelRecord
 import io.github.shuretokki.sonnet.library.NovelShelf
 import io.github.shuretokki.sonnet.library.RecordNote
+import io.github.shuretokki.sonnet.library.Shelf
 import io.github.shuretokki.sonnet.library.ShelfCallbacks
-import io.github.shuretokki.sonnet.library.ShelfHeading
 import io.github.shuretokki.sonnet.library.ShelfKind
-import io.github.shuretokki.sonnet.library.ShelfRow
 import io.github.shuretokki.sonnet.library.ShelfTile
 import io.github.shuretokki.sonnet.library.page
+import io.github.shuretokki.sonnet.library.rememberCoverOrigin
 import io.github.shuretokki.sonnet.shared.Dimens
 
 private const val SHELF_SIZE = 12
+private val shelfKinds =
+    listOf(ShelfKind.Reading, ShelfKind.New, ShelfKind.Unread)
 
 @Composable
 internal fun LibraryScreen(
@@ -43,6 +49,7 @@ internal fun LibraryScreen(
     bottomPadding: Dp = 0.dp
 ) {
     val edges = WindowInsetsSides.Top + WindowInsetsSides.Horizontal
+    val origin = rememberCoverOrigin()
     LazyColumn(
         Modifier.fillMaxSize()
             .windowInsetsPadding(WindowInsets.safeDrawing.only(edges)),
@@ -60,10 +67,11 @@ internal fun LibraryScreen(
         } else {
             item { LibraryLists(shelf, callbacks) }
         }
-        items(
-            listOf(ShelfKind.Reading, ShelfKind.New, ShelfKind.Unread)
-        ) {
-            LibraryShelf(it, shelf, today, callbacks)
+        for (kind in shelfKinds) {
+            val novels = kind.pick(shelf, today).take(SHELF_SIZE)
+            if (novels.isNotEmpty()) {
+                libraryShelf(kind, novels, callbacks, origin)
+            }
         }
     }
 }
@@ -98,33 +106,29 @@ private fun ListRow(
     note = count.toString()
 )
 
-@Composable
-private fun LibraryShelf(
+private fun LazyListScope.libraryShelf(
     kind: ShelfKind,
-    shelf: NovelShelf,
-    today: Long,
-    callbacks: ShelfCallbacks
-) {
-    val novels = kind.pick(shelf, today).take(SHELF_SIZE)
-    if (novels.isEmpty()) return
-    ShelfHeading(
+    novels: List<NovelRecord>,
+    callbacks: ShelfCallbacks,
+    origin: CoverOrigin
+) = item(kind) {
+    Shelf(
         stringResource(kind.title),
-        onMore = { callbacks.onList(kind) }
-    )
-    ShelfRow {
-        items(novels) {
-            // two shelves can hold a novel. Only one moves its cover.
-            val elsewhere = when (kind) {
-                ShelfKind.New -> it.place != null
-                ShelfKind.Unread -> it.newCount > 0
-                else -> false
+        Modifier.animateItem(),
+        { callbacks.onList(kind) }
+    ) {
+        items(novels, { it.key.toString() }) {
+            Box(Modifier.animateItem()) {
+                ShelfTile(
+                    it.page(),
+                    {
+                        origin.set(kind.name)
+                        callbacks.onNovel(it.page())
+                    },
+                    shares = origin.isFrom(kind.name),
+                    onHold = { callbacks.onHold(it) }
+                ) { RecordNote(it) }
             }
-            ShelfTile(
-                it.page(),
-                { callbacks.onNovel(it.page()) },
-                shares = !elsewhere,
-                onHold = { callbacks.onHold(it) }
-            ) { RecordNote(it) }
         }
     }
 }

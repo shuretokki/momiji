@@ -1,0 +1,87 @@
+package io.github.shuretokki.sonnet
+
+import androidx.annotation.StringRes
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
+import io.github.shuretokki.sonnet.design.LinkSetting
+import io.github.shuretokki.sonnet.design.SettingGroup
+import io.github.shuretokki.sonnet.design.SonnetTheme
+import io.github.shuretokki.sonnet.shared.Dimens
+
+@get:StringRes
+private val SettingsTopic.label
+    get() = when (this) {
+        SettingsTopic.Reader -> R.string.reader
+        SettingsTopic.Appearance -> R.string.appearance
+        SettingsTopic.Plugins -> R.string.plugins
+    }
+
+private val topicSettings = mapOf(
+    SettingsTopic.Reader to listOf(
+        R.string.font,
+        R.string.text_size,
+        R.string.alignment,
+        R.string.bold_word_starts,
+        R.string.line_spacing,
+        R.string.paragraph_spacing,
+        R.string.letter_spacing,
+        R.string.margins,
+        R.string.background,
+        R.string.reading_layout,
+        R.string.next_chapter,
+        R.string.place_and_time,
+        R.string.full_screen,
+        R.string.keep_screen_on,
+        R.string.volume_keys
+    ),
+    SettingsTopic.Appearance to listOf(
+        R.string.appearance_mode,
+        R.string.appearance_style,
+        R.string.appearance_corners,
+        R.string.colour,
+        R.string.font,
+        R.string.text_size,
+        R.string.appearance_navigation,
+        R.string.start_page,
+        R.string.less_motion,
+        R.string.vibration
+    ),
+    SettingsTopic.Plugins to listOf(
+        R.string.plugins_lists,
+        R.string.health_check_all
+    )
+)
+
+/** List settings whose name holds a search term, by their page. */
+@Composable
+internal fun SettingsMatches(
+    term: String,
+    onOpen: (SettingsTopic) -> Unit
+) {
+    var found = false
+    for ((topic, settings) in topicSettings) {
+        val page = stringResource(topic.label)
+        val names = settings.map { stringResource(it) }.filter {
+            it.contains(term, true) || page.contains(term, true)
+        }
+        if (names.isEmpty()) continue
+        found = true
+        SettingGroup(page) {
+            for (name in names) LinkSetting(name, { onOpen(topic) })
+        }
+    }
+    if (!found) {
+        Text(
+            stringResource(R.string.search_misses),
+            Modifier.fillMaxWidth().padding(Dimens.spaceXl),
+            color = SonnetTheme.colors.textSoft,
+            textAlign = TextAlign.Center,
+            style = SonnetTheme.text.note
+        )
+    }
+}

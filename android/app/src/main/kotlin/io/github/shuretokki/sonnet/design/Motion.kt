@@ -22,6 +22,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.MotionDurationScale
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.PointerEventPass.Initial
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
@@ -111,6 +112,12 @@ internal fun Modifier.riseIn(key: String): Modifier {
     }
 }
 
+/**
+ * Shrink a little while pressed.
+ *
+ * Put this before a clip and a click, because a highlight must shrink
+ * with its button.
+ */
 @Composable
 internal fun Modifier.pressFeedback(): Modifier {
     val zoom = remember { Animatable(1f) }
@@ -120,10 +127,10 @@ internal fun Modifier.pressFeedback(): Modifier {
         coroutineScope {
             var release: Job? = null
             awaitEachGesture {
-                val down = awaitFirstDown(requireUnconsumed = false)
+                val down = awaitFirstDown(false, Initial)
                 release?.cancel()
                 val press = launch { zoom.pressWhenHeld() }
-                val up = waitForUpOrCancellation()
+                val up = waitForUpOrCancellation(Initial)
                 press.cancel()
                 val tap = up != null &&
                     up.uptimeMillis - down.uptimeMillis < PRESS_DELAY_MS

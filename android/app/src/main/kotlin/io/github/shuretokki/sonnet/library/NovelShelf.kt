@@ -62,6 +62,9 @@ internal data class NovelRecord(
         readDays = (readDays - today + today).takeLast(MAX_READ_DAYS)
     )
 
+    /** Leave out where and when this novel was read. */
+    fun forgotten() = copy(place = null, readDays = emptyList())
+
     fun looked(count: Int) = copy(seenCount = count, newCount = 0)
 
     /** Compare a fresh chapter count with what a person has seen. */
@@ -72,10 +75,22 @@ internal data class NovelRecord(
     }
 }
 
+private const val HOUR_MS = 3_600_000L
+private const val DAY_MS = 86_400_000L
+
+/** How often saved novels are checked for new chapters. */
+@Serializable
+internal enum class CheckRate(val intervalMs: Long?) {
+    Off(null),
+    Hourly(HOUR_MS),
+    Daily(DAY_MS)
+}
+
 @Serializable
 internal data class NovelShelf(
     val novels: List<NovelRecord> = emptyList(),
-    val checkedAtMs: Long = 0
+    val checkedAtMs: Long = 0,
+    val checks: CheckRate = CheckRate.Hourly
 ) {
     val history get() = novels.filter { it.place != null }
         .sortedByDescending { it.readAtMs }
@@ -89,6 +104,10 @@ internal data class NovelShelf(
     val unread get() = saved.filter { it.place == null }
 
     fun find(key: NovelKey) = novels.find { it.key == key }
+
+    /** Forget all reading, and keep saved novels. */
+    fun withoutHistory() =
+        copy(novels = novels.map { it.forgotten() }.filter { it.kept })
 
     /** Rank started novels by pins, then by recent and frequent use. */
     fun reading(today: Long): List<NovelRecord> = history.sortedWith(

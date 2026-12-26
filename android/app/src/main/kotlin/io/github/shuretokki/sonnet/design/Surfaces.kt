@@ -40,9 +40,8 @@ fun SonnetIconButton(
     val mirror = mirrorInRtl &&
         LocalLayoutDirection.current == LayoutDirection.Rtl
     Box(
-        modifier.size(48.dp).clip(shape)
+        modifier.size(48.dp).pressFeedback().clip(shape)
             .clickable(role = Role.Button, onClick = onClick)
-            .pressFeedback()
             .background(SonnetTheme.colors.card, shape).outlined(shape),
         contentAlignment = Alignment.Center
     ) {

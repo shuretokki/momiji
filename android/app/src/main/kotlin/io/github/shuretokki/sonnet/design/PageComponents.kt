@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
@@ -33,6 +34,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import io.github.shuretokki.sonnet.R
 import io.github.shuretokki.sonnet.shared.Dimens
 
 @Composable
@@ -57,6 +59,29 @@ fun MainPage(
         }
         content()
     }
+}
+
+/** Show a page that opens from another, with a way back. */
+@Composable
+internal fun SubPage(
+    title: String,
+    onBack: () -> Unit,
+    modifier: Modifier = Modifier,
+    content: @Composable ColumnScope.() -> Unit
+) = Column(
+    modifier.fillMaxSize().safeDrawingPadding()
+        .verticalScroll(rememberScrollState())
+        .padding(Dimens.spaceMd, Dimens.spaceSm)
+) {
+    PageHeader(title) {
+        SonnetIconButton(
+            R.drawable.ph_arrow_left,
+            stringResource(R.string.back),
+            onBack,
+            mirrorInRtl = true
+        )
+    }
+    content()
 }
 
 @Composable
