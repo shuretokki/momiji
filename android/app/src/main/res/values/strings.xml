@@ -71,6 +71,7 @@
     <string name="controls_hint">Tap a page to show controls</string>
     <string name="backup_note">Your phone\'s backup can include your library and history.</string>
     <string name="home_waiting">Loading novels</string>
+    <string name="novel_waiting">Loading this novel</string>
     <plurals name="home_missing">
         <item quantity="one">%s did not answer.</item>
         <item quantity="other">%s did not answer.</item>
@@ -100,7 +101,6 @@
     <string name="popular">Popular</string>
     <string name="latest">Latest</string>
     <string name="quick_look">Quick look</string>
-    <string name="open_novel">Open novel</string>
     <string name="no_novels">No novels found</string>
     <string name="no_novels_note">Try another search or other filters.</string>
     <string name="previous_chapter">Previous chapter</string>

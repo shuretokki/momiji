@@ -75,7 +75,11 @@ internal fun NovelBanner(
         Arrangement.spacedBy(Dimens.spaceXs)
     ) {
         BannerText(state, opening)
-        BannerButtons(state, callbacks, opening)
+        BannerButtons(
+            state,
+            callbacks,
+            Modifier.reveal(opening, Reveal.Actions)
+        )
     }
 }
 
