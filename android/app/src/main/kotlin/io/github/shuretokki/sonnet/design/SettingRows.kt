@@ -28,7 +28,6 @@ import androidx.compose.ui.draw.scale
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
-import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
@@ -111,7 +110,7 @@ internal fun SettingRow(
         }
         Text(
             label,
-            Modifier.weight(1f),
+            Modifier.weight(1f).padding(vertical = Dimens.spaceXs),
             color = c.text,
             style = SonnetTheme.text.setting
         )
@@ -166,12 +165,11 @@ internal fun LinkSetting(
     Modifier.clickable(role = Role.Button, onClick = onClick),
     icon
 ) {
-    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     note?.let { SettingNote(it) }
     Icon(
         painterResource(R.drawable.ph_caret_right),
         null,
-        Modifier.size(IconSize.small).scale(if (rtl) -1f else 1f, 1f),
+        Modifier.size(IconSize.small).mirrorInRtl(),
         SonnetTheme.colors.textSoft
     )
 }

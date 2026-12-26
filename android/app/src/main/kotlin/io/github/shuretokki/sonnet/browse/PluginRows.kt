@@ -27,6 +27,7 @@ import io.github.shuretokki.sonnet.design.PluginSize
 import io.github.shuretokki.sonnet.design.RowSize
 import io.github.shuretokki.sonnet.design.SonnetButton
 import io.github.shuretokki.sonnet.design.SonnetTheme
+import io.github.shuretokki.sonnet.design.mirrorInRtl
 import io.github.shuretokki.sonnet.design.pressRow
 import io.github.shuretokki.sonnet.plugin.InstalledPlugin
 import io.github.shuretokki.sonnet.plugin.SourceKey
@@ -112,9 +113,8 @@ internal fun InstalledPluginRow(
             Icon(
                 painterResource(R.drawable.ph_caret_right),
                 null,
-                Modifier.padding(end = Dimens.spaceXs).size(
-                    IconSize.medium
-                ),
+                Modifier.padding(end = Dimens.spaceXs)
+                    .size(IconSize.medium).mirrorInRtl(),
                 SonnetTheme.colors.textSoft
             )
         }

@@ -1,6 +1,7 @@
 package io.github.shuretokki.sonnet.design
 
 import androidx.compose.animation.core.AnimationSpec
+import androidx.compose.foundation.focusable
 import androidx.compose.foundation.gestures.AnchoredDraggableDefaults
 import androidx.compose.foundation.gestures.AnchoredDraggableState
 import androidx.compose.foundation.gestures.DraggableAnchors
@@ -29,6 +30,11 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
@@ -36,6 +42,7 @@ import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.collapse
 import androidx.compose.ui.semantics.expand
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.Velocity
@@ -116,6 +123,18 @@ private fun SheetHandle(
     move: (Stop) -> Boolean
 ) = Column(
     Modifier.fillMaxWidth().height(height)
+        .focusRing()
+        .onKeyEvent {
+            if (it.type == KeyEventType.KeyUp &&
+                (it.key == Key.Enter || it.key == Key.Spacebar)
+            ) {
+                val next = Stop.entries.getOrNull(stop.ordinal - 1)
+                move(next ?: Stop.Peek)
+            } else {
+                false
+            }
+        }
+        .focusable()
         .semantics(mergeDescendants = true) {
             Stop.entries.getOrNull(stop.ordinal - 1)?.let { next ->
                 expand { move(next) }
@@ -129,6 +148,7 @@ private fun SheetHandle(
     BottomSheetDefaults.DragHandle()
     Text(
         title,
+        Modifier.semantics { heading() },
         color = SonnetTheme.colors.text,
         style = SonnetTheme.text.name
     )

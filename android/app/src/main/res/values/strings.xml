@@ -273,6 +273,10 @@
     <string name="sources">Sources</string>
     <string name="search_all">Search all sources</string>
     <string name="search_misses">No results</string>
+    <plurals name="search_results">
+        <item quantity="one">%d result</item>
+        <item quantity="other">%d results</item>
+    </plurals>
     <string name="show_novels">Show novels</string>
     <string name="filter_any">Any</string>
     <string name="filter_wanted">Wanted</string>

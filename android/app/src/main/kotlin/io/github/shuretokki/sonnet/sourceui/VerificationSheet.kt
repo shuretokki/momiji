@@ -16,6 +16,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
 import io.github.shuretokki.sonnet.R
@@ -51,7 +53,8 @@ internal fun VerificationSheet(
         Column(Modifier.fillMaxHeight(SHEET_HEIGHT_FRACTION)) {
             Text(
                 stringResource(R.string.verify_title),
-                Modifier.padding(horizontal = Dimens.spaceMd),
+                Modifier.padding(horizontal = Dimens.spaceMd)
+                    .semantics { heading() },
                 color = SonnetTheme.colors.text,
                 style = SonnetTheme.text.heading
             )

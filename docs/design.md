@@ -32,10 +32,10 @@ Each gallery sample has a reference picture in dark, in Soft light and at a text
 ## Accessibility
 
 - Everything a person can tap reaches 48 dp. A smaller shape gets extra space with `pressArea`.
-- Text reaches a contrast of 4.5 to 1. `SonnetColorsTest` checks theme colors.
+- Text reaches a contrast of 4.5 to 1. Text on a colored card uses `onHero` in full. `SonnetColorsTest` checks theme colors.
 - Color never carries meaning alone. Add an icon, a word or a state that screen readers speak.
 - Give rows a lowest height and let them grow. Check each page at a text size of 140% with a large system font.
 - An icon that acts alone has a label. An icon beside its text has none, because a screen reader would say it twice.
-- Mark page and section titles with `heading()`. Mark results that appear by themselves with a polite `liveRegion`.
-- Mirror arrows for right-to-left reading.
+- Mark page and section titles with `heading()`. Announce results that appear by themselves with `SpokenStatus`.
+- Mirror arrows that point forward or back with `mirrorInRtl`. Letters and up or down arrows stay as they are.
 - Movement follows our Less motion setting through shared springs and `Timing`.

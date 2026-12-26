@@ -4,11 +4,13 @@ import androidx.annotation.ArrayRes
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
@@ -72,15 +74,16 @@ internal fun Track(
 ) {
     val fill = SonnetTheme.colors.raised
     Row(
-        modifier.height(SETTING_HEIGHT).drawBehind {
-            val inset = TRACK_INSET.toPx()
-            drawRoundRect(
-                fill,
-                Offset(0f, inset),
-                Size(size.width, size.height - inset * 2),
-                CornerRadius(TRACK_RADIUS.toPx())
-            )
-        }.padding(horizontal = 2.dp),
+        modifier.heightIn(min = SETTING_HEIGHT)
+            .height(IntrinsicSize.Min).drawBehind {
+                val inset = TRACK_INSET.toPx()
+                drawRoundRect(
+                    fill,
+                    Offset(0f, inset),
+                    Size(size.width, size.height - inset * 2),
+                    CornerRadius(TRACK_RADIUS.toPx())
+                )
+            }.padding(horizontal = 2.dp),
         verticalAlignment = Alignment.CenterVertically,
         content = content
     )
@@ -97,7 +100,7 @@ internal fun Segment(
     val fill =
         if (selected) Modifier.background(c.picked) else Modifier
     Box(
-        Modifier.fillMaxHeight().selectable(
+        Modifier.fillMaxHeight().focusRing(PILL_SHAPE).selectable(
             selected,
             interactionSource = null,
             indication = null,
@@ -148,6 +151,7 @@ internal fun StepSetting(
             steps.shown(steps.value),
             Modifier.widthIn(min = NUMBER_WIDTH),
             color = SonnetTheme.colors.text,
+            maxLines = 1,
             textAlign = TextAlign.Center,
             style = SonnetTheme.text.label
         )

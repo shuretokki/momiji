@@ -50,7 +50,4 @@ internal object Fade {
 
     /** Controls that cannot be used now. */
     const val OFF = 0.4f
-
-    /** Second line of text on a colored card. */
-    const val SOFT = 0.85f
 }

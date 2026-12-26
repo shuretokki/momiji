@@ -17,13 +17,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.scale
-import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import io.github.shuretokki.sonnet.R
 import io.github.shuretokki.sonnet.design.ButtonLook
@@ -141,14 +139,13 @@ private fun RowScope.WhereTo(label: String, chapter: String?) {
         } else {
             Text(
                 chapter,
-                color = c.onHero.copy(alpha = Fade.SOFT),
+                color = c.onHero,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 style = SonnetTheme.text.label
             )
         }
     }
-    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     Box(
         Modifier.size(RowSize.chip).background(
             c.onHero.copy(alpha = Fade.TINT),
@@ -159,10 +156,7 @@ private fun RowScope.WhereTo(label: String, chapter: String?) {
         Icon(
             painterResource(R.drawable.ph_arrow_left),
             null,
-            Modifier.size(IconSize.medium).scale(
-                if (rtl) 1f else -1f,
-                1f
-            )
+            Modifier.size(IconSize.medium).scale(-1f, 1f)
         )
     }
 }

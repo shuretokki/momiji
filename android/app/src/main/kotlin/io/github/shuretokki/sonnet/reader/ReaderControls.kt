@@ -39,6 +39,7 @@ import io.github.shuretokki.sonnet.design.SonnetColors
 import io.github.shuretokki.sonnet.design.SonnetIconButton
 import io.github.shuretokki.sonnet.design.SonnetTheme
 import io.github.shuretokki.sonnet.design.ValueSlider
+import io.github.shuretokki.sonnet.design.mirrorInRtl
 import io.github.shuretokki.sonnet.design.outlined
 import io.github.shuretokki.sonnet.design.pressRow
 import io.github.shuretokki.sonnet.library.ReadingPlace
@@ -114,7 +115,7 @@ private fun NovelLink(
     Icon(
         painterResource(R.drawable.ph_caret_right),
         null,
-        Modifier.size(IconSize.medium),
+        Modifier.size(IconSize.medium).mirrorInRtl(),
         c.textSoft
     )
 }

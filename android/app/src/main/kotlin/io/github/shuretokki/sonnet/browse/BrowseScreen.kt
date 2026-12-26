@@ -22,6 +22,7 @@ import io.github.shuretokki.sonnet.design.SonnetButton
 import io.github.shuretokki.sonnet.design.SonnetIconButton
 import io.github.shuretokki.sonnet.design.SonnetTheme
 import io.github.shuretokki.sonnet.design.cardRow
+import io.github.shuretokki.sonnet.design.mirrorInRtl
 import io.github.shuretokki.sonnet.design.pressRow
 import io.github.shuretokki.sonnet.plugin.HealthState
 import io.github.shuretokki.sonnet.plugin.InstalledPlugin
@@ -122,7 +123,7 @@ private fun SourceRow(
     Icon(
         painterResource(R.drawable.ph_caret_right),
         null,
-        Modifier.size(IconSize.medium),
+        Modifier.size(IconSize.medium).mirrorInRtl(),
         SonnetTheme.colors.textSoft
     )
 }

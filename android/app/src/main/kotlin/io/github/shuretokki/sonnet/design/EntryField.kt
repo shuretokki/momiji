@@ -5,6 +5,7 @@ import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.input.ImeAction
 
 @Composable
@@ -17,6 +18,7 @@ fun EntryField(
 ) = Column(modifier) {
     Text(
         label,
+        Modifier.clearAndSetSemantics { },
         color = SonnetTheme.colors.textSoft,
         style = SonnetTheme.text.label
     )

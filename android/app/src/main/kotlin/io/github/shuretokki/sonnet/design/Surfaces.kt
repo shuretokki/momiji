@@ -13,13 +13,10 @@ import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Shape
-import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.LayoutDirection
 
 @Composable
 @ReadOnlyComposable
@@ -42,21 +39,17 @@ fun SonnetIconButton(
     mirrorInRtl: Boolean = false
 ) {
     val shape = SonnetTheme.shapes.small
-    val mirror = mirrorInRtl &&
-        LocalLayoutDirection.current == LayoutDirection.Rtl
     Box(
         modifier.size(RowSize.touch).pressFeedback().clip(shape)
             .clickable(role = Role.Button, onClick = onClick)
             .background(SonnetTheme.colors.card, shape).outlined(shape),
         contentAlignment = Alignment.Center
     ) {
+        val mod = Modifier.size(IconSize.large)
         Icon(
             painterResource(icon),
             label,
-            Modifier.size(IconSize.large).scale(
-                if (mirror) -1f else 1f,
-                1f
-            ),
+            if (mirrorInRtl) mod.mirrorInRtl() else mod,
             tint = SonnetTheme.colors.text
         )
     }

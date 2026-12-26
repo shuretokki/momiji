@@ -10,6 +10,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import io.github.shuretokki.sonnet.R
 import io.github.shuretokki.sonnet.design.ButtonLook
 import io.github.shuretokki.sonnet.design.EmptyNotice
@@ -41,7 +44,7 @@ fun ProblemNotice(
         icon,
         title,
         note,
-        modifier
+        modifier.semantics { liveRegion = LiveRegionMode.Polite }
     ) {
         val check = { open = true }
         NextSteps(onRetry, check.takeIf { error is ChallengeNeeded })
