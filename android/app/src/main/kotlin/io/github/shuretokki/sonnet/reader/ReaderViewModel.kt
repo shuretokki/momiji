@@ -6,6 +6,7 @@ import io.github.shuretokki.sonnet.SonnetApplication
 import io.github.shuretokki.sonnet.design.LoadState
 import io.github.shuretokki.sonnet.design.loadState
 import io.github.shuretokki.sonnet.design.screenScope
+import io.github.shuretokki.sonnet.library.NovelRecord
 import io.github.shuretokki.sonnet.library.ReadingPlace
 import io.github.shuretokki.sonnet.library.record
 import io.github.shuretokki.sonnet.navigation.ReadPage
@@ -49,6 +50,8 @@ internal interface ReaderActions {
     /**
      * Keep a place, unless an older one far away still counts.
      *
+     * @param spot Identifies which item is first on screen.
+     * @param offsetPx Measures scroll into that item in pixels.
      * @param finished Whether an end of this chapter is on screen.
      */
     fun keepPlace(spot: Spot, offsetPx: Int, finished: Boolean)
@@ -63,10 +66,9 @@ internal interface ReaderStore {
 
     suspend fun edit(change: (ReaderSettings) -> ReaderSettings)
 
-    /** Read which place was kept last, or null. */
-    suspend fun place(): ReadingPlace?
+    suspend fun progress(): ReaderProgress
 
-    suspend fun keep(place: ReadingPlace)
+    suspend fun keep(place: ReadingPlace, finished: Set<String>)
 }
 
 internal class ReaderViewModel(
@@ -93,8 +95,13 @@ internal class ReaderViewModel(
         }
         open(initial.path, initial.openPage)
         val _ = viewModelScope.launch {
-            val old = store.place()
-            mutableState.update { it.copy(from = old) }
+            val old = store.progress()
+            mutableState.update {
+                it.copy(
+                    from = it.from ?: old.place,
+                    finished = old.finished + it.finished
+                )
+            }
             loadList(initial.list.page)
         }
     }
@@ -221,8 +228,23 @@ internal class ReaderViewModel(
         val s = old.copy(path = path)
         val place = s.resume?.takeUnless { done }
             ?: s.placeAt(spot.item, offsetPx, done)
-        mutableState.update { it.copy(path = path, from = place) }
-        val _ = viewModelScope.launch { store.keep(place) }
+        val paths = buildSet {
+            for (part in old.strip?.chapters.orEmpty()) {
+                if (part.path == path) break
+                val _ = add(part.path)
+            }
+            if (finished) {
+                val _ = add(path)
+            }
+        }
+        mutableState.update {
+            it.copy(
+                path = path,
+                from = place,
+                finished = it.finished + paths
+            )
+        }
+        val _ = viewModelScope.launch { store.keep(place, paths) }
     }
 
     private fun loadList(page: Int, then: (ChapterList) -> Unit = {}) {
@@ -291,22 +313,29 @@ internal fun readerViewModel(
             gateway.chapterList(novel.path, it, compute)
         },
         saveHost = gateway::saveHost,
-        store = object : ReaderStore {
-            override val settings = app.readerSettings
-
-            override suspend fun edit(
-                change: (ReaderSettings) -> ReaderSettings
-            ) = app.updateReaderSettings(change)
-
-            override suspend fun place() =
-                app.novels.shelf.first().find(
-                    novel.record(sourceName).key
-                )?.place
-
-            override suspend fun keep(place: ReadingPlace) =
-                app.novels.read(novel.record(sourceName), place)
-        }
+        store = NovelReaderStore(app, novel.record(sourceName))
     )
+}
+
+private class NovelReaderStore(
+    private val app: SonnetApplication,
+    private val seed: NovelRecord
+) : ReaderStore {
+    override val settings = app.readerSettings
+
+    override suspend fun edit(
+        change: (ReaderSettings) -> ReaderSettings
+    ) = app.updateReaderSettings(change)
+
+    override suspend fun progress(): ReaderProgress {
+        val old = app.novels.shelf.first().find(seed.key)
+        return ReaderProgress(old?.place, old?.finished.orEmpty())
+    }
+
+    override suspend fun keep(
+        place: ReadingPlace,
+        finished: Set<String>
+    ) = app.novels.read(seed, place, finished)
 }
 
 private suspend fun SourceGateway.chapterList(

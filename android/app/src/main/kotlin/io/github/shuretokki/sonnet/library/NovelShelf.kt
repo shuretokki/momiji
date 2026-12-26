@@ -1,5 +1,6 @@
 package io.github.shuretokki.sonnet.library
 
+import io.github.shuretokki.sonnet.plugin.ChapterLink
 import io.github.shuretokki.sonnet.plugin.SourceKey
 import kotlin.math.pow
 import kotlinx.serialization.Serializable
@@ -37,6 +38,9 @@ internal data class ReadingPlace(
  * @property seenCount Chapters listed when a person last looked. Null
  *   until a full list was seen.
  * @property newCount Chapters added since then.
+ * @property finished Paths of chapters read to their end.
+ * @property tracksFinished Whether [finished] is complete. False for a
+ *   novel started before Sonnet kept it.
  */
 @Serializable
 internal data class NovelRecord(
@@ -50,7 +54,9 @@ internal data class NovelRecord(
     val readAtMs: Long = 0,
     val readDays: List<Long> = emptyList(),
     val seenCount: Int? = null,
-    val newCount: Int = 0
+    val newCount: Int = 0,
+    val finished: Set<String> = emptySet(),
+    val tracksFinished: Boolean = false
 ) {
     val kept get() = saved || place != null
 
@@ -59,14 +65,26 @@ internal data class NovelRecord(
         0.5.pow((today - it).coerceAtLeast(0) / HALF_LIFE_DAYS)
     }
 
-    fun read(at: ReadingPlace, nowMs: Long, today: Long) = copy(
+    fun read(
+        at: ReadingPlace,
+        nowMs: Long,
+        today: Long,
+        finished: Set<String> = emptySet()
+    ) = copy(
         place = at,
         readAtMs = nowMs,
-        readDays = (readDays - today + today).takeLast(MAX_READ_DAYS)
+        readDays = (readDays - today + today).takeLast(MAX_READ_DAYS),
+        finished = this.finished + finished,
+        tracksFinished = tracksFinished || place?.sample != false
     )
 
     /** Leave out where and when this novel was read. */
-    fun forgotten() = copy(place = null, readDays = emptyList())
+    fun forgotten() = copy(
+        place = null,
+        readDays = emptyList(),
+        finished = emptySet(),
+        tracksFinished = true
+    )
 
     fun looked(count: Int) = copy(seenCount = count, newCount = 0)
 
@@ -75,6 +93,27 @@ internal data class NovelRecord(
         looked(count)
     } else {
         copy(newCount = (count - seenCount).coerceAtLeast(0))
+    }
+}
+
+/**
+ * Count chapters before an old reading place as read, once.
+ *
+ * @param chapters Full chapter list of this novel, oldest first.
+ */
+internal fun NovelRecord.withLegacyFinished(
+    chapters: List<ChapterLink>
+): NovelRecord {
+    val at = place?.takeUnless { it.sample }
+    if (tracksFinished || at == null) return this
+    val idx = chapters.indexOfFirst { it.path == at.path }
+    return if (idx >= 0) {
+        copy(
+            finished = finished + chapters.take(idx).map { it.path },
+            tracksFinished = true
+        )
+    } else {
+        this
     }
 }
 

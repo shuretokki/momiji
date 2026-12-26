@@ -75,7 +75,11 @@ internal fun WithQuickLook(
                     close()
                     calls.onContinue(it)
                 },
-                onSave = calls.onSave
+                onSave = calls.onSave,
+                onAuthor = {
+                    close()
+                    calls.onAuthor(it)
+                }
             )
         ) {
             close()
@@ -121,7 +125,7 @@ private fun NoteVisit(state: NovelState) {
         state.novel != null && state.totalPages == 1
     }
     LaunchedEffect(state.route, listed) {
-        if (listed != null) novels.look(state.seed(), listed)
+        if (listed != null) novels.look(state.seed(), state.chapters)
     }
 }
 
@@ -144,6 +148,15 @@ private fun novelCallbacks(
         onBack = onBack,
         onRead = { read(ReadingPlace(it.path, it.name, state.page)) },
         onContinue = read,
+        onAuthor = {
+            stack.open(
+                SourcePage(
+                    state.route.source,
+                    state.sourceName,
+                    author = it
+                )
+            )
+        },
         onSave = {
             val count = state.chapters.size
                 .takeIf { state.totalPages == 1 && it > 0 }

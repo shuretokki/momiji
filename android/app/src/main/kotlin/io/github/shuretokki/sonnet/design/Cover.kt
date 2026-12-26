@@ -14,9 +14,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.MotionDurationScale
@@ -65,6 +67,8 @@ internal fun NovelTile(
 /**
  * Show a novel cover, with its title behind it until a picture loads.
  *
+ * Without a picture, a novel gets a cover drawn from its title.
+ *
  * Screen readers skip it because each caller names its novel.
  *
  * @param picture Source picture, or null when a source has none.
@@ -84,11 +88,16 @@ internal fun Cover(
     glass: Boolean = false
 ) = Box(
     modifier.aspectRatio(COVER_RATIO)
-        .sharedCover(shareKey.takeIf { picture != null }, tile = true)
+        .sharedCover(shareKey, tile = true)
         .background(SonnetTheme.colors.raised)
         .clearAndSetSemantics { },
     Alignment.Center
 ) {
+    var missing by remember(picture) { mutableStateOf(picture == null) }
+    if (missing) {
+        Box(Modifier.fillMaxSize().rim(glass).titleCover(title))
+        return@Box
+    }
     Text(
         title,
         Modifier.padding(Dimens.spaceSm),
@@ -98,7 +107,9 @@ internal fun Cover(
         overflow = TextOverflow.Ellipsis,
         style = SonnetTheme.text.label
     )
-    CoverImage(tileRequest(picture), shareKey, glass)
+    CoverImage(tileRequest(picture), shareKey, glass) {
+        missing = true
+    }
 }
 
 @Composable
@@ -109,7 +120,8 @@ private fun Modifier.rim(on: Boolean) =
 private fun CoverImage(
     req: ImageRequest,
     shareKey: String?,
-    glass: Boolean
+    glass: Boolean,
+    onMissing: () -> Unit
 ) {
     val shared = LocalSharedCover.current.takeIf { shareKey != null }
     val moves = shared?.isTransitionActive == true
@@ -140,7 +152,7 @@ private fun CoverImage(
             }
             .rim(glass && source.value != null),
         onLoading = { source.value = null },
-        onError = { source.value = null },
+        onError = { onMissing() },
         onSuccess = { source.value = it.result.dataSource },
         contentScale = ContentScale.Crop
     )

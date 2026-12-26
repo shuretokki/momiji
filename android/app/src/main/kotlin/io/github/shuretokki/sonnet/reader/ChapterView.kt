@@ -124,7 +124,7 @@ private fun EmptyChapter() = EmptyNotice(
     stringResource(R.string.empty_chapter_note)
 )
 
-private fun LazyListScope.blocks(
+internal fun LazyListScope.blocks(
     chapter: ReadyChapter,
     settings: ReaderSettings,
     style: TextStyle
@@ -201,7 +201,7 @@ private fun AnnotatedString.withBoldStarts() = buildAnnotatedString {
 }
 
 @Composable
-private fun readingStyle(settings: ReaderSettings) = TextStyle(
+internal fun readingStyle(settings: ReaderSettings) = TextStyle(
     color = SonnetTheme.colors.text,
     fontFamily = rememberFontFamily(settings.font),
     fontSize = settings.textSizeSp.sp,

@@ -72,6 +72,7 @@
     <string name="pictures_cleared">Pictures cleared</string>
     <string name="plugin_installed">%1$s installed</string>
     <string name="plugin_updated">%1$s updated</string>
+    <string name="plugin_current">%1$s is already up to date</string>
     <string name="plugin_uninstalled">%1$s uninstalled</string>
     <string name="open_novel">Open novel page</string>
     <string name="removed_saved">Removed from library</string>
@@ -94,6 +95,9 @@
     <string name="pinned">Pinned</string>
     <string name="options">Options</string>
     <string name="chapters_title">Chapters</string>
+    <string name="chapter_read">Already read</string>
+    <string name="chapter_reading">Reading now</string>
+    <string name="chapter_reading_date">Reading now · %1$s</string>
     <string name="newest_first">Newest first</string>
     <string name="oldest_first">Oldest first</string>
     <string name="search_chapters">Search chapters</string>
@@ -116,6 +120,8 @@
     </plurals>
     <string name="quick_look">Quick look</string>
     <string name="no_novels">No novels found</string>
+    <string name="author_note">From %1$s. Found by name, which can miss novels or include others.</string>
+    <string name="no_author_novels_note">This site found nothing under this name.</string>
     <string name="no_novels_note">Try another search or other filters.</string>
     <string name="previous_chapter">Previous chapter</string>
     <string name="next_chapter">Next chapter</string>
@@ -145,6 +151,18 @@
     <string name="keep_screen_on">Keep screen on</string>
     <string name="volume_keys">Volume keys scroll</string>
     <string name="reader">Reader</string>
+    <string name="reader_sample_title">A Light at Alder Halt</string>
+    <string name="reader_sample_text">
+        At dusk, Mina swept cinders from a bench at Alder Halt.
+        Wet roof tiles caught what little light was left.\n\n
+        “Any sign of him?” asked Ivo, lifting his lantern.\n\n
+        “No, but I brought his cup.” Mina took a blue enamel mug
+        from her bag and shook out a curled birch leaf.\n\n
+        Rails began to hum. As a carriage rounded a bend,
+        someone inside wiped a circle in its fogged glass.\n\n
+        Ivo raised his lantern. A hand waved through that clear
+        circle, and Mina set out a third cup on their bench.
+    </string>
     <string name="all_reader_settings">All reader settings</string>
     <string name="less_of">Less: %1$s</string>
     <string name="more_of">More: %1$s</string>
@@ -218,6 +236,10 @@
     <string name="remove_list">Remove %1$s</string>
     <string name="update_to_version">Update to version %1$s</string>
     <string name="sign_in">Sign in</string>
+    <string name="confirm_sign_in">Did you sign in to %1$s?</string>
+    <string name="confirm_sign_in_note">Sonnet cannot see this itself. Answer yes only if the site showed your account.</string>
+    <string name="signed_in">Yes, I signed in</string>
+    <string name="not_signed_in">No</string>
     <string name="sign_in_page">Open sign-in page</string>
     <string name="sign_out">Sign out</string>
     <string name="sign_in_note">Use your own account on %1$s. This plugin can then act as you there, and never sees your password.</string>

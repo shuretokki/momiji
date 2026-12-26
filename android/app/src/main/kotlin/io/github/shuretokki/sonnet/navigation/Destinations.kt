@@ -27,11 +27,18 @@ data object ReaderSettingsPage : NavKey
 @Serializable
 data object PluginsPage : NavKey
 
+/**
+ * Novels of one source.
+ *
+ * @property term Search to start with.
+ * @property author Writer to list novels of, or empty for all.
+ */
 @Serializable
 data class SourcePage(
     val source: SourceKey,
     val name: String,
-    val term: String = ""
+    val term: String = "",
+    val author: String = ""
 ) : NavKey
 
 @Serializable

@@ -21,6 +21,7 @@ private const val PAGE_SIZE = 10
 class KeepPlaceTest {
     private val kept = mutableListOf<ReadingPlace>()
     private var old: ReadingPlace? = null
+    private var finished = emptySet<String>()
     private val store = object : ReaderStore {
         override val settings: Flow<ReaderSettings> =
             flowOf(ReaderSettings())
@@ -29,10 +30,14 @@ class KeepPlaceTest {
             change: (ReaderSettings) -> ReaderSettings
         ) = Unit
 
-        override suspend fun place() = old
+        override suspend fun progress() = ReaderProgress(old, finished)
 
-        override suspend fun keep(place: ReadingPlace) {
+        override suspend fun keep(
+            place: ReadingPlace,
+            finished: Set<String>
+        ) {
             val _ = kept.add(place)
+            this@KeepPlaceTest.finished += finished
         }
     }
 
@@ -43,8 +48,18 @@ class KeepPlaceTest {
         assertEquals(at(6), vm.ready(18).resume)
         vm.scroll(18)
         assertEquals(at(6), last())
-        vm.scroll(18, finished = true)
-        assertEquals("/18", last().path)
+        assertTrue(finished.isEmpty())
+        vm.extend()
+        val s = vm.state.first { it.later.isNotEmpty() }
+        val strip = checkNotNull(s.strip)
+        val spot = strip.spot(strip.chapters.first().itemCount)
+        vm.keepPlace(spot, offsetPx = 0, finished = false)
+        assertEquals("/19", last().path)
+        assertEquals(setOf("/18"), finished)
+        assertEquals(finished, vm.state.value.finished)
+        vm.keepPlace(spot, offsetPx = 0, finished = true)
+        assertEquals("/19", last().path)
+        assertEquals(setOf("/18", "/19"), finished)
         assertNull(vm.state.value.resume)
     }
 
@@ -57,6 +72,7 @@ class KeepPlaceTest {
         assertEquals(at(6), vm.ready(19).resume)
         vm.scroll(19)
         assertEquals(at(6), last())
+        assertTrue(finished.isEmpty())
     }
 
     @Test(timeout = 5000)

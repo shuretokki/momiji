@@ -162,7 +162,7 @@ internal class PluginsViewModel(
             entry.plugin,
             updating = true
         )
-        if (!res.sameVersion) notices.show(res.plugin.updatedNotice())
+        if (!res.sameVersion) notices.show(res.notice())
         PluginNotice.CodeChanged.takeIf { res.sameVersion }
     }
 

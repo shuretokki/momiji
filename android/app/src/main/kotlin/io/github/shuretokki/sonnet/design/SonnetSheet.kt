@@ -35,6 +35,8 @@ internal fun SonnetSheet(
         Color.Transparent
     } else {
         BottomSheetDefaults.ScrimColor
-    },
-    content = content
-)
+    }
+) {
+    content()
+    NoticeAboveSheet(onClose)
+}

@@ -216,7 +216,7 @@ private fun LoadAhead(
 }
 
 @Composable
-private fun SystemBars(
+internal fun SystemBars(
     hidden: Boolean,
     dark: Boolean,
     darkAfter: Boolean

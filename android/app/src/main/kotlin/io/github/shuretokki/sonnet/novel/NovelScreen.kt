@@ -58,8 +58,13 @@ internal fun NovelScreen(
         stringResource(R.string.chapters_title)
     }
     val coverText = remember { mutableIntStateOf(0) }
+    val record = state.record
     NovelChapters(
-        ChapterLinks(state.chapters),
+        ChapterLinks(
+            state.chapters,
+            record?.finished.orEmpty(),
+            record?.place?.takeUnless { it.sample }?.path
+        ),
         NovelChapterHeading(
             state.title,
             state.novel?.author.orEmpty(),
@@ -86,7 +91,8 @@ internal class NovelCallbacks(
     val onBack: () -> Unit,
     val onRead: (ChapterLink) -> Unit,
     val onContinue: (ReadingPlace) -> Unit,
-    val onSave: () -> Unit
+    val onSave: () -> Unit,
+    val onAuthor: (String) -> Unit
 )
 
 private const val NOVEL_HEADER_COUNT = 4

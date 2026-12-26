@@ -12,9 +12,16 @@ import kotlinx.coroutines.withContext
 import okio.buffer
 import okio.source
 
+/**
+ * What an install or update did.
+ *
+ * @property changed Whether this plugin runs other code than before.
+ * @property sameVersion Whether that other code kept its old version.
+ */
 data class PluginUpdate(
     val plugin: InstalledPlugin,
     val version: String,
+    val changed: Boolean,
     val sameVersion: Boolean
 )
 
@@ -75,8 +82,13 @@ class PluginLibrary(
             copy(installed = installed - listOfNotNull(p) + next)
         }
         val p = saved.installed.first { it.matches(listUrl, entry.id) }
-        val same = old?.version == rev.version && old != rev
-        PluginUpdate(p, rev.version, sameVersion = same)
+        val changed = old != rev
+        PluginUpdate(
+            p,
+            rev.version,
+            changed,
+            sameVersion = changed && old?.version == rev.version
+        )
     }
 
     /**

@@ -42,7 +42,7 @@ internal fun QuickLookSheet(
         Modifier.weight(1f, fill = false)
             .verticalScroll(rememberScrollState())
     ) {
-        Heading(state, onOpen)
+        Heading(state, callbacks.onAuthor, onOpen)
         state.novel?.let { About(it) }
         Loading(state, actions, chapters = false)
     }
@@ -56,7 +56,11 @@ internal fun QuickLookSheet(
 }
 
 @Composable
-private fun Heading(state: NovelState, onOpen: () -> Unit) = Row(
+private fun Heading(
+    state: NovelState,
+    onAuthor: (String) -> Unit,
+    onOpen: () -> Unit
+) = Row(
     Modifier.fillMaxWidth().pressQuiet(onClick = onOpen).pressFeedback()
         .padding(Dimens.spaceMd, Dimens.spaceXs),
     Arrangement.spacedBy(14.dp)
@@ -77,6 +81,6 @@ private fun Heading(state: NovelState, onOpen: () -> Unit) = Row(
             overflow = TextOverflow.Ellipsis,
             style = SonnetTheme.text.heading
         )
-        AuthorAndFacts(state)
+        AuthorAndFacts(state, onAuthor)
     }
 }

@@ -14,6 +14,7 @@ import io.github.shuretokki.sonnet.BrowseCallbacks
 import io.github.shuretokki.sonnet.BrowseScreen
 import io.github.shuretokki.sonnet.R
 import io.github.shuretokki.sonnet.SonnetApplication
+import io.github.shuretokki.sonnet.browse.AuthorNovels
 import io.github.shuretokki.sonnet.browse.PluginPreferences
 import io.github.shuretokki.sonnet.browse.PluginsScreen
 import io.github.shuretokki.sonnet.browse.PluginsViewModel
@@ -145,11 +146,17 @@ private fun sourceModel(
 ): SourceViewModel {
     val key = route.source
     val src = app.gateway(key)
+    val author = route.author.takeIf(String::isNotEmpty)
+        ?.let(::AuthorNovels)
     return SourceViewModel(
         route.name,
         src,
         fetch = { q, page ->
-            val fetch = suspend { src.use { it.links(q, page) } }
+            val fetch = suspend {
+                src.use {
+                    author?.links(it, page) ?: it.links(q, page)
+                }
+            }
             if (page == 1 && q.plainPopular) {
                 app.pluginHealth.observeLoad(
                     key,
@@ -166,7 +173,7 @@ private fun sourceModel(
                 fetch()
             }
         },
-        first = SourceQuery(term = route.term)
+        first = SourceQuery(term = route.term, author = route.author)
     )
 }
 

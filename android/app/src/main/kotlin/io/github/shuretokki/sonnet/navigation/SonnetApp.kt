@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -39,6 +40,8 @@ import androidx.navigation3.ui.NavDisplay
 import io.github.shuretokki.sonnet.appearance.Appearance
 import io.github.shuretokki.sonnet.appearance.StartPage
 import io.github.shuretokki.sonnet.appearance.appearanceStore
+import io.github.shuretokki.sonnet.design.LocalNoticeBar
+import io.github.shuretokki.sonnet.design.NoticeBar
 import io.github.shuretokki.sonnet.design.NoticeHost
 import io.github.shuretokki.sonnet.design.SonnetTheme
 import io.github.shuretokki.sonnet.design.pageSlide
@@ -73,26 +76,36 @@ private fun AppShell(
     val notices = sonnetApp().notices
     val prefs = rememberUpdatedState(appearance)
     val bar = remember { BarMotion() }
-    Scaffold(
-        modifier.fillMaxSize().background(SonnetTheme.colors.page),
-        containerColor = Color.Transparent,
-        contentWindowInsets = WindowInsets(0, 0, 0, 0),
-        snackbarHost = { NoticeHost(notices, stack::open) },
-        bottomBar = {
-            SonnetNavigationBar(
-                stack.last { it in tabs },
-                appearance.navigation,
-                stack::selectTab,
-                Modifier.graphicsLayer {
-                    translationY = (1f - bar.shown()) * size.height
-                }.focusProperties { canFocus = stack.last() in tabs }
-            )
-        }
-    ) { pad ->
-        val space = rememberUpdatedState(pad.calculateBottomPadding())
-        val pages = stack.screenEntries(prefs, space, onChange)
-        CoverTransitions(stack.last()) {
-            AppDisplay(stack, bar, pages)
+    // a page change must not stop an undo that already began.
+    val scope = rememberCoroutineScope()
+    val capsule = remember(stack, scope) {
+        NoticeBar(scope, stack::open)
+    }
+    CompositionLocalProvider(LocalNoticeBar provides capsule) {
+        Scaffold(
+            modifier.fillMaxSize().background(SonnetTheme.colors.page),
+            containerColor = Color.Transparent,
+            contentWindowInsets = WindowInsets(0, 0, 0, 0),
+            snackbarHost = { NoticeHost(notices) },
+            bottomBar = {
+                SonnetNavigationBar(
+                    stack.last { it in tabs },
+                    appearance.navigation,
+                    stack::selectTab,
+                    Modifier.graphicsLayer {
+                        translationY = (1f - bar.shown()) * size.height
+                    }.focusProperties {
+                        canFocus = stack.last() in tabs
+                    }
+                )
+            }
+        ) { pad ->
+            val space =
+                rememberUpdatedState(pad.calculateBottomPadding())
+            val pages = stack.screenEntries(prefs, space, onChange)
+            CoverTransitions(stack.last()) {
+                AppDisplay(stack, bar, pages)
+            }
         }
     }
 }

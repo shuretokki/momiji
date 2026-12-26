@@ -19,6 +19,7 @@ import androidx.compose.foundation.text.input.clearText
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.IntState
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
@@ -43,7 +44,12 @@ import kotlinx.coroutines.flow.drop
 
 private const val LEADING_ROWS = 2
 
-internal data class ChapterLinks(val links: List<ChapterLink>)
+@Immutable
+internal data class ChapterLinks(
+    val links: List<ChapterLink>,
+    val finished: Set<String>,
+    val reading: String?
+)
 
 internal data class NovelChapterHeading(
     val name: String,
@@ -151,9 +157,10 @@ private fun ChapterBrowserState.visible(
 ): ChapterLinks {
     val query = field.text.toString()
     val order = newestFirst
-    return remember(chapters, query, order) {
-        ChapterLinks(chapters.links.visibleChapters(query, order))
+    val links = remember(chapters.links, query, order) {
+        chapters.links.visibleChapters(query, order)
     }
+    return chapters.copy(links = links)
 }
 
 @Composable
@@ -206,13 +213,13 @@ internal fun NovelChapters(
 @Composable
 internal fun ReaderChapters(
     chapters: ChapterLinks,
-    activePath: String,
     onOpen: (ChapterLink) -> Unit
 ) {
     val state = rememberChapterBrowserState()
     val shown = state.visible(chapters)
-    LaunchedEffect(activePath, chapters) {
-        val here = shown.links.indexOfFirst { it.path == activePath }
+    val path = chapters.reading
+    LaunchedEffect(path, chapters.links) {
+        val here = shown.links.indexOfFirst { it.path == path }
         if (here >= 0) state.scroll.scrollToItem(chapterStart(here))
     }
     Box(Modifier.fillMaxSize()) {
@@ -223,7 +230,7 @@ internal fun ReaderChapters(
                 Modifier.padding(horizontal = Dimens.spaceMd)
             ) { ChapterCount(stringResource(R.string.chapters_title)) }
             ChapterList(state, shown, Modifier.weight(1f)) {
-                chapterRows(shown, onOpen, activePath)
+                chapterRows(shown, onOpen, raiseReading = true)
             }
         }
     }
@@ -249,13 +256,19 @@ private fun ChapterList(
 private fun LazyListScope.chapterRows(
     shown: ChapterLinks,
     onOpen: (ChapterLink) -> Unit,
-    activePath: String? = null,
+    raiseReading: Boolean = false,
     showEmpty: Boolean = true
 ) {
     keyedItems(shown.links, { it.path }) { link ->
+        val mark = when (link.path) {
+            shown.reading -> ChapterStatus.Reading
+            in shown.finished -> ChapterStatus.Read
+            else -> ChapterStatus.Unread
+        }
         ChapterRow(
             link,
-            link.path == activePath,
+            mark,
+            raiseReading && mark == ChapterStatus.Reading,
             Modifier.appearing(this)
         ) { onOpen(link) }
     }

@@ -37,11 +37,18 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.semantics.text
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import io.github.shuretokki.sonnet.R
 import io.github.shuretokki.sonnet.design.SonnetTheme
 import io.github.shuretokki.sonnet.design.pickRow
 import io.github.shuretokki.sonnet.plugin.ChapterLink
@@ -90,7 +97,7 @@ internal fun BoxScope.ChapterThumb(
     state: ChapterBrowserState
 ) {
     if (chapters.links.size <= FAST_SCROLL_THRESHOLD) return
-    val pos = remember(chapters, state) {
+    val pos = remember(chapters.links, state) {
         ThumbPosition(state, chapters)
     }
     val busy = pos.busy
@@ -169,35 +176,75 @@ private fun BoxScope.ThumbLabel(name: String) = Text(
     style = SonnetTheme.text.name
 )
 
+internal enum class ChapterStatus {
+    Unread,
+    Read,
+    Reading
+}
+
 @Composable
 internal fun ChapterRow(
     link: ChapterLink,
+    status: ChapterStatus,
     active: Boolean,
     modifier: Modifier = Modifier,
     onOpen: () -> Unit
 ) {
     val tone = SonnetTheme.colors
+    val label = when (status) {
+        ChapterStatus.Unread -> null
+
+        ChapterStatus.Read -> stringResource(R.string.chapter_read)
+
+        ChapterStatus.Reading -> stringResource(
+            R.string.chapter_reading
+        )
+    }
     Column(
         modifier.fillMaxWidth().heightIn(min = MIN_CHAPTER_HEIGHT_DP)
             .background(if (active) tone.raised else Color.Transparent)
             .pickRow(active, Role.Button, onOpen)
+            .semantics {
+                if (label != null) stateDescription = label
+            }
             .padding(Dimens.spaceMd, Dimens.spaceSm),
         Arrangement.Center
     ) {
         Text(
             link.name,
-            color = tone.text,
+            color = when (status) {
+                ChapterStatus.Unread -> tone.text
+                ChapterStatus.Read -> tone.textSoft
+                ChapterStatus.Reading -> tone.action
+            },
             style = SonnetTheme.text.name,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis
         )
-        link.releaseTime?.takeIf(String::isNotBlank)?.let { time ->
-            Text(
-                time,
-                color = tone.textSoft,
-                style = SonnetTheme.text.note
-            )
-        }
+        ChapterNote(link.releaseTime, status == ChapterStatus.Reading)
     }
     HorizontalDivider(color = tone.raised)
+}
+
+@Composable
+private fun ChapterNote(date: String?, reading: Boolean) {
+    val time = date?.takeIf(String::isNotBlank)
+    val note = when {
+        !reading -> time ?: return
+        time == null -> stringResource(R.string.chapter_reading)
+        else -> stringResource(R.string.chapter_reading_date, time)
+    }
+    val a11y = if (reading) {
+        Modifier.clearAndSetSemantics {
+            if (time != null) text = AnnotatedString(time)
+        }
+    } else {
+        Modifier
+    }
+    Text(
+        note,
+        a11y,
+        color = SonnetTheme.colors.textSoft,
+        style = SonnetTheme.text.note
+    )
 }
