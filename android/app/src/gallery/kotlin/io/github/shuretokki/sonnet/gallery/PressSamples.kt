@@ -17,6 +17,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
 import io.github.shuretokki.sonnet.design.Hold
+import io.github.shuretokki.sonnet.design.PressRow
+import io.github.shuretokki.sonnet.design.PressRowLayout
+import io.github.shuretokki.sonnet.design.RowPress
 import io.github.shuretokki.sonnet.design.RowSize
 import io.github.shuretokki.sonnet.design.SonnetTheme
 import io.github.shuretokki.sonnet.design.focusRing
@@ -25,24 +28,21 @@ import io.github.shuretokki.sonnet.design.pickRow
 import io.github.shuretokki.sonnet.design.pressArea
 import io.github.shuretokki.sonnet.design.pressPage
 import io.github.shuretokki.sonnet.design.pressQuiet
-import io.github.shuretokki.sonnet.design.pressRow
 import io.github.shuretokki.sonnet.shared.Dimens
 
 internal val pressSamples = listOf(
     Sample(
         "pressRow",
-        "A row in a list or card. A Hold adds a long press."
+        "Use PressRow for a custom row in a list or card."
     ) {
         var holds by remember { mutableIntStateOf(0) }
         val gap = Arrangement.spacedBy(Dimens.spaceXs)
         Column(verticalArrangement = gap) {
-            TapRow("Tap") { Modifier.pressRow(onClick = it) }
-            TapRow("Tap or hold ($holds holds)") {
-                Modifier.pressRow(
-                    hold = Hold("Count hold") { holds++ },
-                    onClick = it
-                )
-            }
+            PressSample("Tap")
+            PressSample(
+                "Tap or hold ($holds holds)",
+                press = RowPress(hold = Hold("Count hold") { holds++ })
+            )
         }
     },
     Sample(
@@ -83,11 +83,21 @@ internal val pressSamples = listOf(
         "focusRing",
         "Any control of yours that a keyboard can reach."
     ) {
-        TapRow("Tab to focus or tap") {
-            Modifier.focusRing().pressRow(onClick = it)
-        }
+        PressSample("Tab to focus or tap", Modifier.focusRing())
     }
 )
+
+@Composable
+private fun PressSample(
+    name: String,
+    modifier: Modifier = Modifier,
+    press: RowPress = RowPress()
+) {
+    var taps by remember { mutableIntStateOf(0) }
+    PressRow({ taps++ }, modifier, PressRowLayout.Bare, press) {
+        PressLabel("$name · $taps taps")
+    }
+}
 
 @Composable
 private fun TapRow(

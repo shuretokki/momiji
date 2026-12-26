@@ -24,11 +24,12 @@ import io.github.shuretokki.sonnet.design.ButtonSize
 import io.github.shuretokki.sonnet.design.IconSize
 import io.github.shuretokki.sonnet.design.PluginIcon
 import io.github.shuretokki.sonnet.design.PluginSize
+import io.github.shuretokki.sonnet.design.PressRow
+import io.github.shuretokki.sonnet.design.PressRowLayout
 import io.github.shuretokki.sonnet.design.RowSize
 import io.github.shuretokki.sonnet.design.SonnetButton
 import io.github.shuretokki.sonnet.design.SonnetTheme
 import io.github.shuretokki.sonnet.design.mirrorInRtl
-import io.github.shuretokki.sonnet.design.pressRow
 import io.github.shuretokki.sonnet.plugin.InstalledPlugin
 import io.github.shuretokki.sonnet.plugin.SourceKey
 import io.github.shuretokki.sonnet.plugin.hasUpdate
@@ -95,14 +96,17 @@ internal fun InstalledPluginRow(
     actions: PluginActions,
     modifier: Modifier = Modifier
 ) {
-    val p = row.plugin
     var show by remember { mutableStateOf(false) }
-    PluginLine(
-        p.name,
-        { HealthNote(p.health, p.lang) },
-        p.iconUrl,
-        modifier.pressRow { show = true }
-    ) {
+    PressRow({ show = true }, modifier, PressRowLayout.Bare) {
+        InstalledLine(row, actions)
+    }
+    if (show) PluginDetailsSheet(row, actions) { show = false }
+}
+
+@Composable
+private fun InstalledLine(row: PluginRow, actions: PluginActions) {
+    val p = row.plugin
+    PluginLine(p.name, { HealthNote(p.health, p.lang) }, p.iconUrl) {
         if (row.hasUpdate && row.latest != null) {
             SonnetButton(
                 stringResource(R.string.update),
@@ -119,7 +123,6 @@ internal fun InstalledPluginRow(
             )
         }
     }
-    if (show) PluginDetailsSheet(row, actions) { show = false }
 }
 
 @Composable

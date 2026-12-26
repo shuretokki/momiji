@@ -5,10 +5,13 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
@@ -30,15 +33,17 @@ import io.github.shuretokki.sonnet.R
 import io.github.shuretokki.sonnet.design.ButtonLook
 import io.github.shuretokki.sonnet.design.ButtonSize
 import io.github.shuretokki.sonnet.design.IconSize
+import io.github.shuretokki.sonnet.design.PressRow
+import io.github.shuretokki.sonnet.design.PressRowLayout
 import io.github.shuretokki.sonnet.design.ProgressRing
+import io.github.shuretokki.sonnet.design.RowPress
 import io.github.shuretokki.sonnet.design.SonnetButton
 import io.github.shuretokki.sonnet.design.SonnetDivider
 import io.github.shuretokki.sonnet.design.SonnetTheme
 import io.github.shuretokki.sonnet.design.mirrorInRtl
-import io.github.shuretokki.sonnet.design.outlined
 import io.github.shuretokki.sonnet.design.pressFeedback
 import io.github.shuretokki.sonnet.design.pressQuiet
-import io.github.shuretokki.sonnet.design.pressRow
+import io.github.shuretokki.sonnet.design.surface
 import io.github.shuretokki.sonnet.shared.Dimens
 
 private val RING_SIZE = 64.dp
@@ -142,9 +147,8 @@ private fun NextCard(
     onClick: () -> Unit,
     links: @Composable (Color) -> Unit
 ) = Column(
-    Modifier.fillMaxWidth().clip(SonnetTheme.shapes.large)
-        .background(SonnetTheme.colors.hero)
-        .outlined(SonnetTheme.shapes.large)
+    Modifier.fillMaxWidth()
+        .surface(SonnetTheme.shapes.large, SonnetTheme.colors.hero)
 ) {
     NextRow(next, onClick)
     Box(Modifier.padding(start = Dimens.spaceSm)) {
@@ -180,11 +184,6 @@ private fun NextRow(next: ChapterName, onClick: () -> Unit) = Row(
             style = SonnetTheme.text.heading
         )
     }
-    NextArrow()
-}
-
-@Composable
-private fun NextArrow() {
     Box(
         Modifier.size(ARROW_SIZE)
             .background(Color.White, CircleShape),
@@ -204,14 +203,19 @@ private fun PullRing(
     next: ChapterName,
     pull: PullState,
     onClick: () -> Unit
-) = Column(
-    Modifier.clip(SonnetTheme.shapes.large)
-        .pressRow(
-            stringResource(R.string.next_chapter),
-            onClick = onClick
-        ).padding(Dimens.spaceMd),
-    Arrangement.spacedBy(Dimens.spaceXs),
-    Alignment.CenterHorizontally
+) = PressRow(
+    onClick,
+    Modifier.width(IntrinsicSize.Max).clip(SonnetTheme.shapes.large),
+    PressRowLayout(PaddingValues(Dimens.spaceMd)),
+    RowPress(stringResource(R.string.next_chapter))
+) {
+    PullContent(next, pull)
+}
+
+@Composable
+private fun PullContent(next: ChapterName, pull: PullState) = Column(
+    verticalArrangement = Arrangement.spacedBy(Dimens.spaceXs),
+    horizontalAlignment = Alignment.CenterHorizontally
 ) {
     val c = SonnetTheme.colors
     Box(contentAlignment = Alignment.Center) {

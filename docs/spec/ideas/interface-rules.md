@@ -24,6 +24,10 @@ Press highlights did not match their buttons, list tiles lost their state when a
 
 Keep one tested version of each part in our design folder. Ban raw imports of press, selection, list and shared cover calls everywhere else with detekt ForbiddenImport, and name a replacement in each message. Ban fixed `height` there as well, because large text gets cut off. Ban Material `Button` outside `design/` for `SonnetButton`, which holds every button color and size. Ban Material text buttons, icon buttons, filter chips, alert dialogs and bottom sheets there too, because pages drifted apart when each one styled its own. Run commit hooks without a Gradle daemon, because a hook waits until a new daemon exits.
 
+Keep `outlined`, `RoundedCornerShape` and `pressRow` in `design/`.
+Use `surface` for cards and `PressRow`, `ActionRow` or `LinkRow` for taps.
+Keep `sp` and `em` in `design/` and `reader/Chapter*.kt`.
+
 ## Alternatives Considered
 
 - compose-rules 0.7.0 checks order of press and clip, yet has no rule for press styles or list keys. It also overlaps with compose-lints, which we already run.

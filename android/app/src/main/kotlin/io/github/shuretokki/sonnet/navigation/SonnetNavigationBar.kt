@@ -50,9 +50,9 @@ import io.github.shuretokki.sonnet.appearance.NavigationStyle
 import io.github.shuretokki.sonnet.design.IconSize
 import io.github.shuretokki.sonnet.design.SonnetTheme
 import io.github.shuretokki.sonnet.design.dockSpring
-import io.github.shuretokki.sonnet.design.outlined
 import io.github.shuretokki.sonnet.design.pickQuiet
 import io.github.shuretokki.sonnet.design.pickRow
+import io.github.shuretokki.sonnet.design.surface
 import io.github.shuretokki.sonnet.design.tabSizeSpring
 import io.github.shuretokki.sonnet.design.tabTintSpring
 import io.github.shuretokki.sonnet.shared.Dimens
@@ -136,7 +136,7 @@ private fun Dock(
         modifier.fillMaxWidth().windowInsetsPadding(barInsets)
             .wrapContentWidth().padding(Dimens.spaceSm)
             .widthIn(max = DOCK_WIDTH * textScale).fillMaxWidth()
-            .background(SonnetTheme.colors.card, shape).outlined(shape)
+            .surface(shape, SonnetTheme.colors.card)
             .padding(Dimens.spaceXs).dockHighlight(selected, labels)
             .selectableGroup()
     ) {

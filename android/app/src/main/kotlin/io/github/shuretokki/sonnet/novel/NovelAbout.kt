@@ -36,8 +36,8 @@ import io.github.shuretokki.sonnet.R
 import io.github.shuretokki.sonnet.design.Fade
 import io.github.shuretokki.sonnet.design.IconSize
 import io.github.shuretokki.sonnet.design.SonnetTheme
-import io.github.shuretokki.sonnet.design.outlined
 import io.github.shuretokki.sonnet.design.pressQuiet
+import io.github.shuretokki.sonnet.design.surface
 import io.github.shuretokki.sonnet.plugin.SourceNovel
 import io.github.shuretokki.sonnet.shared.Dimens
 
@@ -80,8 +80,8 @@ private fun Genre(name: String) {
     val shape = SonnetTheme.shapes.small
     Text(
         name,
-        Modifier.background(SonnetTheme.colors.card, shape)
-            .outlined(shape).padding(Dimens.spaceTile, Dimens.spaceXs),
+        Modifier.surface(shape, SonnetTheme.colors.card)
+            .padding(Dimens.spaceTile, Dimens.spaceXs),
         color = SonnetTheme.colors.text,
         maxLines = 1,
         style = SonnetTheme.text.label

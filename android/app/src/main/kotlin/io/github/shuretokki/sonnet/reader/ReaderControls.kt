@@ -4,9 +4,9 @@ import androidx.annotation.DrawableRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -32,7 +32,9 @@ import io.github.shuretokki.sonnet.R
 import io.github.shuretokki.sonnet.design.ButtonLook
 import io.github.shuretokki.sonnet.design.IconSize
 import io.github.shuretokki.sonnet.design.PlainIconButton
-import io.github.shuretokki.sonnet.design.RowSize
+import io.github.shuretokki.sonnet.design.PressRow
+import io.github.shuretokki.sonnet.design.PressRowLayout
+import io.github.shuretokki.sonnet.design.RowPress
 import io.github.shuretokki.sonnet.design.SliderScale
 import io.github.shuretokki.sonnet.design.SonnetButton
 import io.github.shuretokki.sonnet.design.SonnetColors
@@ -40,8 +42,7 @@ import io.github.shuretokki.sonnet.design.SonnetIconButton
 import io.github.shuretokki.sonnet.design.SonnetTheme
 import io.github.shuretokki.sonnet.design.ValueSlider
 import io.github.shuretokki.sonnet.design.mirrorInRtl
-import io.github.shuretokki.sonnet.design.outlined
-import io.github.shuretokki.sonnet.design.pressRow
+import io.github.shuretokki.sonnet.design.surface
 import io.github.shuretokki.sonnet.library.ReadingPlace
 import io.github.shuretokki.sonnet.shared.Dimens
 import kotlin.math.roundToInt
@@ -83,17 +84,11 @@ private fun NovelLink(
     chapter: String,
     novel: String,
     onClick: () -> Unit
-) = Row(
-    Modifier.fillMaxWidth().clip(SonnetTheme.shapes.medium)
-        .pressRow(
-            stringResource(R.string.open_novel),
-            onClick = onClick
-        )
-        .heightIn(min = RowSize.touch).padding(
-            horizontal = Dimens.spaceSm
-        ),
-    Arrangement.spacedBy(Dimens.spaceSm),
-    Alignment.CenterVertically
+) = PressRow(
+    onClick,
+    Modifier.clip(SonnetTheme.shapes.medium),
+    PressRowLayout(PaddingValues(horizontal = Dimens.spaceSm)),
+    RowPress(stringResource(R.string.open_novel))
 ) {
     val c = SonnetTheme.colors
     Column(Modifier.weight(1f)) {
@@ -187,7 +182,7 @@ private fun ControlCard(
     Column(
         Modifier.fillMaxWidth()
             .background(SonnetTheme.colors.page, shape)
-            .background(SonnetTheme.colors.card, shape).outlined(shape)
+            .surface(shape, SonnetTheme.colors.card)
             .padding(Dimens.spaceSm)
     ) {
         PlaceRow(state, place, actions::move)

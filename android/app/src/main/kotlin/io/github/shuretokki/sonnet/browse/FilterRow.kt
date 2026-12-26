@@ -5,8 +5,7 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -19,12 +18,14 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.unit.dp
 import io.github.shuretokki.sonnet.R
+import io.github.shuretokki.sonnet.design.PressRow
+import io.github.shuretokki.sonnet.design.PressRowLayout
 import io.github.shuretokki.sonnet.design.SonnetTheme
 import io.github.shuretokki.sonnet.design.SwitchSetting
 import io.github.shuretokki.sonnet.design.foldSpring
 import io.github.shuretokki.sonnet.design.menuSpring
-import io.github.shuretokki.sonnet.design.pressRow
 import io.github.shuretokki.sonnet.plugin.SourceFilter
 import io.github.shuretokki.sonnet.shared.Dimens
 
@@ -72,12 +73,10 @@ private fun FilterHeader(line: FilterLine, onToggle: () -> Unit) {
             R.string.filter_collapsed
         }
     )
-    Row(
-        Modifier.fillMaxWidth()
-            .pressRow(onClick = onToggle)
-            .semantics { stateDescription = state }
-            .padding(Dimens.spaceMd),
-        verticalAlignment = Alignment.CenterVertically
+    PressRow(
+        onToggle,
+        Modifier.semantics { stateDescription = state },
+        PressRowLayout(PaddingValues(Dimens.spaceMd), 0.dp)
     ) {
         Column(Modifier.weight(1f)) {
             Text(

@@ -1,6 +1,5 @@
 package io.github.shuretokki.sonnet.sourceui
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -13,7 +12,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -28,8 +26,8 @@ import io.github.shuretokki.sonnet.design.PlainIconButton
 import io.github.shuretokki.sonnet.design.RowSize
 import io.github.shuretokki.sonnet.design.SonnetButton
 import io.github.shuretokki.sonnet.design.SonnetTheme
-import io.github.shuretokki.sonnet.design.outlined
 import io.github.shuretokki.sonnet.design.shapeHeight
+import io.github.shuretokki.sonnet.design.surface
 import io.github.shuretokki.sonnet.shared.Dimens
 
 @Composable
@@ -68,10 +66,7 @@ private fun AddressBar(
     val c = SonnetTheme.colors
     val shape = SonnetTheme.shapes.medium
     Box(
-        modifier.heightIn(min = RowSize.chip).clip(shape).background(
-            c.raised
-        )
-            .outlined(shape),
+        modifier.heightIn(min = RowSize.chip).surface(shape, c.raised),
         Alignment.Center
     ) {
         Row(

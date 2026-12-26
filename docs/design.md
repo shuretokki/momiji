@@ -20,6 +20,9 @@ search field beside Back when it serves as a page title. Leave 28 dp
 before later section headings and 10 dp between a settings label and
 its card.
 
+Use `LinkRow` to open a page and `ActionRow` for an icon and an action.
+Use `PressRow` when a row needs its own content.
+
 ## Wording
 
 - Name a button with a verb and, if needed, one noun: `Add plugin`, `Clear history`. Leave out `OK` and `Submit`.

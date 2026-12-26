@@ -26,9 +26,9 @@ style:
     excludes: ['**/design/**']
     forbiddenImports:
       - value: 'androidx.compose.foundation.clickable'
-        reason: 'Use pressRow, pressArea, pressQuiet or pressPage.'
+        reason: 'Use PressRow, pressArea, pressQuiet or pressPage.'
       - value: 'androidx.compose.foundation.combinedClickable'
-        reason: 'Use pressRow or pressQuiet with a Hold.'
+        reason: 'Use PressRow or pressQuiet with a Hold.'
       - value: 'androidx.compose.foundation.selection.selectable'
         reason: 'Use pickRow or pickQuiet.'
       - value: 'androidx.compose.foundation.selection.toggleable'
@@ -47,6 +47,12 @@ style:
         reason: 'Use sharedCover.'
       - value: 'androidx.compose.foundation.layout.height'
         reason: 'Text grows. Use heightIn, or shapeHeight without text.'
+      - value: 'io.github.shuretokki.sonnet.design.outlined'
+        reason: 'Use surface.'
+      - value: 'androidx.compose.foundation.shape.RoundedCornerShape'
+        reason: 'Use a shape from SonnetTheme.shapes.'
+      - value: 'io.github.shuretokki.sonnet.design.pressRow'
+        reason: 'Use PressRow, ActionRow or LinkRow.'
   ForbiddenImport/material:
     active: true
     excludes: ['**/design/**', '**/test/**']
@@ -72,6 +78,14 @@ style:
     excludes: ['**/design/**', '**/test/**', '**/reader/Chapter*.kt']
     forbiddenImports:
       - value: 'androidx.compose.ui.text.font.FontWeight'
+        reason: 'Use a style from SonnetTheme.text.'
+  ForbiddenImport/text-size:
+    active: true
+    excludes: ['**/design/**', '**/reader/Chapter*.kt']
+    forbiddenImports:
+      - value: 'androidx.compose.ui.unit.sp'
+        reason: 'Use a style from SonnetTheme.text.'
+      - value: 'androidx.compose.ui.unit.em'
         reason: 'Use a style from SonnetTheme.text.'
   ForbiddenImport/base:
     active: true

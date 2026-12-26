@@ -1,6 +1,5 @@
 package io.github.shuretokki.sonnet.reader
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
@@ -12,7 +11,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import io.github.shuretokki.sonnet.R
 import io.github.shuretokki.sonnet.design.SonnetTheme
-import io.github.shuretokki.sonnet.design.outlined
+import io.github.shuretokki.sonnet.design.surface
 import io.github.shuretokki.sonnet.shared.Dimens
 import kotlinx.coroutines.delay
 
@@ -31,7 +30,7 @@ internal fun ControlsHint(onSeen: () -> Unit) {
     Text(
         stringResource(R.string.controls_hint),
         Modifier.navigationBarsPadding().padding(Dimens.spaceMd)
-            .background(c.raised, shape).outlined(shape)
+            .surface(shape, c.raised)
             .padding(Dimens.spaceMd, Dimens.spaceSm),
         color = c.text,
         style = SonnetTheme.text.note

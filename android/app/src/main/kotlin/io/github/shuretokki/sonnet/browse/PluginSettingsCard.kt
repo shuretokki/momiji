@@ -1,9 +1,6 @@
 package io.github.shuretokki.sonnet.browse
 
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -17,7 +14,6 @@ import androidx.compose.runtime.produceState
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.snapshotFlow
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.input.KeyboardType
@@ -27,11 +23,11 @@ import io.github.shuretokki.sonnet.design.EntryField
 import io.github.shuretokki.sonnet.design.FieldKeyboard
 import io.github.shuretokki.sonnet.design.IconSize
 import io.github.shuretokki.sonnet.design.MenuRow
+import io.github.shuretokki.sonnet.design.PressRow
 import io.github.shuretokki.sonnet.design.RowSize
 import io.github.shuretokki.sonnet.design.SonnetTheme
 import io.github.shuretokki.sonnet.design.SwitchSetting
 import io.github.shuretokki.sonnet.design.cardRow
-import io.github.shuretokki.sonnet.design.pressRow
 import io.github.shuretokki.sonnet.plugin.InstalledPlugin
 import io.github.shuretokki.sonnet.plugin.PluginSetting
 import io.github.shuretokki.sonnet.plugin.SettingValue
@@ -143,13 +139,7 @@ private fun SelectLine(
     modifier: Modifier = Modifier
 ) {
     val c = SonnetTheme.colors
-    Row(
-        modifier.fillMaxWidth().heightIn(min = RowSize.plain)
-            .pressRow(onClick = onClick)
-            .padding(Dimens.spaceMd, Dimens.spaceSm),
-        Arrangement.spacedBy(Dimens.spaceSm),
-        Alignment.CenterVertically
-    ) {
+    PressRow(onClick, modifier.heightIn(min = RowSize.plain)) {
         Column(Modifier.weight(1f)) {
             Text(
                 title,
