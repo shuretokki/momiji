@@ -2,8 +2,11 @@ package io.github.shuretokki.sonnet.settings
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectableGroup
@@ -22,7 +25,7 @@ import io.github.shuretokki.sonnet.R
 import io.github.shuretokki.sonnet.appearance.Appearance
 import io.github.shuretokki.sonnet.appearance.Scheme
 import io.github.shuretokki.sonnet.design.LineSize
-import io.github.shuretokki.sonnet.design.SETTING_HEIGHT
+import io.github.shuretokki.sonnet.design.RowSize
 import io.github.shuretokki.sonnet.design.SettingRow
 import io.github.shuretokki.sonnet.design.SonnetTheme
 import io.github.shuretokki.sonnet.design.pickQuiet
@@ -30,18 +33,22 @@ import io.github.shuretokki.sonnet.design.sonnetColors
 import io.github.shuretokki.sonnet.design.wallpaperAccent
 import io.github.shuretokki.sonnet.shared.Dimens
 
-private val DOT_WIDTH = 32.dp
 private val DOT_SIZE = 28.dp
 
 @Composable
 internal fun SchemeSetting(
     appearance: Appearance,
     onSelect: (Scheme) -> Unit
-) = SettingRow(stringResource(R.string.colour)) {
+) = Column {
+    SettingRow(stringResource(R.string.colour))
     val accent = wallpaperAccent()
     val names = stringArrayResource(R.array.appearance_schemes)
     val dark = SonnetTheme.colors.dark
-    Row(Modifier.selectableGroup()) {
+    FlowRow(
+        Modifier.fillMaxWidth().padding(horizontal = Dimens.spaceXs)
+            .selectableGroup(),
+        horizontalArrangement = Arrangement.SpaceBetween
+    ) {
         for (scheme in Scheme.entries) {
             if (scheme == Scheme.Wallpaper && accent == null) continue
             val fill = sonnetColors(
@@ -71,7 +78,7 @@ private fun Dot(
     val ring =
         if (selected) SonnetTheme.colors.text else Color.Transparent
     Box(
-        modifier.size(DOT_WIDTH, SETTING_HEIGHT).pickQuiet(
+        modifier.size(RowSize.touch).pickQuiet(
             selected,
             Role.RadioButton,
             CircleShape,

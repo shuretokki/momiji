@@ -18,8 +18,10 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -35,9 +37,11 @@ import io.github.shuretokki.sonnet.design.PageHeader
 import io.github.shuretokki.sonnet.design.SonnetButton
 import io.github.shuretokki.sonnet.design.SonnetIconButton
 import io.github.shuretokki.sonnet.design.SonnetTheme
+import io.github.shuretokki.sonnet.design.SpokenStatus
 import io.github.shuretokki.sonnet.design.TextBone
 import io.github.shuretokki.sonnet.design.keyedItems
 import io.github.shuretokki.sonnet.design.pulse
+import io.github.shuretokki.sonnet.design.searchResultText
 import io.github.shuretokki.sonnet.plugin.HostApprovalNeeded
 import io.github.shuretokki.sonnet.plugin.NovelLink
 import io.github.shuretokki.sonnet.plugin.picture
@@ -63,13 +67,13 @@ internal fun SourceScreen(
     actions: SourceActions,
     callbacks: SourceCallbacks,
     modifier: Modifier = Modifier
-) {
+) = Box(modifier.fillMaxSize().safeDrawingPadding()) {
     val grid = rememberLazyGridState()
     var filtering by rememberSaveable { mutableStateOf(false) }
     LoadAhead(grid, state, actions::loadMore)
     LazyVerticalGrid(
         GridCells.Adaptive(CoverSize.tile),
-        modifier.fillMaxSize().safeDrawingPadding(),
+        Modifier.fillMaxSize(),
         grid,
         PaddingValues(Dimens.spaceMd, Dimens.spaceSm),
         verticalArrangement = Arrangement.spacedBy(Dimens.spaceMd),
@@ -90,16 +94,22 @@ internal fun SourceScreen(
                 AuthorNote(state.sourceName)
             }
         }
-        if (state.novels.isEmpty() && state.load is LoadState.Loading) {
-            bones()
-            return@LazyVerticalGrid
-        }
-        novels(state, callbacks)
-        wide { Footer(state, actions, callbacks.recovery) }
+        novels(state, actions, callbacks)
     }
+    SourceStatus(state)
     if (filtering) {
         SourceFilters(state, actions::show) { filtering = false }
     }
+}
+
+@Composable
+private fun SourceStatus(state: SourceState) {
+    var count by remember(state.query) { mutableStateOf<Int?>(null) }
+    val ready = state.load is LoadState.Ready
+    if (!state.browsing && state.page == 1 && ready) {
+        SideEffect { count = state.novels.size }
+    }
+    SpokenStatus(count?.let { searchResultText(it) }.orEmpty())
 }
 
 @Composable
@@ -122,8 +132,13 @@ private fun SourceFilters(
 
 private fun LazyGridScope.novels(
     state: SourceState,
+    actions: SourceActions,
     callbacks: SourceCallbacks
 ) {
+    if (state.novels.isEmpty() && state.load is LoadState.Loading) {
+        bones()
+        return
+    }
     keyedItems(state.novels, { it.path }) { link ->
         NovelTile(
             link.cover.picture(state.sourceKey),
@@ -132,6 +147,7 @@ private fun LazyGridScope.novels(
             state.sourceKey.coverKey(link.path)
         ) { callbacks.onPeek(link) }
     }
+    wide { Footer(state, actions, callbacks.recovery) }
 }
 
 @Composable

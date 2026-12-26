@@ -31,7 +31,6 @@ import io.github.shuretokki.sonnet.R
 import io.github.shuretokki.sonnet.design.ButtonLook
 import io.github.shuretokki.sonnet.design.ButtonSize
 import io.github.shuretokki.sonnet.design.CoverSize
-import io.github.shuretokki.sonnet.design.Fade
 import io.github.shuretokki.sonnet.design.Hold
 import io.github.shuretokki.sonnet.design.IconSize
 import io.github.shuretokki.sonnet.design.PlainIconButton
@@ -114,7 +113,7 @@ private fun CardNames(novel: NovelRecord) = Column {
     )
     Text(
         novel.place?.name.orEmpty(),
-        color = color.copy(alpha = Fade.SOFT),
+        color = color,
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,
         style = SonnetTheme.text.note

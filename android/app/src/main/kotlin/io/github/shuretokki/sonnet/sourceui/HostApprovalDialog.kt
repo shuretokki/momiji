@@ -20,6 +20,7 @@ import io.github.shuretokki.sonnet.design.IconSize
 import io.github.shuretokki.sonnet.design.PluginIcon
 import io.github.shuretokki.sonnet.design.SonnetDialog
 import io.github.shuretokki.sonnet.design.SonnetTheme
+import io.github.shuretokki.sonnet.design.mirrorInRtl
 import io.github.shuretokki.sonnet.design.outlined
 import io.github.shuretokki.sonnet.plugin.HostApprovalNeeded
 import io.github.shuretokki.sonnet.shared.Dimens
@@ -61,7 +62,7 @@ private fun PluginToSite(sourceName: String) = Row(
         Icon(
             painterResource(R.drawable.ph_caret_right),
             null,
-            Modifier.size(IconSize.small),
+            Modifier.size(IconSize.small).mirrorInRtl(),
             c.textSoft
         )
     }

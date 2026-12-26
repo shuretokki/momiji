@@ -11,17 +11,28 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
 import io.github.shuretokki.sonnet.R
 import io.github.shuretokki.sonnet.design.Fade
 import io.github.shuretokki.sonnet.design.IconSize
+import io.github.shuretokki.sonnet.design.SonnetButton
 import io.github.shuretokki.sonnet.design.SonnetTheme
+import io.github.shuretokki.sonnet.design.SpokenStatus
+import io.github.shuretokki.sonnet.design.mirrorInRtl
 import io.github.shuretokki.sonnet.design.outlined
+import io.github.shuretokki.sonnet.design.searchResultText
 import io.github.shuretokki.sonnet.shared.Dimens
 
 internal val foundationSamples = listOf(
@@ -45,13 +56,43 @@ internal val foundationSamples = listOf(
     Sample(
         "Fade",
         "Faint for dividers, tint behind a color, off for controls " +
-            "that cannot be used, soft for a second line of text."
+            "that cannot be used."
     ) { Fades() },
     Sample(
         "Corners",
         "Small for controls, medium for covers, large for cards."
     ) {
         Corners()
+    },
+    Sample(
+        "mirrorInRtl",
+        "Arrows follow reading direction. Left to right comes first."
+    ) {
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(Dimens.spaceMd)
+        ) {
+            for (dir in LayoutDirection.entries) {
+                CompositionLocalProvider(
+                    LocalLayoutDirection provides dir
+                ) {
+                    Icon(
+                        painterResource(R.drawable.ph_caret_right),
+                        null,
+                        Modifier.size(IconSize.medium).mirrorInRtl()
+                    )
+                }
+            }
+        }
+    },
+    Sample(
+        "SpokenStatus",
+        "Announce a result count without drawing text."
+    ) {
+        var count by remember { mutableStateOf(0) }
+        Box {
+            SonnetButton("Change count", { count = 1 - count })
+            SpokenStatus(searchResultText(count))
+        }
     }
 )
 
@@ -165,8 +206,7 @@ private fun Fades() {
     val fades = listOf(
         "FAINT" to Fade.FAINT,
         "TINT" to Fade.TINT,
-        "OFF" to Fade.OFF,
-        "SOFT" to Fade.SOFT
+        "OFF" to Fade.OFF
     )
     Column(verticalArrangement = Arrangement.spacedBy(Dimens.spaceSm)) {
         for ((name, share) in fades) {

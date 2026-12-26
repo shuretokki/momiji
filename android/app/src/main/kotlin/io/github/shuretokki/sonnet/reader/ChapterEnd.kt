@@ -23,20 +23,18 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import io.github.shuretokki.sonnet.R
 import io.github.shuretokki.sonnet.design.ButtonLook
 import io.github.shuretokki.sonnet.design.ButtonSize
-import io.github.shuretokki.sonnet.design.Fade
 import io.github.shuretokki.sonnet.design.IconSize
 import io.github.shuretokki.sonnet.design.SonnetButton
 import io.github.shuretokki.sonnet.design.SonnetTheme
+import io.github.shuretokki.sonnet.design.mirrorInRtl
 import io.github.shuretokki.sonnet.design.outlined
 import io.github.shuretokki.sonnet.design.pressFeedback
 import io.github.shuretokki.sonnet.design.pressQuiet
@@ -150,7 +148,7 @@ private fun NextCard(
 ) {
     NextRow(next, onClick)
     Box(Modifier.padding(start = Dimens.spaceSm)) {
-        links(SonnetTheme.colors.onHero.copy(alpha = Fade.SOFT))
+        links(SonnetTheme.colors.onHero)
     }
 }
 
@@ -167,12 +165,11 @@ private fun NextRow(next: ChapterName, onClick: () -> Unit) = Row(
     Alignment.CenterVertically
 ) {
     val c = SonnetTheme.colors
-    val soft = c.onHero.copy(alpha = Fade.SOFT)
     Column(Modifier.weight(1f)) {
         val up = stringResource(R.string.up_next)
         Text(
             listOfNotNull(up, next.label()).joinToString(" · "),
-            color = soft,
+            color = c.onHero,
             style = SonnetTheme.text.label
         )
         Text(
@@ -188,7 +185,6 @@ private fun NextRow(next: ChapterName, onClick: () -> Unit) = Row(
 
 @Composable
 private fun NextArrow() {
-    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     Box(
         Modifier.size(ARROW_SIZE)
             .background(Color.White, CircleShape),
@@ -197,10 +193,7 @@ private fun NextArrow() {
         Icon(
             painterResource(R.drawable.ph_caret_right_bold),
             null,
-            Modifier.size(IconSize.medium).scale(
-                if (rtl) -1f else 1f,
-                1f
-            ),
+            Modifier.size(IconSize.medium).mirrorInRtl(),
             Color.Black
         )
     }

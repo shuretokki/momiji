@@ -12,6 +12,8 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import io.github.shuretokki.sonnet.design.ButtonSize
 import io.github.shuretokki.sonnet.design.CoverSize
@@ -76,6 +78,7 @@ private fun Heading(
     ) {
         Text(
             state.title,
+            Modifier.semantics { heading() },
             color = SonnetTheme.colors.text,
             maxLines = 3,
             overflow = TextOverflow.Ellipsis,

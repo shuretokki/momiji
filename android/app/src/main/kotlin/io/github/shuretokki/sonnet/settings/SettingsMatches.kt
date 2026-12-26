@@ -12,6 +12,8 @@ import io.github.shuretokki.sonnet.R
 import io.github.shuretokki.sonnet.design.LinkSetting
 import io.github.shuretokki.sonnet.design.SettingGroup
 import io.github.shuretokki.sonnet.design.SonnetTheme
+import io.github.shuretokki.sonnet.design.SpokenStatus
+import io.github.shuretokki.sonnet.design.searchResultText
 import io.github.shuretokki.sonnet.shared.Dimens
 
 @get:StringRes
@@ -64,19 +66,20 @@ internal fun SettingsMatches(
     term: String,
     onOpen: (SettingsTopic) -> Unit
 ) {
-    var found = false
+    var found = 0
     for ((topic, settings) in topicSettings) {
         val page = stringResource(topic.label)
         val names = settings.map { stringResource(it) }.filter {
             it.contains(term, true) || page.contains(term, true)
         }
         if (names.isEmpty()) continue
-        found = true
+        found += names.size
         SettingGroup(page) {
             for (name in names) LinkSetting(name, { onOpen(topic) })
         }
     }
-    if (!found) {
+    SpokenStatus(searchResultText(found))
+    if (found == 0) {
         Text(
             stringResource(R.string.search_misses),
             Modifier.fillMaxWidth().padding(Dimens.spaceXl),

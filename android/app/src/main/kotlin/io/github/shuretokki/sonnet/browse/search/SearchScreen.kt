@@ -42,10 +42,13 @@ import io.github.shuretokki.sonnet.design.RowSize
 import io.github.shuretokki.sonnet.design.SearchField
 import io.github.shuretokki.sonnet.design.SonnetIconButton
 import io.github.shuretokki.sonnet.design.SonnetTheme
+import io.github.shuretokki.sonnet.design.SpokenStatus
 import io.github.shuretokki.sonnet.design.cardRow
 import io.github.shuretokki.sonnet.design.keyedItems
 import io.github.shuretokki.sonnet.design.keyedItemsIndexed
+import io.github.shuretokki.sonnet.design.mirrorInRtl
 import io.github.shuretokki.sonnet.design.pressRow
+import io.github.shuretokki.sonnet.design.searchResultText
 import io.github.shuretokki.sonnet.plugin.InstalledPlugin
 import io.github.shuretokki.sonnet.plugin.SourceKey
 import io.github.shuretokki.sonnet.plugin.picture
@@ -57,16 +60,22 @@ internal fun SearchScreen(
     state: SearchState,
     callbacks: SearchCallbacks,
     modifier: Modifier = Modifier
-) = LazyColumn(
-    modifier.fillMaxSize().safeDrawingPadding(),
-    contentPadding = PaddingValues(vertical = Dimens.spaceSm)
-) {
-    item { SearchHeader(state.term, callbacks) }
-    keyedItems(state.hits, { it.plugin.rowKey() }) { hit ->
-        HitRow(hit, callbacks, Modifier.animateItem())
+) = Box(modifier.fillMaxSize().safeDrawingPadding()) {
+    LazyColumn(
+        Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(vertical = Dimens.spaceSm)
+    ) {
+        item { SearchHeader(state.term, callbacks) }
+        keyedItems(state.hits, { it.plugin.rowKey() }) { hit ->
+            HitRow(hit, callbacks, Modifier.animateItem())
+        }
+        if (state.waiting > 0) item { Waiting(state.waiting) }
+        misses(state, callbacks.onSource)
     }
-    if (state.waiting > 0) item { Waiting(state.waiting) }
-    misses(state, callbacks.onSource)
+    val done = state.waiting == 0 &&
+        (state.hits.isNotEmpty() || state.misses.isNotEmpty())
+    val count = state.hits.sumOf { it.novels.size }
+    SpokenStatus(if (done) searchResultText(count) else "")
 }
 
 @Composable
@@ -199,7 +208,7 @@ private fun MissNote(miss: SearchMiss) = Text(
 private fun Caret() = Icon(
     painterResource(R.drawable.ph_caret_right),
     null,
-    Modifier.size(IconSize.medium),
+    Modifier.size(IconSize.medium).mirrorInRtl(),
     SonnetTheme.colors.textSoft
 )
 
