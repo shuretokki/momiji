@@ -31,6 +31,11 @@ class SonnetText internal constructor(
     } else {
         textStyle(27, FontWeight.Bold)
     }
+    val welcome = if (heavy) {
+        textStyle(22, FontWeight.Bold).tight()
+    } else {
+        textStyle(23, FontWeight.Bold)
+    }
     val heading = if (heavy) {
         textStyle(19, FontWeight.SemiBold).tight()
     } else {

@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.grid.LazyGridState
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.IntState
@@ -24,6 +25,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -38,6 +40,8 @@ import io.github.shuretokki.sonnet.shared.Dimens
 
 private val TITLE_TOP = 20.dp
 private val TITLE_BOTTOM = 14.dp
+private val WELCOME_GAP = 12.dp
+private val MARK_SIZE = 36.dp
 
 internal fun LazyListState.headerOffset() =
     headerOffset(firstVisibleItemIndex, firstVisibleItemScrollOffset)
@@ -53,20 +57,38 @@ private fun headerOffset(index: Int, offset: Int) =
 internal fun PageTop(
     title: String,
     modifier: Modifier = Modifier,
-    titleMark: (@Composable () -> Unit)? = null,
     action: (@Composable () -> Unit)? = null
 ) = Column(modifier) {
     TopStrip(action)
-    if (titleMark == null) {
-        PageTitle(title)
-    } else {
-        Box(
-            Modifier.padding(top = TITLE_TOP, bottom = TITLE_BOTTOM)
-                .clearAndSetSemantics {
-                    heading()
-                    contentDescription = title
-                }
-        ) { titleMark() }
+    PageTitle(title)
+}
+
+/** Start Home with our mark, then a small greeting. */
+@Composable
+internal fun WelcomeTop(
+    greeting: String,
+    note: String?,
+    modifier: Modifier = Modifier,
+    action: (@Composable () -> Unit)? = null
+) = Column(modifier) {
+    val c = SonnetTheme.colors
+    val text = SonnetTheme.text
+    TopStrip(action, navigation = {
+        Icon(
+            painterResource(R.drawable.sonnet_mark),
+            null,
+            Modifier.size(MARK_SIZE),
+            c.text
+        )
+    })
+    Column(Modifier.padding(vertical = WELCOME_GAP)) {
+        Text(
+            greeting,
+            Modifier.semantics { heading() },
+            color = c.text,
+            style = text.welcome
+        )
+        note?.let { Text(it, color = c.textSoft, style = text.note) }
     }
 }
 
@@ -181,7 +203,8 @@ private fun TopStrip(
     if (navigation != null) {
         Box(
             Modifier.align(Alignment.CenterStart)
-                .size(PageSize.button)
+                .size(PageSize.button),
+            Alignment.CenterStart
         ) { navigation() }
     }
     title?.invoke()

@@ -160,7 +160,7 @@ internal fun AlsoReading(
     modifier: Modifier = Modifier
 ) = Column(modifier) {
     ShelfHeading(
-        stringResource(R.string.also_reading),
+        stringResource(R.string.jump_back_in),
         onMore = { callbacks.onList(ShelfKind.Reading) }
     )
     Column(

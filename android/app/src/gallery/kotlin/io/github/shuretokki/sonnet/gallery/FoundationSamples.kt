@@ -35,6 +35,7 @@ import io.github.shuretokki.sonnet.design.SonnetButton
 import io.github.shuretokki.sonnet.design.SonnetTheme
 import io.github.shuretokki.sonnet.design.SpokenStatus
 import io.github.shuretokki.sonnet.design.SubPage
+import io.github.shuretokki.sonnet.design.WelcomeTop
 import io.github.shuretokki.sonnet.design.mirrorInRtl
 import io.github.shuretokki.sonnet.design.searchResultText
 import io.github.shuretokki.sonnet.design.surface
@@ -46,6 +47,9 @@ private const val SAMPLE_ROWS = 10
 internal val foundationSamples = listOf(
     Sample("PageTop", "A button strip followed by a two-line title.") {
         PageTop("Reading lists from your favorite sources")
+    },
+    Sample("WelcomeTop", "Our mark, a greeting and one line of news.") {
+        WelcomeTop("Good evening", "3 new chapters")
     },
     Sample("PageTitle", "Scrolls away on a page with Back.") {
         PageTitle("Appearance")
