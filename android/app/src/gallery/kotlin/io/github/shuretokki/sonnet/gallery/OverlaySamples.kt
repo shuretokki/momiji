@@ -1,24 +1,32 @@
 package io.github.shuretokki.sonnet.gallery
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import io.github.shuretokki.sonnet.R
 import io.github.shuretokki.sonnet.design.ActionRow
 import io.github.shuretokki.sonnet.design.AnchoredMenu
 import io.github.shuretokki.sonnet.design.ButtonLook
 import io.github.shuretokki.sonnet.design.DialogChoices
 import io.github.shuretokki.sonnet.design.DialogText
+import io.github.shuretokki.sonnet.design.LinkSetting
 import io.github.shuretokki.sonnet.design.MenuRow
+import io.github.shuretokki.sonnet.design.PersistentSheet
 import io.github.shuretokki.sonnet.design.SonnetButton
 import io.github.shuretokki.sonnet.design.SonnetDialog
 import io.github.shuretokki.sonnet.design.SonnetSheet
+import io.github.shuretokki.sonnet.design.shapeHeight
 import io.github.shuretokki.sonnet.shared.Dimens
+
+private val SHEET_ROOM = 320.dp
 
 internal val overlaySamples = listOf(
     Sample(
@@ -29,6 +37,18 @@ internal val overlaySamples = listOf(
         FlowRow(Modifier, Arrangement.spacedBy(Dimens.spaceSm)) {
             SheetButton("Sheet", clear = false)
             SheetButton("Clear sheet", clear = true)
+        }
+    },
+    Sample(
+        "PersistentSheet",
+        "Settings that change a page while you look at it. Drag it " +
+            "between three heights."
+    ) {
+        Box(Modifier.shapeHeight(SHEET_ROOM), Alignment.BottomCenter) {
+            PersistentSheet("Reader", Dimens.spaceMd) {
+                LinkSetting("Margins", {})
+                LinkSetting("Line spacing", {})
+            }
         }
     },
     Sample(

@@ -1,0 +1,112 @@
+package io.github.shuretokki.sonnet.gallery
+
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import io.github.shuretokki.sonnet.design.SonnetButton
+import io.github.shuretokki.sonnet.design.SonnetTheme
+import io.github.shuretokki.sonnet.design.Timing
+import io.github.shuretokki.sonnet.design.dockSpring
+import io.github.shuretokki.sonnet.design.foldSpring
+import io.github.shuretokki.sonnet.design.menuSpring
+import io.github.shuretokki.sonnet.design.pageFadeSpring
+import io.github.shuretokki.sonnet.design.pageSlideSpring
+import io.github.shuretokki.sonnet.design.pulse
+import io.github.shuretokki.sonnet.design.riseIn
+import io.github.shuretokki.sonnet.design.timedFade
+import io.github.shuretokki.sonnet.shared.Dimens
+
+internal val motionSamples = listOf(
+    Sample(
+        "Springs",
+        "Anything that moves or changes size. Each name says where."
+    ) {
+        MotionToggle { shown ->
+            MotionBox("menuSpring", shown, fadeIn(menuSpring))
+            MotionBox("dockSpring", shown, fadeIn(dockSpring))
+            MotionBox("pageFadeSpring", shown, fadeIn(pageFadeSpring))
+            MotionBox(
+                "pageSlideSpring",
+                shown,
+                slideInHorizontally(pageSlideSpring) { it }
+            )
+            val fold = expandVertically(foldSpring)
+            MotionBox("foldSpring", shown, fold)
+        }
+    },
+    Sample("timedFade", "Fades with a fixed length from Timing.") {
+        MotionToggle { shown ->
+            val fades = listOf(
+                "PAGE_FADE_MS" to Timing.PAGE_FADE_MS,
+                "PAGE_LEAVE_MS" to Timing.PAGE_LEAVE_MS,
+                "COVER_FADE_MS" to Timing.COVER_FADE_MS,
+                "REVEAL_MS" to Timing.REVEAL_MS
+            )
+            for ((name, len) in fades) {
+                MotionBox(name, shown, fadeIn(timedFade(len)))
+            }
+        }
+    },
+    Sample("riseIn", "Content that arrives after a page has opened.") {
+        var plays by remember { mutableIntStateOf(0) }
+        val gap = Arrangement.spacedBy(Dimens.spaceSm)
+        Column(verticalArrangement = gap) {
+            SonnetButton("Replay rise", { plays++ })
+            MotionSwatch(Modifier.riseIn(plays.toString()))
+        }
+    },
+    Sample(
+        "pressFeedback",
+        "Buttons have it already. Add it to a tile of your own."
+    ) {
+        var taps by remember { mutableIntStateOf(0) }
+        SonnetButton("Hold or tap ($taps taps)", { taps++ })
+    },
+    Sample("pulse", "Skeletons, while content loads.") {
+        MotionSwatch(Modifier.pulse())
+    }
+)
+
+@Composable
+private fun MotionToggle(boxes: @Composable (Boolean) -> Unit) {
+    var shown by remember { mutableStateOf(false) }
+    val gap = Arrangement.spacedBy(Dimens.spaceSm)
+    Column(verticalArrangement = gap) {
+        SonnetButton("Toggle boxes", { shown = !shown })
+        boxes(shown)
+    }
+}
+
+@Composable
+private fun MotionBox(
+    name: String,
+    shown: Boolean,
+    enter: EnterTransition
+) {
+    Text(name, color = SonnetTheme.colors.text)
+    val exit = ExitTransition.None
+    AnimatedVisibility(shown, enter = enter, exit = exit) {
+        MotionSwatch()
+    }
+}
+
+@Composable
+private fun MotionSwatch(modifier: Modifier = Modifier) = Box(
+    modifier.size(Dimens.spaceXl).background(SonnetTheme.colors.action)
+)

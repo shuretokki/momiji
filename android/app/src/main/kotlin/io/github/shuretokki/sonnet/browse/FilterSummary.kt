@@ -1,6 +1,5 @@
 package io.github.shuretokki.sonnet.browse
 
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -54,7 +53,7 @@ internal fun FilterSummaryText(filter: SourceFilter, changed: Boolean) {
         summary.wanted
     }
     val res = LocalResources.current
-    val error = MaterialTheme.colorScheme.error
+    val error = SonnetTheme.colors.error
     val text = buildAnnotatedString {
         append(label)
         if (summary.avoided.isNotEmpty()) {

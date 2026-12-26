@@ -1,0 +1,33 @@
+# Design rules
+
+Our gallery shows each design part with a note on when to use it. Open "Sonnet gallery" from a debug or preview build. This page holds what a sample cannot show.
+
+## Wording
+
+- Name a button with a verb and, if needed, one noun: `Add plugin`, `Clear history`. Leave out `OK` and `Submit`.
+- Use everyday words. Write `site`, `picture` and `chapter`. Leave out `source URL`, `asset` and `sync error`.
+- Write labels and titles in sentence case, without a full stop. End full sentences with one.
+- An error says what happened, then what to do next: `Could not open this chapter. Check your connection and try again.` Never blame a person.
+- An empty page says why it is empty and offers one next step.
+- A question names its action on its button: `Remove plugin?` gets `Remove` and `Cancel`.
+- Keep every text in `strings.xml`, with plurals for counts.
+
+## Vibration
+
+- Picking one of several choices: `SegmentTick`.
+- Each step of a slider or a number: `SegmentFrequentTick`.
+- A switch: `ToggleOn` or `ToggleOff`.
+- A chapter changed, or a plugin finished installing: `Confirm`.
+- Nothing else vibrates. Opening a page, a plain button and a message stay still.
+- Use `LocalHapticFeedback` only, because it follows our Vibration setting.
+
+## Accessibility
+
+- Everything a person can tap reaches 48 dp. A smaller shape gets extra space with `pressArea`.
+- Text reaches a contrast of 4.5 to 1. `SonnetColorsTest` checks theme colors.
+- Color never carries meaning alone. Add an icon, a word or a state that screen readers speak.
+- Give rows a lowest height and let them grow. Check each page at a text size of 140% with a large system font.
+- An icon that acts alone has a label. An icon beside its text has none, because a screen reader would say it twice.
+- Mark page and section titles with `heading()`. Mark results that appear by themselves with a polite `liveRegion`.
+- Mirror arrows for right-to-left reading.
+- Movement follows our Less motion setting through shared springs and `Timing`.

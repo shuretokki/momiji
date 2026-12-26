@@ -4,7 +4,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -55,7 +54,7 @@ internal fun PluginDetailsSheet(
             stringResource(R.string.uninstall),
             { ask = true },
             Modifier.cardRow(first = true, last = true),
-            MaterialTheme.colorScheme.error
+            SonnetTheme.colors.error
         )
         NoticeLine(row.status.notice)
     }

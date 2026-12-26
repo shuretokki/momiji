@@ -65,6 +65,7 @@ path = [
 
   ".config/.copier.yml",
   "docs/.gitignore",
+  "docs/design.md",
   "docs/specscore.yaml",
   "docs/spec/**",
 ]

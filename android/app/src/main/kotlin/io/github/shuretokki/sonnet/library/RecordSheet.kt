@@ -2,7 +2,6 @@ package io.github.shuretokki.sonnet.library
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -82,7 +81,7 @@ private fun KeepRows(
             stringResource(R.string.forget),
             { onEdit { it.forgotten() } },
             Modifier.cardRow(first = false, last = true),
-            MaterialTheme.colorScheme.error
+            SonnetTheme.colors.error
         )
     }
 }

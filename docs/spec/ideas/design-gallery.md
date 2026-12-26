@@ -31,6 +31,12 @@ Add a gallery with its own launcher icon to debug and preview builds. It shows r
 - Roborazzi 1.84.0 takes pictures of parts. It suits checks that come later, and pictures cannot show a press.
 - A separate catalog app needs its own module and wider visibility for our parts.
 
+## Checks
+
+- `GallerySamplesTest` fails when a part in `design/` has no sample. Parts with nothing to show are listed there with a reason.
+- detekt blocks every Material component on pages except a short list of allowed ones, such as `Text` and `Icon`. A new stock part therefore needs a decision first.
+- Rules that a sample cannot show live in `docs/design.md`.
+
 ## MVP Scope
 
 Six chapters: foundations, buttons and choices, rows and settings, covers, waiting and messages, sheets and dialogs.
@@ -47,7 +53,7 @@ Six chapters: foundations, buttons and choices, rows and settings, covers, waiti
 |------|------------|-----------------|
 | Must-be-true | Release builds leave it out | Build a release and look for gallery classes and its launcher entry |
 | Must-be-true | Samples use real parts | Review that no sample draws its own copy |
-| Should-be-true | New parts get a sample | Compare public parts in `design/` with samples during review |
+| Must-be-true | New parts get a sample | Remove one sample and expect `GallerySamplesTest` to name it |
 
 ## SpecScore Integration
 

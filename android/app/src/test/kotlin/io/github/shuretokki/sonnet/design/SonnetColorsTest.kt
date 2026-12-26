@@ -38,6 +38,10 @@ class SonnetColorsTest {
                             c.card,
                             "$case card soft text"
                         )
+                        for (ink in listOf(c.error, c.warning)) {
+                            assertContrast(ink, c.page, "$case mark")
+                            assertContrast(ink, c.card, "$case mark")
+                        }
                         val fill =
                             listOf(c.heroStart, c.heroMiddle, c.heroEnd)
                                 .filterNotNull().maxBy {
