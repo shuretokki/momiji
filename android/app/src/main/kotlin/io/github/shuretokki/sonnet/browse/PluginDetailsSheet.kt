@@ -1,7 +1,6 @@
 package io.github.shuretokki.sonnet.browse
 
 import androidx.annotation.DrawableRes
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -23,7 +22,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -35,6 +33,7 @@ import io.github.shuretokki.sonnet.design.DialogText
 import io.github.shuretokki.sonnet.design.PluginIcon
 import io.github.shuretokki.sonnet.design.SonnetDialog
 import io.github.shuretokki.sonnet.design.SonnetTheme
+import io.github.shuretokki.sonnet.design.pressRow
 import io.github.shuretokki.sonnet.plugin.InstalledPlugin
 import io.github.shuretokki.sonnet.shared.Dimens
 
@@ -168,7 +167,7 @@ private fun ActionRow(
     tint: Color = SonnetTheme.colors.text
 ) = Row(
     modifier.fillMaxWidth().heightIn(min = 56.dp)
-        .clickable(role = Role.Button, onClick = onClick)
+        .pressRow(onClick = onClick)
         .padding(Dimens.spaceMd, Dimens.spaceSm),
     Arrangement.spacedBy(Dimens.spaceMd),
     Alignment.CenterVertically

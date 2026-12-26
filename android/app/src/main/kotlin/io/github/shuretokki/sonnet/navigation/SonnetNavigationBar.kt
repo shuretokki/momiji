@@ -25,7 +25,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.wrapContentWidth
-import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -52,6 +51,8 @@ import io.github.shuretokki.sonnet.appearance.NavigationStyle
 import io.github.shuretokki.sonnet.design.SonnetTheme
 import io.github.shuretokki.sonnet.design.dockSpring
 import io.github.shuretokki.sonnet.design.outlined
+import io.github.shuretokki.sonnet.design.pickQuiet
+import io.github.shuretokki.sonnet.design.pickRow
 import io.github.shuretokki.sonnet.shared.Dimens
 
 private class Tab(
@@ -197,13 +198,7 @@ private fun DockTab(
     val tint = tabTint(selected, colors.onPicked)
     val cell = modifier.heightIn(min = 50.dp)
         .clip(SonnetTheme.shapes.small)
-        .selectable(
-            selected,
-            interactionSource = null,
-            indication = null,
-            role = Role.Tab,
-            onClick = onClick
-        )
+        .pickQuiet(selected, Role.Tab, onClick = onClick)
         .padding(Dimens.spaceXs)
     Row(
         cell,
@@ -238,7 +233,7 @@ private fun BarTab(
     val tint = tabTint(selected, colors.action)
     Column(
         modifier.heightIn(min = 50.dp).clip(SonnetTheme.shapes.small)
-            .selectable(selected, role = Role.Tab, onClick = onClick)
+            .pickRow(selected, Role.Tab, onClick)
             .padding(Dimens.spaceXs),
         Arrangement.spacedBy(
             Dimens.spaceXs,

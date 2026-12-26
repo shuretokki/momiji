@@ -13,7 +13,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyItemScope
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.clearText
@@ -36,6 +35,7 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import io.github.shuretokki.sonnet.R
+import io.github.shuretokki.sonnet.design.keyedItems
 import io.github.shuretokki.sonnet.novel.visibleChapters
 import io.github.shuretokki.sonnet.plugin.ChapterLink
 import io.github.shuretokki.sonnet.shared.Dimens
@@ -252,7 +252,7 @@ private fun LazyListScope.chapterRows(
     activePath: String? = null,
     showEmpty: Boolean = true
 ) {
-    items(shown.links, { it.path }) { link ->
+    keyedItems(shown.links, { it.path }) { link ->
         ChapterRow(
             link,
             link.path == activePath,

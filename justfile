@@ -286,7 +286,7 @@ android: plugin-host
 [group("checks")]
 [working-directory("android")]
 lint-kt:
-    {{ gradle }} --quiet ktlintCheck
+    {{ gradle }} --no-daemon --quiet ktlintCheck
 
 # Format Kotlin and Gradle files.
 [group("fixes")]

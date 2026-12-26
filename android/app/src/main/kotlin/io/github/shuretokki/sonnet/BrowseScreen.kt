@@ -1,6 +1,5 @@
 package io.github.shuretokki.sonnet
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.input.clearText
@@ -12,7 +11,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
@@ -25,6 +23,7 @@ import io.github.shuretokki.sonnet.design.MainPage
 import io.github.shuretokki.sonnet.design.SearchField
 import io.github.shuretokki.sonnet.design.SonnetIconButton
 import io.github.shuretokki.sonnet.design.SonnetTheme
+import io.github.shuretokki.sonnet.design.pressRow
 import io.github.shuretokki.sonnet.plugin.HealthState
 import io.github.shuretokki.sonnet.plugin.InstalledPlugin
 import io.github.shuretokki.sonnet.plugin.PluginStore
@@ -67,7 +66,7 @@ internal fun BrowseScreen(
         SourceRow(
             plugin,
             Modifier.pluginCardRow(i == 0, i == rows.lastIndex)
-                .clickable(role = Role.Button) {
+                .pressRow {
                     callbacks.onOpen(plugin)
                 }
         )

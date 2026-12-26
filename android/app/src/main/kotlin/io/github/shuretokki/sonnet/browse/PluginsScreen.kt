@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
@@ -47,6 +46,7 @@ import io.github.shuretokki.sonnet.design.QuietButton
 import io.github.shuretokki.sonnet.design.SearchField
 import io.github.shuretokki.sonnet.design.SonnetIconButton
 import io.github.shuretokki.sonnet.design.SonnetTheme
+import io.github.shuretokki.sonnet.design.keyedItemsIndexed
 import io.github.shuretokki.sonnet.design.menuSpring
 import io.github.shuretokki.sonnet.shared.Dimens
 
@@ -122,7 +122,7 @@ private fun LazyListScope.installed(
     val key: (Int, PluginRow) -> String = { _, row ->
         "installed ${row.plugin.listUrl} ${row.plugin.id}"
     }
-    itemsIndexed(state.installed, key) { i, row ->
+    keyedItemsIndexed(state.installed, key) { i, row ->
         InstalledPluginRow(
             row,
             actions,
@@ -151,7 +151,7 @@ private fun LazyListScope.available(
     val key: (Int, PluginEntry) -> String = { _, entry ->
         "available ${entry.key.listUrl} ${entry.key.id}"
     }
-    itemsIndexed(state.available, key) { i, entry ->
+    keyedItemsIndexed(state.available, key) { i, entry ->
         PluginLine(
             entry.plugin.name,
             { PluginLanguage(entry.plugin.lang) },

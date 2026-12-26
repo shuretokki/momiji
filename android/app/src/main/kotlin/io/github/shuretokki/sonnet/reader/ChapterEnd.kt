@@ -1,7 +1,6 @@
 package io.github.shuretokki.sonnet.reader
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -26,16 +25,16 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import io.github.shuretokki.sonnet.R
 import io.github.shuretokki.sonnet.design.SonnetTheme
-import io.github.shuretokki.sonnet.design.focusRing
 import io.github.shuretokki.sonnet.design.outlined
 import io.github.shuretokki.sonnet.design.pressFeedback
+import io.github.shuretokki.sonnet.design.pressQuiet
+import io.github.shuretokki.sonnet.design.pressRow
 import io.github.shuretokki.sonnet.shared.Dimens
 
 private const val NOTE_ALPHA = 0.88f
@@ -143,13 +142,9 @@ private fun NextCard(
 
 @Composable
 private fun NextRow(next: ChapterName, onClick: () -> Unit) = Row(
-    Modifier.fillMaxWidth().focusRing(SonnetTheme.shapes.large)
-        .clickable(
-            interactionSource = null,
-            indication = null,
-            role = Role.Button,
-            onClick = onClick
-        ).pressFeedback().padding(start = 20.dp, end = Dimens.spaceMd)
+    Modifier.fillMaxWidth()
+        .pressQuiet(SonnetTheme.shapes.large, onClick = onClick)
+        .pressFeedback().padding(start = 20.dp, end = Dimens.spaceMd)
         .padding(top = 12.dp),
     Arrangement.spacedBy(Dimens.spaceMd),
     Alignment.CenterVertically
@@ -197,9 +192,8 @@ private fun PullRing(
     onClick: () -> Unit
 ) = Column(
     Modifier.clip(SonnetTheme.shapes.large)
-        .clickable(
-            onClickLabel = stringResource(R.string.next_chapter),
-            role = Role.Button,
+        .pressRow(
+            stringResource(R.string.next_chapter),
             onClick = onClick
         ).padding(Dimens.spaceMd),
     Arrangement.spacedBy(Dimens.spaceXs),

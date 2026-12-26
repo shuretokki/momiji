@@ -7,7 +7,6 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.fillMaxSize
@@ -39,6 +38,7 @@ import io.github.shuretokki.sonnet.design.RecoloredTheme
 import io.github.shuretokki.sonnet.design.SonnetTheme
 import io.github.shuretokki.sonnet.design.pageFadeSpring
 import io.github.shuretokki.sonnet.design.pageSlideSpring
+import io.github.shuretokki.sonnet.design.pressPage
 import io.github.shuretokki.sonnet.design.riseIn
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.delay
@@ -78,12 +78,8 @@ internal fun ReaderScreen(
             modifier.fillMaxSize().background(colors.page)
                 .awake(settings.keepScreenOn)
                 .volumeKeys(settings.volumeKeys, place)
-                .clickable(
-                    interactionSource = null,
-                    indication = null,
-                    onClickLabel = stringResource(
-                        R.string.toggle_controls
-                    )
+                .pressPage(
+                    stringResource(R.string.toggle_controls)
                 ) { controls = !controls },
             Alignment.Center
         ) {
