@@ -54,23 +54,26 @@ internal fun EntryProviderScope<NavKey>.shelfEntries(
                 remember(offers, shelf) {
                     suggest(offers.popular, shelf, app.novels.today())
                 }
-            HomeScreen(
-                HomeState(
-                    shelf,
-                    picks,
-                    app.novels.today(),
-                    plugins.firstStep(),
-                    offers.waiting > 0,
-                    offers.missing
-                ),
-                HomeCallbacks(
-                    callbacks,
-                    onSource = { stack.open(it.page()) },
-                    onPlugins = { stack.open(PluginsPage) },
-                    onRetry = model::retry
-                ),
-                bottomPadding = bottomPadding.value
-            )
+            WithQuickLook(stack) { peek ->
+                HomeScreen(
+                    HomeState(
+                        shelf,
+                        picks,
+                        app.novels.today(),
+                        plugins.firstStep(),
+                        offers.waiting > 0,
+                        offers.missing
+                    ),
+                    HomeCallbacks(
+                        callbacks,
+                        onSource = { stack.open(it.page()) },
+                        onPeek = peek,
+                        onPlugins = { stack.open(PluginsPage) },
+                        onRetry = model::retry
+                    ),
+                    bottomPadding = bottomPadding.value
+                )
+            }
         }
     }
     libraryEntries(stack, bottomPadding, onBrowse)

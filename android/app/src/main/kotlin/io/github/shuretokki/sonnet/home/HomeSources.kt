@@ -22,6 +22,7 @@ import io.github.shuretokki.sonnet.R
 import io.github.shuretokki.sonnet.browse.pluginCardRow
 import io.github.shuretokki.sonnet.design.QuietButton
 import io.github.shuretokki.sonnet.design.SonnetTheme
+import io.github.shuretokki.sonnet.design.quickLook
 import io.github.shuretokki.sonnet.library.ShelfHeading
 import io.github.shuretokki.sonnet.library.TitleRow
 import io.github.shuretokki.sonnet.navigation.page
@@ -92,13 +93,15 @@ internal fun TitleShelf(
     )
     Column(Modifier.padding(horizontal = Dimens.spaceMd)) {
         for ((i, link) in rail.novels.withIndex()) {
+            val novel = link.page(plugin.source)
             TitleRow(
                 link.name,
                 Modifier.pluginCardRow(
                     i == 0,
                     i == rail.novels.lastIndex
-                )
-            ) { callbacks.shelf.onNovel(link.page(plugin.source)) }
+                ),
+                quickLook { callbacks.onPeek(novel) }
+            ) { callbacks.shelf.onNovel(novel) }
         }
     }
 }

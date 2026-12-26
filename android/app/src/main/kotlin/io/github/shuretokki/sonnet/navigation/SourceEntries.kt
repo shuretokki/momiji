@@ -3,10 +3,8 @@ package io.github.shuretokki.sonnet.navigation
 import androidx.compose.material3.Button
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -32,17 +30,7 @@ import io.github.shuretokki.sonnet.browse.plainPopular
 import io.github.shuretokki.sonnet.browse.search.SearchCallbacks
 import io.github.shuretokki.sonnet.browse.search.SearchScreen
 import io.github.shuretokki.sonnet.browse.search.SearchViewModel
-import io.github.shuretokki.sonnet.library.NovelKey
-import io.github.shuretokki.sonnet.library.NovelLibrary
-import io.github.shuretokki.sonnet.library.NovelRecord
-import io.github.shuretokki.sonnet.library.ReadingPlace
-import io.github.shuretokki.sonnet.library.editAloud
 import io.github.shuretokki.sonnet.library.page
-import io.github.shuretokki.sonnet.library.record
-import io.github.shuretokki.sonnet.novel.NovelCallbacks
-import io.github.shuretokki.sonnet.novel.NovelScreen
-import io.github.shuretokki.sonnet.novel.NovelState
-import io.github.shuretokki.sonnet.novel.novelViewModel
 import io.github.shuretokki.sonnet.plugin.HealthOutcome
 import io.github.shuretokki.sonnet.plugin.HealthStep
 import io.github.shuretokki.sonnet.plugin.SourceKey
@@ -51,7 +39,6 @@ import io.github.shuretokki.sonnet.reader.ReaderLinks
 import io.github.shuretokki.sonnet.reader.ReaderScreen
 import io.github.shuretokki.sonnet.reader.readerViewModel
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.launch
 
 internal fun EntryProviderScope<NavKey>.pluginEntries(
     stack: NavBackStack<NavKey>,
@@ -94,74 +81,7 @@ internal fun EntryProviderScope<NavKey>.novelEntries(
 ) {
     sourceEntry(stack)
     searchEntry(stack)
-    entry<NovelPage>(
-        metadata = { mapOf(ROUTE_KEY to it) }
-    ) { route ->
-        val app = sonnetApp()
-        val gateway = app.gateway(route.source)
-        val plugins = installedPlugins() ?: return@entry
-        val model = viewModel {
-            novelViewModel(route, plugins.find(route.source), gateway)
-        }
-        val loaded by model.state.collectAsStateWithLifecycle()
-        val state = loaded.copy(record = rememberRecord(loaded))
-        WithSourceIcon(plugins.find(route.source)) {
-            NovelScreen(
-                state,
-                model,
-                novelCallbacks(stack, state, app.novels)
-            )
-        }
-    }
-}
-
-/** Follow what this phone keeps of one novel, and note a visit. */
-@Composable
-private fun rememberRecord(state: NovelState): NovelRecord? {
-    val novels = sonnetApp().novels
-    val shelf by novels.shelf.collectAsStateWithLifecycle(null)
-    val key = NovelKey(state.route.source, state.route.path)
-    val listed = state.chapters.size.takeIf {
-        state.novel != null && state.totalPages == 1
-    }
-    LaunchedEffect(key, listed) {
-        if (listed != null) novels.look(state.seed(), listed)
-    }
-    return shelf?.find(key)
-}
-
-private fun NovelState.seed() =
-    route.copy(name = title, cover = cover).record(sourceName)
-
-@Composable
-private fun novelCallbacks(
-    stack: NavBackStack<NavKey>,
-    state: NovelState,
-    novels: NovelLibrary
-): NovelCallbacks {
-    val scope = rememberCoroutineScope()
-    val notices = sonnetApp().notices
-    val seed = state.seed()
-    val read = { place: ReadingPlace ->
-        stack.open(ReadPage(seed.page(), place))
-    }
-    return NovelCallbacks(
-        onBack = { val _ = stack.remove(state.route) },
-        onRead = { read(ReadingPlace(it.path, it.name, state.page)) },
-        onContinue = read,
-        onSave = {
-            val count = state.chapters.size
-                .takeIf { state.totalPages == 1 && it > 0 }
-            val _ = scope.launch {
-                novels.editAloud(seed, notices) {
-                    it.copy(
-                        saved = !it.saved,
-                        seenCount = count ?: it.seenCount
-                    )
-                }
-            }
-        }
-    )
+    novelEntry(stack)
 }
 
 private fun EntryProviderScope<NavKey>.sourceEntry(
@@ -172,16 +92,19 @@ private fun EntryProviderScope<NavKey>.sourceEntry(
     val app = sonnetApp()
     val model = viewModel { sourceModel(app, route) }
     val state by model.state.collectAsStateWithLifecycle()
-    WithSourceIcon(installedPlugins()?.find(route.source)) {
-        SourceScreen(
-            state,
-            model,
-            SourceCallbacks(
-                onBack = { val _ = stack.remove(route) },
-                onOpen = { stack.open(it.page(route.source)) },
-                recovery = { SourceRecovery(app, route.source) }
+    WithQuickLook(stack) { peek ->
+        WithSourceIcon(installedPlugins()?.find(route.source)) {
+            SourceScreen(
+                state,
+                model,
+                SourceCallbacks(
+                    onBack = { val _ = stack.remove(route) },
+                    onOpen = { stack.open(it.page(route.source)) },
+                    onPeek = { peek(it.page(route.source)) },
+                    recovery = { SourceRecovery(app, route.source) }
+                )
             )
-        )
+        }
     }
 }
 
@@ -202,15 +125,18 @@ private fun EntryProviderScope<NavKey>.searchEntry(
         )
     }
     val state by model.state.collectAsStateWithLifecycle()
-    SearchScreen(
-        state,
-        SearchCallbacks(
-            onSearch = model::search,
-            onSource = { stack.open(it.page(state.term)) },
-            onNovel = { key, link -> stack.open(link.page(key)) },
-            onBack = { val _ = stack.remove(route) }
+    WithQuickLook(stack) { peek ->
+        SearchScreen(
+            state,
+            SearchCallbacks(
+                onSearch = model::search,
+                onSource = { stack.open(it.page(state.term)) },
+                onNovel = { key, link -> stack.open(link.page(key)) },
+                onPeek = { key, link -> peek(link.page(key)) },
+                onBack = { val _ = stack.remove(route) }
+            )
         )
-    )
+    }
 }
 
 private fun sourceModel(

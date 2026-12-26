@@ -99,7 +99,7 @@ private fun ShelfRow(content: LazyListScope.() -> Unit) = LazyRow(
  * @param novel Page that this tile opens.
  * @param shares Whether its cover grows into that page. Only one tile
  *   on a screen may share a cover.
- * @param onHold Action for a long press, or null.
+ * @param hold Action for a long press, or null.
  * @param note Line below its name.
  */
 @Composable
@@ -107,13 +107,11 @@ internal fun ShelfTile(
     novel: NovelPage,
     onClick: () -> Unit,
     shares: Boolean = true,
-    onHold: (() -> Unit)? = null,
+    hold: Hold? = null,
     note: @Composable () -> Unit = {}
 ) = Column(
     Modifier.width(TILE_WIDTH).pressQuiet(
-        hold = onHold?.let {
-            Hold(stringResource(R.string.options), it)
-        },
+        hold = hold,
         onClick = onClick
     ).pressFeedback()
 ) {
