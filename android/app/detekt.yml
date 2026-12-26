@@ -61,3 +61,123 @@ style:
         reason: 'Use SonnetSheet.'
       - value: 'androidx.compose.foundation.layout.height'
         reason: 'Text grows. Use heightIn, or shapeHeight without text.'
+  ForbiddenImport/base:
+    active: true
+    includes:
+      - '**/main/**/sonnet/shared/**'
+      - '**/main/**/sonnet/storage/**'
+      - '**/main/**/sonnet/verify/**'
+    forbiddenImports:
+      - value: 'io.github.shuretokki.sonnet.*'
+        reason: 'Base packages stand alone.'
+  ForbiddenImport/data:
+    active: true
+    includes:
+      - '**/main/**/sonnet/appearance/**'
+      - '**/main/**/sonnet/content/**'
+      - '**/main/**/sonnet/plugin/**'
+      - '**/main/**/sonnet/routes/**'
+    forbiddenImports:
+      - value: 'io.github.shuretokki.sonnet.*'
+        reason: 'Data packages hold no interface.'
+    allowedImports:
+      - 'io.github.shuretokki.sonnet.plugin.*'
+      - 'io.github.shuretokki.sonnet.storage.*'
+      - 'io.github.shuretokki.sonnet.verify.*'
+  ForbiddenImport/design:
+    active: true
+    includes:
+      - '**/main/**/sonnet/design/**'
+    forbiddenImports:
+      - value: 'io.github.shuretokki.sonnet.*'
+        reason: 'Design parts know no sources or pages.'
+    allowedImports:
+      - 'io.github.shuretokki.sonnet.R'
+      - 'io.github.shuretokki.sonnet.appearance.*'
+      - 'io.github.shuretokki.sonnet.shared.*'
+  ForbiddenImport/parts:
+    active: true
+    includes:
+      - '**/main/**/sonnet/chapters/**'
+      - '**/main/**/sonnet/sourceui/**'
+    forbiddenImports:
+      - value: 'io.github.shuretokki.sonnet.*'
+        reason: 'Shared parts know no pages.'
+    allowedImports:
+      - 'io.github.shuretokki.sonnet.R'
+      - 'io.github.shuretokki.sonnet.design.*'
+      - 'io.github.shuretokki.sonnet.plugin.*'
+      - 'io.github.shuretokki.sonnet.shared.*'
+      - 'io.github.shuretokki.sonnet.verify.*'
+  ForbiddenImport/library:
+    active: true
+    includes:
+      - '**/main/**/sonnet/library/**'
+    forbiddenImports:
+      - value: 'io.github.shuretokki.sonnet.*'
+        reason: 'Pages use library. Library uses no page.'
+    allowedImports:
+      - 'io.github.shuretokki.sonnet.R'
+      - 'io.github.shuretokki.sonnet.design.*'
+      - 'io.github.shuretokki.sonnet.plugin.*'
+      - 'io.github.shuretokki.sonnet.routes.*'
+      - 'io.github.shuretokki.sonnet.shared.*'
+      - 'io.github.shuretokki.sonnet.sourceui.*'
+      - 'io.github.shuretokki.sonnet.storage.*'
+  ForbiddenImport/pages:
+    active: true
+    includes:
+      - '**/main/**/sonnet/home/**'
+      - '**/main/**/sonnet/novel/**'
+      - '**/main/**/sonnet/reader/**'
+      - '**/main/**/sonnet/settings/**'
+    forbiddenImports:
+      - value: 'io.github.shuretokki.sonnet.MainActivity'
+        reason: 'Open other pages through a callback.'
+      - value: 'io.github.shuretokki.sonnet.navigation.*'
+        reason: 'Open other pages through a callback.'
+      - value: 'io.github.shuretokki.sonnet.runtime.*'
+        reason: 'Open other pages through a callback.'
+      - value: 'io.github.shuretokki.sonnet.browse.*'
+        reason: 'Open other pages through a callback.'
+      - value: 'io.github.shuretokki.sonnet.home.*'
+        reason: 'Open other pages through a callback.'
+      - value: 'io.github.shuretokki.sonnet.novel.*'
+        reason: 'Open other pages through a callback.'
+      - value: 'io.github.shuretokki.sonnet.settings.*'
+        reason: 'Open other pages through a callback.'
+  ForbiddenImport/browse:
+    active: true
+    includes:
+      - '**/main/**/sonnet/browse/**'
+    forbiddenImports:
+      - value: 'io.github.shuretokki.sonnet.MainActivity'
+        reason: 'Open other pages through a callback.'
+      - value: 'io.github.shuretokki.sonnet.navigation.*'
+        reason: 'Open other pages through a callback.'
+      - value: 'io.github.shuretokki.sonnet.runtime.*'
+        reason: 'Open other pages through a callback.'
+      - value: 'io.github.shuretokki.sonnet.home.*'
+        reason: 'Open other pages through a callback.'
+      - value: 'io.github.shuretokki.sonnet.novel.*'
+        reason: 'Open other pages through a callback.'
+      - value: 'io.github.shuretokki.sonnet.reader.*'
+        reason: 'Open other pages through a callback.'
+      - value: 'io.github.shuretokki.sonnet.settings.*'
+        reason: 'Open other pages through a callback.'
+  ForbiddenImport/runtime:
+    active: true
+    includes:
+      - '**/main/**/sonnet/runtime/**'
+    forbiddenImports:
+      - value: 'io.github.shuretokki.sonnet.MainActivity'
+        reason: 'Navigation starts from runtime.'
+      - value: 'io.github.shuretokki.sonnet.navigation.*'
+        reason: 'Navigation starts from runtime.'
+  ForbiddenImport/navigation:
+    active: true
+    includes:
+      - '**/main/**/sonnet/navigation/**'
+    forbiddenImports:
+      - value: 'io.github.shuretokki.sonnet.MainActivity'
+        reason: 'Only Android opens our activity.'
