@@ -1,7 +1,6 @@
 package io.github.shuretokki.sonnet.browse
 
 import androidx.annotation.StringRes
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
@@ -57,7 +56,7 @@ internal fun HealthState.tint(): Color {
     return when (this) {
         HealthState.Working -> c.action
         HealthState.Warning -> c.warning
-        HealthState.Failed -> MaterialTheme.colorScheme.error
+        HealthState.Failed -> SonnetTheme.colors.error
     }
 }
 

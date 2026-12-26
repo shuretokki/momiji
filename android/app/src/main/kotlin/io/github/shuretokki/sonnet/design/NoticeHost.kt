@@ -28,7 +28,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -303,7 +302,7 @@ private fun RowScope.Action(label: String, onClick: () -> Unit) {
 @Composable
 private fun Bubble(notice: Notice) {
     val c = SonnetTheme.colors
-    val bad = MaterialTheme.colorScheme.error
+    val bad = SonnetTheme.colors.error
     val (tint, fill) = when (notice.tone) {
         News.Done -> c.action to c.action.copy(alpha = Fade.TINT)
         News.Removed -> c.text to c.text.copy(alpha = Fade.FAINT)

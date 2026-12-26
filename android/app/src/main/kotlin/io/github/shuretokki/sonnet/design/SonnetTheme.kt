@@ -138,6 +138,7 @@ internal fun wallpaperAccent(): Color? =
 private fun SonnetColors.colorScheme(dark: Boolean) =
     (if (dark) darkColorScheme() else lightColorScheme()).copy(
         primary = action,
+        error = error,
         onPrimary = if (dark) Color.Black else Color.White,
         background = page,
         onBackground = text,

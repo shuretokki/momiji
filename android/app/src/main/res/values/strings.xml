@@ -26,14 +26,14 @@
     </string>
     <string name="plugin_restore_failed">Could not bring back %1$s</string>
     <string name="browse_novels">Browse novels</string>
-    <string name="site_error">Site unavailable</string>
-    <string name="site_note">Check your connection.</string>
+    <string name="site_error">Could not reach this site</string>
+    <string name="site_note">Check your connection and try again.</string>
     <string name="challenge">Site verification required</string>
     <string name="check_note">This site needs a browser check.</string>
-    <string name="source_error">Source error</string>
+    <string name="source_error">This plugin could not read its site</string>
     <string name="source_note">Check for a plugin update.</string>
-    <string name="sandbox">Plugin sandbox unavailable</string>
-    <string name="sandbox_note">Update Android System WebView.</string>
+    <string name="sandbox">Plugins cannot run yet</string>
+    <string name="sandbox_note">Update Android System WebView, then try again.</string>
     <string name="retry">Retry</string>
     <string name="allow">Allow</string>
     <string name="deny">Don\'t allow</string>
@@ -242,7 +242,7 @@
     <string name="health_cover">Load a cover</string>
     <string name="health_last_check">%1$s · %2$s</string>
     <string name="chapter_picture">Chapter picture</string>
-    <string name="chapter_picture_failed">Picture unavailable</string>
+    <string name="chapter_picture_failed">Could not load this picture</string>
     <string name="plugins_lists">Plugin lists</string>
     <string name="plugins_adding">Adding…</string>
     <string name="plugins_language_version">%1$s · version %2$s</string>

@@ -11,6 +11,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import io.github.shuretokki.sonnet.R
+import io.github.shuretokki.sonnet.design.ButtonLook
 import io.github.shuretokki.sonnet.design.EmptyNotice
 import io.github.shuretokki.sonnet.design.SonnetButton
 import io.github.shuretokki.sonnet.plugin.ChallengeNeeded
@@ -42,17 +43,8 @@ fun ProblemNotice(
         note,
         modifier
     ) {
-        FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(Dimens.spaceSm)
-        ) {
-            SonnetButton(stringResource(R.string.retry), onRetry)
-            if (error is ChallengeNeeded) {
-                SonnetButton(
-                    stringResource(R.string.verify_open),
-                    { open = true }
-                )
-            }
-        }
+        val check = { open = true }
+        NextSteps(onRetry, check.takeIf { error is ChallengeNeeded })
     }
     if (open && error is ChallengeNeeded) {
         // a check can pass without a visible question, so leaving counts
@@ -64,6 +56,25 @@ fun ProblemNotice(
         VerificationSheet(error.url, error.profile, leave, leave)
     }
 }
+
+@Composable
+private fun NextSteps(onRetry: () -> Unit, onCheck: (() -> Unit)?) =
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(Dimens.spaceSm)
+    ) {
+        SonnetButton(
+            stringResource(R.string.retry),
+            onRetry,
+            look = if (onCheck == null) {
+                ButtonLook.Accent
+            } else {
+                ButtonLook.Quiet
+            }
+        )
+        if (onCheck != null) {
+            SonnetButton(stringResource(R.string.verify_open), onCheck)
+        }
+    }
 
 @Composable
 @ReadOnlyComposable

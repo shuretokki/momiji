@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
@@ -39,7 +38,7 @@ internal fun FilterChip(
     val tone = when (pick) {
         Pick.None -> c.text
         Pick.Wanted -> c.action
-        Pick.Avoided -> MaterialTheme.colorScheme.error
+        Pick.Avoided -> SonnetTheme.colors.error
     }
     val state = pick.description(label)
     val fill = if (pick == Pick.None) {

@@ -31,6 +31,7 @@ import io.github.shuretokki.sonnet.design.SonnetTheme
 import io.github.shuretokki.sonnet.design.StepSetting
 import io.github.shuretokki.sonnet.design.Steps
 import io.github.shuretokki.sonnet.design.SubPage
+import io.github.shuretokki.sonnet.settings.SchemeSetting
 import io.github.shuretokki.sonnet.shared.Dimens
 
 private const val TEXT_STEP_PCT = 5
@@ -87,6 +88,9 @@ private fun ChapterList(
             R.array.corners,
             appearance.corners
         ) { onChange(appearance.copy(corners = it)) }
+        SchemeSetting(appearance) {
+            onChange(appearance.copy(scheme = it))
+        }
         val size = appearance.textPercent
         val steps = Steps(size, textPercents, TEXT_STEP_PCT) { "$it%" }
         StepSetting("Text size", steps) {
