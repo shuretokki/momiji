@@ -48,10 +48,11 @@ internal fun SourceQueryRow(
             FilterButton(state.filterCount, onFilter)
         }
     }
-    if (state.canOrder) {
+    if (state.browsing) {
         WordTabs(
             stringArrayResource(R.array.source_orders),
-            if (query.latest) 1 else 0
+            if (query.latest) 1 else 0,
+            hasLast = state.hasLatest
         ) { onShow(query.copy(latest = it == 1)) }
     }
 }

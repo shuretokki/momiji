@@ -51,12 +51,18 @@ internal data class SourceState(
     val options: SourceOptions? = null
 ) {
     val filters get() = options?.filters
-    private val browsing get() = query.term.isBlank()
+    val browsing get() = query.term.isBlank()
     val canFilter
         get() = browsing && !filters?.entries.isNullOrEmpty()
 
-    /** Both orders show until a source is known to lack one. */
-    val canOrder get() = browsing && options?.hasLatest != false
+    /** Whether this source lists its latest novels, or null at first. */
+    val hasLatest: Boolean?
+        get() = when {
+            query.latest -> true
+            options != null -> options.hasLatest
+            load is LoadState.Failed -> false
+            else -> null
+        }
 
     /** Filters that differ from what a source starts with. */
     val filterCount: Int
@@ -97,8 +103,9 @@ internal class SourceViewModel(
     private var left: SourceState? = null
 
     init {
-        loadPage()
+        // options come first, because a plugin runs one call at a time
         loadOptions()
+        loadPage()
     }
 
     override fun show(query: SourceQuery) {
@@ -127,6 +134,7 @@ internal class SourceViewModel(
 
     override fun retry() {
         mutableState.update { it.copy(load = LoadState.Loading) }
+        if (state.value.options == null) loadOptions()
         loadPage()
     }
 
@@ -136,8 +144,11 @@ internal class SourceViewModel(
     ) {
         val _ = viewModelScope.launch {
             for (host in request.hosts) gateway.saveHost(host, allowed)
-            if (state.value.load is LoadState.Failed) retry()
-            if (state.value.options == null) loadOptions()
+            if (state.value.load is LoadState.Failed) {
+                retry()
+            } else if (state.value.options == null) {
+                loadOptions()
+            }
         }
     }
 

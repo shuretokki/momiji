@@ -17,6 +17,7 @@ import kotlinx.coroutines.withContext
 import kotlinx.coroutines.yield
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -142,6 +143,20 @@ class SourceViewModelTest {
         assertEquals(1, s.filterCount)
         assertEquals(SourceQuery(true, filters = picked), asked.last())
         assertFalse(checkNotNull(s.options).hasLatest)
+    }
+
+    @Test
+    fun hasLatest_staysUnknownUntilOptionsLoad() {
+        val s = SourceState("Source", gateway.key)
+        assertNull(s.hasLatest)
+        val none = SourceOptions(defaults, hasLatest = false)
+        assertEquals(false, s.copy(options = none).hasLatest)
+        val failed = LoadState.Failed(SiteFailed("Down"))
+        assertEquals(false, s.copy(load = failed).hasLatest)
+        assertEquals(
+            true,
+            s.copy(query = SourceQuery(latest = true)).hasLatest
+        )
     }
 
     private val asked = mutableListOf<SourceQuery>()
