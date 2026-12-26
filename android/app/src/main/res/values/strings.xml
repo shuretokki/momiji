@@ -72,6 +72,7 @@
     <string name="pictures_cleared">Pictures cleared</string>
     <string name="plugin_installed">%1$s installed</string>
     <string name="plugin_updated">%1$s updated</string>
+    <string name="plugin_current">%1$s is already up to date</string>
     <string name="plugin_uninstalled">%1$s uninstalled</string>
     <string name="open_novel">Open novel page</string>
     <string name="removed_saved">Removed from library</string>
@@ -218,6 +219,10 @@
     <string name="remove_list">Remove %1$s</string>
     <string name="update_to_version">Update to version %1$s</string>
     <string name="sign_in">Sign in</string>
+    <string name="confirm_sign_in">Did you sign in to %1$s?</string>
+    <string name="confirm_sign_in_note">Sonnet cannot see this itself. Answer yes only if the site showed your account.</string>
+    <string name="signed_in">Yes, I signed in</string>
+    <string name="not_signed_in">No</string>
     <string name="sign_in_page">Open sign-in page</string>
     <string name="sign_out">Sign out</string>
     <string name="sign_in_note">Use your own account on %1$s. This plugin can then act as you there, and never sees your password.</string>

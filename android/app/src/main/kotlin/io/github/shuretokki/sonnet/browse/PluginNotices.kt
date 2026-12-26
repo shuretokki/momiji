@@ -7,6 +7,7 @@ import io.github.shuretokki.sonnet.design.NoticeAction
 import io.github.shuretokki.sonnet.design.undo
 import io.github.shuretokki.sonnet.navigation.page
 import io.github.shuretokki.sonnet.plugin.InstalledPlugin
+import io.github.shuretokki.sonnet.plugin.PluginUpdate
 
 internal fun InstalledPlugin.installedNotice() = Notice(
     R.string.plugin_installed,
@@ -15,10 +16,10 @@ internal fun InstalledPlugin.installedNotice() = Notice(
     action = NoticeAction(R.string.browse, page())
 )
 
-internal fun InstalledPlugin.updatedNotice() = Notice(
-    R.string.plugin_updated,
+internal fun PluginUpdate.notice() = Notice(
+    if (changed) R.string.plugin_updated else R.string.plugin_current,
     R.drawable.ph_check,
-    name = name
+    name = plugin.name
 )
 
 internal fun InstalledPlugin.uninstalledNotice(
