@@ -31,6 +31,8 @@ import io.github.shuretokki.sonnet.library.ShelfListScreen
 import io.github.shuretokki.sonnet.library.details
 import io.github.shuretokki.sonnet.library.editAloud
 import io.github.shuretokki.sonnet.library.page
+import io.github.shuretokki.sonnet.plugin.InstalledPlugin
+import io.github.shuretokki.sonnet.plugin.PluginStore
 import io.github.shuretokki.sonnet.plugin.SourceKey
 import io.github.shuretokki.sonnet.plugin.pluginStore
 import io.github.shuretokki.sonnet.routes.page
@@ -51,28 +53,30 @@ internal fun EntryProviderScope<NavKey>.shelfEntries(
         val plugins = installedPlugins() ?: return@entry
         val model = viewModel { homeModel(app) }
         val offers by model.offers.collectAsStateWithLifecycle()
+        val updates = pluginUpdates(plugins)
         LaunchedEffect(Unit) { model.refresh() }
         WithShelf(stack) { shelf, callbacks ->
-            val picks =
-                remember(offers, shelf) {
-                    suggest(offers.popular, shelf, app.novels.today())
-                }
+            val today = app.novels.today()
+            val picks = remember(offers.popular, shelf, today) {
+                suggest(offers.popular, shelf, today)
+            }
             WithQuickLook(stack) { peek ->
                 HomeScreen(
                     HomeState(
                         shelf,
                         picks,
-                        app.novels.today(),
+                        today,
                         plugins.firstStep(),
-                        offers.waiting > 0,
-                        offers.missing
+                        offers,
+                        updates
                     ),
                     HomeCallbacks(
                         callbacks,
                         onSource = { stack.open(it.page()) },
                         onPeek = peek,
                         onPlugins = { stack.open(PluginsPage) },
-                        onRetry = model::retry
+                        onRetry = model::retry,
+                        onSearch = { stack.open(SearchPage("")) }
                     ),
                     bottomPadding = bottomPadding.value
                 )
@@ -109,6 +113,16 @@ private fun EntryProviderScope<NavKey>.libraryEntries(
             }
         }
     }
+}
+
+/** Look for newer plugins, and list them. */
+@Composable
+private fun pluginUpdates(store: PluginStore): List<InstalledPlugin> {
+    val news = sonnetApp().pluginUpdates
+    LaunchedEffect(store.installed.map { it.listUrl }.toSet()) {
+        news.refresh()
+    }
+    return news.updates.collectAsStateWithLifecycle(emptyList()).value
 }
 
 private fun homeModel(app: SonnetApplication) = HomeViewModel(

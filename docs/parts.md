@@ -21,6 +21,8 @@ Pick a part here, then read its note in "Sonnet gallery". Add a state when a pag
 | `BusyButton` | yes | yes | no | no | yes | no |
 | `SonnetIconButton` | yes | yes | no | yes | later | no |
 | `PlainIconButton` | yes | yes | no | yes | later | no |
+| `IconCapsule` | yes | yes | no | yes | no | no |
+| `LinkRow` | yes | yes | no | no | no | no |
 | `PageChip` | yes | yes | yes | later | no | no |
 | `WordTabs` | yes | yes | yes | no | no | no |
 | `Segment` | yes | no | yes | later | no | no |
@@ -41,7 +43,7 @@ Hover comes with our desktop version. Read-only fields come with a page that nee
 
 ## Parts that show something
 
-- Pages: `PageTop`, `PageTitle`, `PinnedPage`, `SubPage`, `EmptyNotice`, `NoticeHost`, `SpokenStatus`.
+- Pages: `PageTop`, `PageTitle`, `PinnedPage`, `SubPage`, `EmptyNotice`, `NoticeHost`, `SpokenStatus`, `CountBadge`.
 - Panels: `SonnetSheet`, `SonnetDialog`, `DialogText`, `AnchoredMenu`.
 - Settings: `SettingGroup`, `SettingRow`, `SettingNote`, `Track`.
 - Waiting: `Spinner`, `ProgressRing`, `LoadingBar`, `TextBone`, `CoverBone`, `CapsuleBone`.

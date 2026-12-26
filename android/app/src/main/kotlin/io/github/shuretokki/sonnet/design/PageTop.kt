@@ -53,10 +53,21 @@ private fun headerOffset(index: Int, offset: Int) =
 internal fun PageTop(
     title: String,
     modifier: Modifier = Modifier,
+    titleMark: (@Composable () -> Unit)? = null,
     action: (@Composable () -> Unit)? = null
 ) = Column(modifier) {
     TopStrip(action)
-    PageTitle(title)
+    if (titleMark == null) {
+        PageTitle(title)
+    } else {
+        Box(
+            Modifier.padding(top = TITLE_TOP, bottom = TITLE_BOTTOM)
+                .clearAndSetSemantics {
+                    heading()
+                    contentDescription = title
+                }
+        ) { titleMark() }
+    }
 }
 
 /** Show a large title that scrolls away with its page. */
@@ -177,7 +188,7 @@ private fun TopStrip(
     if (action != null) {
         Box(
             Modifier.align(Alignment.CenterEnd)
-                .size(PageSize.button)
+                .height(PageSize.button)
         ) { action() }
     }
 }

@@ -19,7 +19,6 @@ import androidx.compose.ui.unit.dp
 import io.github.shuretokki.sonnet.R
 import io.github.shuretokki.sonnet.design.EmptyNotice
 import io.github.shuretokki.sonnet.design.PageSize
-import io.github.shuretokki.sonnet.design.PageTop
 import io.github.shuretokki.sonnet.design.SonnetButton
 import io.github.shuretokki.sonnet.design.keyedItems
 import io.github.shuretokki.sonnet.design.keyedItemsIndexed
@@ -44,7 +43,7 @@ import io.github.shuretokki.sonnet.shared.Dimens
 import io.github.shuretokki.sonnet.sourceui.FirstStep
 
 private const val ALSO_READING_COUNT = 4
-private const val FRESH = "fresh"
+private const val MAX_UNREAD_TILES = 15
 private const val MIXED = "mixed"
 
 /**
@@ -52,24 +51,28 @@ private const val MIXED = "mixed"
  *
  * @property today Days since 1970, for ranking.
  * @property step What a new person has to do next, or null.
- * @property waiting Whether some sources have not answered yet.
- * @property missing Sources that failed.
+ * @property offers What sources answered so far.
+ * @property updates Plugins with a newer version in their list.
  */
 internal data class HomeState(
     val shelf: NovelShelf,
     val suggestions: Suggestions,
     val today: Long,
     val step: FirstStep?,
-    val waiting: Boolean = false,
-    val missing: List<InstalledPlugin> = emptyList()
-)
+    val offers: Offers,
+    val updates: List<InstalledPlugin>
+) {
+    val newsCount get() =
+        shelf.fresh.size + updates.size + offers.needsCheck.size
+}
 
 internal class HomeCallbacks(
     val shelf: ShelfCallbacks,
     val onSource: (InstalledPlugin) -> Unit,
     val onPeek: (NovelPage) -> Unit,
     val onPlugins: () -> Unit,
-    val onRetry: () -> Unit
+    val onRetry: () -> Unit,
+    val onSearch: () -> Unit
 )
 
 @Composable
@@ -92,12 +95,7 @@ internal fun HomeScreen(
         contentPadding =
             PaddingValues(bottom = bottomPadding + Dimens.spaceSm)
     ) {
-        item {
-            PageTop(
-                stringResource(R.string.home),
-                Modifier.padding(horizontal = Dimens.spaceMd)
-            )
-        }
+        item { HomeTop(state, callbacks) }
         current?.let {
             item { ContinueCard(it, callbacks.shelf, origin) }
         }
@@ -107,10 +105,7 @@ internal fun HomeScreen(
                 AlsoReading(Started(also), callbacks.shelf, gap)
             }
         }
-        val fresh = shelf.fresh
-        val shown = current != null
-        val prior = shown || fresh.isNotEmpty()
-        freshShelf(fresh, callbacks.shelf, origin, shown)
+        val prior = recordShelves(state, callbacks.shelf, origin)
         suggestions(state.suggestions, callbacks, origin, prior)
         sourceStatus(state, callbacks.onRetry, prior)
         state.step?.let {
@@ -125,14 +120,15 @@ private fun LazyListScope.sourceStatus(
     onRetry: () -> Unit,
     afterContent: Boolean
 ) {
-    if (state.waiting && state.suggestions == Suggestions()) {
+    val offers = state.offers
+    if (offers.waiting > 0 && state.suggestions == Suggestions()) {
         item { Box(Modifier.shelfGap(afterContent)) { WaitingShelf() } }
     }
-    if (state.missing.isNotEmpty()) {
+    if (offers.missing.isNotEmpty()) {
         item {
             MissingSources(
-                state.missing.joinToString { it.name },
-                state.missing.size,
+                offers.missing.joinToString { it.name },
+                offers.missing.size,
                 onRetry
             )
         }
@@ -142,28 +138,46 @@ private fun LazyListScope.sourceStatus(
 /** Started novels, in ranked order. */
 internal data class Started(val novels: List<NovelRecord>)
 
-private fun LazyListScope.freshShelf(
+private fun LazyListScope.recordShelves(
+    state: HomeState,
+    callbacks: ShelfCallbacks,
+    origin: CoverOrigin
+): Boolean {
+    val shelf = state.shelf
+    val fresh = shelf.fresh
+    val next = ShelfKind.Unread.pick(shelf, state.today)
+        .take(MAX_UNREAD_TILES)
+    val read = shelf.current != null
+    val shown = read || fresh.isNotEmpty()
+    recordShelf(ShelfKind.New, fresh, callbacks, origin, read)
+    recordShelf(ShelfKind.Unread, next, callbacks, origin, shown)
+    return shown || next.isNotEmpty()
+}
+
+private fun LazyListScope.recordShelf(
+    kind: ShelfKind,
     novels: List<NovelRecord>,
     callbacks: ShelfCallbacks,
     origin: CoverOrigin,
     afterContent: Boolean
 ) {
     if (novels.isEmpty()) return
-    item(FRESH) {
+    val key = kind.name
+    item(key) {
         Shelf(
-            stringResource(R.string.new_chapters),
+            stringResource(kind.title),
             Modifier.animateItem().shelfGap(afterContent),
-            { callbacks.onList(ShelfKind.New) }
+            { callbacks.onList(kind) }
         ) {
             keyedItems(novels, { it.key.toString() }) {
                 Box(Modifier.animateItem()) {
                     ShelfTile(
                         it.page(),
                         {
-                            origin.set(FRESH)
+                            origin.set(key)
                             callbacks.onNovel(it.page())
                         },
-                        shares = origin.isFrom(FRESH),
+                        shares = origin.isFrom(key),
                         hold = options { callbacks.onHold(it) }
                     ) { RecordNote(it) }
                 }
@@ -181,7 +195,7 @@ private fun LazyListScope.suggestions(
     if (picks.mixed.isNotEmpty()) {
         item(MIXED) {
             Shelf(
-                stringResource(R.string.new_to_you),
+                stringResource(R.string.picked_for_you),
                 Modifier.animateItem().shelfGap(afterContent)
             ) {
                 keyedItems(picks.mixed, { it.key.toString() }) {

@@ -33,7 +33,7 @@ private const val WAITING_TILES = 3
 @Composable
 internal fun WaitingShelf() = Column {
     val note = stringResource(R.string.home_waiting)
-    ShelfHeading(stringResource(R.string.new_to_you))
+    ShelfHeading(stringResource(R.string.picked_for_you))
     Row(
         Modifier.padding(horizontal = Dimens.spaceMd)
             .semantics { contentDescription = note },
