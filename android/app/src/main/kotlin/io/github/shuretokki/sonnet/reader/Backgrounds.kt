@@ -4,7 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectableGroup
@@ -25,6 +25,8 @@ import io.github.shuretokki.sonnet.design.SonnetTheme
 import io.github.shuretokki.sonnet.design.pickQuiet
 import io.github.shuretokki.sonnet.design.pressFeedback
 
+private const val IN_ONE_ROW = 6
+
 /**
  * Show page colors side by side.
  *
@@ -38,7 +40,11 @@ internal fun Backgrounds(
     size: Dp,
     modifier: Modifier = Modifier,
     onPick: (ReaderBackground) -> Unit
-) = Row(modifier.selectableGroup(), Arrangement.SpaceBetween) {
+) = FlowRow(
+    modifier.selectableGroup(),
+    Arrangement.SpaceBetween,
+    maxItemsInEachRow = IN_ONE_ROW
+) {
     val names = stringArrayResource(R.array.reader_backgrounds)
     for (choice in ReaderBackground.entries) {
         val mod = Modifier.size(size).semantics {

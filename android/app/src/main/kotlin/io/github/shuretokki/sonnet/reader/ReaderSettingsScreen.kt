@@ -108,7 +108,7 @@ private fun PageSettings(settings: ReaderSettings, onEdit: Edit) {
             settings.background,
             SonnetTheme.colors,
             36.dp,
-            Modifier.width(188.dp)
+            Modifier.width(224.dp)
         ) { picked -> onEdit { it.copy(background = picked) } }
     }
     ChoiceSetting(

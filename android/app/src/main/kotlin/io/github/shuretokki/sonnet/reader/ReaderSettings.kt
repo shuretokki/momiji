@@ -1,13 +1,10 @@
 package io.github.shuretokki.sonnet.reader
 
 import android.content.Context
-import androidx.compose.ui.graphics.Color
 import androidx.datastore.core.Serializer
 import androidx.datastore.core.handlers.ReplaceFileCorruptionHandler
 import androidx.datastore.dataStore
 import io.github.shuretokki.sonnet.appearance.Typeface
-import io.github.shuretokki.sonnet.design.SonnetColors
-import io.github.shuretokki.sonnet.design.onPage
 import io.github.shuretokki.sonnet.storage.JsonSerializer
 import java.io.InputStream
 import kotlinx.serialization.SerialName
@@ -68,9 +65,6 @@ internal data class ReaderSettings(
 private const val DEFAULT_LINE_SPACING = 1.6f
 
 @Serializable
-internal enum class ReaderBackground { App, Black, Grey, Paper, White }
-
-@Serializable
 internal enum class ReaderAlignment { Start, Justified }
 
 /** How paragraphs and a chapter title look. */
@@ -80,36 +74,6 @@ internal enum class ReaderLayout { Book, Web }
 /** How a next chapter opens at an end. */
 @Serializable
 internal enum class ChapterEnding { Card, Scroll, Pull }
-
-internal data class ReaderPalette(val page: Color, val text: Color)
-
-internal fun ReaderBackground.palette(app: SonnetColors) = when (this) {
-    ReaderBackground.App -> ReaderPalette(app.page, app.text)
-
-    ReaderBackground.Black ->
-        ReaderPalette(Color.Black, Color(color = 0xFFCCCCCC))
-
-    ReaderBackground.Grey ->
-        ReaderPalette(
-            Color(color = 0xFF222426),
-            Color(color = 0xFFD8DADC)
-        )
-
-    ReaderBackground.Paper ->
-        ReaderPalette(
-            Color(color = 0xFFF5EEE1),
-            Color(color = 0xFF302A23)
-        )
-
-    ReaderBackground.White ->
-        ReaderPalette(Color.White, Color(color = 0xFF202122))
-}
-
-internal fun ReaderBackground.colors(app: SonnetColors): SonnetColors {
-    if (this == ReaderBackground.App) return app
-    val palette = palette(app)
-    return app.onPage(palette.page, palette.text)
-}
 
 private val readerJson = JsonSerializer(
     ReaderSettings(),

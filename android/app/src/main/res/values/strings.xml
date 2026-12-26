@@ -292,8 +292,15 @@
         <item>Same as app</item>
         <item>Black</item>
         <item>Grey</item>
-        <item>Paper</item>
+        <item>Brown</item>
+        <item>Green</item>
+        <item>Blue</item>
         <item>White</item>
+        <item>Paper</item>
+        <item>Sepia</item>
+        <item>Mint</item>
+        <item>Sky</item>
+        <item>Rose</item>
     </string-array>
     <string-array name="reader_alignments">
         <item>Left</item>
