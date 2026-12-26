@@ -276,11 +276,17 @@ gradle := if os_family() == "windows" { "./gradlew.bat" } else { "./gradlew" }
 plugin-host:
     bun build src/boundary/plugin-host/host.ts --target browser --format iife --minify --ignore-dce-annotations --outfile android/app/src/generated/assets/plugin-host.js
 
-# Check Kotlin formatting, Android lint, unit tests and a debug build.
+# Check Kotlin formatting, Android lint, unit tests, pictures and a debug build.
 [group("checks")]
 [working-directory("android")]
 android: plugin-host
-    {{ gradle }} --quiet ktlintCheck detektDebug lintDebug testDebugUnitTest assembleDebug
+    {{ gradle }} --quiet ktlintCheck detektDebug lintDebug testDebugUnitTest testDebugScreenshotTestDefaultTestSuite assembleDebug
+
+# Record new pictures of each gallery sample after a wanted change.
+[group("fixes")]
+[working-directory("android")]
+screenshots:
+    {{ gradle }} --quiet clearScreenshots updateDebugScreenshotTestDefaultTestSuite
 
 # Check Kotlin formatting only.
 [group("checks")]
