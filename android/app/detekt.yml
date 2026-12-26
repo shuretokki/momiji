@@ -54,7 +54,7 @@ style:
       - value: 'androidx.compose.material3.IconButton'
         reason: 'Use SonnetIconButton or PlainIconButton.'
       - value: 'androidx.compose.material3.FilterChip'
-        reason: 'Use WideSwitch or PageChip.'
+        reason: 'Use WordTabs or PageChip.'
       - value: 'androidx.compose.material3.AlertDialog'
         reason: 'Use SonnetDialog.'
       - value: 'androidx.compose.material3.ModalBottomSheet'

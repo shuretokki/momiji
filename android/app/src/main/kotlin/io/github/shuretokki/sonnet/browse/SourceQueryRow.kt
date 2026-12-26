@@ -23,7 +23,7 @@ import io.github.shuretokki.sonnet.R
 import io.github.shuretokki.sonnet.design.SearchField
 import io.github.shuretokki.sonnet.design.SonnetIconButton
 import io.github.shuretokki.sonnet.design.SonnetTheme
-import io.github.shuretokki.sonnet.design.WideSwitch
+import io.github.shuretokki.sonnet.design.WordTabs
 import io.github.shuretokki.sonnet.shared.Dimens
 
 /**
@@ -37,7 +37,7 @@ internal fun SourceQueryRow(
     state: SourceState,
     onShow: (SourceQuery) -> Unit,
     onFilter: () -> Unit
-) = Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+) = Column(verticalArrangement = Arrangement.spacedBy(Dimens.spaceXs)) {
     val query = state.query
     Row(
         horizontalArrangement = Arrangement.spacedBy(Dimens.spaceSm),
@@ -49,7 +49,7 @@ internal fun SourceQueryRow(
         }
     }
     if (state.canOrder) {
-        WideSwitch(
+        WordTabs(
             stringArrayResource(R.array.source_orders),
             if (query.latest) 1 else 0
         ) { onShow(query.copy(latest = it == 1)) }
