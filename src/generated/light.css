@@ -5,6 +5,7 @@
 :root {
   --space-xs: 4px;
   --space-sm: 8px;
+  --space-tile: 12px;
   --space-md: 16px;
   --space-lg: 24px;
   --space-xl: 40px;

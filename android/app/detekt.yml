@@ -61,6 +61,21 @@ style:
         reason: 'Use SonnetSheet.'
       - value: 'androidx.compose.foundation.layout.height'
         reason: 'Text grows. Use heightIn, or shapeHeight without text.'
+  ForbiddenImport/motion:
+    active: true
+    excludes: ['**/design/**', '**/test/**']
+    forbiddenImports:
+      - value: 'androidx.compose.animation.core.tween'
+        reason: 'Use timedFade with a length from Timing.'
+      - value: 'androidx.compose.animation.core.spring'
+        reason: 'Use a spring from design/Motion.kt or Timing.kt.'
+  ForbiddenImport/weight:
+    active: true
+    # chapter text brings weights of its own.
+    excludes: ['**/design/**', '**/test/**', '**/reader/Chapter*.kt']
+    forbiddenImports:
+      - value: 'androidx.compose.ui.text.font.FontWeight'
+        reason: 'Use a style from SonnetTheme.text.'
   ForbiddenImport/base:
     active: true
     includes:

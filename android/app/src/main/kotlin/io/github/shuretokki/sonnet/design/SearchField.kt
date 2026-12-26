@@ -29,7 +29,6 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.unit.dp
 import io.github.shuretokki.sonnet.R
 import io.github.shuretokki.sonnet.shared.Dimens
 
@@ -133,7 +132,7 @@ private fun fieldDecorator(
 ) = TextFieldDecorator { inner ->
     val shape = SonnetTheme.shapes.small
     Row(
-        Modifier.heightIn(min = 48.dp)
+        Modifier.heightIn(min = RowSize.touch)
             .background(SonnetTheme.colors.card, shape).outlined(shape)
             .padding(start = Dimens.spaceMd),
         verticalAlignment = Alignment.CenterVertically

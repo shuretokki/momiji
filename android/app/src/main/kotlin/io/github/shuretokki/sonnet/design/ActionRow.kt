@@ -16,7 +16,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.unit.dp
 import io.github.shuretokki.sonnet.shared.Dimens
 
 /** Show one action of a sheet, with an icon before its name. */
@@ -28,12 +27,17 @@ internal fun ActionRow(
     modifier: Modifier = Modifier,
     tint: Color = SonnetTheme.colors.text
 ) = Row(
-    modifier.fillMaxWidth().heightIn(min = 56.dp)
+    modifier.fillMaxWidth().heightIn(min = RowSize.plain)
         .pressRow(onClick = onClick)
         .padding(Dimens.spaceMd, Dimens.spaceSm),
     Arrangement.spacedBy(Dimens.spaceMd),
     Alignment.CenterVertically
 ) {
-    Icon(painterResource(icon), null, Modifier.size(22.dp), tint)
+    Icon(
+        painterResource(icon),
+        null,
+        Modifier.size(IconSize.large),
+        tint
+    )
     Text(label, color = tint, style = SonnetTheme.text.name)
 }

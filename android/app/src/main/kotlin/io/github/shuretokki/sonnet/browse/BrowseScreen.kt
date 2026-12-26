@@ -15,6 +15,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.shuretokki.sonnet.R
 import io.github.shuretokki.sonnet.design.EmptyNotice
+import io.github.shuretokki.sonnet.design.IconSize
 import io.github.shuretokki.sonnet.design.MainPage
 import io.github.shuretokki.sonnet.design.SearchField
 import io.github.shuretokki.sonnet.design.SonnetButton
@@ -121,7 +122,7 @@ private fun SourceRow(
     Icon(
         painterResource(R.drawable.ph_caret_right),
         null,
-        Modifier.size(18.dp),
+        Modifier.size(IconSize.medium),
         SonnetTheme.colors.textSoft
     )
 }

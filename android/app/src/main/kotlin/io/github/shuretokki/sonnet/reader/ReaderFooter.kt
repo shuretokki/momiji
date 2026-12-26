@@ -19,7 +19,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.github.shuretokki.sonnet.R
 import io.github.shuretokki.sonnet.design.SonnetTheme
+import io.github.shuretokki.sonnet.shared.Dimens
 
+private val FADE_INSET = 28.dp
 private const val SOLID_STOP = 0.55f
 
 /** Say quietly where a reader is while controls are hidden. */
@@ -49,8 +51,12 @@ internal fun ReaderFooter(
     Row(
         Modifier.fillMaxWidth().background(fade)
             .navigationBarsPadding()
-            .padding(start = 24.dp, top = 28.dp, end = 24.dp)
-            .padding(bottom = 10.dp)
+            .padding(
+                start = Dimens.spaceLg,
+                top = FADE_INSET,
+                end = Dimens.spaceLg
+            )
+            .padding(bottom = Dimens.spaceSm)
     ) {
         FooterText(start, Modifier.weight(1f))
         left?.let {

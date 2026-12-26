@@ -18,7 +18,6 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
 import io.github.shuretokki.sonnet.R
 import io.github.shuretokki.sonnet.shared.Dimens
 
@@ -39,7 +38,7 @@ internal fun MenuRow(
     note: String? = null,
     family: FontFamily? = null
 ) = Row(
-    Modifier.fillMaxWidth().heightIn(min = 48.dp)
+    Modifier.fillMaxWidth().heightIn(min = RowSize.touch)
         .menuChoice(selected, onClick)
         .padding(horizontal = Dimens.spaceMd),
     Arrangement.spacedBy(Dimens.spaceSm),
@@ -47,7 +46,7 @@ internal fun MenuRow(
 ) {
     val c = SonnetTheme.colors
     val active = selected == true
-    Box(Modifier.size(18.dp)) {
+    Box(Modifier.size(IconSize.medium)) {
         if (active) {
             Icon(
                 painterResource(R.drawable.ph_check),

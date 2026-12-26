@@ -21,12 +21,17 @@ import androidx.compose.ui.unit.dp
 import io.github.shuretokki.sonnet.R
 import io.github.shuretokki.sonnet.appearance.Appearance
 import io.github.shuretokki.sonnet.appearance.Scheme
+import io.github.shuretokki.sonnet.design.LineSize
 import io.github.shuretokki.sonnet.design.SETTING_HEIGHT
 import io.github.shuretokki.sonnet.design.SettingRow
 import io.github.shuretokki.sonnet.design.SonnetTheme
 import io.github.shuretokki.sonnet.design.pickQuiet
 import io.github.shuretokki.sonnet.design.sonnetColors
 import io.github.shuretokki.sonnet.design.wallpaperAccent
+import io.github.shuretokki.sonnet.shared.Dimens
+
+private val DOT_WIDTH = 32.dp
+private val DOT_SIZE = 28.dp
 
 @Composable
 internal fun SchemeSetting(
@@ -66,7 +71,7 @@ private fun Dot(
     val ring =
         if (selected) SonnetTheme.colors.text else Color.Transparent
     Box(
-        modifier.size(32.dp, SETTING_HEIGHT).pickQuiet(
+        modifier.size(DOT_WIDTH, SETTING_HEIGHT).pickQuiet(
             selected,
             Role.RadioButton,
             CircleShape,
@@ -75,8 +80,12 @@ private fun Dot(
         Alignment.Center
     ) {
         Box(
-            Modifier.size(28.dp).border(2.dp, ring, CircleShape)
-                .padding(4.dp).background(fill, CircleShape)
+            Modifier.size(DOT_SIZE).border(
+                LineSize.thick,
+                ring,
+                CircleShape
+            )
+                .padding(Dimens.spaceXs).background(fill, CircleShape)
         )
     }
 }

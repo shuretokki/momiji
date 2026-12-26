@@ -28,14 +28,17 @@ import androidx.compose.ui.unit.dp
 import io.github.shuretokki.sonnet.R
 import io.github.shuretokki.sonnet.design.ButtonLook
 import io.github.shuretokki.sonnet.design.ButtonSize
+import io.github.shuretokki.sonnet.design.Fade
+import io.github.shuretokki.sonnet.design.IconSize
+import io.github.shuretokki.sonnet.design.RowSize
 import io.github.shuretokki.sonnet.design.SonnetButton
 import io.github.shuretokki.sonnet.design.SonnetTheme
 import io.github.shuretokki.sonnet.design.TextBone
 import io.github.shuretokki.sonnet.design.pulse
 import io.github.shuretokki.sonnet.shared.Dimens
 
-private const val SOFT_ALPHA = 0.8f
-private const val ARROW_FILL_ALPHA = 0.14f
+private val ICON_BUTTON_WIDTH = 56.dp
+private val CHAPTER_BONE = 96.dp
 
 /**
  * Show what a person can do with a novel.
@@ -106,12 +109,12 @@ private fun RowScope.ReadButton(
     )
     if (size == ButtonSize.Large) {
         SonnetButton(read, Modifier.weight(1f), size = size) {
-            PlayIcon(20.dp)
+            PlayIcon(IconSize.medium)
             WhereTo(label, place?.name ?: first?.name)
         }
     } else {
         SonnetButton(read, size = size) {
-            PlayIcon(16.dp)
+            PlayIcon(IconSize.small)
             Text(label, Modifier.padding(start = Dimens.spaceSm))
         }
     }
@@ -128,17 +131,17 @@ private fun PlayIcon(size: Dp) = Icon(
 @Composable
 private fun RowScope.WhereTo(label: String, chapter: String?) {
     val c = SonnetTheme.colors
-    Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
+    Column(Modifier.weight(1f).padding(horizontal = Dimens.spaceTile)) {
         Text(label, maxLines = 1)
         if (chapter == null) {
             TextBone(
                 SonnetTheme.text.label,
-                Modifier.width(96.dp).pulse()
+                Modifier.width(CHAPTER_BONE).pulse()
             )
         } else {
             Text(
                 chapter,
-                color = c.onHero.copy(alpha = SOFT_ALPHA),
+                color = c.onHero.copy(alpha = Fade.SOFT),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 style = SonnetTheme.text.label
@@ -147,8 +150,8 @@ private fun RowScope.WhereTo(label: String, chapter: String?) {
     }
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     Box(
-        Modifier.size(36.dp).background(
-            c.onHero.copy(alpha = ARROW_FILL_ALPHA),
+        Modifier.size(RowSize.chip).background(
+            c.onHero.copy(alpha = Fade.TINT),
             SonnetTheme.shapes.medium
         ),
         Alignment.Center
@@ -156,7 +159,10 @@ private fun RowScope.WhereTo(label: String, chapter: String?) {
         Icon(
             painterResource(R.drawable.ph_arrow_left),
             null,
-            Modifier.size(18.dp).scale(if (rtl) 1f else -1f, 1f)
+            Modifier.size(IconSize.medium).scale(
+                if (rtl) 1f else -1f,
+                1f
+            )
         )
     }
 }
@@ -169,9 +175,7 @@ private fun IconCapsule(
     onClick: (() -> Unit)?
 ) = SonnetButton(
     onClick,
-    Modifier.widthIn(
-        min = if (size == ButtonSize.Large) 52.dp else 56.dp
-    ),
+    Modifier.widthIn(min = ICON_BUTTON_WIDTH),
     ButtonLook.Quiet,
     size
-) { Icon(painterResource(icon), label, Modifier.size(20.dp)) }
+) { Icon(painterResource(icon), label, Modifier.size(IconSize.medium)) }

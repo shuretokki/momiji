@@ -13,7 +13,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 
-private const val OFF_ALPHA = 0.35f
 private val highlightInset = PaddingValues(4.dp)
 
 /**
@@ -30,14 +29,14 @@ internal fun PlainIconButton(
     tint: Color = SonnetTheme.colors.text,
     enabled: Boolean = true
 ) = Box(
-    Modifier.size(48.dp).pressFeedback()
+    Modifier.size(RowSize.touch).pressFeedback()
         .pressArea(CircleShape, highlightInset, enabled, onClick),
     Alignment.Center
 ) {
     Icon(
         painterResource(icon),
         label,
-        Modifier.size(22.dp),
-        if (enabled) tint else tint.copy(alpha = OFF_ALPHA)
+        Modifier.size(IconSize.large),
+        if (enabled) tint else tint.copy(alpha = Fade.OFF)
     )
 }

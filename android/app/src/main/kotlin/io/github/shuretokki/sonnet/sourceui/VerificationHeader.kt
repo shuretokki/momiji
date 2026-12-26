@@ -19,11 +19,13 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
 import io.github.shuretokki.sonnet.R
 import io.github.shuretokki.sonnet.design.ButtonLook
 import io.github.shuretokki.sonnet.design.ButtonSize
+import io.github.shuretokki.sonnet.design.IconSize
+import io.github.shuretokki.sonnet.design.LineSize
 import io.github.shuretokki.sonnet.design.PlainIconButton
+import io.github.shuretokki.sonnet.design.RowSize
 import io.github.shuretokki.sonnet.design.SonnetButton
 import io.github.shuretokki.sonnet.design.SonnetTheme
 import io.github.shuretokki.sonnet.design.outlined
@@ -66,7 +68,9 @@ private fun AddressBar(
     val c = SonnetTheme.colors
     val shape = SonnetTheme.shapes.medium
     Box(
-        modifier.heightIn(min = 38.dp).clip(shape).background(c.raised)
+        modifier.heightIn(min = RowSize.chip).clip(shape).background(
+            c.raised
+        )
             .outlined(shape),
         Alignment.Center
     ) {
@@ -78,7 +82,7 @@ private fun AddressBar(
             Icon(
                 painterResource(R.drawable.ph_lock_simple),
                 null,
-                Modifier.size(14.dp),
+                Modifier.size(IconSize.small),
                 c.textSoft
             )
             Text(
@@ -93,7 +97,7 @@ private fun AddressBar(
         if (loading) {
             LinearProgressIndicator(
                 Modifier.align(Alignment.BottomCenter).fillMaxWidth()
-                    .shapeHeight(2.dp),
+                    .shapeHeight(LineSize.thick),
                 trackColor = Color.Transparent
             )
         }

@@ -22,7 +22,6 @@ import androidx.compose.ui.unit.dp
 
 private const val PULSE_MS = 1100
 private const val PULSE_LOW = 0.45f
-private const val SHAPE_ALPHA = 0.09f
 private const val LINE_HEIGHT_EM = 1.25f
 private const val LINE_GAP_EM = 0.3f
 
@@ -80,6 +79,6 @@ internal fun CoverBone(modifier: Modifier = Modifier) = Box(
 @Composable
 @ReadOnlyComposable
 private fun boneColor() =
-    SonnetTheme.colors.text.copy(alpha = SHAPE_ALPHA)
+    SonnetTheme.colors.text.copy(alpha = Fade.FAINT)
 
 internal const val COVER_RATIO = 2f / 3f

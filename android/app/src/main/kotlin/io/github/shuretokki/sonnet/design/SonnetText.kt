@@ -37,6 +37,9 @@ class SonnetText internal constructor(
     val body = textStyle(16, FontWeight.Normal)
     val setting = textStyle(15, FontWeight.Medium)
     val note = textStyle(14, FontWeight.Normal)
+
+    /** Title below or on a cover. */
+    val tile = textStyle(14, FontWeight.Medium)
     val label = textStyle(13, FontWeight.Medium)
     internal val typography = Typography(
         headlineSmall = title,

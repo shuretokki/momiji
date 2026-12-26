@@ -10,7 +10,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import io.github.shuretokki.sonnet.R
 import io.github.shuretokki.sonnet.design.SonnetTheme
 import io.github.shuretokki.sonnet.design.outlined
@@ -33,7 +32,7 @@ internal fun ControlsHint(onSeen: () -> Unit) {
         stringResource(R.string.controls_hint),
         Modifier.navigationBarsPadding().padding(Dimens.spaceMd)
             .background(c.raised, shape).outlined(shape)
-            .padding(Dimens.spaceMd, 10.dp),
+            .padding(Dimens.spaceMd, Dimens.spaceSm),
         color = c.text,
         style = SonnetTheme.text.note
     )

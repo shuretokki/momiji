@@ -27,9 +27,9 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import io.github.shuretokki.sonnet.R
 import io.github.shuretokki.sonnet.design.CoverBone
+import io.github.shuretokki.sonnet.design.CoverSize
 import io.github.shuretokki.sonnet.design.EmptyNotice
 import io.github.shuretokki.sonnet.design.PageHeader
 import io.github.shuretokki.sonnet.design.SonnetButton
@@ -68,12 +68,12 @@ internal fun SourceScreen(
     var filtering by rememberSaveable { mutableStateOf(false) }
     LoadAhead(grid, state, actions::loadMore)
     LazyVerticalGrid(
-        GridCells.Adaptive(104.dp),
+        GridCells.Adaptive(CoverSize.tile),
         modifier.fillMaxSize().safeDrawingPadding(),
         grid,
         PaddingValues(Dimens.spaceMd, Dimens.spaceSm),
         verticalArrangement = Arrangement.spacedBy(Dimens.spaceMd),
-        horizontalArrangement = Arrangement.spacedBy(12.dp)
+        horizontalArrangement = Arrangement.spacedBy(Dimens.spaceTile)
     ) {
         wide {
             PageHeader(

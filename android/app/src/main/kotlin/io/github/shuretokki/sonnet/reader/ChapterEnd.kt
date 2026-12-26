@@ -33,6 +33,8 @@ import androidx.compose.ui.unit.dp
 import io.github.shuretokki.sonnet.R
 import io.github.shuretokki.sonnet.design.ButtonLook
 import io.github.shuretokki.sonnet.design.ButtonSize
+import io.github.shuretokki.sonnet.design.Fade
+import io.github.shuretokki.sonnet.design.IconSize
 import io.github.shuretokki.sonnet.design.SonnetButton
 import io.github.shuretokki.sonnet.design.SonnetTheme
 import io.github.shuretokki.sonnet.design.outlined
@@ -41,7 +43,9 @@ import io.github.shuretokki.sonnet.design.pressQuiet
 import io.github.shuretokki.sonnet.design.pressRow
 import io.github.shuretokki.sonnet.shared.Dimens
 
-private const val NOTE_ALPHA = 0.88f
+private val RING_SIZE = 64.dp
+private val ARROW_SIZE = 40.dp
+private val NEXT_INSET = 20.dp
 private val END_GAP = 48.dp
 private val JOIN_GAP = 104.dp
 
@@ -68,7 +72,7 @@ internal fun ChapterEnd(
     modifier: Modifier = Modifier
 ) = Column(
     modifier.fillMaxWidth()
-        .padding(start = Dimens.spaceMd, end = Dimens.spaceMd)
+        .padding(start = NEXT_INSET, end = Dimens.spaceMd)
         .padding(top = END_GAP),
     horizontalAlignment = Alignment.CenterHorizontally
 ) {
@@ -146,7 +150,7 @@ private fun NextCard(
 ) {
     NextRow(next, onClick)
     Box(Modifier.padding(start = Dimens.spaceSm)) {
-        links(SonnetTheme.colors.onHero.copy(alpha = NOTE_ALPHA))
+        links(SonnetTheme.colors.onHero.copy(alpha = Fade.SOFT))
     }
 }
 
@@ -154,13 +158,16 @@ private fun NextCard(
 private fun NextRow(next: ChapterName, onClick: () -> Unit) = Row(
     Modifier.fillMaxWidth()
         .pressQuiet(SonnetTheme.shapes.large, onClick = onClick)
-        .pressFeedback().padding(start = 20.dp, end = Dimens.spaceMd)
-        .padding(top = 12.dp),
+        .pressFeedback().padding(
+            start = Dimens.spaceMd,
+            end = Dimens.spaceMd
+        )
+        .padding(top = Dimens.spaceTile),
     Arrangement.spacedBy(Dimens.spaceMd),
     Alignment.CenterVertically
 ) {
     val c = SonnetTheme.colors
-    val soft = c.onHero.copy(alpha = NOTE_ALPHA)
+    val soft = c.onHero.copy(alpha = Fade.SOFT)
     Column(Modifier.weight(1f)) {
         val up = stringResource(R.string.up_next)
         Text(
@@ -183,13 +190,17 @@ private fun NextRow(next: ChapterName, onClick: () -> Unit) = Row(
 private fun NextArrow() {
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     Box(
-        Modifier.size(40.dp).background(Color.White, CircleShape),
+        Modifier.size(ARROW_SIZE)
+            .background(Color.White, CircleShape),
         Alignment.Center
     ) {
         Icon(
             painterResource(R.drawable.ph_caret_right_bold),
             null,
-            Modifier.size(18.dp).scale(if (rtl) -1f else 1f, 1f),
+            Modifier.size(IconSize.medium).scale(
+                if (rtl) -1f else 1f,
+                1f
+            ),
             Color.Black
         )
     }
@@ -213,14 +224,14 @@ private fun PullRing(
     Box(contentAlignment = Alignment.Center) {
         CircularProgressIndicator(
             { pull.share },
-            Modifier.size(64.dp),
+            Modifier.size(RING_SIZE),
             color = c.action,
             trackColor = c.raised
         )
         Icon(
             painterResource(R.drawable.ph_caret_down),
             null,
-            Modifier.size(22.dp).scale(1f, -1f),
+            Modifier.size(IconSize.large).scale(1f, -1f),
             c.action
         )
     }

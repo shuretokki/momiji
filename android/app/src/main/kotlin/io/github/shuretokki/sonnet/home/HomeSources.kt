@@ -13,7 +13,6 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.unit.dp
 import io.github.shuretokki.sonnet.R
 import io.github.shuretokki.sonnet.design.ButtonLook
 import io.github.shuretokki.sonnet.design.ButtonSize
@@ -38,7 +37,7 @@ internal fun WaitingShelf() = Column {
     Row(
         Modifier.padding(horizontal = Dimens.spaceMd)
             .semantics { contentDescription = note },
-        Arrangement.spacedBy(12.dp)
+        Arrangement.spacedBy(Dimens.spaceTile)
     ) {
         repeat(WAITING_TILES) {
             CoverBone(Modifier.weight(1f))

@@ -24,6 +24,7 @@ import io.github.shuretokki.sonnet.design.SettingRow
 import io.github.shuretokki.sonnet.design.SonnetTheme
 import io.github.shuretokki.sonnet.library.CheckRate
 import io.github.shuretokki.sonnet.reader.ReaderSettings
+import io.github.shuretokki.sonnet.shared.Dimens
 
 /**
  * Values that a settings list shows beside its rows.
@@ -114,7 +115,7 @@ private fun DataSettings(
     }
     Text(
         stringResource(R.string.backup_note),
-        Modifier.padding(4.dp, 6.dp),
+        Modifier.padding(Dimens.spaceXs, Dimens.spaceSm),
         color = SonnetTheme.colors.textSoft,
         style = SonnetTheme.text.label
     )

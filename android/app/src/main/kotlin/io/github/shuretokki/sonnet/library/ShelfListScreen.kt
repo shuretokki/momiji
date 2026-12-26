@@ -16,8 +16,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
 import io.github.shuretokki.sonnet.R
+import io.github.shuretokki.sonnet.design.CoverSize
 import io.github.shuretokki.sonnet.design.EmptyNotice
 import io.github.shuretokki.sonnet.design.Hold
 import io.github.shuretokki.sonnet.design.PageHeader
@@ -81,14 +81,14 @@ private fun NovelRow(
     ) {
         callbacks.onNovel(novel.page())
     }.padding(Dimens.spaceMd, Dimens.spaceSm),
-    Arrangement.spacedBy(14.dp),
+    Arrangement.spacedBy(Dimens.spaceTile),
     Alignment.CenterVertically
 ) {
     val source = novel.key.source
     Cover(
         novel.cover.picture(source),
         novel.name,
-        Modifier.width(48.dp),
+        Modifier.width(CoverSize.line),
         source.coverKey(novel.key.path)
     )
     Column(

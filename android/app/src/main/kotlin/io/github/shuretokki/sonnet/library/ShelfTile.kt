@@ -22,9 +22,11 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
 import io.github.shuretokki.sonnet.R
+import io.github.shuretokki.sonnet.design.CoverSize
 import io.github.shuretokki.sonnet.design.Hold
+import io.github.shuretokki.sonnet.design.IconSize
+import io.github.shuretokki.sonnet.design.RowSize
 import io.github.shuretokki.sonnet.design.SonnetTheme
 import io.github.shuretokki.sonnet.design.pressArea
 import io.github.shuretokki.sonnet.design.pressFeedback
@@ -34,16 +36,6 @@ import io.github.shuretokki.sonnet.routes.NovelPage
 import io.github.shuretokki.sonnet.shared.Dimens
 import io.github.shuretokki.sonnet.sourceui.Cover
 
-private val TILE_WIDTH = 104.dp
-private val TILE_GAP = 12.dp
-
-internal class ShelfCallbacks(
-    val onNovel: (NovelPage) -> Unit,
-    val onRead: (NovelRecord) -> Unit,
-    val onHold: (NovelRecord) -> Unit,
-    val onList: (ShelfKind) -> Unit
-)
-
 /** Name a section, with an optional way to its full list. */
 @Composable
 internal fun ShelfHeading(
@@ -51,7 +43,7 @@ internal fun ShelfHeading(
     modifier: Modifier = Modifier,
     onMore: (() -> Unit)? = null
 ) = Row(
-    modifier.fillMaxWidth().heightIn(min = 48.dp)
+    modifier.fillMaxWidth().heightIn(min = RowSize.touch)
         .padding(start = Dimens.spaceMd),
     verticalAlignment = Alignment.CenterVertically
 ) {
@@ -68,9 +60,9 @@ internal fun ShelfHeading(
             stringResource(R.string.view_all),
             Modifier.pressArea(
                 SonnetTheme.shapes.small,
-                PaddingValues(4.dp, 8.dp),
+                PaddingValues(Dimens.spaceXs, Dimens.spaceSm),
                 onClick = onMore
-            ).padding(12.dp, 6.dp),
+            ).padding(Dimens.spaceTile, Dimens.spaceXs),
             color = SonnetTheme.colors.textSoft,
             style = SonnetTheme.text.note
         )
@@ -92,7 +84,7 @@ internal fun Shelf(
 @Composable
 private fun ShelfRow(content: LazyListScope.() -> Unit) = LazyRow(
     contentPadding = PaddingValues(horizontal = Dimens.spaceMd),
-    horizontalArrangement = Arrangement.spacedBy(TILE_GAP),
+    horizontalArrangement = Arrangement.spacedBy(Dimens.spaceTile),
     content = content
 )
 
@@ -113,7 +105,7 @@ internal fun ShelfTile(
     hold: Hold? = null,
     note: @Composable () -> Unit = {}
 ) = Column(
-    Modifier.width(TILE_WIDTH).pressQuiet(
+    Modifier.width(CoverSize.tile).pressQuiet(
         hold = hold,
         onClick = onClick
     ).pressFeedback()
@@ -167,6 +159,6 @@ internal fun RecordNote(novel: NovelRecord) {
 internal fun PinMark(modifier: Modifier = Modifier) = Icon(
     painterResource(R.drawable.ph_push_pin_fill),
     stringResource(R.string.pinned),
-    modifier.size(16.dp),
+    modifier.size(IconSize.small),
     SonnetTheme.colors.action
 )

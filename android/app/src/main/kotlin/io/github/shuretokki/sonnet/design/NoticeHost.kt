@@ -71,8 +71,6 @@ import kotlinx.coroutines.launch
 private const val PLAIN_MS = 3_000L
 private const val ACTION_MS = 5_000L
 private const val SMALL_SCALE = 0.9f
-private const val TINT_ALPHA = 0.16f
-private const val PLAIN_ALPHA = 0.08f
 private val SWIPE_AWAY = 40.dp
 
 /**
@@ -259,7 +257,7 @@ private fun Capsule(bar: NoticeBar, onAct: (NoticeAction) -> Unit) {
 @Composable
 private fun Message(notice: Notice, onAct: (NoticeAction) -> Unit) =
     Row(
-        Modifier.heightIn(min = 48.dp).height(IntrinsicSize.Min)
+        Modifier.heightIn(min = RowSize.touch).height(IntrinsicSize.Min)
             .padding(start = 7.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -267,7 +265,7 @@ private fun Message(notice: Notice, onAct: (NoticeAction) -> Unit) =
         Text(
             stringResource(notice.text, notice.name.orEmpty()),
             Modifier.weight(1f, fill = false)
-                .padding(10.dp, Dimens.spaceXs)
+                .padding(Dimens.spaceSm, Dimens.spaceXs)
                 .padding(end = Dimens.spaceXs),
             color = SonnetTheme.colors.text,
             maxLines = 2,
@@ -283,8 +281,8 @@ private fun Message(notice: Notice, onAct: (NoticeAction) -> Unit) =
 private fun RowScope.Action(label: String, onClick: () -> Unit) {
     val c = SonnetTheme.colors
     Box(
-        Modifier.width(1.dp).shapeHeight(20.dp)
-            .background(c.text.copy(alpha = TINT_ALPHA))
+        Modifier.width(LineSize.thin).shapeHeight(20.dp)
+            .background(c.text.copy(alpha = Fade.TINT))
     )
     Box(
         Modifier.align(Alignment.CenterVertically).fillMaxHeight()
@@ -307,9 +305,9 @@ private fun Bubble(notice: Notice) {
     val c = SonnetTheme.colors
     val bad = MaterialTheme.colorScheme.error
     val (tint, fill) = when (notice.tone) {
-        News.Done -> c.action to c.action.copy(alpha = TINT_ALPHA)
-        News.Removed -> c.text to c.text.copy(alpha = PLAIN_ALPHA)
-        News.Failed -> bad to bad.copy(alpha = TINT_ALPHA)
+        News.Done -> c.action to c.action.copy(alpha = Fade.TINT)
+        News.Removed -> c.text to c.text.copy(alpha = Fade.FAINT)
+        News.Failed -> bad to bad.copy(alpha = Fade.TINT)
     }
     Box(
         Modifier.size(34.dp)
@@ -319,7 +317,7 @@ private fun Bubble(notice: Notice) {
         Icon(
             painterResource(notice.icon),
             null,
-            Modifier.size(18.dp),
+            Modifier.size(IconSize.medium),
             tint
         )
     }

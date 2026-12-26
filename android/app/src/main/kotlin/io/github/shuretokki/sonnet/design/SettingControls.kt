@@ -35,10 +35,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import io.github.shuretokki.sonnet.R
+import io.github.shuretokki.sonnet.shared.Dimens
 import kotlin.enums.enumEntries
 
-private const val DISABLED_ALPHA = 0.35f
-private val TRACK_INSET = 6.dp
+private val TRACK_INSET = 8.dp
+private val NUMBER_WIDTH = 36.dp
 private val TRACK_RADIUS = 10.dp
 private val PILL_SHAPE = RoundedCornerShape(8.dp)
 private val pillInset = PaddingValues(vertical = TRACK_INSET + 2.dp)
@@ -109,7 +110,7 @@ internal fun Segment(
             }
             onClick()
         }.padding(pillInset).clip(PILL_SHAPE)
-            .then(fill).padding(horizontal = 11.dp),
+            .then(fill).padding(horizontal = Dimens.spaceTile),
         Alignment.Center
     ) {
         Text(
@@ -145,7 +146,7 @@ internal fun StepSetting(
         StepButton(label, steps, -1, onChange)
         Text(
             steps.shown(steps.value),
-            Modifier.widthIn(min = 36.dp),
+            Modifier.widthIn(min = NUMBER_WIDTH),
             color = SonnetTheme.colors.text,
             textAlign = TextAlign.Center,
             style = SonnetTheme.text.label
@@ -171,20 +172,20 @@ private fun StepButton(
     }
     val tint = SonnetTheme.colors.text
     Box(
-        Modifier.fillMaxHeight().widthIn(min = 48.dp)
+        Modifier.fillMaxHeight().widthIn(min = RowSize.touch)
             .pressArea(PILL_SHAPE, pillInset, on) {
                 haptic.performHapticFeedback(
                     HapticFeedbackType.SegmentFrequentTick
                 )
                 onChange(next)
-            }.padding(horizontal = 12.dp),
+            }.padding(horizontal = Dimens.spaceTile),
         Alignment.Center
     ) {
         Icon(
             painterResource(icon),
             stringResource(name, label),
-            Modifier.size(15.dp),
-            if (on) tint else tint.copy(alpha = DISABLED_ALPHA)
+            Modifier.size(IconSize.small),
+            if (on) tint else tint.copy(alpha = Fade.OFF)
         )
     }
 }

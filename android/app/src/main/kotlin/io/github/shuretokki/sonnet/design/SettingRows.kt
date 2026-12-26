@@ -37,25 +37,33 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import io.github.shuretokki.sonnet.R
+import io.github.shuretokki.sonnet.shared.Dimens
 
-internal val SETTING_HEIGHT = 44.dp
-private const val DIVIDER_ALPHA = 0.08f
+internal val SETTING_HEIGHT = RowSize.touch
+private val LINE_AFTER_ICON =
+    Dimens.spaceMd + IconSize.medium + Dimens.spaceTile
 private const val SWITCH_SCALE = 0.8f
 
 /** Hold related settings under a small name. */
 @Composable
 internal fun SettingGroup(
-    title: String,
+    title: String?,
     modifier: Modifier = Modifier,
     content: @Composable ColumnScope.() -> Unit
 ) = Column(modifier) {
-    Text(
-        title,
-        Modifier.padding(start = 4.dp, top = 14.dp, bottom = 6.dp)
-            .semantics { heading() },
-        color = SonnetTheme.colors.textSoft,
-        style = SonnetTheme.text.label
-    )
+    if (title != null) {
+        Text(
+            title,
+            Modifier.padding(
+                start = Dimens.spaceXs,
+                top = Dimens.spaceMd,
+                bottom = Dimens.spaceSm
+            )
+                .semantics { heading() },
+            color = SonnetTheme.colors.textSoft,
+            style = SonnetTheme.text.label
+        )
+    }
     val shape = SonnetTheme.shapes.large
     Column(
         Modifier.fillMaxWidth().clip(shape)
@@ -71,6 +79,7 @@ internal fun SettingGroup(
  *
  * @param label Name of this setting.
  * @param icon Picture before that name, or null.
+ * @param line Whether a divider above separates it from others.
  * @param content Control that ends this row.
  */
 @Composable
@@ -78,14 +87,16 @@ internal fun SettingRow(
     label: String,
     modifier: Modifier = Modifier,
     @DrawableRes icon: Int? = null,
+    line: Boolean = true,
     content: @Composable RowScope.() -> Unit = {}
 ) {
     val c = SonnetTheme.colors
-    val gap = 12.dp
+    val gap = Dimens.spaceTile
     FlowRow(
-        modifier.fillMaxWidth().lineOnTop(afterIcon = icon != null)
+        modifier.fillMaxWidth()
+            .lineOnTop(line, afterIcon = icon != null)
             .heightIn(min = SETTING_HEIGHT)
-            .padding(horizontal = 14.dp),
+            .padding(horizontal = Dimens.spaceMd),
         Arrangement.spacedBy(gap, Alignment.End),
         Arrangement.Center,
         Alignment.CenterVertically
@@ -94,7 +105,7 @@ internal fun SettingRow(
             Icon(
                 painterResource(it),
                 null,
-                Modifier.size(20.dp),
+                Modifier.size(IconSize.medium),
                 c.text
             )
         }
@@ -114,16 +125,21 @@ internal fun SettingRow(
 
 @Composable
 @ReadOnlyComposable
-private fun Modifier.lineOnTop(afterIcon: Boolean): Modifier {
-    val line = SonnetTheme.colors.text.copy(alpha = DIVIDER_ALPHA)
+private fun Modifier.lineOnTop(
+    shown: Boolean,
+    afterIcon: Boolean
+): Modifier {
+    if (!shown) return this
+    val line = SonnetTheme.colors.text.copy(alpha = Fade.FAINT)
     return drawBehind {
-        val inset = (if (afterIcon) 46.dp else 14.dp).toPx()
+        val inset =
+            (if (afterIcon) LINE_AFTER_ICON else Dimens.spaceMd).toPx()
         val ltr = layoutDirection == LayoutDirection.Ltr
         drawLine(
             line,
             Offset(if (ltr) inset else 0f, 0f),
             Offset(if (ltr) size.width else size.width - inset, 0f),
-            1.dp.toPx()
+            LineSize.thin.toPx()
         )
     }
 }
@@ -155,7 +171,7 @@ internal fun LinkSetting(
     Icon(
         painterResource(R.drawable.ph_caret_right),
         null,
-        Modifier.size(14.dp).scale(if (rtl) -1f else 1f, 1f),
+        Modifier.size(IconSize.small).scale(if (rtl) -1f else 1f, 1f),
         SonnetTheme.colors.textSoft
     )
 }
@@ -164,10 +180,12 @@ internal fun LinkSetting(
 internal fun SwitchSetting(
     label: String,
     checked: Boolean,
+    modifier: Modifier = Modifier,
+    line: Boolean = true,
     onChange: (Boolean) -> Unit
 ) {
     val haptic = LocalHapticFeedback.current
-    val mod = Modifier.toggleable(checked, role = Role.Switch) { on ->
+    val mod = modifier.toggleable(checked, role = Role.Switch) { on ->
         haptic.performHapticFeedback(
             if (on) {
                 HapticFeedbackType.ToggleOn
@@ -177,7 +195,7 @@ internal fun SwitchSetting(
         )
         onChange(on)
     }
-    SettingRow(label, mod) {
+    SettingRow(label, mod, line = line) {
         Switch(checked, null, Modifier.scale(SWITCH_SCALE))
     }
 }
@@ -204,7 +222,7 @@ internal fun MenuSetting(
         Icon(
             painterResource(R.drawable.ph_caret_up_down),
             null,
-            Modifier.size(15.dp),
+            Modifier.size(IconSize.small),
             SonnetTheme.colors.textSoft
         )
     }

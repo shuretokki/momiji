@@ -29,12 +29,16 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.unit.dp
 import io.github.shuretokki.sonnet.R
 import io.github.shuretokki.sonnet.browse.PluginLine
 import io.github.shuretokki.sonnet.browse.health.healthOutcome
 import io.github.shuretokki.sonnet.browse.label
+import io.github.shuretokki.sonnet.design.CoverSize
+import io.github.shuretokki.sonnet.design.IconSize
+import io.github.shuretokki.sonnet.design.LineSize
 import io.github.shuretokki.sonnet.design.PluginIcon
+import io.github.shuretokki.sonnet.design.PluginSize
+import io.github.shuretokki.sonnet.design.RowSize
 import io.github.shuretokki.sonnet.design.SearchField
 import io.github.shuretokki.sonnet.design.SonnetIconButton
 import io.github.shuretokki.sonnet.design.SonnetTheme
@@ -43,21 +47,10 @@ import io.github.shuretokki.sonnet.design.keyedItems
 import io.github.shuretokki.sonnet.design.keyedItemsIndexed
 import io.github.shuretokki.sonnet.design.pressRow
 import io.github.shuretokki.sonnet.plugin.InstalledPlugin
-import io.github.shuretokki.sonnet.plugin.NovelLink
 import io.github.shuretokki.sonnet.plugin.SourceKey
 import io.github.shuretokki.sonnet.plugin.picture
 import io.github.shuretokki.sonnet.shared.Dimens
 import io.github.shuretokki.sonnet.sourceui.NovelTile
-
-private val TILE_WIDTH = 104.dp
-
-internal class SearchCallbacks(
-    val onSearch: (String) -> Unit,
-    val onSource: (InstalledPlugin) -> Unit,
-    val onNovel: (SourceKey, NovelLink) -> Unit,
-    val onPeek: (SourceKey, NovelLink) -> Unit,
-    val onBack: () -> Unit
-)
 
 @Composable
 internal fun SearchScreen(
@@ -108,10 +101,10 @@ private fun HitRow(
     HitHeading(p) { callbacks.onSource(p) }
     LazyRow(
         contentPadding = PaddingValues(horizontal = Dimens.spaceMd),
-        horizontalArrangement = Arrangement.spacedBy(12.dp)
+        horizontalArrangement = Arrangement.spacedBy(Dimens.spaceTile)
     ) {
         keyedItems(hit.novels, { it.path }) { link ->
-            Box(Modifier.width(TILE_WIDTH)) {
+            Box(Modifier.width(CoverSize.tile)) {
                 NovelTile(
                     link.cover.picture(key),
                     link.name,
@@ -126,13 +119,17 @@ private fun HitRow(
 @Composable
 private fun HitHeading(plugin: InstalledPlugin, onClick: () -> Unit) =
     Row(
-        Modifier.fillMaxWidth().heightIn(min = 48.dp)
+        Modifier.fillMaxWidth().heightIn(min = RowSize.touch)
             .pressRow(onClick = onClick)
             .padding(horizontal = Dimens.spaceMd),
         Arrangement.spacedBy(Dimens.spaceSm),
         Alignment.CenterVertically
     ) {
-        PluginIcon(plugin.name, plugin.iconUrl, Modifier.size(28.dp))
+        PluginIcon(
+            plugin.name,
+            plugin.iconUrl,
+            Modifier.size(PluginSize.line)
+        )
         Text(
             plugin.name,
             Modifier.weight(1f).semantics { heading() },
@@ -148,7 +145,10 @@ private fun Waiting(count: Int) = Row(
     Arrangement.spacedBy(Dimens.spaceSm),
     Alignment.CenterVertically
 ) {
-    CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
+    CircularProgressIndicator(
+        Modifier.size(IconSize.medium),
+        strokeWidth = LineSize.thick
+    )
     Text(
         pluralStringResource(R.plurals.searching, count, count),
         Modifier.semantics { liveRegion = LiveRegionMode.Polite },
@@ -199,7 +199,7 @@ private fun MissNote(miss: SearchMiss) = Text(
 private fun Caret() = Icon(
     painterResource(R.drawable.ph_caret_right),
     null,
-    Modifier.size(18.dp),
+    Modifier.size(IconSize.medium),
     SonnetTheme.colors.textSoft
 )
 

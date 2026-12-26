@@ -25,13 +25,15 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.github.shuretokki.sonnet.R
 import io.github.shuretokki.sonnet.design.ButtonLook
 import io.github.shuretokki.sonnet.design.ButtonSize
+import io.github.shuretokki.sonnet.design.CoverSize
+import io.github.shuretokki.sonnet.design.Fade
 import io.github.shuretokki.sonnet.design.Hold
+import io.github.shuretokki.sonnet.design.IconSize
 import io.github.shuretokki.sonnet.design.PlainIconButton
 import io.github.shuretokki.sonnet.design.RecoloredTheme
 import io.github.shuretokki.sonnet.design.SonnetButton
@@ -52,7 +54,8 @@ import io.github.shuretokki.sonnet.plugin.picture
 import io.github.shuretokki.sonnet.shared.Dimens
 import io.github.shuretokki.sonnet.sourceui.Cover
 
-private const val HERO_NOTE_ALPHA = 0.78f
+private const val SHADE_MIDDLE_ALPHA = 0.6f
+private const val SHADE_END_ALPHA = 0.88f
 private val TILE_HEIGHT = 112.dp
 private const val CARD = "continue"
 
@@ -60,8 +63,8 @@ private const val CARD = "continue"
 private val coverPart = BiasAlignment.Vertical(bias = -0.5f)
 private val tileShade = Brush.verticalGradient(
     0f to Color.Transparent,
-    0.45f to Color.Black.copy(alpha = 0.6f),
-    1f to Color.Black.copy(alpha = 0.88f)
+    0.45f to Color.Black.copy(alpha = SHADE_MIDDLE_ALPHA),
+    1f to Color.Black.copy(alpha = SHADE_END_ALPHA)
 )
 
 /** Offer to go on with a novel that was read last. */
@@ -78,14 +81,14 @@ internal fun ContinueCard(
         modifier.padding(Dimens.spaceMd, Dimens.spaceSm).fillMaxWidth()
             .clip(shape).background(c.hero).outlined(shape)
             .novelClick(novel, callbacks)
-            .padding(12.dp),
-        Arrangement.spacedBy(14.dp),
+            .padding(Dimens.spaceTile),
+        Arrangement.spacedBy(Dimens.spaceTile),
         Alignment.CenterVertically
     ) {
         Cover(
             novel.cover.picture(novel.key.source),
             novel.name,
-            Modifier.width(76.dp),
+            Modifier.width(CoverSize.card),
             novel.key.source.coverKey(novel.key.path)
                 .takeIf { origin.isFrom(CARD) }
         )
@@ -111,7 +114,7 @@ private fun CardNames(novel: NovelRecord) = Column {
     )
     Text(
         novel.place?.name.orEmpty(),
-        color = color.copy(alpha = HERO_NOTE_ALPHA),
+        color = color.copy(alpha = Fade.SOFT),
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,
         style = SonnetTheme.text.note
@@ -131,11 +134,11 @@ private fun CardButtons(onRead: () -> Unit, onNovel: () -> Unit) = Row(
         Icon(
             painterResource(R.drawable.ph_play_fill),
             null,
-            Modifier.size(15.dp)
+            Modifier.size(IconSize.small)
         )
         Text(
             stringResource(R.string.resume),
-            Modifier.padding(start = 6.dp)
+            Modifier.padding(start = Dimens.spaceXs)
         )
     }
     PlainIconButton(
@@ -215,19 +218,18 @@ private fun TileText(
     modifier: Modifier = Modifier
 ) = Column(
     modifier.fillMaxWidth().background(tileShade).padding(
-        start = 12.dp,
-        top = 40.dp,
-        end = 12.dp,
-        bottom = 10.dp
+        start = Dimens.spaceTile,
+        top = Dimens.spaceXl,
+        end = Dimens.spaceTile,
+        bottom = Dimens.spaceSm
     )
 ) {
     Text(
         novel.name,
         color = SonnetTheme.colors.text,
-        fontWeight = FontWeight.Medium,
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,
-        style = SonnetTheme.text.note
+        style = SonnetTheme.text.tile
     )
     RecordNote(novel)
 }

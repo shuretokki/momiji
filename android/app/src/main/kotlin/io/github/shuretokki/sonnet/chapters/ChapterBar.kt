@@ -40,6 +40,7 @@ import io.github.shuretokki.sonnet.design.AnchoredMenu
 import io.github.shuretokki.sonnet.design.ButtonLook
 import io.github.shuretokki.sonnet.design.ButtonSize
 import io.github.shuretokki.sonnet.design.MenuRow
+import io.github.shuretokki.sonnet.design.RowSize
 import io.github.shuretokki.sonnet.design.SearchField
 import io.github.shuretokki.sonnet.design.SonnetButton
 import io.github.shuretokki.sonnet.design.SonnetIconButton
@@ -186,7 +187,7 @@ internal fun ChapterTools(
     inBar: Boolean = false,
     title: @Composable () -> Unit
 ) = Row(
-    modifier.fillMaxWidth().heightIn(min = 64.dp),
+    modifier.fillMaxWidth().heightIn(min = RowSize.tall),
     Arrangement.spacedBy(Dimens.spaceSm),
     Alignment.CenterVertically
 ) {

@@ -18,13 +18,13 @@ import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.unit.dp
 import io.github.shuretokki.sonnet.R
 import io.github.shuretokki.sonnet.design.ActionRow
 import io.github.shuretokki.sonnet.design.DIALOG_ICON_SIZE
 import io.github.shuretokki.sonnet.design.DialogChoices
 import io.github.shuretokki.sonnet.design.DialogText
 import io.github.shuretokki.sonnet.design.PluginIcon
+import io.github.shuretokki.sonnet.design.PluginSize
 import io.github.shuretokki.sonnet.design.SonnetDialog
 import io.github.shuretokki.sonnet.design.SonnetTheme
 import io.github.shuretokki.sonnet.design.cardRow
@@ -77,7 +77,11 @@ private fun PluginHeading(plugin: InstalledPlugin) = Row(
 ) {
     val soft = SonnetTheme.colors.textSoft
     val note = SonnetTheme.text.note
-    PluginIcon(plugin.name, plugin.iconUrl, Modifier.size(56.dp))
+    PluginIcon(
+        plugin.name,
+        plugin.iconUrl,
+        Modifier.size(PluginSize.page)
+    )
     Column {
         Text(
             plugin.name,

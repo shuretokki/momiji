@@ -20,14 +20,17 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
-import androidx.compose.ui.unit.dp
 
 @Composable
 @ReadOnlyComposable
 fun Modifier.outlined(shape: Shape): Modifier {
     val c = SonnetTheme.colors
     val base = c.shine?.let { background(it, shape) } ?: this
-    return base.border(width = 1.dp, brush = c.edge, shape = shape)
+    return base.border(
+        width = LineSize.thin,
+        brush = c.edge,
+        shape = shape
+    )
 }
 
 @Composable
@@ -42,7 +45,7 @@ fun SonnetIconButton(
     val mirror = mirrorInRtl &&
         LocalLayoutDirection.current == LayoutDirection.Rtl
     Box(
-        modifier.size(48.dp).pressFeedback().clip(shape)
+        modifier.size(RowSize.touch).pressFeedback().clip(shape)
             .clickable(role = Role.Button, onClick = onClick)
             .background(SonnetTheme.colors.card, shape).outlined(shape),
         contentAlignment = Alignment.Center
@@ -50,7 +53,10 @@ fun SonnetIconButton(
         Icon(
             painterResource(icon),
             label,
-            Modifier.size(22.dp).scale(if (mirror) -1f else 1f, 1f),
+            Modifier.size(IconSize.large).scale(
+                if (mirror) -1f else 1f,
+                1f
+            ),
             tint = SonnetTheme.colors.text
         )
     }

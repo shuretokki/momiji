@@ -20,13 +20,14 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.unit.dp
 import io.github.shuretokki.sonnet.R
 import io.github.shuretokki.sonnet.design.AnchoredMenu
 import io.github.shuretokki.sonnet.design.EntryField
+import io.github.shuretokki.sonnet.design.IconSize
 import io.github.shuretokki.sonnet.design.MenuRow
+import io.github.shuretokki.sonnet.design.RowSize
 import io.github.shuretokki.sonnet.design.SonnetTheme
-import io.github.shuretokki.sonnet.design.SwitchRow
+import io.github.shuretokki.sonnet.design.SwitchSetting
 import io.github.shuretokki.sonnet.design.cardRow
 import io.github.shuretokki.sonnet.design.pressRow
 import io.github.shuretokki.sonnet.plugin.InstalledPlugin
@@ -90,10 +91,11 @@ private fun SettingRow(
     modifier: Modifier = Modifier,
     onSave: (SettingValue) -> Unit
 ) = when (setting) {
-    is PluginSetting.Switch -> SwitchRow(
+    is PluginSetting.Switch -> SwitchSetting(
         setting.label,
         saved?.settingBoolean() ?: setting.value,
-        modifier
+        modifier,
+        line = false
     ) { onSave(JsonPrimitive(it)) }
 
     is PluginSetting.Select -> SelectRow(
@@ -140,7 +142,7 @@ private fun SelectLine(
 ) {
     val c = SonnetTheme.colors
     Row(
-        modifier.fillMaxWidth().heightIn(min = 56.dp)
+        modifier.fillMaxWidth().heightIn(min = RowSize.plain)
             .pressRow(onClick = onClick)
             .padding(Dimens.spaceMd, Dimens.spaceSm),
         Arrangement.spacedBy(Dimens.spaceSm),
@@ -150,7 +152,7 @@ private fun SelectLine(
             Text(
                 title,
                 color = c.text,
-                style = SonnetTheme.text.name
+                style = SonnetTheme.text.setting
             )
             Text(
                 picked,
@@ -161,7 +163,7 @@ private fun SelectLine(
         Icon(
             painterResource(R.drawable.ph_caret_down),
             null,
-            Modifier.size(18.dp),
+            Modifier.size(IconSize.medium),
             c.textSoft
         )
     }

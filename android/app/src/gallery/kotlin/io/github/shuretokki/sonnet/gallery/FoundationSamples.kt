@@ -8,13 +8,18 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.Dp
+import io.github.shuretokki.sonnet.R
+import io.github.shuretokki.sonnet.design.Fade
+import io.github.shuretokki.sonnet.design.IconSize
 import io.github.shuretokki.sonnet.design.SonnetTheme
 import io.github.shuretokki.sonnet.design.outlined
 import io.github.shuretokki.sonnet.shared.Dimens
@@ -33,6 +38,15 @@ internal val foundationSamples = listOf(
     Sample("Spacing", "Gaps between parts of a page.") {
         Spacing()
     },
+    Sample(
+        "IconSize",
+        "Small sits in text, medium in rows, large alone."
+    ) { IconSizes() },
+    Sample(
+        "Fade",
+        "Faint for dividers, tint behind a color, off for controls " +
+            "that cannot be used, soft for a second line of text."
+    ) { Fades() },
     Sample(
         "Corners",
         "Small for controls, medium for covers, large for cards."
@@ -58,6 +72,7 @@ private fun Colors() {
         "heroMiddle" to c.heroMiddle?.let(::SolidColor),
         "heroEnd" to c.heroEnd?.let(::SolidColor),
         "pick" to c.pick?.let(::SolidColor),
+        "warning" to SolidColor(c.warning),
         "onHero" to SolidColor(c.onHero),
         "onPicked" to SolidColor(c.onPicked),
         "edge" to c.edge,
@@ -105,6 +120,7 @@ private fun Spacing() {
     val spaces = listOf(
         "spaceXs" to Dimens.spaceXs,
         "spaceSm" to Dimens.spaceSm,
+        "spaceTile" to Dimens.spaceTile,
         "spaceMd" to Dimens.spaceMd,
         "spaceLg" to Dimens.spaceLg,
         "spaceXl" to Dimens.spaceXl
@@ -117,6 +133,44 @@ private fun Spacing() {
                 TokenLabel("$name (${gap.value.toInt()} dp)")
                 Box(Modifier.size(gap, Dimens.spaceXs).background(ink))
             }
+        }
+    }
+}
+
+@Composable
+private fun IconSizes() {
+    val sizes = listOf(
+        "small" to IconSize.small,
+        "medium" to IconSize.medium,
+        "large" to IconSize.large
+    )
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(Dimens.spaceMd),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        for ((name, size) in sizes) {
+            Icon(
+                painterResource(R.drawable.ph_books),
+                null,
+                Modifier.size(size)
+            )
+            TokenLabel(name)
+        }
+    }
+}
+
+@Composable
+private fun Fades() {
+    val ink = SonnetTheme.colors.text
+    val fades = listOf(
+        "FAINT" to Fade.FAINT,
+        "TINT" to Fade.TINT,
+        "OFF" to Fade.OFF,
+        "SOFT" to Fade.SOFT
+    )
+    Column(verticalArrangement = Arrangement.spacedBy(Dimens.spaceSm)) {
+        for ((name, share) in fades) {
+            Swatch(name, SolidColor(ink.copy(alpha = share)))
         }
     }
 }
