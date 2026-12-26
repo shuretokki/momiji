@@ -1,3 +1,4 @@
+import java.security.MessageDigest
 import org.gradle.api.attributes.java.TargetJvmEnvironment
 
 plugins {
@@ -154,6 +155,30 @@ val clearScreenshots by tasks.registering(Delete::class) {
 }
 tasks.matching { it.name.startsWith("updateDebugScreenshotTest") }
     .configureEach { mustRunAfter(clearScreenshots) }
+
+// its plugin compares every picture again, even with nothing changed.
+tasks.matching { it.name == "testDebugScreenshotTestDefaultTestSuite" }
+    .configureEach {
+        val sources = files(
+            fileTree("src") { exclude("test/**", "androidTest/**") },
+            "build.gradle.kts",
+            "../gradle/libs.versions.toml"
+        )
+        val passed = layout.buildDirectory.file("pictures-passed")
+            .get().asFile
+
+        fun state() = MessageDigest.getInstance("SHA-256").run {
+            for (file in sources.files.sortedBy { it.path }) {
+                update(file.path.toByteArray())
+                update(file.readBytes())
+            }
+            digest().toHexString()
+        }
+        onlyIf("pictures or their sources changed") {
+            !passed.exists() || passed.readText() != state()
+        }
+        doLast { passed.writeText(state()) }
+    }
 
 detekt {
     buildUponDefaultConfig = true
