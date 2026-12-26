@@ -29,9 +29,13 @@ internal fun KeepPlace(
     val strip = state.strip ?: return
     if (state.title.isEmpty()) return
     val keep = {
+        val spot = strip.spot(place.firstVisibleItemIndex)
+        val seen = place.layoutInfo.visibleItemsInfo.lastOrNull()
         actions.keepPlace(
-            strip.spot(place.firstVisibleItemIndex),
-            place.firstVisibleItemScrollOffset
+            spot,
+            place.firstVisibleItemScrollOffset,
+            finished = seen != null &&
+                seen.index >= spot.first + spot.last
         )
     }
     LaunchedEffect(place, state.title, strip) {

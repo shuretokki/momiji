@@ -13,10 +13,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -35,13 +32,17 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.github.shuretokki.sonnet.R
 import io.github.shuretokki.sonnet.chapters.ChapterSheet
+import io.github.shuretokki.sonnet.design.ButtonLook
+import io.github.shuretokki.sonnet.design.PlainIconButton
 import io.github.shuretokki.sonnet.design.SliderScale
+import io.github.shuretokki.sonnet.design.SonnetButton
 import io.github.shuretokki.sonnet.design.SonnetColors
 import io.github.shuretokki.sonnet.design.SonnetIconButton
 import io.github.shuretokki.sonnet.design.SonnetTheme
 import io.github.shuretokki.sonnet.design.ValueSlider
 import io.github.shuretokki.sonnet.design.outlined
 import io.github.shuretokki.sonnet.design.pressRow
+import io.github.shuretokki.sonnet.library.ReadingPlace
 import io.github.shuretokki.sonnet.shared.Dimens
 import kotlin.math.roundToInt
 import kotlinx.coroutines.launch
@@ -127,24 +128,13 @@ internal fun ReaderControls(
     links: ReaderLinks
 ) {
     var sheet by rememberSaveable { mutableStateOf<Sheet?>(null) }
-    val shape = SonnetTheme.shapes.large
     Column(
-        Modifier.navigationBarsPadding().padding(Dimens.spaceMd)
-            .fillMaxWidth()
-            .background(SonnetTheme.colors.page, shape)
-            .background(SonnetTheme.colors.card, shape).outlined(shape)
-            .padding(Dimens.spaceSm)
+        Modifier.navigationBarsPadding().padding(Dimens.spaceMd),
+        Arrangement.spacedBy(Dimens.spaceSm),
+        Alignment.CenterHorizontally
     ) {
-        PlaceRow(state, place, actions::move)
-        Row {
-            SheetButton(R.drawable.ph_list, R.string.chapters_title) {
-                actions.showListPage(state.openPage.page)
-                sheet = Sheet.Chapters
-            }
-            SheetButton(R.drawable.ph_text_aa, R.string.settings) {
-                sheet = Sheet.Settings
-            }
-        }
+        state.resume?.let { BackToPlace(it) { actions.open(it.path) } }
+        ControlCard(state, place, actions) { sheet = it }
     }
     when (sheet) {
         Sheet.Chapters -> ChapterSheet(state, actions) { sheet = null }
@@ -163,6 +153,52 @@ internal fun ReaderControls(
         )
 
         null -> Unit
+    }
+}
+
+/** Offer a way back to a place that Continue still uses. */
+@Composable
+private fun BackToPlace(at: ReadingPlace, onClick: () -> Unit) =
+    SonnetButton(onClick) {
+        Icon(
+            painterResource(R.drawable.ph_arrow_counter_clockwise),
+            null,
+            Modifier.size(18.dp)
+        )
+        val number = at.name.chapterName().number
+        Text(
+            number?.let { stringResource(R.string.back_to_number, it) }
+                ?: stringResource(R.string.back_to, at.name),
+            Modifier.padding(start = Dimens.spaceSm),
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
+    }
+
+@Composable
+private fun ControlCard(
+    state: ReaderState,
+    place: LazyListState,
+    actions: ReaderActions,
+    onSheet: (Sheet) -> Unit
+) {
+    val shape = SonnetTheme.shapes.large
+    Column(
+        Modifier.fillMaxWidth()
+            .background(SonnetTheme.colors.page, shape)
+            .background(SonnetTheme.colors.card, shape).outlined(shape)
+            .padding(Dimens.spaceSm)
+    ) {
+        PlaceRow(state, place, actions::move)
+        Row {
+            SheetButton(R.drawable.ph_list, R.string.chapters_title) {
+                actions.showListPage(state.openPage.page)
+                onSheet(Sheet.Chapters)
+            }
+            SheetButton(R.drawable.ph_text_aa, R.string.settings) {
+                onSheet(Sheet.Settings)
+            }
+        }
     }
 }
 
@@ -214,14 +250,12 @@ private fun StepButton(
     } else {
         R.drawable.ph_caret_left_bold to R.string.previous_chapter
     }
-    val colors = IconButtonDefaults.iconButtonColors(
-        contentColor = SonnetTheme.colors.text
-    )
-    IconButton(
+    PlainIconButton(
+        icon,
+        stringResource(label),
         { onMove(step) },
-        enabled = state.canMove(step),
-        colors = colors
-    ) { Icon(painterResource(icon), stringResource(label)) }
+        enabled = state.canMove(step)
+    )
 }
 
 @Composable
@@ -229,8 +263,8 @@ private fun SheetButton(
     @DrawableRes icon: Int,
     label: Int,
     onClick: () -> Unit
-) = TextButton(onClick) {
-    Icon(painterResource(icon), null)
+) = SonnetButton(onClick, look = ButtonLook.Plain) {
+    Icon(painterResource(icon), null, Modifier.size(22.dp))
     Text(
         stringResource(label),
         Modifier.padding(start = Dimens.spaceSm)

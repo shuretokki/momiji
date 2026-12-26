@@ -17,6 +17,8 @@ internal data class NovelKey(val source: SourceKey, val path: String)
  * @property listPage Page of a chapter list that holds this chapter.
  * @property item Index of a first visible paragraph.
  * @property offsetPx Distance scrolled into that paragraph.
+ * @property sample Whether a person only looked into this chapter,
+ *   before really starting its novel.
  */
 @Serializable
 internal data class ReadingPlace(
@@ -24,7 +26,8 @@ internal data class ReadingPlace(
     val name: String,
     val listPage: Int,
     val item: Int = 0,
-    val offsetPx: Int = 0
+    val offsetPx: Int = 0,
+    val sample: Boolean = false
 )
 
 /**
