@@ -20,8 +20,10 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
-import androidx.compose.ui.unit.dp
 import io.github.shuretokki.sonnet.R
+import io.github.shuretokki.sonnet.design.Fade
+import io.github.shuretokki.sonnet.design.IconSize
+import io.github.shuretokki.sonnet.design.RowSize
 import io.github.shuretokki.sonnet.design.SonnetTheme
 import io.github.shuretokki.sonnet.design.pressArea
 import io.github.shuretokki.sonnet.shared.Dimens
@@ -43,18 +45,18 @@ internal fun FilterChip(
     val fill = if (pick == Pick.None) {
         c.raised
     } else {
-        tone.copy(alpha = 0.14f)
+        tone.copy(alpha = Fade.TINT)
     }
     Row(
-        modifier.widthIn(min = 48.dp)
+        modifier.widthIn(min = RowSize.touch)
             .semantics { stateDescription = state }
             .pressArea(
                 SonnetTheme.shapes.small,
-                PaddingValues(vertical = 7.dp),
+                PaddingValues(vertical = RowSize.chipInset),
                 onClick = onClick
             )
             .background(fill)
-            .heightIn(min = 34.dp)
+            .heightIn(min = RowSize.chip)
             .padding(horizontal = Dimens.spaceSm),
         Arrangement.spacedBy(
             Dimens.spaceXs,
@@ -82,5 +84,10 @@ private fun PickIcon(pick: Pick, tone: Color) {
         Pick.Wanted -> R.drawable.ph_check
         Pick.Avoided -> R.drawable.ph_minus
     }
-    Icon(painterResource(icon), null, Modifier.size(16.dp), tone)
+    Icon(
+        painterResource(icon),
+        null,
+        Modifier.size(IconSize.small),
+        tone
+    )
 }

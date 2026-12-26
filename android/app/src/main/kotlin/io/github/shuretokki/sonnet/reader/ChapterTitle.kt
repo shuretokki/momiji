@@ -21,6 +21,7 @@ import io.github.shuretokki.sonnet.R
 import io.github.shuretokki.sonnet.design.SonnetTheme
 import io.github.shuretokki.sonnet.shared.Dimens
 
+private val TITLE_INSET = 28.dp
 private const val TITLE_SCALE = 1.45f
 private const val TITLE_LINE_HEIGHT = 1.2f
 
@@ -33,13 +34,13 @@ internal fun ChapterTitle(
     style: TextStyle
 ) {
     val side = settings.marginDp.dp
-    val gap = Arrangement.spacedBy(6.dp)
+    val gap = Arrangement.spacedBy(Dimens.spaceSm)
     val number = chapter.heading.number?.let {
         stringResource(R.string.chapter_number, it)
     }
     if (settings.layout == ReaderLayout.Book) {
         Column(
-            Modifier.fillMaxWidth().padding(side, 28.dp),
+            Modifier.fillMaxWidth().padding(side, TITLE_INSET),
             gap,
             Alignment.CenterHorizontally
         ) {

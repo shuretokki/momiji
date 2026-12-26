@@ -24,10 +24,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntRect
@@ -58,17 +60,20 @@ internal fun AnchoredMenu(
     content: @Composable ColumnScope.(close: () -> Unit) -> Unit
 ) {
     val shown = remember { MutableTransitionState(false) }
-    var room by remember { mutableStateOf(Room(0, 0)) }
+    var room by remember { mutableStateOf(Room(0, 0, true)) }
     val window = LocalWindowInfo.current.containerSize
     val density = LocalDensity.current
     val insets = WindowInsets.safeDrawing
+    val ltr = LocalLayoutDirection.current == LayoutDirection.Ltr
+    val menuPx = with(density) { MENU_WIDTH.toPx() }
     Box(
         Modifier.onGloballyPositioned {
             val box = it.boundsInWindow()
             room = Room(
                 box.top.toInt() - insets.getTop(density),
                 window.height - box.bottom.toInt() -
-                    insets.getBottom(density)
+                    insets.getBottom(density),
+                box.alignsRight(ltr, menuPx, window.width)
             )
         }
     ) {
@@ -76,9 +81,7 @@ internal fun AnchoredMenu(
         if (shown.currentState || shown.targetState) {
             val close = { shown.targetState = false }
             Popup(
-                remember(room.opensDown) {
-                    BesideAnchor(room.opensDown)
-                },
+                remember(room) { BesideAnchor(room) },
                 close,
                 PopupProperties(focusable = true)
             ) { MenuCard(shown, room) { content(close) } }
@@ -86,12 +89,17 @@ internal fun AnchoredMenu(
     }
 }
 
-private data class Room(val abovePx: Int, val belowPx: Int) {
+/** Room around a button, and which of its sides a menu follows. */
+private data class Room(
+    val abovePx: Int,
+    val belowPx: Int,
+    val alignsRight: Boolean
+) {
     val opensDown get() = belowPx >= abovePx
     val largestPx get() = maxOf(abovePx, belowPx)
 }
 
-private class BesideAnchor(private val down: Boolean) :
+private class BesideAnchor(private val room: Room) :
     PopupPositionProvider {
     override fun calculatePosition(
         anchorBounds: IntRect,
@@ -99,19 +107,24 @@ private class BesideAnchor(private val down: Boolean) :
         layoutDirection: LayoutDirection,
         popupContentSize: IntSize
     ): IntOffset {
-        val x = if (layoutDirection == LayoutDirection.Ltr) {
+        val x = if (room.alignsRight) {
             anchorBounds.right - popupContentSize.width
         } else {
             anchorBounds.left
         }
-        val y = if (down) {
+        val y = if (room.opensDown) {
             anchorBounds.bottom
         } else {
             anchorBounds.top - popupContentSize.height
         }
-        return IntOffset(x, y)
+        val last = windowSize.width - popupContentSize.width
+        return IntOffset(x.coerceIn(0, maxOf(0, last)), y)
     }
 }
+
+/** Follow a button's end, or its start when no menu fits before it. */
+private fun Rect.alignsRight(ltr: Boolean, menu: Float, window: Int) =
+    if (ltr) right >= menu else left + menu > window
 
 @Composable
 private fun MenuCard(
@@ -119,7 +132,10 @@ private fun MenuCard(
     room: Room,
     content: @Composable ColumnScope.() -> Unit
 ) {
-    val origin = TransformOrigin(1f, if (room.opensDown) 0f else 1f)
+    val origin = TransformOrigin(
+        if (room.alignsRight) 1f else 0f,
+        if (room.opensDown) 0f else 1f
+    )
     val space = with(LocalDensity.current) { room.largestPx.toDp() }
     AnimatedVisibility(
         shown,

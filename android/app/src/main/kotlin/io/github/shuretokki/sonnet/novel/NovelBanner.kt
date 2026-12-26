@@ -43,6 +43,7 @@ import io.github.shuretokki.sonnet.design.titleBrush
 import io.github.shuretokki.sonnet.plugin.picture
 import io.github.shuretokki.sonnet.shared.Dimens
 
+private val BANNER_HEIGHT = 500.dp
 private const val COVER_BEHIND_TEXT_ALPHA = 0.12f
 private const val STATUS_BAR_ALPHA = 0.6f
 private val FADE_HEIGHT = 120.dp
@@ -53,7 +54,7 @@ internal fun NovelBanner(
     callbacks: NovelCallbacks,
     textHeight: MutableIntState,
     opening: Boolean = false
-) = Box(Modifier.fillMaxWidth().heightIn(min = 500.dp)) {
+) = Box(Modifier.fillMaxWidth().heightIn(min = BANNER_HEIGHT)) {
     val page = SonnetTheme.colors.page
     BannerCover(
         state,

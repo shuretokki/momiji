@@ -2,7 +2,6 @@ package io.github.shuretokki.sonnet.browse
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.spring
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.layout.Column
@@ -20,20 +19,16 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
-import androidx.compose.ui.unit.IntSize
 import io.github.shuretokki.sonnet.R
 import io.github.shuretokki.sonnet.design.SonnetTheme
-import io.github.shuretokki.sonnet.design.SwitchRow
+import io.github.shuretokki.sonnet.design.SwitchSetting
+import io.github.shuretokki.sonnet.design.foldSpring
 import io.github.shuretokki.sonnet.design.menuSpring
 import io.github.shuretokki.sonnet.design.pressRow
 import io.github.shuretokki.sonnet.plugin.SourceFilter
 import io.github.shuretokki.sonnet.shared.Dimens
 
 private const val EXPANDED_CARET_DEG = 180f
-private val foldSpring = spring<IntSize>(
-    dampingRatio = menuSpring.dampingRatio,
-    stiffness = menuSpring.stiffness
-)
 
 @Composable
 internal fun FilterRow(
@@ -44,9 +39,10 @@ internal fun FilterRow(
 ) = Column(modifier) {
     val filter = line.filter
     if (filter is SourceFilter.Switch) {
-        SwitchRow(
+        SwitchSetting(
             filter.label,
-            filter.value
+            filter.value,
+            line = false
         ) { onChange(filter.copy(value = it)) }
     } else {
         FilterHeader(line, onToggle)
@@ -86,7 +82,7 @@ private fun FilterHeader(line: FilterLine, onToggle: () -> Unit) {
         Column(Modifier.weight(1f)) {
             Text(
                 line.filter.label,
-                style = SonnetTheme.text.name,
+                style = SonnetTheme.text.setting,
                 color = SonnetTheme.colors.text
             )
             FilterSummaryText(line.filter, line.changed)

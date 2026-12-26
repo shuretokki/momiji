@@ -28,6 +28,9 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import io.github.shuretokki.sonnet.R
+import io.github.shuretokki.sonnet.design.IconSize
+import io.github.shuretokki.sonnet.design.LineSize
+import io.github.shuretokki.sonnet.design.RowSize
 import io.github.shuretokki.sonnet.design.SliderScale
 import io.github.shuretokki.sonnet.design.SonnetColors
 import io.github.shuretokki.sonnet.design.SonnetTheme
@@ -38,6 +41,7 @@ import io.github.shuretokki.sonnet.design.shapeHeight
 import io.github.shuretokki.sonnet.shared.Dimens
 import kotlin.math.roundToInt
 
+private val STRIP_HEIGHT = 6.dp
 private const val HUE_STOPS = 7
 private const val STOP_DEG = 60f
 private val rainbow = Brush.horizontalGradient(
@@ -93,16 +97,23 @@ private fun Swatch(
     Box(
         modifier.pressFeedback()
             .pickQuiet(selected, Role.RadioButton, shape, onClick)
-            .padding(vertical = 5.dp).background(palette.page, shape)
-            .border(if (selected) 2.dp else 1.dp, ring, shape)
-            .heightIn(min = 38.dp),
+            .padding(vertical = Dimens.spaceXs).background(
+                palette.page,
+                shape
+            )
+            .border(
+                if (selected) LineSize.thick else LineSize.thin,
+                ring,
+                shape
+            )
+            .heightIn(min = RowSize.chip),
         Alignment.Center
     ) {
         if (mixed) {
             Icon(
                 painterResource(R.drawable.ph_paint_brush),
                 null,
-                Modifier.size(18.dp),
+                Modifier.size(IconSize.medium),
                 palette.text
             )
         } else {
@@ -163,7 +174,7 @@ private fun Mix(
     )
     Box(
         Modifier.padding(top = Dimens.spaceXs).fillMaxWidth()
-            .shapeHeight(6.dp).background(
+            .shapeHeight(STRIP_HEIGHT).background(
                 strip,
                 SonnetTheme.shapes.small
             )

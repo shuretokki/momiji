@@ -2,7 +2,6 @@ package io.github.shuretokki.sonnet.sourceui
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearOutSlowInEasing
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -26,7 +25,6 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import coil3.compose.AsyncImage
@@ -35,17 +33,17 @@ import coil3.request.ImageRequest
 import io.github.shuretokki.sonnet.design.COVER_RATIO
 import io.github.shuretokki.sonnet.design.LocalSharedCover
 import io.github.shuretokki.sonnet.design.SonnetTheme
+import io.github.shuretokki.sonnet.design.Timing
 import io.github.shuretokki.sonnet.design.glassRim
 import io.github.shuretokki.sonnet.design.pressFeedback
 import io.github.shuretokki.sonnet.design.pressQuiet
 import io.github.shuretokki.sonnet.design.quickLook
 import io.github.shuretokki.sonnet.design.sharedCover
+import io.github.shuretokki.sonnet.design.timedFade
 import io.github.shuretokki.sonnet.design.titleCover
 import io.github.shuretokki.sonnet.plugin.SourceKey
 import io.github.shuretokki.sonnet.plugin.SourcePicture
 import io.github.shuretokki.sonnet.shared.Dimens
-
-private const val COVER_FADE_MS = 150
 
 @Composable
 internal fun NovelTile(
@@ -67,8 +65,7 @@ internal fun NovelTile(
         color = SonnetTheme.colors.text,
         maxLines = 2,
         overflow = TextOverflow.Ellipsis,
-        fontWeight = FontWeight.Medium,
-        style = SonnetTheme.text.note
+        style = SonnetTheme.text.tile
     )
 }
 
@@ -144,7 +141,10 @@ private fun CoverImage(
         } else if (net) {
             val _ = fade.animateTo(
                 1f,
-                tween(COVER_FADE_MS, easing = LinearOutSlowInEasing)
+                timedFade(
+                    Timing.COVER_FADE_MS,
+                    easing = LinearOutSlowInEasing
+                )
             )
         }
     }

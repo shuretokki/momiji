@@ -19,10 +19,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import io.github.shuretokki.sonnet.R
 import io.github.shuretokki.sonnet.design.ButtonSize
+import io.github.shuretokki.sonnet.design.IconSize
 import io.github.shuretokki.sonnet.design.PluginIcon
+import io.github.shuretokki.sonnet.design.PluginSize
+import io.github.shuretokki.sonnet.design.RowSize
 import io.github.shuretokki.sonnet.design.SonnetButton
 import io.github.shuretokki.sonnet.design.SonnetTheme
 import io.github.shuretokki.sonnet.design.pressRow
@@ -110,7 +112,9 @@ internal fun InstalledPluginRow(
             Icon(
                 painterResource(R.drawable.ph_caret_right),
                 null,
-                Modifier.padding(end = Dimens.spaceXs).size(18.dp),
+                Modifier.padding(end = Dimens.spaceXs).size(
+                    IconSize.medium
+                ),
                 SonnetTheme.colors.textSoft
             )
         }
@@ -126,14 +130,14 @@ internal fun PluginLine(
     modifier: Modifier = Modifier,
     action: @Composable () -> Unit
 ) = Row(
-    modifier.fillMaxWidth().heightIn(min = 56.dp)
+    modifier.fillMaxWidth().heightIn(min = RowSize.plain)
         .padding(Dimens.spaceSm),
     Arrangement.spacedBy(Dimens.spaceSm),
     Alignment.CenterVertically
 ) {
     val c = SonnetTheme.colors
     val text = SonnetTheme.text
-    PluginIcon(title, iconUrl, Modifier.size(40.dp))
+    PluginIcon(title, iconUrl, Modifier.size(PluginSize.row))
     Column(Modifier.weight(1f)) {
         Text(title, color = c.text, style = text.name)
         subtitle()

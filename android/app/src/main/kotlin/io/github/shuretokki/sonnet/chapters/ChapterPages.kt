@@ -16,9 +16,13 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import io.github.shuretokki.sonnet.R
 import io.github.shuretokki.sonnet.design.PageChip
+import io.github.shuretokki.sonnet.design.RowSize
 import io.github.shuretokki.sonnet.design.SonnetTheme
 import io.github.shuretokki.sonnet.design.TextBone
 import io.github.shuretokki.sonnet.shared.Dimens
+
+private val HEADING_BONE = 150.dp
+private val NOTE_BONE = 84.dp
 
 @Composable
 internal fun ChapterPages(
@@ -48,8 +52,8 @@ private val chapterShares = listOf(0.6f, 0.5f, 0.55f, 0.42f, 0.6f)
 internal fun ChapterBones(modifier: Modifier = Modifier) = Column(
     modifier.padding(horizontal = Dimens.spaceMd)
 ) {
-    Box(Modifier.heightIn(min = 64.dp), Alignment.CenterStart) {
-        TextBone(SonnetTheme.text.heading, Modifier.width(150.dp))
+    Box(Modifier.heightIn(min = RowSize.tall), Alignment.CenterStart) {
+        TextBone(SonnetTheme.text.heading, Modifier.width(HEADING_BONE))
     }
     for (share in chapterShares) {
         Column(
@@ -61,7 +65,7 @@ internal fun ChapterBones(modifier: Modifier = Modifier) = Column(
                 SonnetTheme.text.body,
                 Modifier.fillMaxWidth(share)
             )
-            TextBone(SonnetTheme.text.note, Modifier.width(84.dp))
+            TextBone(SonnetTheme.text.note, Modifier.width(NOTE_BONE))
         }
     }
 }

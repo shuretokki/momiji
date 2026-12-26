@@ -23,8 +23,9 @@ import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import io.github.shuretokki.sonnet.R
+import io.github.shuretokki.sonnet.design.IconSize
+import io.github.shuretokki.sonnet.design.RowSize
 import io.github.shuretokki.sonnet.design.SonnetTheme
 import io.github.shuretokki.sonnet.design.cardRow
 import io.github.shuretokki.sonnet.design.pressRow
@@ -54,7 +55,7 @@ internal fun HealthCard(
         mutableStateOf(!fine)
     }
     Row(
-        Modifier.fillMaxWidth().heightIn(min = 60.dp)
+        Modifier.fillMaxWidth().heightIn(min = RowSize.tall)
             .pressRow(
                 stringResource(R.string.health_steps),
                 enabled = check != null
@@ -68,7 +69,7 @@ internal fun HealthCard(
             Icon(
                 painterResource(R.drawable.ph_caret_down),
                 null,
-                Modifier.size(18.dp).rotate(
+                Modifier.size(IconSize.medium).rotate(
                     if (open) UPSIDE_DOWN_DEG else 0f
                 ),
                 SonnetTheme.colors.textSoft
@@ -119,14 +120,19 @@ private fun Steps(check: PluginCheck) =
 
 @Composable
 private fun StepRow(step: HealthStep, outcome: HealthOutcome?) = Row(
-    Modifier.fillMaxWidth().heightIn(min = 40.dp)
+    Modifier.fillMaxWidth().heightIn(min = RowSize.chip)
         .padding(horizontal = Dimens.spaceMd),
-    Arrangement.spacedBy(12.dp),
+    Arrangement.spacedBy(Dimens.spaceTile),
     Alignment.CenterVertically
 ) {
     val c = SonnetTheme.colors
     val (icon, tint) = mark(outcome)
-    Icon(painterResource(icon), null, Modifier.size(20.dp), tint)
+    Icon(
+        painterResource(icon),
+        null,
+        Modifier.size(IconSize.medium),
+        tint
+    )
     Text(
         stringResource(step.label),
         Modifier.weight(1f),

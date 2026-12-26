@@ -23,8 +23,9 @@ import io.github.shuretokki.sonnet.design.pressArea
 import io.github.shuretokki.sonnet.design.pulse
 import io.github.shuretokki.sonnet.shared.Dimens
 
+private val AUTHOR_BONE = 92.dp
 private const val FACT_SEPARATOR = " · "
-private val authorInset = PaddingValues(vertical = 4.dp)
+private val authorInset = PaddingValues(vertical = Dimens.spaceXs)
 
 @Composable
 internal fun ColumnScope.BannerText(
@@ -53,7 +54,10 @@ internal fun AuthorAndFacts(
     modifier: Modifier = Modifier
 ) = Column(modifier, Arrangement.spacedBy(Dimens.spaceXs)) {
     if (state.waiting) {
-        TextBone(SonnetTheme.text.name, Modifier.width(92.dp).pulse())
+        TextBone(
+            SonnetTheme.text.name,
+            Modifier.width(AUTHOR_BONE).pulse()
+        )
     }
     state.novel?.author?.takeIf(String::isNotBlank)?.let {
         Text(

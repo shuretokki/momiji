@@ -5,7 +5,6 @@ import androidx.compose.animation.ContentTransform
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.SharedTransitionLayout
-import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
@@ -18,13 +17,12 @@ import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.runtime.NavKey
 import io.github.shuretokki.sonnet.design.CoverStage
 import io.github.shuretokki.sonnet.design.LocalSharedCover
+import io.github.shuretokki.sonnet.design.Timing
+import io.github.shuretokki.sonnet.design.timedFade
 import io.github.shuretokki.sonnet.routes.NovelPage
 import io.github.shuretokki.sonnet.routes.SourcePage
 
 internal const val ROUTE_KEY = "sonnet.route"
-
-private const val PAGE_FADE_MS = 300
-private const val PAGE_LEAVE_MS = 120
 
 internal val NavEntry<*>.route get() = metadata[ROUTE_KEY]
 
@@ -51,7 +49,9 @@ internal fun isFadeMotion(from: Any?, to: Any?, pop: Boolean): Boolean {
 internal fun AnimatedContentTransitionScope<*>.routeFade(
     pop: Boolean
 ): ContentTransform {
-    val fade = tween<Float>(if (pop) PAGE_LEAVE_MS else PAGE_FADE_MS)
+    val fade = timedFade(
+        if (pop) Timing.PAGE_LEAVE_MS else Timing.PAGE_FADE_MS
+    )
     return if (pop) {
         EnterTransition.None togetherWith fadeOut(fade)
     } else {

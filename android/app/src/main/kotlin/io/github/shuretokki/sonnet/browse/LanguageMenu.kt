@@ -8,11 +8,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import io.github.shuretokki.sonnet.R
 import io.github.shuretokki.sonnet.design.AnchoredMenu
 import io.github.shuretokki.sonnet.design.ButtonLook
 import io.github.shuretokki.sonnet.design.ButtonSize
+import io.github.shuretokki.sonnet.design.IconSize
 import io.github.shuretokki.sonnet.design.MenuRow
 import io.github.shuretokki.sonnet.design.SonnetButton
 import io.github.shuretokki.sonnet.design.SonnetTheme
@@ -37,7 +37,7 @@ internal fun LanguageMenu(
             Icon(
                 painterResource(R.drawable.ph_caret_down),
                 null,
-                Modifier.size(14.dp),
+                Modifier.size(IconSize.small),
                 SonnetTheme.colors.textSoft
             )
         }

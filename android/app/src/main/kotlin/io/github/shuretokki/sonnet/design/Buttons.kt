@@ -26,7 +26,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
-private const val WAITING_ALPHA = 0.45f
 private val DANGER = Color(color = 0xFFA5332C)
 
 /**
@@ -39,8 +38,8 @@ internal enum class ButtonSize(
     val side: Dp,
     val inset: Dp
 ) {
-    Compact(36.dp, 16.dp, 6.dp),
-    Regular(48.dp, 20.dp, 0.dp),
+    Compact(RowSize.chip, 16.dp, RowSize.chipInset),
+    Regular(RowSize.touch, 20.dp, 0.dp),
     Large(60.dp, 14.dp, 0.dp)
 }
 
@@ -124,15 +123,21 @@ private fun Modifier.fill(look: ButtonLook, shape: Shape): Modifier {
     }
     return when {
         brush == null -> this
+
         look == ButtonLook.Light -> background(brush, shape)
-        else -> background(brush, shape).border(1.dp, c.edge, shape)
+
+        else -> background(brush, shape).border(
+            LineSize.thin,
+            c.edge,
+            shape
+        )
     }
 }
 
 @Composable
 private fun Modifier.dimUnless(ready: Boolean): Modifier {
     val alpha by animateFloatAsState(
-        if (ready) 1f else WAITING_ALPHA,
+        if (ready) 1f else Fade.OFF,
         pageFadeSpring
     )
     return graphicsLayer { this.alpha = alpha }

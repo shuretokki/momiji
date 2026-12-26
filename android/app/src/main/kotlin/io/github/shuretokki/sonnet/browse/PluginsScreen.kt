@@ -35,12 +35,14 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.unit.dp
 import io.github.shuretokki.sonnet.R
 import io.github.shuretokki.sonnet.design.ButtonLook
 import io.github.shuretokki.sonnet.design.ButtonSize
 import io.github.shuretokki.sonnet.design.EmptyNotice
+import io.github.shuretokki.sonnet.design.IconSize
+import io.github.shuretokki.sonnet.design.LineSize
 import io.github.shuretokki.sonnet.design.PageHeader
+import io.github.shuretokki.sonnet.design.RowSize
 import io.github.shuretokki.sonnet.design.SearchField
 import io.github.shuretokki.sonnet.design.SonnetButton
 import io.github.shuretokki.sonnet.design.SonnetIconButton
@@ -182,8 +184,10 @@ private fun InstallControl(
     onInstall: () -> Unit
 ) = when (entry.key) {
     in status.installing -> CircularProgressIndicator(
-        Modifier.padding(horizontal = Dimens.spaceMd).size(20.dp),
-        strokeWidth = 2.dp
+        Modifier.padding(horizontal = Dimens.spaceMd).size(
+            IconSize.medium
+        ),
+        strokeWidth = LineSize.thick
     )
 
     in status.justInstalled -> InstalledMark()
@@ -211,7 +215,9 @@ private fun InstalledMark() {
         Icon(
             painterResource(R.drawable.ph_check_circle),
             stringResource(R.string.plugins_installed),
-            Modifier.padding(horizontal = Dimens.spaceMd).size(24.dp),
+            Modifier.padding(horizontal = Dimens.spaceMd).size(
+                IconSize.large
+            ),
             SonnetTheme.colors.action
         )
     }
@@ -236,7 +242,9 @@ private fun PluginSearchField(
 @Composable
 private fun Section(title: String, action: @Composable () -> Unit) =
     Row(
-        Modifier.padding(top = Dimens.spaceMd).heightIn(min = 48.dp),
+        Modifier.padding(top = Dimens.spaceMd).heightIn(
+            min = RowSize.touch
+        ),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Text(

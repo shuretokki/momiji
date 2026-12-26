@@ -33,6 +33,8 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import io.github.shuretokki.sonnet.R
+import io.github.shuretokki.sonnet.design.Fade
+import io.github.shuretokki.sonnet.design.IconSize
 import io.github.shuretokki.sonnet.design.SonnetTheme
 import io.github.shuretokki.sonnet.design.outlined
 import io.github.shuretokki.sonnet.design.pressQuiet
@@ -41,13 +43,13 @@ import io.github.shuretokki.sonnet.shared.Dimens
 
 private const val SUMMARY_LINES = 3
 private const val FADE_START = 0.25f
-private const val TINT_ALPHA = 0.16f
-private val TOGGLE_OVERLAP = (-12).dp
+private val TOGGLE_OVERLAP = -Dimens.spaceTile
+private val TOGGLE_HEIGHT = 28.dp
 
 @Composable
 internal fun About(novel: SourceNovel) = Column(
     Modifier.padding(vertical = Dimens.spaceSm),
-    Arrangement.spacedBy(12.dp)
+    Arrangement.spacedBy(Dimens.spaceTile)
 ) {
     var open by rememberSaveable { mutableStateOf(false) }
     val summary = novel.summary
@@ -79,7 +81,7 @@ private fun Genre(name: String) {
     Text(
         name,
         Modifier.background(SonnetTheme.colors.card, shape)
-            .outlined(shape).padding(12.dp, 6.dp),
+            .outlined(shape).padding(Dimens.spaceTile, Dimens.spaceXs),
         color = SonnetTheme.colors.text,
         maxLines = 1,
         style = SonnetTheme.text.label
@@ -94,7 +96,9 @@ private fun Summary(text: String, open: Boolean, onToggle: () -> Unit) {
         Modifier.fillMaxWidth()
             .pressQuiet(enabled = long, onClick = onToggle)
             .padding(horizontal = Dimens.spaceMd).animateContentSize(),
-        Arrangement.spacedBy(if (closed) TOGGLE_OVERLAP else 12.dp),
+        Arrangement.spacedBy(
+            if (closed) TOGGLE_OVERLAP else Dimens.spaceTile
+        ),
         Alignment.CenterHorizontally
     ) {
         SummaryText(
@@ -126,10 +130,11 @@ private fun SummaryText(
 @Composable
 private fun Toggle(open: Boolean) {
     val c = SonnetTheme.colors
-    val fill = c.action.copy(alpha = TINT_ALPHA).compositeOver(c.page)
+    val fill = c.action.copy(alpha = Fade.TINT).compositeOver(c.page)
     Row(
         Modifier.background(fill, SonnetTheme.shapes.small)
-            .padding(start = 14.dp, end = 10.dp).heightIn(min = 28.dp),
+            .padding(start = Dimens.spaceTile, end = Dimens.spaceSm)
+            .heightIn(min = TOGGLE_HEIGHT),
         Arrangement.spacedBy(Dimens.spaceXs),
         Alignment.CenterVertically
     ) {
@@ -143,7 +148,10 @@ private fun Toggle(open: Boolean) {
         Icon(
             painterResource(R.drawable.ph_caret_down),
             null,
-            Modifier.size(13.dp).scale(1f, if (open) -1f else 1f),
+            Modifier.size(IconSize.small).scale(
+                1f,
+                if (open) -1f else 1f
+            ),
             c.action
         )
     }

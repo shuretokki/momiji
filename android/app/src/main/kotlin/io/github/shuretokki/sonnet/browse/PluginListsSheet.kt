@@ -38,11 +38,14 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
 import io.github.shuretokki.sonnet.R
 import io.github.shuretokki.sonnet.design.ButtonLook
 import io.github.shuretokki.sonnet.design.ButtonSize
+import io.github.shuretokki.sonnet.design.IconSize
+import io.github.shuretokki.sonnet.design.LineSize
 import io.github.shuretokki.sonnet.design.PlainIconButton
+import io.github.shuretokki.sonnet.design.PluginSize
+import io.github.shuretokki.sonnet.design.RowSize
 import io.github.shuretokki.sonnet.design.SonnetButton
 import io.github.shuretokki.sonnet.design.SonnetTheme
 import io.github.shuretokki.sonnet.design.cardRow
@@ -138,8 +141,9 @@ private fun AddingList(url: String, modifier: Modifier = Modifier) =
             Modifier.weight(1f)
         )
         CircularProgressIndicator(
-            Modifier.padding(end = Dimens.spaceSm).size(20.dp),
-            strokeWidth = 2.dp
+            Modifier.padding(end = Dimens.spaceSm)
+                .size(IconSize.medium),
+            strokeWidth = LineSize.thick
         )
     }
 
@@ -219,7 +223,7 @@ private fun AddressField(
         },
         decorator = { inner ->
             Box(
-                Modifier.heightIn(min = 48.dp),
+                Modifier.heightIn(min = RowSize.touch),
                 Alignment.CenterStart
             ) {
                 if (field.text.isEmpty()) {
@@ -242,20 +246,25 @@ private fun ListRow(
     modifier: Modifier = Modifier,
     content: @Composable RowScope.() -> Unit
 ) = Row(
-    modifier.fillMaxWidth().heightIn(min = 60.dp)
+    modifier.fillMaxWidth().heightIn(min = RowSize.tall)
         .padding(Dimens.spaceSm),
     Arrangement.spacedBy(Dimens.spaceSm),
     Alignment.CenterVertically
 ) {
     val c = SonnetTheme.colors
     Box(
-        Modifier.size(40.dp).background(
+        Modifier.size(PluginSize.row).background(
             c.raised,
             SonnetTheme.shapes.small
         ),
         Alignment.Center
     ) {
-        Icon(painterResource(icon), null, Modifier.size(20.dp), c.text)
+        Icon(
+            painterResource(icon),
+            null,
+            Modifier.size(IconSize.medium),
+            c.text
+        )
     }
     content()
 }

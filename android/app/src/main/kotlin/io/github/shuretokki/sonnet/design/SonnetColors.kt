@@ -11,6 +11,8 @@ import io.github.shuretokki.sonnet.appearance.Scheme
 import io.github.shuretokki.sonnet.appearance.Style
 
 private const val MAX_LUMINANCE_WITH_WHITE_TEXT = 1.05f / 4.5f - 0.05f
+private val WARNING_ON_DARK = Color(color = 0xFFF0C065)
+private val WARNING_ON_LIGHT = Color(color = 0xFF855700)
 private const val CARD_ALPHA = 0.07f
 private const val RAISED_ALPHA = 0.18f
 private const val EDGE_ALPHA = 0.14f
@@ -36,6 +38,9 @@ data class SonnetColors internal constructor(
     val pick: Color? = null
 ) {
     val onHero = Color.White
+
+    /** Something works, with a problem worth knowing. */
+    val warning = if (dark) WARNING_ON_DARK else WARNING_ON_LIGHT
     val onPicked = if (pick == null) onHero else text
     val edge = Brush.verticalGradient(
         listOf(outline.top, outline.bottom)

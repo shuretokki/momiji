@@ -13,8 +13,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
 import io.github.shuretokki.sonnet.design.ButtonSize
+import io.github.shuretokki.sonnet.design.CoverSize
 import io.github.shuretokki.sonnet.design.SonnetSheet
 import io.github.shuretokki.sonnet.design.SonnetTheme
 import io.github.shuretokki.sonnet.design.pressFeedback
@@ -63,12 +63,12 @@ private fun Heading(
 ) = Row(
     Modifier.fillMaxWidth().pressQuiet(onClick = onOpen).pressFeedback()
         .padding(Dimens.spaceMd, Dimens.spaceXs),
-    Arrangement.spacedBy(14.dp)
+    Arrangement.spacedBy(Dimens.spaceTile)
 ) {
     Cover(
         state.cover.picture(state.route.source),
         state.title,
-        Modifier.width(92.dp)
+        Modifier.width(CoverSize.sheet)
     )
     Column(
         Modifier.weight(1f),

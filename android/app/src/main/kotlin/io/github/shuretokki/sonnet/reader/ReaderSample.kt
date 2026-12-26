@@ -17,16 +17,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.dp
 import io.github.shuretokki.sonnet.R
 import io.github.shuretokki.sonnet.design.PlainWeight
 import io.github.shuretokki.sonnet.design.RecoloredTheme
+import io.github.shuretokki.sonnet.design.RowSize
 import io.github.shuretokki.sonnet.design.SonnetIconButton
 import io.github.shuretokki.sonnet.design.SonnetTheme
 import io.github.shuretokki.sonnet.shared.Dimens
 
 internal val sampleTopInset: Dp
-    @Composable get() = 48.dp + Dimens.spaceSm * 2 +
+    @Composable get() = RowSize.touch + Dimens.spaceSm * 2 +
         WindowInsets.safeDrawing.asPaddingValues().calculateTopPadding()
 
 @Composable

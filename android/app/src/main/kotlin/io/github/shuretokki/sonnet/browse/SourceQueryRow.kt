@@ -26,6 +26,8 @@ import io.github.shuretokki.sonnet.design.SonnetTheme
 import io.github.shuretokki.sonnet.design.WordTabs
 import io.github.shuretokki.sonnet.shared.Dimens
 
+private val BADGE_SIZE = 18.dp
+
 /**
  * Choose what a source page lists.
  *
@@ -85,8 +87,8 @@ private fun FilterButton(count: Int, onClick: () -> Unit) = Box {
             count.toString(),
             Modifier.align(Alignment.TopEnd).clearAndSetSemantics { }
                 .background(c.action, CircleShape)
-                .widthIn(min = 18.dp).heightIn(min = 18.dp)
-                .padding(horizontal = 5.dp),
+                .widthIn(min = BADGE_SIZE).heightIn(min = BADGE_SIZE)
+                .padding(horizontal = Dimens.spaceXs),
             color = c.page,
             style = SonnetTheme.text.note
         )

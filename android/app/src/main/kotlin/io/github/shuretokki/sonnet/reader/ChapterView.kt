@@ -41,6 +41,7 @@ import io.github.shuretokki.sonnet.design.keyedItemsIndexed
 import io.github.shuretokki.sonnet.design.rememberFontFamily
 import io.github.shuretokki.sonnet.shared.Dimens
 
+private val FIRST_LINE_INSET = 116.dp
 private const val HUNDREDTHS = 100f
 private const val HEADING_SCALE = 1.3f
 
@@ -72,7 +73,7 @@ internal fun ChapterView(
     LazyColumn(
         Modifier.fillMaxSize().pulls(pull),
         place,
-        PaddingValues(top = 116.dp, bottom = endInset),
+        PaddingValues(top = FIRST_LINE_INSET, bottom = endInset),
         verticalArrangement = EndAtBottom
     ) {
         for ((i, chapter) in chapters.withIndex()) {

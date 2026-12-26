@@ -60,7 +60,7 @@ internal fun WordTabs(
 
 @Composable
 private fun WordBone() =
-    Box(Modifier.heightIn(min = 48.dp), Alignment.Center) {
+    Box(Modifier.heightIn(min = RowSize.touch), Alignment.Center) {
         TextBone(SonnetTheme.text.title, Modifier.width(80.dp).pulse())
     }
 
@@ -88,7 +88,7 @@ private fun Word(
                 )
                 onClick()
             }
-        }.heightIn(min = 48.dp),
+        }.heightIn(min = RowSize.touch),
         Alignment.Center
     ) {
         Text(

@@ -28,10 +28,11 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
 import io.github.shuretokki.sonnet.R
 import io.github.shuretokki.sonnet.design.ButtonLook
+import io.github.shuretokki.sonnet.design.IconSize
 import io.github.shuretokki.sonnet.design.PlainIconButton
+import io.github.shuretokki.sonnet.design.RowSize
 import io.github.shuretokki.sonnet.design.SliderScale
 import io.github.shuretokki.sonnet.design.SonnetButton
 import io.github.shuretokki.sonnet.design.SonnetColors
@@ -87,7 +88,9 @@ private fun NovelLink(
             stringResource(R.string.open_novel),
             onClick = onClick
         )
-        .heightIn(min = 48.dp).padding(horizontal = Dimens.spaceSm),
+        .heightIn(min = RowSize.touch).padding(
+            horizontal = Dimens.spaceSm
+        ),
     Arrangement.spacedBy(Dimens.spaceSm),
     Alignment.CenterVertically
 ) {
@@ -111,7 +114,7 @@ private fun NovelLink(
     Icon(
         painterResource(R.drawable.ph_caret_right),
         null,
-        Modifier.size(18.dp),
+        Modifier.size(IconSize.medium),
         c.textSoft
     )
 }
@@ -160,7 +163,7 @@ private fun BackToPlace(at: ReadingPlace, onClick: () -> Unit) =
         Icon(
             painterResource(R.drawable.ph_arrow_counter_clockwise),
             null,
-            Modifier.size(18.dp)
+            Modifier.size(IconSize.medium)
         )
         val number = at.name.chapterName().number
         Text(
@@ -261,7 +264,7 @@ private fun SheetButton(
     label: Int,
     onClick: () -> Unit
 ) = SonnetButton(onClick, look = ButtonLook.Plain) {
-    Icon(painterResource(icon), null, Modifier.size(22.dp))
+    Icon(painterResource(icon), null, Modifier.size(IconSize.large))
     Text(
         stringResource(label),
         Modifier.padding(start = Dimens.spaceSm)

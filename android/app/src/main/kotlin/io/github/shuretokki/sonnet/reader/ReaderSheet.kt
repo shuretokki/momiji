@@ -11,7 +11,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.unit.dp
 import io.github.shuretokki.sonnet.R
 import io.github.shuretokki.sonnet.design.FontSetting
 import io.github.shuretokki.sonnet.design.LinkSetting
@@ -53,8 +52,8 @@ internal fun ReaderSheet(
 
 @Composable
 private fun TextSize(size: Int, onChange: (Int) -> Unit) = Row(
-    Modifier.padding(horizontal = 18.dp),
-    Arrangement.spacedBy(12.dp),
+    Modifier.padding(horizontal = Dimens.spaceMd),
+    Arrangement.spacedBy(Dimens.spaceTile),
     Alignment.CenterVertically
 ) {
     SizeMark(SonnetTheme.text.label)

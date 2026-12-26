@@ -13,7 +13,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.unit.dp
 import io.github.shuretokki.sonnet.shared.Dimens
 
 /** Pick one page out of many in a row that scrolls sideways. */
@@ -26,20 +25,22 @@ internal fun PageChip(
 ) {
     val c = SonnetTheme.colors
     Box(
-        modifier.widthIn(min = 48.dp).semantics { selected = active }
+        modifier.widthIn(min = RowSize.touch).semantics {
+            selected = active
+        }
             .pressArea(
                 SonnetTheme.shapes.small,
-                PaddingValues(vertical = 6.dp),
+                PaddingValues(vertical = RowSize.chipInset),
                 onClick = onClick
             )
-            .background(if (active) c.picked else SolidColor(c.raised))
-            .heightIn(min = 36.dp)
+            .background(if (active) c.hero else SolidColor(c.raised))
+            .heightIn(min = RowSize.chip)
             .padding(horizontal = Dimens.spaceMd),
         Alignment.Center
     ) {
         Text(
             label,
-            color = if (active) c.onPicked else c.text,
+            color = if (active) c.onHero else c.text,
             style = SonnetTheme.text.label
         )
     }

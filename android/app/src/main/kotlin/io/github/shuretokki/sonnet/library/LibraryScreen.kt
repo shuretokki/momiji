@@ -19,9 +19,9 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.shuretokki.sonnet.R
 import io.github.shuretokki.sonnet.design.EmptyNotice
+import io.github.shuretokki.sonnet.design.LinkSetting
 import io.github.shuretokki.sonnet.design.PageHeader
-import io.github.shuretokki.sonnet.design.SettingsGroup
-import io.github.shuretokki.sonnet.design.SettingsRow
+import io.github.shuretokki.sonnet.design.SettingGroup
 import io.github.shuretokki.sonnet.design.SonnetButton
 import io.github.shuretokki.sonnet.design.keyedItems
 import io.github.shuretokki.sonnet.design.options
@@ -69,7 +69,10 @@ internal fun LibraryScreen(
 
 @Composable
 private fun LibraryLists(shelf: NovelShelf, callbacks: ShelfCallbacks) =
-    SettingsGroup(Modifier.padding(horizontal = Dimens.spaceMd)) {
+    SettingGroup(
+        null,
+        Modifier.padding(horizontal = Dimens.spaceMd)
+    ) {
         ListRow(
             R.drawable.ph_books,
             ShelfKind.All,
@@ -90,10 +93,10 @@ private fun ListRow(
     kind: ShelfKind,
     count: Int,
     callbacks: ShelfCallbacks
-) = SettingsRow(
-    icon,
+) = LinkSetting(
     stringResource(kind.title),
     { callbacks.onList(kind) },
+    icon,
     note = count.toString()
 )
 

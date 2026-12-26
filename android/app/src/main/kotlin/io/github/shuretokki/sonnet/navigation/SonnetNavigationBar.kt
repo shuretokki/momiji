@@ -5,7 +5,6 @@ import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.spring
 import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -43,18 +42,22 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.navigation3.runtime.NavKey
 import io.github.shuretokki.sonnet.R
 import io.github.shuretokki.sonnet.appearance.NavigationStyle
+import io.github.shuretokki.sonnet.design.IconSize
 import io.github.shuretokki.sonnet.design.SonnetTheme
 import io.github.shuretokki.sonnet.design.dockSpring
 import io.github.shuretokki.sonnet.design.outlined
 import io.github.shuretokki.sonnet.design.pickQuiet
 import io.github.shuretokki.sonnet.design.pickRow
+import io.github.shuretokki.sonnet.design.tabSizeSpring
+import io.github.shuretokki.sonnet.design.tabTintSpring
 import io.github.shuretokki.sonnet.shared.Dimens
+
+private val DOCK_WIDTH = 320.dp
 
 private class Tab(
     val key: NavKey,
@@ -63,15 +66,7 @@ private class Tab(
     @DrawableRes val selectedIcon: Int
 )
 
-private val tabSizeSpring = spring<IntSize>(
-    dampingRatio = dockSpring.dampingRatio,
-    stiffness = dockSpring.stiffness
-)
-
-private val tabTintSpring = spring<Color>(
-    dampingRatio = dockSpring.dampingRatio,
-    stiffness = dockSpring.stiffness
-)
+private val TAB_HEIGHT = 50.dp
 
 private val navigationTabs = listOf(
     Tab(
@@ -140,7 +135,7 @@ private fun Dock(
     Row(
         modifier.fillMaxWidth().windowInsetsPadding(barInsets)
             .wrapContentWidth().padding(Dimens.spaceSm)
-            .widthIn(max = 320.dp * textScale).fillMaxWidth()
+            .widthIn(max = DOCK_WIDTH * textScale).fillMaxWidth()
             .background(SonnetTheme.colors.card, shape).outlined(shape)
             .padding(Dimens.spaceXs).dockHighlight(selected, labels)
             .selectableGroup()
@@ -198,7 +193,7 @@ private fun DockTab(
 ) {
     val colors = SonnetTheme.colors
     val tint = tabTint(selected, colors.onPicked)
-    val cell = modifier.heightIn(min = 50.dp)
+    val cell = modifier.heightIn(min = TAB_HEIGHT)
         .clip(SonnetTheme.shapes.small)
         .pickQuiet(selected, Role.Tab, onClick = onClick)
         .padding(Dimens.spaceXs)
@@ -234,7 +229,9 @@ private fun BarTab(
     val colors = SonnetTheme.colors
     val tint = tabTint(selected, colors.action)
     Column(
-        modifier.heightIn(min = 50.dp).clip(SonnetTheme.shapes.small)
+        modifier.heightIn(min = TAB_HEIGHT).clip(
+            SonnetTheme.shapes.small
+        )
             .pickRow(selected, Role.Tab, onClick)
             .padding(Dimens.spaceXs),
         Arrangement.spacedBy(
@@ -264,7 +261,7 @@ private fun TabIcon(
 ) = Icon(
     painterResource(if (selected) tab.selectedIcon else tab.icon),
     if (labelled) null else stringResource(tab.label),
-    Modifier.size(22.dp),
+    Modifier.size(IconSize.large),
     tint
 )
 

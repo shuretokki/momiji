@@ -17,7 +17,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.unit.dp
 
 /**
  * Take touches on a larger area than a highlight fills.
@@ -54,5 +53,9 @@ internal fun Modifier.focusRing(
     var focused by remember { mutableStateOf(false) }
     val watched = onFocusChanged { focused = it.isFocused }
     if (!focused) return watched
-    return watched.border(2.dp, SonnetTheme.colors.action, shape)
+    return watched.border(
+        LineSize.thick,
+        SonnetTheme.colors.action,
+        shape
+    )
 }

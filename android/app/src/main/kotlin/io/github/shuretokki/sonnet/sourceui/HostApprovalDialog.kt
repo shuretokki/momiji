@@ -12,11 +12,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import io.github.shuretokki.sonnet.R
 import io.github.shuretokki.sonnet.design.DIALOG_ICON_SIZE
 import io.github.shuretokki.sonnet.design.DialogChoices
 import io.github.shuretokki.sonnet.design.DialogText
+import io.github.shuretokki.sonnet.design.IconSize
 import io.github.shuretokki.sonnet.design.PluginIcon
 import io.github.shuretokki.sonnet.design.SonnetDialog
 import io.github.shuretokki.sonnet.design.SonnetTheme
@@ -61,7 +61,7 @@ private fun PluginToSite(sourceName: String) = Row(
         Icon(
             painterResource(R.drawable.ph_caret_right),
             null,
-            Modifier.size(16.dp),
+            Modifier.size(IconSize.small),
             c.textSoft
         )
     }
@@ -74,7 +74,7 @@ private fun PluginToSite(sourceName: String) = Row(
         Icon(
             painterResource(R.drawable.ph_globe),
             null,
-            Modifier.size(24.dp),
+            Modifier.size(IconSize.large),
             c.text
         )
     }

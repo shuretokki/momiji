@@ -9,8 +9,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
 import io.github.shuretokki.sonnet.design.Hold
+import io.github.shuretokki.sonnet.design.RowSize
 import io.github.shuretokki.sonnet.design.SonnetTheme
 import io.github.shuretokki.sonnet.design.cardRow
 import io.github.shuretokki.sonnet.design.pressRow
@@ -32,7 +32,10 @@ internal fun TitleRow(
     onClick: () -> Unit
 ) = Box(
     modifier.fillMaxWidth().pressRow(hold = hold, onClick = onClick)
-        .heightIn(min = 52.dp).padding(Dimens.spaceMd, 12.dp),
+        .heightIn(min = RowSize.plain).padding(
+            Dimens.spaceMd,
+            Dimens.spaceTile
+        ),
     Alignment.CenterStart
 ) {
     Text(

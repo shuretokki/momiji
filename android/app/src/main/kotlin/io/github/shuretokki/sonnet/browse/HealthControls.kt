@@ -26,9 +26,6 @@ import io.github.shuretokki.sonnet.plugin.PluginCheck
 import java.text.DateFormat
 import java.util.Date
 
-private val WARN_ON_DARK = Color(0xfff0c065)
-private val WARN_ON_LIGHT = Color(0xff855700)
-
 @Composable
 internal fun LastCheck(check: PluginCheck?) {
     if (check == null) return
@@ -57,10 +54,9 @@ internal fun HealthState.label() = stringResource(
 @ReadOnlyComposable
 internal fun HealthState.tint(): Color {
     val c = SonnetTheme.colors
-    val warn = if (c.dark) WARN_ON_DARK else WARN_ON_LIGHT
     return when (this) {
         HealthState.Working -> c.action
-        HealthState.Warning -> warn
+        HealthState.Warning -> c.warning
         HealthState.Failed -> MaterialTheme.colorScheme.error
     }
 }

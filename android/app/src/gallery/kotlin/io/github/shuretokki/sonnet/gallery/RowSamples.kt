@@ -18,11 +18,8 @@ import io.github.shuretokki.sonnet.design.MenuSetting
 import io.github.shuretokki.sonnet.design.SettingGroup
 import io.github.shuretokki.sonnet.design.SettingNote
 import io.github.shuretokki.sonnet.design.SettingRow
-import io.github.shuretokki.sonnet.design.SettingsGroup
-import io.github.shuretokki.sonnet.design.SettingsRow
 import io.github.shuretokki.sonnet.design.StepSetting
 import io.github.shuretokki.sonnet.design.Steps
-import io.github.shuretokki.sonnet.design.SwitchRow
 import io.github.shuretokki.sonnet.design.SwitchSetting
 import io.github.shuretokki.sonnet.design.cardRow
 import io.github.shuretokki.sonnet.shared.Dimens
@@ -33,16 +30,6 @@ internal val rowSamples = listOf(
         "Settings that belong together. Each row ends with one " +
             "control."
     ) { ReadingSettings() },
-    Sample(
-        "SettingsGroup",
-        "Older version. Use SettingGroup rows instead."
-    ) {
-        var dense by remember { mutableStateOf(false) }
-        SettingsGroup {
-            SettingsRow(R.drawable.ph_books, "Size", { dense = !dense })
-            SwitchRow("Compact rows", dense) { dense = it }
-        }
-    },
     Sample(
         "ActionRow",
         "One action in a sheet. Use MenuRow inside a menu."
