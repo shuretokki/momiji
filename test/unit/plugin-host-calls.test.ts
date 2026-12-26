@@ -102,6 +102,23 @@ test("settings returns empty without a declaration", async () => {
   expect(await readMessage()).toEqual({ type: "done", value: {} });
 });
 
+test.each([
+  { sonnet: undefined, value: {} },
+  { sonnet: "yes", value: {} },
+  {
+    sonnet: { hasAccounts: "true", openingMarksRead: false },
+    value: { openingMarksRead: false },
+  },
+  {
+    sonnet: { hasAccounts: false, openingMarksRead: true, extra: true },
+    value: { hasAccounts: false, openingMarksRead: true },
+  },
+])("details ignores invalid fields (%j)", async (entry) => {
+  const { sonnet, value } = entry;
+  startCall({ name: "details" }, { sonnet });
+  expect(await readMessage()).toEqual({ type: "done", value });
+});
+
 test("configure seeds storage before the plugin constructor", () => {
   const { sonnet } = hostSchema.parse(globalThis);
   sonnet.configure(JSON.stringify({ hide: false, user: "" }));

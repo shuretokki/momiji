@@ -2,7 +2,12 @@ package io.github.shuretokki.sonnet.reader
 
 import io.github.shuretokki.sonnet.design.LoadState
 import io.github.shuretokki.sonnet.library.ReadingPlace
+import io.github.shuretokki.sonnet.navigation.NovelPage
+import io.github.shuretokki.sonnet.navigation.ReadPage
 import io.github.shuretokki.sonnet.plugin.ChapterLink
+import io.github.shuretokki.sonnet.plugin.PluginDetails
+import io.github.shuretokki.sonnet.plugin.healthTestPlugin
+import io.github.shuretokki.sonnet.plugin.source
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.cancelChildren
 import kotlinx.coroutines.flow.first
@@ -53,6 +58,28 @@ class ReaderOpeningTest {
         vm.move(1)
         val _ = vm.ready("/2")
         assertEquals(listOf("/1", "/2"), opened)
+    }
+
+    @Test(timeout = TEST_TIMEOUT_MS)
+    fun signedIn_requiresDeclaredOptInToReadAhead() = readerTest {
+        val p = healthTestPlugin.copy(
+            hosts = healthTestPlugin.hosts.copy(signedIn = true)
+        )
+        val route = ReadPage(
+            NovelPage(p.source, "/novel", "Novel", null),
+            ReadingPlace("/1", "Chapter 1", listPage = 1)
+        )
+        for (marks in listOf(null, false)) {
+            val meta = marks?.let {
+                PluginDetails(openingMarksRead = it)
+            }
+            val vm = reader(readerState(route, p.copy(details = meta)))
+            val _ = vm.ready("/1")
+            vm.loadAhead()
+            yield()
+            assertEquals(marks == false, "/2" in opened)
+            opened.clear()
+        }
     }
 
     @Test(timeout = TEST_TIMEOUT_MS)

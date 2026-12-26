@@ -43,12 +43,14 @@ const settingSchema = z.union([
   }),
 ]);
 const settingsSchema = z.record(z.string(), z.unknown());
+const DETAIL_NAMES = ["hasAccounts", "openingMarksRead"];
 
 export interface Plugin {
   id: string;
   imageRequestInit?: unknown;
   filters?: Record<string, FilterDefinition>;
   pluginSettings?: unknown;
+  sonnet?: unknown;
   popularNovels: (
     page: number,
     options: {
@@ -75,6 +77,7 @@ export type Evaluate = (
 const callSchema = z.discriminatedUnion("name", [
   z.object({ name: z.literal("filters") }),
   z.object({ name: z.literal("settings") }),
+  z.object({ name: z.literal("details") }),
   z.object({ name: z.literal("pictureHeaders") }),
   z.object({
     name: z.literal("popularNovels"),
@@ -151,6 +154,26 @@ function parseSettingDefinitions(value: unknown): Json {
   );
 }
 
+function parseDetails(raw: unknown): Json {
+  const details = settingsSchema.safeParse(raw);
+  return Object.fromEntries(
+    DETAIL_NAMES.flatMap((name) => {
+      const flag = z.boolean().safeParse(details.data?.[name]);
+      return flag.success ? [[name, flag.data]] : [];
+    }),
+  );
+}
+
+/** What a plugin declares about itself, by call name. */
+const declared = {
+  filters: (target: Plugin): Json => ({ ...target.filters }),
+  settings: (target: Plugin) =>
+    parseSettingDefinitions(target.pluginSettings),
+  details: (target: Plugin) => parseDetails(target.sonnet),
+  pictureHeaders: (target: Plugin): Json =>
+    pictureSchema.parse(target.imageRequestInit).headers,
+};
+
 function pickedFilters({ filters }: Plugin, picked?: FilterValues) {
   if (picked !== undefined || filters === undefined) {
     return picked;
@@ -167,12 +190,6 @@ async function run(json: string): Promise<Json> {
   const target = pluginSchema.parse(plugin);
   const call = callSchema.parse(JSON.parse(json));
   switch (call.name) {
-    case "filters":
-      return { ...target.filters };
-    case "settings":
-      return parseSettingDefinitions(target.pluginSettings);
-    case "pictureHeaders":
-      return pictureSchema.parse(target.imageRequestInit).headers;
     case "popularNovels":
       return target.popularNovels(call.page, {
         showLatestNovels: call.latest,
@@ -188,6 +205,8 @@ async function run(json: string): Promise<Json> {
       );
     case "parseChapter":
       return chapterSchema.parse(await target.parseChapter(call.path));
+    default:
+      return declared[call.name](target);
   }
 }
 

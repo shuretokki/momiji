@@ -1,6 +1,7 @@
 package io.github.shuretokki.sonnet.browse
 
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -14,8 +15,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import io.github.shuretokki.sonnet.R
 import io.github.shuretokki.sonnet.design.ActionRow
+import io.github.shuretokki.sonnet.design.ButtonLook
+import io.github.shuretokki.sonnet.design.ButtonSize
 import io.github.shuretokki.sonnet.design.DialogChoices
 import io.github.shuretokki.sonnet.design.DialogText
+import io.github.shuretokki.sonnet.design.SonnetButton
 import io.github.shuretokki.sonnet.design.SonnetDialog
 import io.github.shuretokki.sonnet.design.SonnetTheme
 import io.github.shuretokki.sonnet.plugin.InstalledPlugin
@@ -37,31 +41,28 @@ internal fun SignInCard(
     val url = parseVerificationUrl(plugin.site) ?: return
     val scope = rememberCoroutineScope()
     var open by rememberSaveable { mutableStateOf(false) }
-    val on = plugin.hosts.signedIn
-
-    fun signOut() {
+    val ok by produceState(plugin.hosts.signedIn) {
+        value = supportsAccounts()
+    }
+    val mode = plugin.signInControl
+    if (!ok || mode == SignInControl.Hidden) return
+    val signOut = {
         val _ = scope.launch { preferences.signOut(plugin) }
     }
-    val supported by produceState(on) { value = supportsAccounts() }
-    if (!supported) return
-    Column(modifier) {
-        ActionRow(
-            R.drawable.ph_sign_in,
-            stringResource(
-                if (on) R.string.sign_in_page else R.string.sign_in
-            ),
+    if (mode == SignInControl.Prompt) {
+        SonnetButton(
             { open = true },
-            Modifier.pluginCardRow(first = true, last = !on)
-        )
-        if (on) {
-            ActionRow(
-                R.drawable.ph_sign_out,
-                stringResource(R.string.sign_out),
-                ::signOut,
-                Modifier.pluginCardRow(first = false, last = true)
+            modifier.fillMaxWidth(),
+            ButtonLook.Plain,
+            ButtonSize.Compact
+        ) {
+            Text(
+                stringResource(R.string.site_has_account),
+                color = SonnetTheme.colors.textSoft
             )
         }
-        SignInNote(plugin.site.siteName())
+    } else {
+        SignInActions(plugin, { open = true }, signOut, modifier)
     }
     if (open) {
         SignInSteps(
@@ -70,8 +71,48 @@ internal fun SignInCard(
             onSignIn = {
                 val _ = scope.launch { preferences.signIn(plugin) }
             },
-            onGiveUp = { if (!on) signOut() }
+            onGiveUp = { if (!plugin.hosts.signedIn) signOut() }
         ) { open = false }
+    }
+}
+
+internal enum class SignInControl { Hidden, Prompt, Actions }
+
+internal val InstalledPlugin.signInControl get() = when {
+    hosts.signedIn || details?.hasAccounts == true ->
+        SignInControl.Actions
+
+    details?.hasAccounts == false -> SignInControl.Hidden
+
+    else -> SignInControl.Prompt
+}
+
+@Composable
+private fun SignInActions(
+    plugin: InstalledPlugin,
+    onOpen: () -> Unit,
+    onSignOut: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val on = plugin.hosts.signedIn
+    Column(modifier) {
+        ActionRow(
+            R.drawable.ph_sign_in,
+            stringResource(
+                if (on) R.string.sign_in_page else R.string.sign_in
+            ),
+            onOpen,
+            Modifier.pluginCardRow(first = true, last = !on)
+        )
+        if (on) {
+            ActionRow(
+                R.drawable.ph_sign_out,
+                stringResource(R.string.sign_out),
+                onSignOut,
+                Modifier.pluginCardRow(first = false, last = true)
+            )
+        }
+        SignInNote(plugin.site.siteName())
     }
 }
 

@@ -7,12 +7,14 @@ import io.github.shuretokki.sonnet.plugin.HealthOutcome
 import io.github.shuretokki.sonnet.plugin.HealthStep
 import io.github.shuretokki.sonnet.plugin.HostApprovalNeeded
 import io.github.shuretokki.sonnet.plugin.InstalledPlugin
+import io.github.shuretokki.sonnet.plugin.PluginDetails
 import io.github.shuretokki.sonnet.plugin.PluginException
 import io.github.shuretokki.sonnet.plugin.PluginStore
 import io.github.shuretokki.sonnet.plugin.SiteFailed
 import io.github.shuretokki.sonnet.plugin.SourceKey
 import io.github.shuretokki.sonnet.plugin.recordCheck
 import io.github.shuretokki.sonnet.plugin.recordUse
+import io.github.shuretokki.sonnet.plugin.source
 import io.github.shuretokki.sonnet.reader.pictureAddress
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.sync.Mutex
@@ -32,15 +34,18 @@ internal class PluginHealth(
         plugin: InstalledPlugin,
         onStep: (HealthStep) -> Unit
     ): Boolean = lock.withLock {
-        val key = SourceKey(plugin.listUrl, plugin.id)
+        val key = plugin.source
         if (!isConnected()) {
             false
         } else {
             if (installed(key)?.current == plugin.current) {
                 val run = HealthRun(
                     canProbeChapter = {
-                        installed(key)?.hosts?.signedIn == false
+                        installed(key)?.takeIf {
+                            it.current == plugin.current
+                        }?.allowsChapterPrefetch == true
                     },
+                    saveDetails = { saveDetails(plugin, it) },
                     onStep = onStep
                 )
                 probe(key, run)
@@ -76,6 +81,18 @@ internal class PluginHealth(
         store.data.first().installed.find {
             it.listUrl == key.listUrl && it.id == key.id
         }
+
+    private suspend fun saveDetails(
+        plugin: InstalledPlugin,
+        details: PluginDetails?
+    ) {
+        val _ = store.updateData { old ->
+            val next = old.installed.map {
+                it.withDetails(plugin, details)
+            }
+            old.copy(installed = next)
+        }
+    }
 }
 
 internal fun ChapterContent.hasSample() = when (this) {

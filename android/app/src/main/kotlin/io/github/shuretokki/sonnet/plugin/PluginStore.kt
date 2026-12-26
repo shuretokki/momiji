@@ -12,6 +12,12 @@ data class PluginStore(
 )
 
 @Serializable
+data class PluginDetails(
+    val hasAccounts: Boolean? = null,
+    val openingMarksRead: Boolean? = null
+)
+
+@Serializable
 data class InstalledPlugin(
     val id: String,
     val name: String,
@@ -23,10 +29,33 @@ data class InstalledPlugin(
     val previous: Revision? = null,
     val hosts: HostRules,
     val lastCheck: PluginCheck? = null,
-    val settings: Map<String, SettingValue> = emptyMap()
+    val settings: Map<String, SettingValue> = emptyMap(),
+    val details: PluginDetails? = null
 ) {
     val health get() = lastCheck?.takeIf {
         it.revision == current && it.results.isNotEmpty()
+    }
+
+    internal val allowsChapterPrefetch get() =
+        !hosts.signedIn || details?.openingMarksRead == false
+
+    internal fun withRevision(revision: Revision, previous: Revision?) =
+        copy(
+            current = revision,
+            previous = previous,
+            lastCheck = null,
+            details = null
+        )
+
+    internal fun withDetails(
+        plugin: InstalledPlugin,
+        details: PluginDetails?
+    ) = if (source == plugin.source && current == plugin.current &&
+        this.details != details
+    ) {
+        copy(details = details)
+    } else {
+        this
     }
 }
 

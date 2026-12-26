@@ -42,6 +42,13 @@ class PluginSource internal constructor(
             decode<Map<String, PluginSetting>>(json)
         }
 
+    internal suspend fun details(): PluginDetails? =
+        runner.run(PluginCall.Details) { json, _ ->
+            decode<PluginDetails>(json).takeUnless {
+                it.hasAccounts == null && it.openingMarksRead == null
+            }
+        }
+
     suspend fun popular(
         page: Int,
         latest: Boolean,
@@ -93,11 +100,11 @@ class PluginSource internal constructor(
                 .map { it.copy(cover = hosts.image(it.cover)) }
         }
 
-    private inline fun <reified T> decode(json: JsonElement): T = try {
-        sourceResultJson.decodeFromJsonElement<T>(json)
-    } catch (e: IllegalArgumentException) {
-        throw SourceBroken("Plugin call failed", e)
-    }
-
     override fun close() = runner.close()
+}
+
+private inline fun <reified T> decode(json: JsonElement): T = try {
+    sourceResultJson.decodeFromJsonElement<T>(json)
+} catch (e: IllegalArgumentException) {
+    throw SourceBroken("Plugin call failed", e)
 }

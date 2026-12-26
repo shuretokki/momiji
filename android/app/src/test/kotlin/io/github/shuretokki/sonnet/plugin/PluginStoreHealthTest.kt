@@ -61,6 +61,21 @@ class PluginStoreHealthTest {
     }
 
     @Test
+    fun oldStore_loadsWithoutDetails() = runBlocking {
+        val json = """
+            {"installed":[{"id":"demo","name":"Demo","lang":"en",
+              "site":"https://example.org","iconUrl":"",
+              "listUrl":"https://example.org/list.json",
+              "current":{"version":"1","sha256":"demo"},
+              "hosts":{"site":"https://example.org"}}]}
+        """.trimIndent()
+        val p = pluginSerializer.readFrom(json.byteInputStream())
+            .installed.single()
+        assertEquals("demo", p.id)
+        assertNull(p.details)
+    }
+
+    @Test
     fun update_clearsHealthAndRejectsStaleChecks() = runBlocking {
         val url = "https://example.org/list.json"
         val db = MemoryPluginStore(PluginStore(lists = listOf(url)))
@@ -70,6 +85,8 @@ class PluginStoreHealthTest {
         val good = mapOf(HealthStep.Code to HealthOutcome.Working)
         db.recordCheck(p, good)
         assertEquals(good, db.plugin.health?.results)
+        val meta = PluginDetails(hasAccounts = true)
+        val _ = lib.edit(p.source) { it.copy(details = meta) }
         code = "demo v2"
         val next = lib.install(
             url,
@@ -77,12 +94,15 @@ class PluginStoreHealthTest {
             updating = true
         ).plugin
         assertNull(db.plugin.lastCheck)
+        assertNull(next.details)
         db.recordCheck(p, good)
         assertNull(db.plugin.lastCheck)
         db.recordCheck(next, good)
+        val _ = lib.edit(next.source) { it.copy(details = meta) }
         val _ = lib.goBack(url, entry.id)
         assertEquals(p.current, db.plugin.current)
         assertNull(db.plugin.lastCheck)
+        assertNull(db.plugin.details)
     }
 
     @Test
