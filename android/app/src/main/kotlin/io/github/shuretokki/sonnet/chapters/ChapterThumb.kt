@@ -53,7 +53,7 @@ private const val FAST_SCROLL_THRESHOLD = 50
 private const val THUMB_LINGER_MS = 700L
 private const val THUMB_TICK_INTERVAL_MS = 75L
 private val THUMB_SIZE = 48.dp
-private val MIN_CHAPTER_HEIGHT_DP = 64.dp
+internal val MIN_CHAPTER_HEIGHT_DP = 64.dp
 
 private class ThumbPosition(
     private val state: ChapterBrowserState,

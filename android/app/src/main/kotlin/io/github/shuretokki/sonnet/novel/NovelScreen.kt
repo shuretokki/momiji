@@ -5,13 +5,11 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.material3.FilterChip
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableIntStateOf
@@ -24,6 +22,8 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
@@ -34,6 +34,7 @@ import io.github.shuretokki.sonnet.chapters.NovelChapters
 import io.github.shuretokki.sonnet.design.LoadState
 import io.github.shuretokki.sonnet.design.ProblemNotice
 import io.github.shuretokki.sonnet.design.SonnetTheme
+import io.github.shuretokki.sonnet.design.pulse
 import io.github.shuretokki.sonnet.library.ReadingPlace
 import io.github.shuretokki.sonnet.plugin.ChapterLink
 import io.github.shuretokki.sonnet.plugin.SourcePicture
@@ -77,7 +78,7 @@ internal fun NovelScreen(
                 state.novel?.let { About(it) }
             }
         }
-        item { Loading(state, actions) }
+        item { Loading(state, actions, enter) }
         item { ChapterPages(state.page, total, actions::selectPage) }
     }
 }
@@ -122,11 +123,21 @@ private fun NovelBackdrop(picture: SourcePicture?, opening: Boolean) {
 }
 
 @Composable
-private fun Loading(state: NovelState, actions: NovelActions) =
+internal fun Loading(
+    state: NovelState,
+    actions: NovelActions,
+    opening: Boolean = false,
+    chapters: Boolean = true
+) {
+    val note = stringResource(R.string.novel_waiting)
     when (val load = state.load) {
-        LoadState.Loading -> LinearProgressIndicator(
-            Modifier.fillMaxWidth().padding(Dimens.spaceMd)
-        )
+        LoadState.Loading -> Column(
+            Modifier.reveal(opening, Reveal.Actions).pulse()
+                .semantics { contentDescription = note }
+        ) {
+            if (state.novel == null) AboutBones()
+            if (chapters) ChapterBones()
+        }
 
         is LoadState.Failed -> ProblemNotice(
             load.error,
@@ -137,6 +148,7 @@ private fun Loading(state: NovelState, actions: NovelActions) =
 
         is LoadState.Ready -> Unit
     }
+}
 
 @Composable
 internal fun ChapterPages(

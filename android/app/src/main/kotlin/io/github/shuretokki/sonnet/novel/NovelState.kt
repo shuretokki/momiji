@@ -33,6 +33,9 @@ internal data class NovelState(
     val cover get() = novel?.cover ?: route.cover
     val totalPages get() = novel?.totalPages?.coerceAtLeast(1) ?: 1
     val firstChapter get() = novel?.chapters?.firstOrNull()
+
+    /** Whether nothing about this novel has arrived yet. */
+    val waiting get() = novel == null && load is LoadState.Loading
 }
 
 internal fun novelWebsite(site: String?, path: String): String? =

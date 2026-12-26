@@ -55,6 +55,7 @@ internal class SearchCallbacks(
     val onSearch: (String) -> Unit,
     val onSource: (InstalledPlugin) -> Unit,
     val onNovel: (SourceKey, NovelLink) -> Unit,
+    val onPeek: (SourceKey, NovelLink) -> Unit,
     val onBack: () -> Unit
 )
 
@@ -116,7 +117,7 @@ private fun HitRow(
                     link.name,
                     { callbacks.onNovel(key, link) },
                     key.coverKey(link.path)
-                )
+                ) { callbacks.onPeek(key, link) }
             }
         }
     }

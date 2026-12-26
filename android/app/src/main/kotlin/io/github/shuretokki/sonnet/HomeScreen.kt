@@ -21,6 +21,8 @@ import androidx.compose.ui.unit.dp
 import io.github.shuretokki.sonnet.design.EmptyNotice
 import io.github.shuretokki.sonnet.design.PageHeader
 import io.github.shuretokki.sonnet.design.keyedItems
+import io.github.shuretokki.sonnet.design.options
+import io.github.shuretokki.sonnet.design.quickLook
 import io.github.shuretokki.sonnet.home.AlsoReading
 import io.github.shuretokki.sonnet.home.ContinueCard
 import io.github.shuretokki.sonnet.home.MissingSources
@@ -39,6 +41,7 @@ import io.github.shuretokki.sonnet.library.ShelfTile
 import io.github.shuretokki.sonnet.library.SoftNote
 import io.github.shuretokki.sonnet.library.page
 import io.github.shuretokki.sonnet.library.rememberCoverOrigin
+import io.github.shuretokki.sonnet.navigation.NovelPage
 import io.github.shuretokki.sonnet.navigation.page
 import io.github.shuretokki.sonnet.plugin.InstalledPlugin
 import io.github.shuretokki.sonnet.plugin.source
@@ -68,6 +71,7 @@ internal data class HomeState(
 internal class HomeCallbacks(
     val shelf: ShelfCallbacks,
     val onSource: (InstalledPlugin) -> Unit,
+    val onPeek: (NovelPage) -> Unit,
     val onPlugins: () -> Unit,
     val onRetry: () -> Unit
 )
@@ -156,7 +160,7 @@ private fun LazyListScope.freshShelf(
                             callbacks.onNovel(it.page())
                         },
                         shares = origin.isFrom(FRESH),
-                        onHold = { callbacks.onHold(it) }
+                        hold = options { callbacks.onHold(it) }
                     ) { RecordNote(it) }
                 }
             }
@@ -184,7 +188,8 @@ private fun LazyListScope.suggestions(
                                 origin.set(MIXED)
                                 callbacks.shelf.onNovel(novel)
                             },
-                            shares = origin.isFrom(MIXED)
+                            shares = origin.isFrom(MIXED),
+                            hold = quickLook { callbacks.onPeek(novel) }
                         ) { SoftNote(it.plugin.name) }
                     }
                 }
@@ -224,7 +229,8 @@ private fun PopularShelf(
                         origin.set(shelf)
                         callbacks.shelf.onNovel(novel)
                     },
-                    shares = origin.isFrom(shelf)
+                    shares = origin.isFrom(shelf),
+                    hold = quickLook { callbacks.onPeek(novel) }
                 )
             }
         }

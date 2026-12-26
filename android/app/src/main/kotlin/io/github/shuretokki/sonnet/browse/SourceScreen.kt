@@ -35,7 +35,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import io.github.shuretokki.sonnet.R
 import io.github.shuretokki.sonnet.design.EmptyNotice
-import io.github.shuretokki.sonnet.design.Hold
 import io.github.shuretokki.sonnet.design.LoadState
 import io.github.shuretokki.sonnet.design.NovelTile
 import io.github.shuretokki.sonnet.design.PageHeader
@@ -44,6 +43,7 @@ import io.github.shuretokki.sonnet.design.SearchField
 import io.github.shuretokki.sonnet.design.SonnetIconButton
 import io.github.shuretokki.sonnet.design.SonnetTheme
 import io.github.shuretokki.sonnet.design.keyedItems
+import io.github.shuretokki.sonnet.design.quickLook
 import io.github.shuretokki.sonnet.library.TitleRow
 import io.github.shuretokki.sonnet.plugin.HostApprovalNeeded
 import io.github.shuretokki.sonnet.plugin.NovelLink
@@ -55,6 +55,7 @@ private const val ITEMS_AHEAD = 9
 internal class SourceCallbacks(
     val onBack: () -> Unit,
     val onOpen: (NovelLink) -> Unit,
+    val onPeek: (NovelLink) -> Unit,
     val recovery: @Composable (() -> Unit)? = null
 )
 
@@ -80,14 +81,11 @@ internal fun SourceScreen(
             SourceHeader(state, callbacks.onBack, { filtering = true })
         }
         wide { QueryRow(state.query, actions::show) }
-        novels(state, actions, callbacks.onOpen)
+        novels(state, callbacks)
         wide { Footer(state, actions, callbacks.recovery) }
     }
     if (filtering) {
         SourceFilters(state, actions::show) { filtering = false }
-    }
-    state.quickLook?.let {
-        QuickLookSheet(it, state, actions, callbacks.onOpen)
     }
 }
 
@@ -111,8 +109,7 @@ private fun SourceFilters(
 
 private fun LazyGridScope.novels(
     state: SourceState,
-    actions: SourceActions,
-    onOpen: (NovelLink) -> Unit
+    callbacks: SourceCallbacks
 ) {
     val titles = state.novels.none { it.hasCover }
     keyedItems(state.novels, { it.path }, titles) { link ->
@@ -120,18 +117,16 @@ private fun LazyGridScope.novels(
             TitleRow(
                 link.name,
                 Modifier.pluginCardRow(first = true, last = true),
-                Hold(stringResource(R.string.quick_look)) {
-                    actions.openQuickLook(link)
-                }
-            ) { onOpen(link) }
+                quickLook { callbacks.onPeek(link) }
+            ) { callbacks.onOpen(link) }
             return@keyedItems
         }
         NovelTile(
             link.cover.picture(state.sourceKey),
             link.name,
-            { onOpen(link) },
+            { callbacks.onOpen(link) },
             state.sourceKey.coverKey(link.path)
-        ) { actions.openQuickLook(link) }
+        ) { callbacks.onPeek(link) }
     }
 }
 

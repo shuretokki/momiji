@@ -32,15 +32,19 @@ internal fun CompactButton(
 internal fun QuietButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    enabled: Boolean = true,
     content: @Composable RowScope.() -> Unit
 ) {
     val c = SonnetTheme.colors
     Button(
         onClick,
         modifier.heightIn(min = COMPACT_HEIGHT),
+        enabled,
         colors = ButtonDefaults.buttonColors(
-            containerColor = c.raised,
-            contentColor = c.text
+            c.raised,
+            c.text,
+            c.raised,
+            c.text
         ),
         border = BorderStroke(1.dp, c.edge),
         contentPadding = compactPadding,

@@ -5,7 +5,6 @@ import androidx.lifecycle.viewModelScope
 import io.github.shuretokki.sonnet.design.LoadState
 import io.github.shuretokki.sonnet.design.loadState
 import io.github.shuretokki.sonnet.design.screenScope
-import io.github.shuretokki.sonnet.novel.cleanNovel
 import io.github.shuretokki.sonnet.novel.novelText
 import io.github.shuretokki.sonnet.plugin.HostApprovalNeeded
 import io.github.shuretokki.sonnet.plugin.NovelLink
@@ -13,7 +12,6 @@ import io.github.shuretokki.sonnet.plugin.PluginSource
 import io.github.shuretokki.sonnet.plugin.SourceFilter
 import io.github.shuretokki.sonnet.plugin.SourceGateway
 import io.github.shuretokki.sonnet.plugin.SourceKey
-import io.github.shuretokki.sonnet.plugin.SourceNovel
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -31,11 +29,6 @@ internal data class FilterChoices(
     val entries: Map<String, SourceFilter>
 )
 
-internal data class QuickLook(
-    val link: NovelLink,
-    val load: LoadState<SourceNovel> = LoadState.Loading
-)
-
 internal data class SourceState(
     val sourceName: String,
     val sourceKey: SourceKey,
@@ -44,8 +37,7 @@ internal data class SourceState(
     val page: Int = 1,
     val ended: Boolean = false,
     val load: LoadState<Unit> = LoadState.Loading,
-    val filters: FilterChoices? = null,
-    val quickLook: QuickLook? = null
+    val filters: FilterChoices? = null
 )
 
 internal interface SourceActions {
@@ -54,10 +46,6 @@ internal interface SourceActions {
     fun loadMore()
 
     fun retry()
-
-    fun openQuickLook(link: NovelLink)
-
-    fun closeQuickLook()
 
     fun answerHosts(request: HostApprovalNeeded, allowed: Boolean)
 }
@@ -76,7 +64,6 @@ internal class SourceViewModel(
     )
     val state = mutableState.asStateFlow()
     private var listing: Job? = null
-    private var looking: Job? = null
 
     init {
         show(first)
@@ -109,24 +96,6 @@ internal class SourceViewModel(
         loadPage()
     }
 
-    override fun openQuickLook(link: NovelLink) {
-        looking?.cancel()
-        mutableState.update { it.copy(quickLook = QuickLook(link)) }
-        looking = viewModelScope.launch {
-            val load = loadState {
-                gateway.use { it.novel(link.path) }.cleanNovel()
-            }
-            mutableState.update {
-                it.copy(quickLook = QuickLook(link, load))
-            }
-        }
-    }
-
-    override fun closeQuickLook() {
-        looking?.cancel()
-        mutableState.update { it.copy(quickLook = null) }
-    }
-
     override fun answerHosts(
         request: HostApprovalNeeded,
         allowed: Boolean
@@ -134,7 +103,6 @@ internal class SourceViewModel(
         val _ = viewModelScope.launch {
             for (host in request.hosts) gateway.saveHost(host, allowed)
             if (state.value.load is LoadState.Failed) retry()
-            state.value.quickLook?.let { openQuickLook(it.link) }
             if (state.value.filters == null) loadFilters()
         }
     }

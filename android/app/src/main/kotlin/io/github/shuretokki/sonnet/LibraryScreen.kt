@@ -24,6 +24,7 @@ import io.github.shuretokki.sonnet.design.PageHeader
 import io.github.shuretokki.sonnet.design.SettingsGroup
 import io.github.shuretokki.sonnet.design.SettingsRow
 import io.github.shuretokki.sonnet.design.keyedItems
+import io.github.shuretokki.sonnet.design.options
 import io.github.shuretokki.sonnet.library.CoverOrigin
 import io.github.shuretokki.sonnet.library.NovelRecord
 import io.github.shuretokki.sonnet.library.NovelShelf
@@ -126,7 +127,7 @@ private fun LazyListScope.libraryShelf(
                         callbacks.onNovel(it.page())
                     },
                     shares = origin.isFrom(kind.name),
-                    onHold = { callbacks.onHold(it) }
+                    hold = options { callbacks.onHold(it) }
                 ) { RecordNote(it) }
             }
         }

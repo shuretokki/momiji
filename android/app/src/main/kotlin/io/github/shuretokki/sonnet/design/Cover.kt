@@ -23,14 +23,12 @@ import androidx.compose.ui.MotionDurationScale
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import coil3.compose.AsyncImage
 import coil3.decode.DataSource
 import coil3.request.ImageRequest
-import io.github.shuretokki.sonnet.R
 import io.github.shuretokki.sonnet.plugin.SourceKey
 import io.github.shuretokki.sonnet.plugin.SourcePicture
 import io.github.shuretokki.sonnet.shared.Dimens
@@ -47,9 +45,7 @@ internal fun NovelTile(
     onQuickLook: (() -> Unit)? = null
 ) = Column(
     Modifier.pressQuiet(
-        hold = onQuickLook?.let {
-            Hold(stringResource(R.string.quick_look), it)
-        },
+        hold = onQuickLook?.let { quickLook(it) },
         onClick = onClick
     ).pressFeedback(),
     Arrangement.spacedBy(Dimens.spaceSm)
