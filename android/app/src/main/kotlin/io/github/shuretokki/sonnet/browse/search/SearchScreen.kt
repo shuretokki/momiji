@@ -34,12 +34,12 @@ import io.github.shuretokki.sonnet.R
 import io.github.shuretokki.sonnet.browse.PluginLine
 import io.github.shuretokki.sonnet.browse.health.healthOutcome
 import io.github.shuretokki.sonnet.browse.health.label
-import io.github.shuretokki.sonnet.browse.pluginCardRow
 import io.github.shuretokki.sonnet.design.NovelTile
 import io.github.shuretokki.sonnet.design.PluginIcon
 import io.github.shuretokki.sonnet.design.SearchField
 import io.github.shuretokki.sonnet.design.SonnetIconButton
 import io.github.shuretokki.sonnet.design.SonnetTheme
+import io.github.shuretokki.sonnet.design.cardRow
 import io.github.shuretokki.sonnet.design.keyedItems
 import io.github.shuretokki.sonnet.design.keyedItemsIndexed
 import io.github.shuretokki.sonnet.design.pressRow
@@ -181,7 +181,7 @@ private fun LazyListScope.misses(
             miss.plugin.iconUrl,
             Modifier.animateItem()
                 .padding(horizontal = Dimens.spaceMd)
-                .pluginCardRow(i == 0, i == state.misses.lastIndex)
+                .cardRow(i == 0, i == state.misses.lastIndex)
                 .pressRow { onSource(miss.plugin) }
         ) { Caret() }
     }

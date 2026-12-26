@@ -14,14 +14,13 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import io.github.shuretokki.sonnet.HomeCallbacks
 import io.github.shuretokki.sonnet.R
-import io.github.shuretokki.sonnet.browse.pluginCardRow
 import io.github.shuretokki.sonnet.design.ButtonLook
 import io.github.shuretokki.sonnet.design.ButtonSize
 import io.github.shuretokki.sonnet.design.CoverBone
 import io.github.shuretokki.sonnet.design.SonnetButton
 import io.github.shuretokki.sonnet.design.SonnetTheme
+import io.github.shuretokki.sonnet.design.cardRow
 import io.github.shuretokki.sonnet.design.quickLook
 import io.github.shuretokki.sonnet.library.ShelfHeading
 import io.github.shuretokki.sonnet.library.TitleRow
@@ -55,7 +54,7 @@ internal fun MissingSources(
     onRetry: () -> Unit
 ) = Row(
     Modifier.padding(Dimens.spaceMd).fillMaxWidth()
-        .pluginCardRow(first = true, last = true)
+        .cardRow(first = true, last = true)
         .padding(Dimens.spaceMd, Dimens.spaceSm),
     Arrangement.spacedBy(Dimens.spaceMd),
     Alignment.CenterVertically
@@ -95,7 +94,7 @@ internal fun TitleShelf(
             val novel = link.page(plugin.source)
             TitleRow(
                 link.name,
-                Modifier.pluginCardRow(
+                Modifier.cardRow(
                     i == 0,
                     i == rail.novels.lastIndex
                 ),

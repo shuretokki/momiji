@@ -26,8 +26,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import io.github.shuretokki.sonnet.R
 import io.github.shuretokki.sonnet.browse.PluginStatus
-import io.github.shuretokki.sonnet.browse.pluginCardRow
 import io.github.shuretokki.sonnet.design.SonnetTheme
+import io.github.shuretokki.sonnet.design.cardRow
 import io.github.shuretokki.sonnet.design.pressRow
 import io.github.shuretokki.sonnet.plugin.HealthOutcome
 import io.github.shuretokki.sonnet.plugin.HealthState
@@ -48,7 +48,7 @@ internal fun HealthCard(
     onCancel: () -> Unit,
     modifier: Modifier = Modifier
 ) = Column(
-    modifier.fillMaxWidth().pluginCardRow(first = true, last = true)
+    modifier.fillMaxWidth().cardRow(first = true, last = true)
 ) {
     var open by rememberSaveable(check?.checkedAtMs) {
         val fine = check == null || check.state == HealthState.Working

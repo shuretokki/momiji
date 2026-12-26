@@ -47,6 +47,7 @@ import io.github.shuretokki.sonnet.design.SearchField
 import io.github.shuretokki.sonnet.design.SonnetButton
 import io.github.shuretokki.sonnet.design.SonnetIconButton
 import io.github.shuretokki.sonnet.design.SonnetTheme
+import io.github.shuretokki.sonnet.design.cardRow
 import io.github.shuretokki.sonnet.design.keyedItemsIndexed
 import io.github.shuretokki.sonnet.design.menuSpring
 import io.github.shuretokki.sonnet.plugin.InstalledPlugin
@@ -134,7 +135,7 @@ private fun LazyListScope.installed(
         InstalledPluginRow(
             row,
             actions,
-            Modifier.animateItem().pluginCardRow(
+            Modifier.animateItem().cardRow(
                 first = i == 0,
                 last = i == state.installed.lastIndex
             )
@@ -164,7 +165,7 @@ private fun LazyListScope.available(
             entry.plugin.name,
             { PluginLanguage(entry.plugin.lang) },
             entry.plugin.iconUrl,
-            Modifier.animateItem().pluginCardRow(
+            Modifier.animateItem().cardRow(
                 first = i == 0,
                 last = i == state.available.lastIndex
             )

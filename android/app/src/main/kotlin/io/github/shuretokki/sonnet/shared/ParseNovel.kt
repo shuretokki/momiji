@@ -1,6 +1,5 @@
-package io.github.shuretokki.sonnet
+package io.github.shuretokki.sonnet.shared
 
-import io.github.shuretokki.sonnet.shared.Novel
 import kotlinx.serialization.json.Json
 
 /**

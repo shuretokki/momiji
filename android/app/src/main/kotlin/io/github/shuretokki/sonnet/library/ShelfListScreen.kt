@@ -26,7 +26,6 @@ import io.github.shuretokki.sonnet.design.SonnetIconButton
 import io.github.shuretokki.sonnet.design.SonnetTheme
 import io.github.shuretokki.sonnet.design.keyedItems
 import io.github.shuretokki.sonnet.design.pressRow
-import io.github.shuretokki.sonnet.home.PinMark
 import io.github.shuretokki.sonnet.plugin.picture
 import io.github.shuretokki.sonnet.shared.Dimens
 

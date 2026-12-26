@@ -27,6 +27,7 @@ import io.github.shuretokki.sonnet.design.EntryField
 import io.github.shuretokki.sonnet.design.MenuRow
 import io.github.shuretokki.sonnet.design.SonnetTheme
 import io.github.shuretokki.sonnet.design.SwitchRow
+import io.github.shuretokki.sonnet.design.cardRow
 import io.github.shuretokki.sonnet.design.pressRow
 import io.github.shuretokki.sonnet.plugin.InstalledPlugin
 import io.github.shuretokki.sonnet.plugin.PluginSetting
@@ -77,7 +78,7 @@ private fun SettingRows(
         SettingRow(
             setting,
             saved.values[key],
-            Modifier.pluginCardRow(i == 0, i == last)
+            Modifier.cardRow(i == 0, i == last)
         ) { onSave(key, it) }
     }
 }

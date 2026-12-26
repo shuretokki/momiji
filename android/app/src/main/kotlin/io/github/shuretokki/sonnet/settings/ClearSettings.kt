@@ -1,4 +1,4 @@
-package io.github.shuretokki.sonnet
+package io.github.shuretokki.sonnet.settings
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -7,6 +7,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import io.github.shuretokki.sonnet.R
 import io.github.shuretokki.sonnet.design.DialogChoices
 import io.github.shuretokki.sonnet.design.DialogText
 import io.github.shuretokki.sonnet.design.SettingNote

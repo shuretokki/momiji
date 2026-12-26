@@ -31,6 +31,7 @@ import io.github.shuretokki.sonnet.design.EntryField
 import io.github.shuretokki.sonnet.design.SonnetButton
 import io.github.shuretokki.sonnet.design.SonnetSheet
 import io.github.shuretokki.sonnet.design.SonnetTheme
+import io.github.shuretokki.sonnet.design.cardRow
 import io.github.shuretokki.sonnet.plugin.SourceFilter
 import io.github.shuretokki.sonnet.shared.Dimens
 import kotlinx.coroutines.flow.dropWhile
@@ -101,7 +102,7 @@ private fun FilterRows(
                     open == id
                 ),
                 { open = if (open == id) null else id },
-                Modifier.pluginCardRow(idx == 0, last)
+                Modifier.cardRow(idx == 0, last)
             ) { next ->
                 onChange(
                     FilterChoices(picked.entries + (id to next))

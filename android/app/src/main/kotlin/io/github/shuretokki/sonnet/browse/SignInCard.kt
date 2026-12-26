@@ -22,6 +22,7 @@ import io.github.shuretokki.sonnet.design.DialogText
 import io.github.shuretokki.sonnet.design.SonnetButton
 import io.github.shuretokki.sonnet.design.SonnetDialog
 import io.github.shuretokki.sonnet.design.SonnetTheme
+import io.github.shuretokki.sonnet.design.cardRow
 import io.github.shuretokki.sonnet.plugin.InstalledPlugin
 import io.github.shuretokki.sonnet.plugin.source
 import io.github.shuretokki.sonnet.shared.Dimens
@@ -102,14 +103,14 @@ private fun SignInActions(
                 if (on) R.string.sign_in_page else R.string.sign_in
             ),
             onOpen,
-            Modifier.pluginCardRow(first = true, last = !on)
+            Modifier.cardRow(first = true, last = !on)
         )
         if (on) {
             ActionRow(
                 R.drawable.ph_sign_out,
                 stringResource(R.string.sign_out),
                 onSignOut,
-                Modifier.pluginCardRow(first = false, last = true)
+                Modifier.cardRow(first = false, last = true)
             )
         }
         SignInNote(plugin.site.siteName())

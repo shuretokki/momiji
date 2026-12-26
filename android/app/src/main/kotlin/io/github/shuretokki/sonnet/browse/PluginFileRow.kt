@@ -8,6 +8,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import io.github.shuretokki.sonnet.R
 import io.github.shuretokki.sonnet.design.ActionRow
+import io.github.shuretokki.sonnet.design.cardRow
 import java.io.FileNotFoundException
 import java.io.InputStream
 
@@ -32,6 +33,6 @@ internal fun PluginFileRow(
         R.drawable.ph_file_plus,
         stringResource(R.string.plugins_add_file),
         { picker.launch(fileTypes) },
-        modifier.pluginCardRow(first = true, last = true)
+        modifier.cardRow(first = true, last = true)
     )
 }

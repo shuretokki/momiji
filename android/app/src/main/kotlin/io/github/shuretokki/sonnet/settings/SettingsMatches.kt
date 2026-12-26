@@ -1,4 +1,4 @@
-package io.github.shuretokki.sonnet
+package io.github.shuretokki.sonnet.settings
 
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -8,6 +8,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
+import io.github.shuretokki.sonnet.R
 import io.github.shuretokki.sonnet.design.LinkSetting
 import io.github.shuretokki.sonnet.design.SettingGroup
 import io.github.shuretokki.sonnet.design.SonnetTheme

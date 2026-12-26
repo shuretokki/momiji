@@ -28,6 +28,7 @@ import io.github.shuretokki.sonnet.design.DialogText
 import io.github.shuretokki.sonnet.design.PluginIcon
 import io.github.shuretokki.sonnet.design.SonnetDialog
 import io.github.shuretokki.sonnet.design.SonnetTheme
+import io.github.shuretokki.sonnet.design.cardRow
 import io.github.shuretokki.sonnet.plugin.InstalledPlugin
 import io.github.shuretokki.sonnet.shared.Dimens
 
@@ -54,7 +55,7 @@ internal fun PluginDetailsSheet(
             R.drawable.ph_trash,
             stringResource(R.string.uninstall),
             { ask = true },
-            Modifier.pluginCardRow(first = true, last = true),
+            Modifier.cardRow(first = true, last = true),
             MaterialTheme.colorScheme.error
         )
         NoticeLine(row.status.notice)
@@ -115,7 +116,7 @@ private fun PluginChoices(row: PluginRow, actions: PluginActions) =
                 R.drawable.ph_arrow_clockwise,
                 label,
                 { actions.update(entry) },
-                Modifier.pluginCardRow(first = true, last = false)
+                Modifier.cardRow(first = true, last = false)
             )
         }
         p.previous?.let {
@@ -123,7 +124,7 @@ private fun PluginChoices(row: PluginRow, actions: PluginActions) =
                 R.drawable.ph_arrow_counter_clockwise,
                 stringResource(R.string.previous_version, it.version),
                 { actions.goBack(p) },
-                Modifier.pluginCardRow(row.latest == null, last = false)
+                Modifier.cardRow(row.latest == null, last = false)
             )
         }
         PluginLinks(p, row.latest == null && p.previous == null)
@@ -141,14 +142,14 @@ private fun PluginLinks(
         R.drawable.ph_globe,
         stringResource(R.string.open_website),
         { browser.openUri(plugin.site) },
-        Modifier.pluginCardRow(first, last = repository == null)
+        Modifier.cardRow(first, last = repository == null)
     )
     repository?.let {
         ActionRow(
             R.drawable.ph_code,
             stringResource(R.string.open_repository),
             { browser.openUri(it) },
-            Modifier.pluginCardRow(first = false, last = true)
+            Modifier.cardRow(first = false, last = true)
         )
     }
 }
