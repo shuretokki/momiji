@@ -1,7 +1,6 @@
 package io.github.shuretokki.sonnet.settings
 
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import io.github.shuretokki.sonnet.R
 import io.github.shuretokki.sonnet.appearance.Appearance
@@ -24,10 +23,9 @@ private typealias Edit = ((Appearance) -> Appearance) -> Unit
 fun AppearanceScreen(
     appearance: Appearance,
     onChange: ((Appearance) -> Appearance) -> Unit,
-    onBack: () -> Unit,
-    modifier: Modifier = Modifier
-) = SubPage(stringResource(R.string.appearance), onBack, modifier) {
-    SettingGroup(stringResource(R.string.look)) {
+    onBack: () -> Unit
+) = SubPage(stringResource(R.string.appearance), onBack) {
+    SettingGroup(stringResource(R.string.look), afterTitle = true) {
         Look(appearance, onChange)
     }
     SettingGroup(stringResource(R.string.text_and_navigation)) {

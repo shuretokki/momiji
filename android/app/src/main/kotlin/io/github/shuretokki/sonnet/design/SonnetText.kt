@@ -16,6 +16,11 @@ class SonnetText internal constructor(
     heavy: Boolean,
     private val scale: Float
 ) {
+    val page = if (heavy) {
+        textStyle(34, FontWeight.Bold).tight()
+    } else {
+        textStyle(33, FontWeight.Bold)
+    }
     val display = if (heavy) {
         textStyle(30, FontWeight.Bold).tight()
     } else {

@@ -39,6 +39,7 @@ import io.github.shuretokki.sonnet.R
 import io.github.shuretokki.sonnet.shared.Dimens
 
 internal val SETTING_HEIGHT = RowSize.touch
+private val LABEL_CARD_GAP = 10.dp
 private val LINE_AFTER_ICON =
     Dimens.spaceMd + IconSize.medium + Dimens.spaceTile
 private const val SWITCH_SCALE = 0.8f
@@ -48,6 +49,7 @@ private const val SWITCH_SCALE = 0.8f
 internal fun SettingGroup(
     title: String?,
     modifier: Modifier = Modifier,
+    afterTitle: Boolean = false,
     content: @Composable ColumnScope.() -> Unit
 ) = Column(modifier) {
     if (title != null) {
@@ -55,8 +57,8 @@ internal fun SettingGroup(
             title,
             Modifier.padding(
                 start = Dimens.spaceXs,
-                top = Dimens.spaceMd,
-                bottom = Dimens.spaceSm
+                top = if (afterTitle) 0.dp else PageSize.section,
+                bottom = LABEL_CARD_GAP
             )
                 .semantics { heading() },
             color = SonnetTheme.colors.textSoft,

@@ -20,7 +20,8 @@ import androidx.compose.ui.unit.dp
 import io.github.shuretokki.sonnet.R
 import io.github.shuretokki.sonnet.design.EmptyNotice
 import io.github.shuretokki.sonnet.design.LinkSetting
-import io.github.shuretokki.sonnet.design.PageHeader
+import io.github.shuretokki.sonnet.design.PageSize
+import io.github.shuretokki.sonnet.design.PageTop
 import io.github.shuretokki.sonnet.design.SettingGroup
 import io.github.shuretokki.sonnet.design.SonnetButton
 import io.github.shuretokki.sonnet.design.keyedItems
@@ -48,7 +49,7 @@ internal fun LibraryScreen(
             PaddingValues(bottom = bottomPadding + Dimens.spaceSm)
     ) {
         item {
-            PageHeader(
+            PageTop(
                 stringResource(R.string.library),
                 Modifier.padding(horizontal = Dimens.spaceMd)
             )
@@ -108,7 +109,7 @@ private fun LazyListScope.libraryShelf(
 ) = item(kind) {
     Shelf(
         stringResource(kind.title),
-        Modifier.animateItem(),
+        Modifier.animateItem().padding(top = PageSize.shelf),
         { callbacks.onList(kind) }
     ) {
         keyedItems(novels, { it.key.toString() }) {

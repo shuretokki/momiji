@@ -18,9 +18,11 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.shuretokki.sonnet.R
 import io.github.shuretokki.sonnet.design.EmptyNotice
-import io.github.shuretokki.sonnet.design.PageHeader
+import io.github.shuretokki.sonnet.design.PageSize
+import io.github.shuretokki.sonnet.design.PageTop
 import io.github.shuretokki.sonnet.design.SonnetButton
 import io.github.shuretokki.sonnet.design.keyedItems
+import io.github.shuretokki.sonnet.design.keyedItemsIndexed
 import io.github.shuretokki.sonnet.design.options
 import io.github.shuretokki.sonnet.design.quickLook
 import io.github.shuretokki.sonnet.library.CoverOrigin
@@ -79,10 +81,10 @@ internal fun HomeScreen(
 ) {
     val edges = WindowInsetsSides.Top + WindowInsetsSides.Horizontal
     val shelf = state.shelf
+    val current = shelf.current
     val also = shelf.reading(state.today)
-        .filter { it.key != shelf.current?.key }.take(
-            ALSO_READING_COUNT
-        )
+        .filter { it.key != current?.key }
+        .take(ALSO_READING_COUNT)
     val origin = rememberCoverOrigin()
     LazyColumn(
         modifier.fillMaxSize()
@@ -91,20 +93,26 @@ internal fun HomeScreen(
             PaddingValues(bottom = bottomPadding + Dimens.spaceSm)
     ) {
         item {
-            PageHeader(
+            PageTop(
                 stringResource(R.string.home),
                 Modifier.padding(horizontal = Dimens.spaceMd)
             )
         }
-        shelf.current?.let {
+        current?.let {
             item { ContinueCard(it, callbacks.shelf, origin) }
         }
         if (also.isNotEmpty()) {
-            item { AlsoReading(Started(also), callbacks.shelf) }
+            item {
+                val gap = Modifier.padding(top = PageSize.shelf)
+                AlsoReading(Started(also), callbacks.shelf, gap)
+            }
         }
-        freshShelf(shelf.fresh, callbacks.shelf, origin)
-        suggestions(state.suggestions, callbacks, origin)
-        sourceStatus(state, callbacks.onRetry)
+        val fresh = shelf.fresh
+        val shown = current != null
+        val prior = shown || fresh.isNotEmpty()
+        freshShelf(fresh, callbacks.shelf, origin, shown)
+        suggestions(state.suggestions, callbacks, origin, prior)
+        sourceStatus(state, callbacks.onRetry, prior)
         state.step?.let {
             item { NextStep(it, callbacks.onPlugins) }
         }
@@ -114,10 +122,11 @@ internal fun HomeScreen(
 /** Say which sources still load, and which ones failed. */
 private fun LazyListScope.sourceStatus(
     state: HomeState,
-    onRetry: () -> Unit
+    onRetry: () -> Unit,
+    afterContent: Boolean
 ) {
     if (state.waiting && state.suggestions == Suggestions()) {
-        item { WaitingShelf() }
+        item { Box(Modifier.shelfGap(afterContent)) { WaitingShelf() } }
     }
     if (state.missing.isNotEmpty()) {
         item {
@@ -136,13 +145,14 @@ internal data class Started(val novels: List<NovelRecord>)
 private fun LazyListScope.freshShelf(
     novels: List<NovelRecord>,
     callbacks: ShelfCallbacks,
-    origin: CoverOrigin
+    origin: CoverOrigin,
+    afterContent: Boolean
 ) {
     if (novels.isEmpty()) return
     item(FRESH) {
         Shelf(
             stringResource(R.string.new_chapters),
-            Modifier.animateItem(),
+            Modifier.animateItem().shelfGap(afterContent),
             { callbacks.onList(ShelfKind.New) }
         ) {
             keyedItems(novels, { it.key.toString() }) {
@@ -165,13 +175,14 @@ private fun LazyListScope.freshShelf(
 private fun LazyListScope.suggestions(
     picks: Suggestions,
     callbacks: HomeCallbacks,
-    origin: CoverOrigin
+    origin: CoverOrigin,
+    afterContent: Boolean
 ) {
     if (picks.mixed.isNotEmpty()) {
         item(MIXED) {
             Shelf(
                 stringResource(R.string.new_to_you),
-                Modifier.animateItem()
+                Modifier.animateItem().shelfGap(afterContent)
             ) {
                 keyedItems(picks.mixed, { it.key.toString() }) {
                     val novel = it.link.page(it.source)
@@ -190,10 +201,18 @@ private fun LazyListScope.suggestions(
             }
         }
     }
-    keyedItems(picks.rails, { it.plugin.source.toString() }) {
-        PopularShelf(it, callbacks, origin, Modifier.animateItem())
+    keyedItemsIndexed(
+        picks.rails,
+        { _, rail -> rail.plugin.source.toString() }
+    ) { i, rail ->
+        val gap = afterContent || picks.mixed.isNotEmpty() || i > 0
+        val mod = Modifier.animateItem().shelfGap(gap)
+        PopularShelf(rail, callbacks, origin, mod)
     }
 }
+
+private fun Modifier.shelfGap(shown: Boolean) =
+    padding(top = if (shown) PageSize.shelf else 0.dp)
 
 @Composable
 private fun PopularShelf(

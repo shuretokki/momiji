@@ -25,7 +25,7 @@ import io.github.shuretokki.sonnet.appearance.Appearance
 import io.github.shuretokki.sonnet.appearance.textPercents
 import io.github.shuretokki.sonnet.design.ChoiceSetting
 import io.github.shuretokki.sonnet.design.LinkSetting
-import io.github.shuretokki.sonnet.design.PageHeader
+import io.github.shuretokki.sonnet.design.PageTop
 import io.github.shuretokki.sonnet.design.SettingGroup
 import io.github.shuretokki.sonnet.design.SonnetTheme
 import io.github.shuretokki.sonnet.design.StepSetting
@@ -64,10 +64,10 @@ private fun ChapterList(
 ) = Column(
     Modifier.fillMaxSize().safeDrawingPadding()
         .verticalScroll(rememberScrollState())
-        .padding(Dimens.spaceMd, Dimens.spaceSm)
+        .padding(horizontal = Dimens.spaceMd)
 ) {
-    PageHeader("Gallery")
-    SettingGroup("Chapters") {
+    PageTop("Gallery")
+    SettingGroup("Chapters", afterTitle = true) {
         chapters.forEachIndexed { idx, entry ->
             LinkSetting(entry.title, onClick = { onOpen(idx) })
         }

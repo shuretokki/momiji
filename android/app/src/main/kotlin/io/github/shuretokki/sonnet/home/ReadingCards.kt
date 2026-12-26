@@ -77,7 +77,7 @@ internal fun ContinueCard(
     val c = SonnetTheme.colors
     val shape = SonnetTheme.shapes.large
     Row(
-        modifier.padding(Dimens.spaceMd, Dimens.spaceSm).fillMaxWidth()
+        modifier.padding(horizontal = Dimens.spaceMd).fillMaxWidth()
             .clip(shape).background(c.hero).outlined(shape)
             .novelClick(novel, callbacks)
             .padding(Dimens.spaceTile),

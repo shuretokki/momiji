@@ -7,7 +7,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyGridScope
@@ -32,14 +32,17 @@ import io.github.shuretokki.sonnet.R
 import io.github.shuretokki.sonnet.design.CoverBone
 import io.github.shuretokki.sonnet.design.CoverSize
 import io.github.shuretokki.sonnet.design.EmptyNotice
-import io.github.shuretokki.sonnet.design.PageHeader
+import io.github.shuretokki.sonnet.design.PageTitle
+import io.github.shuretokki.sonnet.design.PinnedPage
+import io.github.shuretokki.sonnet.design.PluginIcon
+import io.github.shuretokki.sonnet.design.PluginSize
 import io.github.shuretokki.sonnet.design.SonnetButton
-import io.github.shuretokki.sonnet.design.SonnetIconButton
 import io.github.shuretokki.sonnet.design.SonnetTheme
 import io.github.shuretokki.sonnet.design.Spinner
 import io.github.shuretokki.sonnet.design.SpinnerSize
 import io.github.shuretokki.sonnet.design.SpokenStatus
 import io.github.shuretokki.sonnet.design.TextBone
+import io.github.shuretokki.sonnet.design.headerOffset
 import io.github.shuretokki.sonnet.design.keyedItems
 import io.github.shuretokki.sonnet.design.pulse
 import io.github.shuretokki.sonnet.design.searchResultText
@@ -48,6 +51,7 @@ import io.github.shuretokki.sonnet.plugin.NovelLink
 import io.github.shuretokki.sonnet.plugin.picture
 import io.github.shuretokki.sonnet.shared.Dimens
 import io.github.shuretokki.sonnet.sourceui.LoadState
+import io.github.shuretokki.sonnet.sourceui.LocalSourceIcon
 import io.github.shuretokki.sonnet.sourceui.NovelTile
 import io.github.shuretokki.sonnet.sourceui.ProblemNotice
 
@@ -68,40 +72,65 @@ internal fun SourceScreen(
     actions: SourceActions,
     callbacks: SourceCallbacks,
     modifier: Modifier = Modifier
-) = Box(modifier.fillMaxSize().safeDrawingPadding()) {
+) = Box(modifier.fillMaxSize()) {
     val grid = rememberLazyGridState()
     var filtering by rememberSaveable { mutableStateOf(false) }
     LoadAhead(grid, state, actions::loadMore)
-    LazyVerticalGrid(
-        GridCells.Adaptive(CoverSize.tile),
-        Modifier.fillMaxSize(),
-        grid,
-        PaddingValues(Dimens.spaceMd, Dimens.spaceSm),
-        verticalArrangement = Arrangement.spacedBy(Dimens.spaceMd),
-        horizontalArrangement = Arrangement.spacedBy(Dimens.spaceTile)
-    ) {
-        wide {
-            PageHeader(
-                state.query.author.ifEmpty { state.sourceName },
-                style = SonnetTheme.text.heading
-            ) { BackButton(callbacks.onBack) }
-        }
-        wide {
-            if (state.query.author.isEmpty()) {
-                SourceQueryRow(state, actions::show) {
+    PinnedPage(state.title, callbacks.onBack, {
+        grid.headerOffset()
+    }) { top ->
+        LazyVerticalGrid(
+            GridCells.Adaptive(CoverSize.tile),
+            Modifier.fillMaxSize(),
+            grid,
+            PaddingValues(
+                start = Dimens.spaceMd,
+                end = Dimens.spaceMd,
+                bottom = Dimens.spaceSm
+            ),
+            verticalArrangement = Arrangement.spacedBy(Dimens.spaceMd),
+            horizontalArrangement = Arrangement.spacedBy(
+                Dimens.spaceTile
+            )
+        ) {
+            wide {
+                SourceTop(state, actions::show, top) {
                     filtering = true
                 }
-            } else {
-                AuthorNote(state.sourceName)
             }
+            novels(state, actions, callbacks)
         }
-        novels(state, actions, callbacks)
+        SourceStatus(state)
     }
-    SourceStatus(state)
     if (filtering) {
         SourceFilters(state, actions::show) { filtering = false }
     }
 }
+
+@Composable
+private fun SourceTop(
+    state: SourceState,
+    onShow: (SourceQuery) -> Unit,
+    modifier: Modifier = Modifier,
+    onFilter: () -> Unit
+) = Column {
+    if (state.query.author.isEmpty()) {
+        PageTitle(state.title, modifier, icon = {
+            PluginIcon(
+                state.title,
+                LocalSourceIcon.current.orEmpty(),
+                Modifier.size(PluginSize.row)
+            )
+        })
+        SourceQueryRow(state, onShow, onFilter)
+    } else {
+        PageTitle(state.title, modifier)
+        AuthorNote(state.sourceName)
+    }
+}
+
+private val SourceState.title
+    get() = query.author.ifEmpty { sourceName }
 
 @Composable
 private fun SourceStatus(state: SourceState) {
@@ -194,14 +223,6 @@ private fun LoadAhead(
         }
     }
 }
-
-@Composable
-private fun BackButton(onBack: () -> Unit) = SonnetIconButton(
-    R.drawable.ph_arrow_left,
-    stringResource(R.string.back),
-    onBack,
-    mirrorInRtl = true
-)
 
 @Composable
 private fun Footer(

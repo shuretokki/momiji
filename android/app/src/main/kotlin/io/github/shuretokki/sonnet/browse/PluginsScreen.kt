@@ -11,10 +11,10 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -34,12 +34,16 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import io.github.shuretokki.sonnet.R
 import io.github.shuretokki.sonnet.design.ButtonLook
 import io.github.shuretokki.sonnet.design.ButtonSize
 import io.github.shuretokki.sonnet.design.EmptyNotice
 import io.github.shuretokki.sonnet.design.IconSize
-import io.github.shuretokki.sonnet.design.PageHeader
+import io.github.shuretokki.sonnet.design.PageSize
+import io.github.shuretokki.sonnet.design.PageTitle
+import io.github.shuretokki.sonnet.design.PinnedPage
 import io.github.shuretokki.sonnet.design.RowSize
 import io.github.shuretokki.sonnet.design.SearchField
 import io.github.shuretokki.sonnet.design.SonnetButton
@@ -47,6 +51,7 @@ import io.github.shuretokki.sonnet.design.SonnetIconButton
 import io.github.shuretokki.sonnet.design.SonnetTheme
 import io.github.shuretokki.sonnet.design.Spinner
 import io.github.shuretokki.sonnet.design.cardRow
+import io.github.shuretokki.sonnet.design.headerOffset
 import io.github.shuretokki.sonnet.design.keyedItemsIndexed
 import io.github.shuretokki.sonnet.design.menuSpring
 import io.github.shuretokki.sonnet.plugin.InstalledPlugin
@@ -57,58 +62,69 @@ internal fun PluginsScreen(
     state: PluginsState,
     actions: PluginActions,
     onBack: () -> Unit,
-    onBrowse: (InstalledPlugin) -> Unit,
-    modifier: Modifier = Modifier
+    onBrowse: (InstalledPlugin) -> Unit
 ) {
     var show by remember { mutableStateOf(false) }
     val open = { show = true }
-    LazyColumn(
-        modifier.fillMaxSize().safeDrawingPadding(),
-        contentPadding = PaddingValues(Dimens.spaceMd, Dimens.spaceSm)
-    ) {
-        item { PluginsHeader(onBack, open) }
-        if (!show) item { StatusLine(state.status) }
-        // a first source needs a way on. Later ones do not.
-        state.installed.singleOrNull()?.let {
-            item { BrowseFirst(it.plugin, onBrowse) }
+    val list = rememberLazyListState()
+    val title = stringResource(R.string.plugins)
+    PinnedPage(
+        title,
+        onBack,
+        { list.headerOffset() },
+        action = { AddList(open) }
+    ) { top ->
+        LazyColumn(
+            Modifier.fillMaxSize(),
+            list,
+            PaddingValues(
+                start = Dimens.spaceMd,
+                end = Dimens.spaceMd,
+                bottom = Dimens.spaceSm
+            )
+        ) {
+            item { PageTitle(title, top) }
+            pluginRows(state, actions, onBrowse, open, show)
         }
-        installed(state, actions)
-        if (state.lists.isEmpty()) {
-            item {
-                EmptyNotice(
-                    R.drawable.ph_plus,
-                    stringResource(R.string.plugins_no_lists),
-                    stringResource(R.string.plugins_address_note)
-                ) {
-                    SonnetButton(
-                        stringResource(R.string.plugins_add_list),
-                        open
-                    )
-                }
-            }
-        }
-        available(state, actions)
     }
     if (show) PluginListsSheet(state, actions) { show = false }
 }
 
 @Composable
-private fun PluginsHeader(onBack: () -> Unit, onAdd: () -> Unit) = Row(
-    verticalAlignment = Alignment.CenterVertically
+private fun AddList(onAdd: () -> Unit) = SonnetIconButton(
+    R.drawable.ph_plus,
+    stringResource(R.string.plugins_add_list),
+    onAdd
+)
+
+private fun LazyListScope.pluginRows(
+    state: PluginsState,
+    actions: PluginActions,
+    onBrowse: (InstalledPlugin) -> Unit,
+    open: () -> Unit,
+    show: Boolean
 ) {
-    PageHeader(stringResource(R.string.plugins), Modifier.weight(1f)) {
-        SonnetIconButton(
-            R.drawable.ph_arrow_left,
-            stringResource(R.string.back),
-            onBack,
-            mirrorInRtl = true
-        )
+    if (!show) item { StatusLine(state.status) }
+    // a first source needs a way on. Later ones do not.
+    state.installed.singleOrNull()?.let {
+        item { BrowseFirst(it.plugin, onBrowse) }
     }
-    SonnetIconButton(
-        R.drawable.ph_plus,
-        stringResource(R.string.plugins_add_list),
-        onAdd
-    )
+    installed(state, actions)
+    if (state.lists.isEmpty()) {
+        item {
+            EmptyNotice(
+                R.drawable.ph_plus,
+                stringResource(R.string.plugins_no_lists),
+                stringResource(R.string.plugins_address_note)
+            ) {
+                SonnetButton(
+                    stringResource(R.string.plugins_add_list),
+                    open
+                )
+            }
+        }
+    }
+    available(state, actions)
 }
 
 private fun LazyListScope.installed(
@@ -117,7 +133,7 @@ private fun LazyListScope.installed(
 ) {
     if (state.installed.isEmpty()) return
     item {
-        Section(stringResource(R.string.plugins_installed)) {
+        Section(stringResource(R.string.plugins_installed), 0.dp) {
             CheckButton(
                 state.status,
                 R.string.health_check_all,
@@ -236,21 +252,24 @@ private fun PluginSearchField(
 }
 
 @Composable
-private fun Section(title: String, action: @Composable () -> Unit) =
-    Row(
-        Modifier.padding(top = Dimens.spaceMd).heightIn(
-            min = RowSize.touch
-        ),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Text(
-            title,
-            Modifier.weight(1f).semantics { heading() },
-            color = SonnetTheme.colors.text,
-            style = SonnetTheme.text.heading
-        )
-        action()
-    }
+private fun Section(
+    title: String,
+    gap: Dp = PageSize.shelf,
+    action: @Composable () -> Unit
+) = Row(
+    Modifier.padding(top = gap).heightIn(
+        min = RowSize.touch
+    ),
+    verticalAlignment = Alignment.CenterVertically
+) {
+    Text(
+        title,
+        Modifier.weight(1f).semantics { heading() },
+        color = SonnetTheme.colors.text,
+        style = SonnetTheme.text.heading
+    )
+    action()
+}
 
 @Composable
 private fun BrowseFirst(

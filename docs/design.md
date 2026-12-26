@@ -10,6 +10,16 @@ Each gallery sample has a reference picture in dark, in Soft light and at a text
 2. Fix your change if that difference was not wanted.
 3. Run `just screenshots` if it was, and look at each changed picture before you commit it.
 
+## Page starts
+
+Start below system insets with a 52 dp strip for buttons. Leave 20 dp
+above a bold title and 14 dp below it. Titles can wrap to two lines.
+Main tabs scroll as one. On pages with a back button, pin its strip and
+fade from a large heading to a compact title as content scrolls. Keep a
+search field beside Back when it serves as a page title. Leave 28 dp
+before later section headings and 10 dp between a settings label and
+its card.
+
 ## Wording
 
 - Name a button with a verb and, if needed, one noun: `Add plugin`, `Clear history`. Leave out `OK` and `Submit`.
