@@ -2,9 +2,12 @@ package io.github.shuretokki.sonnet.reader
 
 import io.github.shuretokki.sonnet.design.LoadState
 import io.github.shuretokki.sonnet.library.ReadingPlace
+import io.github.shuretokki.sonnet.navigation.ReadPage
 import io.github.shuretokki.sonnet.novel.FIRST_CHAPTER_PAGE
+import io.github.shuretokki.sonnet.novel.novelText
 import io.github.shuretokki.sonnet.plugin.ChapterContent
 import io.github.shuretokki.sonnet.plugin.ChapterLink
+import io.github.shuretokki.sonnet.plugin.InstalledPlugin
 import io.github.shuretokki.sonnet.plugin.SourceKey
 import io.github.shuretokki.sonnet.plugin.SourcePicture
 import io.github.shuretokki.sonnet.plugin.picture
@@ -146,6 +149,16 @@ internal data class ReaderState(
     fun canMove(step: Int): Boolean = neighbour(step) != null ||
         (idx >= 0 && openPage.page + step in 1..openPage.totalPages)
 }
+
+internal fun readerState(route: ReadPage, plugin: InstalledPlugin?) =
+    ReaderState(
+        (plugin?.name ?: route.novel.source.id).novelText(),
+        route.place.path,
+        ChapterList(route.place.listPage),
+        start = route.place,
+        novelName = route.novel.name,
+        allowsChapterPrefetch = plugin?.allowsChapterPrefetch ?: true
+    )
 
 internal fun ChapterContent.blocks(
     key: SourceKey,

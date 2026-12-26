@@ -3,6 +3,7 @@ package io.github.shuretokki.sonnet.browse.health
 import io.github.shuretokki.sonnet.plugin.HealthOutcome
 import io.github.shuretokki.sonnet.plugin.HealthStep
 import io.github.shuretokki.sonnet.plugin.NovelLink
+import io.github.shuretokki.sonnet.plugin.PluginDetails
 import io.github.shuretokki.sonnet.plugin.PluginException
 import io.github.shuretokki.sonnet.plugin.PluginSource
 import io.github.shuretokki.sonnet.plugin.SourceBroken
@@ -19,10 +20,12 @@ private const val COMMON_WORD = "the"
  * Record each check step, and continue after a step fails.
  *
  * @param canProbeChapter Report whether this check may open a chapter.
+ * @param saveDetails Store details before checking chapter access.
  * @param onStep Receive each step before it runs.
  */
 internal class HealthRun(
     private val canProbeChapter: suspend () -> Boolean = { true },
+    val saveDetails: suspend (PluginDetails?) -> Unit = {},
     private val onStep: (HealthStep) -> Unit
 ) {
     private val seen = mutableMapOf<HealthStep, HealthOutcome>()
@@ -69,7 +72,9 @@ internal class HealthProbe(
     private val decodesCover: suspend (SourcePicture) -> Boolean
 ) {
     suspend fun start() {
-        val opens = ask(HealthStep.Code) { } != null
+        val opens = ask(HealthStep.Code) {
+            run.saveDetails(it.details())
+        } != null
         if (opens) findNovel()?.let { read(it) }
     }
 

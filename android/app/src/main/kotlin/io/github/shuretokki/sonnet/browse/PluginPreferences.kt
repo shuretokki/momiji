@@ -30,7 +30,14 @@ internal class PluginPreferences(
      * @return Its settings. Empty when it has none or cannot start.
      */
     suspend fun load(plugin: InstalledPlugin): PluginSettings = try {
-        PluginSettings(sources.use(plugin.key()) { it.settings() })
+        val defs = sources.use(plugin.key()) { src ->
+            val next = src.details()
+            val _ = library.edit(plugin.key()) {
+                it.withDetails(plugin, next)
+            }
+            src.settings()
+        }
+        PluginSettings(defs)
     } catch (_: PluginException) {
         PluginSettings()
     } catch (_: IOException) {

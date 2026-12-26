@@ -12,7 +12,6 @@ import io.github.shuretokki.sonnet.library.record
 import io.github.shuretokki.sonnet.navigation.ReadPage
 import io.github.shuretokki.sonnet.novel.FIRST_CHAPTER_PAGE
 import io.github.shuretokki.sonnet.novel.cleanNovel
-import io.github.shuretokki.sonnet.novel.novelText
 import io.github.shuretokki.sonnet.plugin.HealthOutcome
 import io.github.shuretokki.sonnet.plugin.HealthStep
 import io.github.shuretokki.sonnet.plugin.HostApprovalNeeded
@@ -281,16 +280,9 @@ internal fun readerViewModel(
     val novel = route.novel
     val source = novel.source
     val gateway = app.gateway(source)
-    val sourceName = (plugin?.name ?: source.id).novelText()
+    val state = readerState(route, plugin)
     return ReaderViewModel(
-        ReaderState(
-            sourceName,
-            route.place.path,
-            ChapterList(route.place.listPage),
-            start = route.place,
-            novelName = novel.name,
-            allowsChapterPrefetch = plugin?.hosts?.signedIn != true
-        ),
+        state,
         fetchBlocks = { path ->
             val fetch = suspend {
                 val content = gateway.use { it.chapter(path) }
@@ -310,7 +302,7 @@ internal fun readerViewModel(
             gateway.chapterList(novel.path, it, compute)
         },
         saveHost = gateway::saveHost,
-        store = NovelReaderStore(app, novel.record(sourceName))
+        store = NovelReaderStore(app, novel.record(state.sourceName))
     )
 }
 

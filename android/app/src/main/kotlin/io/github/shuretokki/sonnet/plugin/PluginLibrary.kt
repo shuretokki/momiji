@@ -80,8 +80,7 @@ class PluginLibrary(
             code.write(rev, bytes)
             val kept = p?.keptFor(entry, forgetSignIn)
             if (kept != null && old == rev) return@change this
-            val next = kept
-                ?.copy(current = rev, previous = old, lastCheck = null)
+            val next = kept?.withRevision(rev, old)
                 ?: entry.installed(listUrl, rev)
             copy(installed = installed - listOfNotNull(p) + next)
         }
@@ -117,8 +116,7 @@ class PluginLibrary(
         val p = installed.first { it.matches(listUrl, id) }
         val rev = checkNotNull(p.previous) { "No previous revision" }
         val _ = code.readVerified(rev)
-        val back =
-            p.copy(current = rev, previous = null, lastCheck = null)
+        val back = p.withRevision(rev, null)
         copy(installed = installed - p + back)
     }
 

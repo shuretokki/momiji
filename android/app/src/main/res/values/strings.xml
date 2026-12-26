@@ -209,6 +209,7 @@
     <string name="full_screen">Full screen</string>
     <string name="bold_word_starts">Bold word starts</string>
     <string name="verify_open">Open site to verify</string>
+    <string name="verify_title">Browser check</string>
     <string name="verify_done">Done</string>
     <string name="clear_search">Clear search</string>
     <string name="plugins_no_lists">No plugin lists</string>
@@ -249,6 +250,7 @@
     <string name="remove_list">Remove %1$s</string>
     <string name="update_to_version">Update to version %1$s</string>
     <string name="sign_in">Sign in</string>
+    <string name="site_has_account">Site has an account?</string>
     <string name="confirm_sign_in">Did you sign in to %1$s?</string>
     <string name="confirm_sign_in_note">Sonnet cannot see this itself. Answer yes only if the site showed your account.</string>
     <string name="signed_in">Yes, I signed in</string>

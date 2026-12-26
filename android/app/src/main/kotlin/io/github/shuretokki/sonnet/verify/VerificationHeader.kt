@@ -38,7 +38,7 @@ internal fun VerificationHeader(
     onDone: () -> Unit
 ) = Row(
     Modifier.fillMaxWidth()
-        .padding(Dimens.spaceSm, Dimens.spaceXs),
+        .padding(Dimens.spaceMd, Dimens.spaceXs),
     Arrangement.spacedBy(Dimens.spaceSm),
     Alignment.CenterVertically
 ) {

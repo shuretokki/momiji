@@ -52,6 +52,10 @@ sealed interface PluginCall {
     data object Settings : PluginCall
 
     @Serializable
+    @SerialName("details")
+    data object Details : PluginCall
+
+    @Serializable
     @SerialName("popularNovels")
     data class Popular(
         val page: Int,

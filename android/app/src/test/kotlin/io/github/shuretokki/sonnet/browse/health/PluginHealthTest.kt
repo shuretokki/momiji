@@ -6,6 +6,7 @@ import io.github.shuretokki.sonnet.plugin.HealthStep
 import io.github.shuretokki.sonnet.plugin.HostApprovalNeeded
 import io.github.shuretokki.sonnet.plugin.MemoryPluginStore
 import io.github.shuretokki.sonnet.plugin.NovelLink
+import io.github.shuretokki.sonnet.plugin.PluginDetails
 import io.github.shuretokki.sonnet.plugin.PluginStore
 import io.github.shuretokki.sonnet.plugin.SiteFailed
 import io.github.shuretokki.sonnet.plugin.SourceBroken
@@ -63,6 +64,30 @@ class PluginHealthTest {
         assertEquals(listOf(HealthStep.Novel), seen)
         assertEquals(HealthOutcome.Working, res[HealthStep.Novel])
         assertEquals(HealthOutcome.Skipped, res[HealthStep.Chapter])
+    }
+
+    @Test
+    fun check_appliesFreshChapterPolicy() = runBlocking {
+        for (on in listOf(false, true)) {
+            val hosts = plugin.hosts.copy(signedIn = on)
+            val own = plugin.copy(hosts = hosts)
+            db.data.value = PluginStore(installed = listOf(own))
+            val cases = listOf(false to true, true to !on, null to !on)
+            for ((marks, allow) in cases) {
+                val meta = marks?.let {
+                    PluginDetails(openingMarksRead = it)
+                }
+                val probe = PluginHealth(db, { true }) { _, run ->
+                    run.saveDetails(meta)
+                    val _ = run.step(HealthStep.Chapter) { }
+                }
+                val _ = probe.check(own) {}
+                assertEquals(meta, db.plugin.details)
+                val steps = checkNotNull(db.plugin.health).results
+                val step = steps[HealthStep.Chapter]
+                assertEquals(allow, step == HealthOutcome.Working)
+            }
+        }
     }
 
     @Test

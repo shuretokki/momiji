@@ -1,6 +1,7 @@
 package io.github.shuretokki.sonnet.verify
 
 import android.annotation.SuppressLint
+import android.content.Context
 import android.graphics.Bitmap
 import android.webkit.RenderProcessGoneDetail
 import android.webkit.WebResourceRequest
@@ -27,23 +28,20 @@ import io.github.shuretokki.sonnet.design.SonnetTheme
 import okhttp3.HttpUrl
 
 /**
- * Let a person complete a site's browser check.
+ * Let a person sign in on a site's own pages.
  *
- * @param url Page that asked for a check.
- * @param profile Web view profile to use. Null uses a shared one.
+ * @param url First page to open.
+ * @param profile Web view profile that keeps this sign-in.
  * @param onCancel Call when a person leaves without pressing Done.
  * @param onDone Call when a person presses Done.
  */
 @Composable
 internal fun VerificationDialog(
     url: HttpUrl,
-    profile: String?,
+    profile: String,
     onCancel: () -> Unit,
     onDone: () -> Unit
 ) {
-    var host by remember(url) { mutableStateOf(url.host) }
-    var loading by remember(url) { mutableStateOf(true) }
-    var web by remember(url) { mutableStateOf<WebView?>(null) }
     val full = DialogProperties(usePlatformDefaultWidth = false)
     Dialog(onCancel, full) {
         Column(
@@ -51,28 +49,53 @@ internal fun VerificationDialog(
                 .background(SonnetTheme.colors.page)
                 .safeDrawingPadding()
         ) {
-            VerificationHeader(host, loading, { web?.reload() }, onDone)
-            AndroidView(
-                factory = { ctx ->
-                    WebView(ctx).apply {
-                        web = this
-                        configure(url, profile, onCancel) { next ->
-                            loading = next != null
-                            if (next != null) host = next
-                        }
-                    }
-                },
-                modifier = Modifier.fillMaxSize(),
-                onRelease = {
-                    web = null
-                    it.destroy()
+            VerificationBrowser(url.host, onDone) {
+                    ctx,
+                    onLoadingHost
+                ->
+                WebView(ctx).apply {
+                    configure(url, profile, onCancel, onLoadingHost)
+                    loadUrl(url.toString())
                 }
-            )
+            }
         }
     }
 }
 
-private fun WebView.configure(
+/**
+ * Show a site below its address, a reload button and Done.
+ *
+ * @param site Host to name until a page loads.
+ * @param onDone Call when a person presses Done.
+ * @param openWeb Create a loading web view that reports each host it
+ *   loads, and null once a page is ready.
+ */
+@Composable
+internal fun VerificationBrowser(
+    site: String,
+    onDone: () -> Unit,
+    openWeb: (Context, onLoadingHost: (String?) -> Unit) -> WebView
+) {
+    var host by remember { mutableStateOf(site) }
+    var loading by remember { mutableStateOf(true) }
+    var web by remember { mutableStateOf<WebView?>(null) }
+    VerificationHeader(host, loading, { web?.reload() }, onDone)
+    AndroidView(
+        factory = { ctx ->
+            openWeb(ctx) { next ->
+                loading = next != null
+                if (next != null) host = next
+            }.also { web = it }
+        },
+        modifier = Modifier.fillMaxSize(),
+        onRelease = {
+            web = null
+            it.destroy()
+        }
+    )
+}
+
+internal fun WebView.configure(
     url: HttpUrl,
     profile: String?,
     onRendererGone: () -> Unit,
@@ -103,7 +126,6 @@ private fun WebView.configure(
             onRendererGone,
             onLoadingHost
         )
-    loadUrl(url.toString())
 }
 
 // lint suppression -- human verification requires scripts
