@@ -4,6 +4,7 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
@@ -22,9 +23,14 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import io.github.shuretokki.sonnet.R
 
 private val DANGER = Color(color = 0xFFA5332C)
 
@@ -61,6 +67,21 @@ internal fun SonnetButton(
     look: ButtonLook = ButtonLook.Accent,
     size: ButtonSize = ButtonSize.Regular,
     content: @Composable RowScope.() -> Unit
+) = ButtonBody(
+    onClick,
+    look,
+    size,
+    modifier.dimUnless(onClick != null),
+    content
+)
+
+@Composable
+private fun ButtonBody(
+    onClick: (() -> Unit)?,
+    look: ButtonLook,
+    size: ButtonSize,
+    modifier: Modifier = Modifier,
+    content: @Composable RowScope.() -> Unit
 ) {
     val large = size == ButtonSize.Large
     val shapes = SonnetTheme.shapes
@@ -69,7 +90,7 @@ internal fun SonnetButton(
     val style =
         if (size == ButtonSize.Compact) text.label else text.setting
     Row(
-        modifier.dimUnless(onClick != null).pressFeedback().pressArea(
+        modifier.pressWhen(onClick != null).pressArea(
             shape,
             PaddingValues(vertical = size.inset),
             onClick != null,
@@ -96,6 +117,41 @@ internal fun SonnetButton(
     look: ButtonLook = ButtonLook.Accent,
     size: ButtonSize = ButtonSize.Regular
 ) = SonnetButton(onClick, modifier, look, size) { Text(label) }
+
+/**
+ * Show a button that keeps its width while its work runs.
+ *
+ * @param busy Whether that work runs now. Presses then do nothing.
+ */
+@Composable
+internal fun BusyButton(
+    label: String,
+    busy: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    look: ButtonLook = ButtonLook.Accent
+) {
+    val text = stringResource(R.string.button_working)
+    val mod = modifier.semantics {
+        if (busy) stateDescription = text
+    }
+    ButtonBody(
+        onClick.takeUnless { busy },
+        look,
+        ButtonSize.Regular,
+        mod
+    ) { BusyLabel(label, busy) }
+}
+
+@Composable
+private fun BusyLabel(label: String, busy: Boolean) =
+    Box(contentAlignment = Alignment.Center) {
+        val color = LocalContentColor.current
+        Text(label, color = if (busy) Color.Transparent else color)
+        if (busy) {
+            Spinner(Modifier.clearAndSetSemantics { }, color = color)
+        }
+    }
 
 @Composable
 @ReadOnlyComposable
@@ -135,10 +191,14 @@ private fun Modifier.fill(look: ButtonLook, shape: Shape): Modifier {
 }
 
 @Composable
-private fun Modifier.dimUnless(ready: Boolean): Modifier {
+internal fun Modifier.dimUnless(ready: Boolean): Modifier {
     val alpha by animateFloatAsState(
         if (ready) 1f else Fade.OFF,
         pageFadeSpring
     )
     return graphicsLayer { this.alpha = alpha }
 }
+
+@Composable
+internal fun Modifier.pressWhen(enabled: Boolean): Modifier =
+    if (enabled) pressFeedback() else this

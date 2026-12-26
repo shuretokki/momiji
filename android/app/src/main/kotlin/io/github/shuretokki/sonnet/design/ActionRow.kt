@@ -23,12 +23,13 @@ import io.github.shuretokki.sonnet.shared.Dimens
 internal fun ActionRow(
     @DrawableRes icon: Int,
     label: String,
-    onClick: () -> Unit,
+    onClick: (() -> Unit)?,
     modifier: Modifier = Modifier,
     tint: Color = SonnetTheme.colors.text
 ) = Row(
     modifier.fillMaxWidth().heightIn(min = RowSize.plain)
-        .pressRow(onClick = onClick)
+        .dimUnless(onClick != null)
+        .pressRow(enabled = onClick != null, onClick = onClick ?: {})
         .padding(Dimens.spaceMd, Dimens.spaceSm),
     Arrangement.spacedBy(Dimens.spaceMd),
     Alignment.CenterVertically

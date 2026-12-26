@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -36,6 +35,7 @@ import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import io.github.shuretokki.sonnet.R
 import io.github.shuretokki.sonnet.design.EmptyNotice
+import io.github.shuretokki.sonnet.design.SonnetDivider
 import io.github.shuretokki.sonnet.design.SonnetTheme
 import io.github.shuretokki.sonnet.design.keyedItemsIndexed
 import io.github.shuretokki.sonnet.design.rememberFontFamily
@@ -181,7 +181,7 @@ private fun Block(
         )
 
         ChapterBlock.Separator ->
-            HorizontalDivider(gap, color = SonnetTheme.colors.textSoft)
+            SonnetDivider(gap, color = SonnetTheme.colors.textSoft)
 
         is ChapterBlock.Picture -> Unit
     }

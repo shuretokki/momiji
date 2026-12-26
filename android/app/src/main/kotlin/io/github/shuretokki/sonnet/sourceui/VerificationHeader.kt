@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -24,6 +23,7 @@ import io.github.shuretokki.sonnet.design.ButtonLook
 import io.github.shuretokki.sonnet.design.ButtonSize
 import io.github.shuretokki.sonnet.design.IconSize
 import io.github.shuretokki.sonnet.design.LineSize
+import io.github.shuretokki.sonnet.design.LoadingBar
 import io.github.shuretokki.sonnet.design.PlainIconButton
 import io.github.shuretokki.sonnet.design.RowSize
 import io.github.shuretokki.sonnet.design.SonnetButton
@@ -95,10 +95,10 @@ private fun AddressBar(
             )
         }
         if (loading) {
-            LinearProgressIndicator(
-                Modifier.align(Alignment.BottomCenter).fillMaxWidth()
+            LoadingBar(
+                Modifier.align(Alignment.BottomCenter)
                     .shapeHeight(LineSize.thick),
-                trackColor = Color.Transparent
+                track = Color.Transparent
             )
         }
     }

@@ -25,18 +25,22 @@ private val highlightInset = PaddingValues(4.dp)
 internal fun PlainIconButton(
     @DrawableRes icon: Int,
     label: String,
-    onClick: () -> Unit,
-    tint: Color = SonnetTheme.colors.text,
-    enabled: Boolean = true
+    onClick: (() -> Unit)?,
+    tint: Color = SonnetTheme.colors.text
 ) = Box(
-    Modifier.size(RowSize.touch).pressFeedback()
-        .pressArea(CircleShape, highlightInset, enabled, onClick),
+    Modifier.size(RowSize.touch).dimUnless(onClick != null)
+        .pressWhen(onClick != null).pressArea(
+            CircleShape,
+            highlightInset,
+            onClick != null,
+            onClick ?: {}
+        ),
     Alignment.Center
 ) {
     Icon(
         painterResource(icon),
         label,
         Modifier.size(IconSize.large),
-        if (enabled) tint else tint.copy(alpha = Fade.OFF)
+        tint
     )
 }

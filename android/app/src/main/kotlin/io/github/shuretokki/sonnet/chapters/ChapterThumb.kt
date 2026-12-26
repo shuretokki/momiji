@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -49,6 +48,7 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import io.github.shuretokki.sonnet.R
+import io.github.shuretokki.sonnet.design.SonnetDivider
 import io.github.shuretokki.sonnet.design.SonnetTheme
 import io.github.shuretokki.sonnet.design.pickRow
 import io.github.shuretokki.sonnet.plugin.ChapterLink
@@ -223,7 +223,7 @@ internal fun ChapterRow(
         )
         ChapterNote(link.releaseTime, status == ChapterStatus.Reading)
     }
-    HorizontalDivider(color = tone.raised)
+    SonnetDivider(color = tone.raised)
 }
 
 @Composable

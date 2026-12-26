@@ -1,0 +1,57 @@
+# Parts and their states
+
+Each part in our design folder has a line here. A unit test fails when a part is missing from this page, or when this page names a part that is gone.
+
+Pick a part here, then read its note in "Sonnet gallery". Add a state when a page needs it, with a sample, and change its cell.
+
+## Parts a person uses
+
+- **Focus:** a keyboard has reached it.
+- **Pressed:** a finger is on it.
+- **Picked:** it is one choice among others, or switched on.
+- **Off:** it cannot be used now. Pass a null action.
+- **Busy:** its work is running.
+- **Error:** its content needs a fix.
+
+`later` means that no page needs this state yet. `no` means that this state makes no sense here, or that another sign already covers it.
+
+| Part | Focus | Pressed | Picked | Off | Busy | Error |
+|---|---|---|---|---|---|---|
+| `SonnetButton` | yes | yes | no | yes | no | no |
+| `BusyButton` | yes | yes | no | no | yes | no |
+| `SonnetIconButton` | yes | yes | no | yes | later | no |
+| `PlainIconButton` | yes | yes | no | yes | later | no |
+| `PageChip` | yes | yes | yes | later | no | no |
+| `WordTabs` | yes | yes | yes | no | no | no |
+| `Segment` | yes | no | yes | later | no | no |
+| `MenuRow` | yes | yes | yes | later | no | no |
+| `ActionRow` | yes | yes | no | yes | later | no |
+| `LinkSetting` | yes | yes | no | yes | no | no |
+| `MenuSetting` | yes | yes | no | later | no | no |
+| `FontSetting` | yes | yes | yes | no | no | no |
+| `SwitchSetting` | yes | yes | yes | yes | no | no |
+| `StepSetting` | yes | yes | no | yes | no | no |
+| `ValueSlider` | yes | yes | no | yes | no | no |
+| `SearchField` | yes | no | no | later | later | no |
+| `EntryField` | yes | no | no | yes | no | yes |
+| `PlainField` | yes | no | no | later | no | later |
+| `PersistentSheet` | yes | no | no | no | no | no |
+
+Hover comes with our desktop version. Read-only fields come with a page that needs one.
+
+## Parts that show something
+
+- Pages: `PageHeader`, `SubPage`, `EmptyNotice`, `NoticeHost`, `SpokenStatus`.
+- Panels: `SonnetSheet`, `SonnetDialog`, `DialogText`, `AnchoredMenu`.
+- Settings: `SettingGroup`, `SettingRow`, `SettingNote`, `Track`.
+- Waiting: `Spinner`, `ProgressRing`, `LoadingBar`, `TextBone`, `CoverBone`, `CapsuleBone`.
+- Small pieces: `PluginIcon`, `SonnetDivider`.
+
+## References
+
+Use these as checklists. Our own look stays.
+
+- [Android Compose components](https://developer.android.com/develop/ui/compose/components) for which parts exist.
+- [The Component Gallery](https://component.gallery/components/) as a second look.
+- [Button states](https://www.nngroup.com/articles/button-states-communicate-interaction/) by Nielsen Norman Group.
+- [Text input states](https://carbondesignsystem.com/components/text-input/usage/) in IBM Carbon.

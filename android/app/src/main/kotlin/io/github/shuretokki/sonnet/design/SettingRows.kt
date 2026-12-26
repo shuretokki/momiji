@@ -88,13 +88,24 @@ internal fun SettingRow(
     @DrawableRes icon: Int? = null,
     line: Boolean = true,
     content: @Composable RowScope.() -> Unit = {}
+) = SettingRowContent(
+    label,
+    modifier.lineOnTop(line, afterIcon = icon != null),
+    icon,
+    content
+)
+
+@Composable
+private fun SettingRowContent(
+    label: String,
+    modifier: Modifier = Modifier,
+    @DrawableRes icon: Int? = null,
+    content: @Composable RowScope.() -> Unit
 ) {
     val c = SonnetTheme.colors
     val gap = Dimens.spaceTile
     FlowRow(
-        modifier.fillMaxWidth()
-            .lineOnTop(line, afterIcon = icon != null)
-            .heightIn(min = SETTING_HEIGHT)
+        modifier.fillMaxWidth().heightIn(min = SETTING_HEIGHT)
             .padding(horizontal = Dimens.spaceMd),
         Arrangement.spacedBy(gap, Alignment.End),
         Arrangement.Center,
@@ -157,12 +168,17 @@ internal fun SettingNote(text: String) = Text(
 @Composable
 internal fun LinkSetting(
     label: String,
-    onClick: () -> Unit,
+    onClick: (() -> Unit)?,
     @DrawableRes icon: Int? = null,
     note: String? = null
-) = SettingRow(
+) = SettingRowContent(
     label,
-    Modifier.clickable(role = Role.Button, onClick = onClick),
+    Modifier.clickable(
+        enabled = onClick != null,
+        role = Role.Button,
+        onClick = onClick ?: {}
+    ).lineOnTop(true, afterIcon = icon != null)
+        .dimUnless(onClick != null),
     icon
 ) {
     note?.let { SettingNote(it) }
@@ -180,10 +196,15 @@ internal fun SwitchSetting(
     checked: Boolean,
     modifier: Modifier = Modifier,
     line: Boolean = true,
-    onChange: (Boolean) -> Unit
+    onChange: ((Boolean) -> Unit)?
 ) {
     val haptic = LocalHapticFeedback.current
-    val mod = modifier.toggleable(checked, role = Role.Switch) { on ->
+    val mod = modifier.toggleable(
+        checked,
+        enabled = onChange != null,
+        role = Role.Switch
+    ) { on ->
+        if (onChange == null) return@toggleable
         haptic.performHapticFeedback(
             if (on) {
                 HapticFeedbackType.ToggleOn
@@ -193,7 +214,11 @@ internal fun SwitchSetting(
         )
         onChange(on)
     }
-    SettingRow(label, mod, line = line) {
+    SettingRowContent(
+        label,
+        mod.lineOnTop(line, afterIcon = false)
+            .dimUnless(onChange != null)
+    ) {
         Switch(checked, null, Modifier.scale(SWITCH_SCALE))
     }
 }

@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -43,6 +42,7 @@ import io.github.shuretokki.sonnet.design.MenuRow
 import io.github.shuretokki.sonnet.design.RowSize
 import io.github.shuretokki.sonnet.design.SearchField
 import io.github.shuretokki.sonnet.design.SonnetButton
+import io.github.shuretokki.sonnet.design.SonnetDivider
 import io.github.shuretokki.sonnet.design.SonnetIconButton
 import io.github.shuretokki.sonnet.design.SonnetTheme
 import io.github.shuretokki.sonnet.design.overCover
@@ -234,9 +234,7 @@ private fun ChapterMenu(state: ChapterBrowserState, count: Int) =
                 selected = state.newestFirst == newest
             )
         }
-        HorizontalDivider(
-            Modifier.padding(Dimens.spaceMd, Dimens.spaceXs)
-        )
+        SonnetDivider(Modifier.padding(Dimens.spaceMd, Dimens.spaceXs))
         val edges = listOf(
             R.string.first_chapter to false,
             R.string.last_chapter to true

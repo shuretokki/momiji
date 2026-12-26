@@ -147,6 +147,12 @@ tasks.withType<dev.detekt.gradle.Detekt>().configureEach {
     exclude { "generated" in it.file.invariantSeparatorsPath }
 }
 
+// without this input, gradle skips tests after an edit of that page.
+tasks.withType<Test>().configureEach {
+    inputs.file("../../docs/parts.md")
+        .withPathSensitivity(PathSensitivity.RELATIVE)
+}
+
 // a removed or renamed sample would leave its old picture behind.
 val clearScreenshots by tasks.registering(Delete::class) {
     delete("src/screenshotTestDefaultDebug/reference")
