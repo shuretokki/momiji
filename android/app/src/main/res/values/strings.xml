@@ -12,6 +12,19 @@
     <string name="browse_empty">No novels to browse</string>
     <string name="library_empty">Your library is empty</string>
     <string name="library_empty_note">Saved novels will appear here.</string>
+    <string name="shelf_restored">
+        Your library file was damaged. Sonnet restored a recent copy.
+    </string>
+    <string name="shelf_reset">
+        Your library file was damaged. Sonnet started a new one.
+    </string>
+    <string name="plugins_restored">
+        Your plugin list was damaged. Sonnet restored a recent copy.
+    </string>
+    <string name="plugins_reset">
+        Your plugin list was damaged. Add your plugins again.
+    </string>
+    <string name="plugin_restore_failed">Could not bring back %1$s</string>
     <string name="browse_novels">Browse novels</string>
     <string name="site_error">Site unavailable</string>
     <string name="site_note">Check your connection.</string>

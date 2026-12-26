@@ -2,13 +2,18 @@ package io.github.shuretokki.sonnet.library
 
 import io.github.shuretokki.sonnet.plugin.ChapterLink
 import io.github.shuretokki.sonnet.plugin.SourceKey
+import io.github.shuretokki.sonnet.storage.StoreRecovery
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.TemporaryFolder
 
 class ChapterHistoryTest {
+    @get:Rule
+    val dir = TemporaryFolder()
     private val novel = NovelRecord(
         NovelKey(SourceKey("https://list.example", "a"), "/novel"),
         "Novel",
@@ -106,5 +111,27 @@ class ChapterHistoryTest {
             setOf("/1", "/2"),
             old.withLegacyFinished(chapters).finished
         )
+    }
+
+    @Test
+    fun recover_preservesDamageAndUsesReadableBackup() = runBlocking {
+        val file = dir.newFile("novels.json")
+        val flags = mutableListOf<Boolean>()
+        val recovery = StoreRecovery(file, NovelShelfSerializer) {
+            val _ = flags.add(it)
+        }
+        val good = NovelShelf(checks = CheckRate.Off)
+        file.writeText("""{"checks":"Off"}""")
+        assertEquals(good, recovery.migrate(good))
+        assertEquals(false, recovery.shouldMigrate(good))
+        file.writeText("{")
+        assertEquals(good, recovery.recover())
+        recovery.cleanUp()
+        file.resolveSibling("novels.json.good").writeText("{")
+        assertEquals(NovelShelf(), recovery.recover())
+        recovery.cleanUp()
+        assertEquals(listOf(true, false), flags)
+        val damaged = file.resolveSibling("novels.json.damaged")
+        assertEquals("{", damaged.readText())
     }
 }

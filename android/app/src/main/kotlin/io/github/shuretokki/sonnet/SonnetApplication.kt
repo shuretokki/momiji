@@ -13,8 +13,11 @@ import coil3.request.ImageRequest
 import coil3.request.SuccessResult
 import io.github.shuretokki.sonnet.browse.health.HealthProbe
 import io.github.shuretokki.sonnet.browse.health.PluginHealth
+import io.github.shuretokki.sonnet.design.News
+import io.github.shuretokki.sonnet.design.Notice
 import io.github.shuretokki.sonnet.design.Notices
 import io.github.shuretokki.sonnet.library.NovelLibrary
+import io.github.shuretokki.sonnet.library.SHELF_FILE
 import io.github.shuretokki.sonnet.library.novelStore
 import io.github.shuretokki.sonnet.plugin.HostCheck
 import io.github.shuretokki.sonnet.plugin.HostRules
@@ -29,6 +32,7 @@ import io.github.shuretokki.sonnet.plugin.SourcePictureLoader
 import io.github.shuretokki.sonnet.plugin.Sources
 import io.github.shuretokki.sonnet.plugin.pluginStore
 import io.github.shuretokki.sonnet.plugin.publicNetwork
+import io.github.shuretokki.sonnet.storage.RecoveryListener
 import java.io.IOException
 import kotlinx.coroutines.flow.first
 import okhttp3.OkHttp
@@ -37,7 +41,8 @@ import okhttp3.Request
 
 class SonnetApplication :
     Application(),
-    SingletonImageLoader.Factory {
+    SingletonImageLoader.Factory,
+    RecoveryListener {
     override fun onCreate() {
         super.onCreate()
         // some phones skip the startup provider that OkHttp relies on.
@@ -60,6 +65,19 @@ class SonnetApplication :
         PluginHealth(pluginStore, ::isConnected) { key, run ->
             HealthProbe(sources, key, run, ::decodesCover).start()
         }
+    }
+
+    override fun onRecovered(fileName: String, restored: Boolean) {
+        val shelf = fileName == SHELF_FILE
+        val text = when {
+            shelf && restored -> R.string.shelf_restored
+            shelf -> R.string.shelf_reset
+            restored -> R.string.plugins_restored
+            else -> R.string.plugins_reset
+        }
+        notices.show(
+            Notice(text, R.drawable.ph_warning_circle, News.Failed)
+        )
     }
 
     private fun isConnected(): Boolean {

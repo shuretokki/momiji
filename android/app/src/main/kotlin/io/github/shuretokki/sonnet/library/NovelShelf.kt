@@ -81,6 +81,7 @@ internal data class NovelRecord(
     /** Leave out where and when this novel was read. */
     fun forgotten() = copy(
         place = null,
+        readAtMs = 0,
         readDays = emptyList(),
         finished = emptySet(),
         tracksFinished = true
