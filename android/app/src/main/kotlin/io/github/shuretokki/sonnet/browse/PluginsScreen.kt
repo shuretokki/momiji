@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.text.input.rememberTextFieldState
-import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -40,10 +39,12 @@ import androidx.compose.ui.unit.dp
 import io.github.shuretokki.sonnet.R
 import io.github.shuretokki.sonnet.browse.health.CheckButton
 import io.github.shuretokki.sonnet.browse.health.CheckProgress
+import io.github.shuretokki.sonnet.design.ButtonLook
+import io.github.shuretokki.sonnet.design.ButtonSize
 import io.github.shuretokki.sonnet.design.EmptyNotice
 import io.github.shuretokki.sonnet.design.PageHeader
-import io.github.shuretokki.sonnet.design.QuietButton
 import io.github.shuretokki.sonnet.design.SearchField
+import io.github.shuretokki.sonnet.design.SonnetButton
 import io.github.shuretokki.sonnet.design.SonnetIconButton
 import io.github.shuretokki.sonnet.design.SonnetTheme
 import io.github.shuretokki.sonnet.design.keyedItemsIndexed
@@ -79,9 +80,10 @@ internal fun PluginsScreen(
                     stringResource(R.string.plugins_no_lists),
                     stringResource(R.string.plugins_address_note)
                 ) {
-                    Button(open) {
-                        Text(stringResource(R.string.plugins_add_list))
-                    }
+                    SonnetButton(
+                        stringResource(R.string.plugins_add_list),
+                        open
+                    )
                 }
             }
         }
@@ -187,9 +189,12 @@ private fun InstallControl(
 
     in status.justInstalled -> InstalledMark()
 
-    else -> QuietButton(onInstall) {
-        Text(stringResource(R.string.install))
-    }
+    else -> SonnetButton(
+        stringResource(R.string.install),
+        onInstall,
+        look = ButtonLook.Quiet,
+        size = ButtonSize.Compact
+    )
 }
 
 @Composable
@@ -248,7 +253,8 @@ private fun Section(title: String, action: @Composable () -> Unit) =
 private fun BrowseFirst(
     plugin: InstalledPlugin,
     onBrowse: (InstalledPlugin) -> Unit
-) = Button(
+) = SonnetButton(
+    stringResource(R.string.browse_source, plugin.name),
     { onBrowse(plugin) },
     Modifier.padding(top = Dimens.spaceMd).fillMaxWidth()
-) { Text(stringResource(R.string.browse_source, plugin.name)) }
+)

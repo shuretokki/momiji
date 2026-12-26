@@ -37,16 +37,13 @@ class PluginLibrary(
         parsePluginList(download(url)).getOrThrow()
     }
 
-    suspend fun install(listUrl: String, entry: ListedPlugin) =
-        save(listUrl, entry, updating = false).plugin
-
     suspend fun update(listUrl: String, entry: ListedPlugin) =
-        save(listUrl, entry, updating = true)
+        install(listUrl, entry, updating = true)
 
-    private suspend fun save(
+    suspend fun install(
         listUrl: String,
         entry: ListedPlugin,
-        updating: Boolean
+        updating: Boolean = false
     ): PluginUpdate = withContext(ioDispatcher) {
         require(isHttps(entry.url) && isHttps(entry.iconUrl))
         val bytes = download(entry.url).encodeToByteArray()
@@ -88,9 +85,20 @@ class PluginLibrary(
         copy(installed = installed - p + back)
     }
 
-    suspend fun uninstall(listUrl: String, id: String) = change {
-        val kept = installed.filterNot { it.matches(listUrl, id) }
-        copy(installed = kept)
+    /** Remove a plugin. Its code stays until another plugin changes. */
+    suspend fun uninstall(listUrl: String, id: String) =
+        change(cleanUp = false) {
+            val kept = installed.filterNot { it.matches(listUrl, id) }
+            copy(installed = kept)
+        }
+
+    /** Bring back a plugin that was just removed. */
+    suspend fun restore(plugin: InstalledPlugin) = change {
+        val _ = code.readVerified(plugin.current)
+        val rest = installed.filterNot {
+            it.matches(plugin.listUrl, plugin.id)
+        }
+        copy(installed = rest + plugin)
     }
 
     suspend fun readCode(revision: Revision): String = lock.withLock {
@@ -112,10 +120,12 @@ class PluginLibrary(
     }
 
     private suspend fun change(
+        cleanUp: Boolean = true,
         edit: PluginStore.() -> PluginStore
     ): PluginStore = lock.withLock {
         withContext(ioDispatcher + NonCancellable) {
             val saved = store.updateData { it.edit() }
+            if (!cleanUp) return@withContext saved
             val used = saved.installed.flatMap { p ->
                 listOfNotNull(p.current.sha256, p.previous?.sha256)
             }.toSet()

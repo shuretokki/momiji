@@ -16,7 +16,9 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.withStyle
 import io.github.shuretokki.sonnet.R
 import io.github.shuretokki.sonnet.browse.PluginStatus
-import io.github.shuretokki.sonnet.design.QuietButton
+import io.github.shuretokki.sonnet.design.ButtonLook
+import io.github.shuretokki.sonnet.design.ButtonSize
+import io.github.shuretokki.sonnet.design.SonnetButton
 import io.github.shuretokki.sonnet.design.SonnetTheme
 import io.github.shuretokki.sonnet.plugin.HealthOutcome
 import io.github.shuretokki.sonnet.plugin.HealthState
@@ -114,7 +116,11 @@ internal fun CheckButton(
     onCancel: () -> Unit
 ) {
     val idle = status.checking == null
-    QuietButton(if (idle) onStart else onCancel) {
+    SonnetButton(
+        if (idle) onStart else onCancel,
+        look = ButtonLook.Quiet,
+        size = ButtonSize.Compact
+    ) {
         Text(
             stringResource(
                 if (idle) startLabel else R.string.plugins_cancel

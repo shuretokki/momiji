@@ -5,13 +5,10 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -84,25 +81,24 @@ internal fun DialogText(
 private fun Answers(
     choices: DialogChoices,
     onAnswer: (accepted: Boolean) -> Unit
-) = Row(
+) = Column(
     Modifier.padding(top = Dimens.spaceSm),
     Arrangement.spacedBy(Dimens.spaceSm)
 ) {
-    val c = SonnetTheme.colors
-    Button(
-        { onAnswer(false) },
-        Modifier.weight(1f),
-        colors = ButtonDefaults.buttonColors(c.raised, c.text)
-    ) { Text(stringResource(choices.no)) }
-    val scheme = MaterialTheme.colorScheme
-    val colors = if (choices.destructive) {
-        ButtonDefaults.buttonColors(scheme.error, scheme.onError)
-    } else {
-        ButtonDefaults.buttonColors()
-    }
-    Button(
+    SonnetButton(
+        stringResource(choices.yes),
         { onAnswer(true) },
-        Modifier.weight(1f),
-        colors = colors
-    ) { Text(stringResource(choices.yes)) }
+        Modifier.fillMaxWidth(),
+        if (choices.destructive) {
+            ButtonLook.Danger
+        } else {
+            ButtonLook.Accent
+        }
+    )
+    SonnetButton(
+        stringResource(choices.no),
+        { onAnswer(false) },
+        Modifier.fillMaxWidth(),
+        ButtonLook.Quiet
+    )
 }

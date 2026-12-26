@@ -2,8 +2,6 @@ package io.github.shuretokki.sonnet.design
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.material3.Button
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.getValue
@@ -46,11 +44,12 @@ fun ProblemNotice(
         FlowRow(
             horizontalArrangement = Arrangement.spacedBy(Dimens.spaceSm)
         ) {
-            Button(onRetry) { Text(stringResource(R.string.retry)) }
+            SonnetButton(stringResource(R.string.retry), onRetry)
             if (error is ChallengeNeeded) {
-                Button({ open = true }) {
-                    Text(stringResource(R.string.verify_open))
-                }
+                SonnetButton(
+                    stringResource(R.string.verify_open),
+                    { open = true }
+                )
             }
         }
     }

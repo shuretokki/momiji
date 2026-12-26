@@ -4,7 +4,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -13,8 +12,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentHeight
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
@@ -34,9 +31,12 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.github.shuretokki.sonnet.R
 import io.github.shuretokki.sonnet.Started
+import io.github.shuretokki.sonnet.design.ButtonLook
+import io.github.shuretokki.sonnet.design.ButtonSize
 import io.github.shuretokki.sonnet.design.Cover
 import io.github.shuretokki.sonnet.design.Hold
 import io.github.shuretokki.sonnet.design.RecoloredTheme
+import io.github.shuretokki.sonnet.design.SonnetButton
 import io.github.shuretokki.sonnet.design.SonnetTheme
 import io.github.shuretokki.sonnet.design.onPage
 import io.github.shuretokki.sonnet.design.outlined
@@ -124,14 +124,10 @@ private fun CardButtons(onRead: () -> Unit, onNovel: () -> Unit) = Row(
     horizontalArrangement = Arrangement.spacedBy(Dimens.spaceXs),
     verticalAlignment = Alignment.CenterVertically
 ) {
-    Button(
+    SonnetButton(
         onRead,
-        Modifier.heightIn(min = 38.dp),
-        colors = ButtonDefaults.buttonColors(
-            containerColor = Color.White,
-            contentColor = Color.Black
-        ),
-        contentPadding = PaddingValues(horizontal = 16.dp)
+        look = ButtonLook.Light,
+        size = ButtonSize.Compact
     ) {
         Icon(
             painterResource(R.drawable.ph_play_fill),

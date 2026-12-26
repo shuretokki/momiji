@@ -17,7 +17,6 @@ import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.text.input.rememberTextFieldState
-import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Text
@@ -40,6 +39,7 @@ import io.github.shuretokki.sonnet.design.NovelTile
 import io.github.shuretokki.sonnet.design.PageHeader
 import io.github.shuretokki.sonnet.design.ProblemNotice
 import io.github.shuretokki.sonnet.design.SearchField
+import io.github.shuretokki.sonnet.design.SonnetButton
 import io.github.shuretokki.sonnet.design.SonnetIconButton
 import io.github.shuretokki.sonnet.design.SonnetTheme
 import io.github.shuretokki.sonnet.design.keyedItems
@@ -255,7 +255,7 @@ private fun EmptySource(
             stringResource(R.string.health_empty),
             stringResource(R.string.health_empty_note)
         ) {
-            Button(onRetry) { Text(stringResource(R.string.retry)) }
+            SonnetButton(stringResource(R.string.retry), onRetry)
             recovery?.invoke()
         }
     } else {

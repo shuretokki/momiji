@@ -11,8 +11,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import io.github.shuretokki.sonnet.R
 import io.github.shuretokki.sonnet.design.AnchoredMenu
+import io.github.shuretokki.sonnet.design.ButtonLook
+import io.github.shuretokki.sonnet.design.ButtonSize
 import io.github.shuretokki.sonnet.design.MenuRow
-import io.github.shuretokki.sonnet.design.QuietButton
+import io.github.shuretokki.sonnet.design.SonnetButton
 import io.github.shuretokki.sonnet.design.SonnetTheme
 import io.github.shuretokki.sonnet.shared.Dimens
 
@@ -23,7 +25,11 @@ internal fun LanguageMenu(
 ) {
     val all = stringResource(R.string.all_languages)
     AnchoredMenu({ open ->
-        QuietButton(open) {
+        SonnetButton(
+            open,
+            look = ButtonLook.Quiet,
+            size = ButtonSize.Compact
+        ) {
             Text(
                 state.selectedLanguage ?: all,
                 Modifier.padding(end = Dimens.spaceSm)

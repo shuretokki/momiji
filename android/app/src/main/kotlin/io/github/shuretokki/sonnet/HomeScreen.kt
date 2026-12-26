@@ -11,8 +11,6 @@ import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.material3.Button
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -20,6 +18,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.shuretokki.sonnet.design.EmptyNotice
 import io.github.shuretokki.sonnet.design.PageHeader
+import io.github.shuretokki.sonnet.design.SonnetButton
 import io.github.shuretokki.sonnet.design.keyedItems
 import io.github.shuretokki.sonnet.design.options
 import io.github.shuretokki.sonnet.design.quickLook
@@ -244,7 +243,5 @@ private fun NextStep(step: FirstStep, onClick: () -> Unit) =
         stringResource(R.string.home_empty),
         stringResource(step.note)
     ) {
-        Button(onClick) {
-            Text(stringResource(step.action))
-        }
+        SonnetButton(stringResource(step.action), onClick)
     }
