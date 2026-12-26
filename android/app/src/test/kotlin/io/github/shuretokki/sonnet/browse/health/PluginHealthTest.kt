@@ -49,6 +49,23 @@ class PluginHealthTest {
     }
 
     @Test
+    fun check_opensNoChapterWhileSignedIn() = runBlocking {
+        val own =
+            plugin.copy(hosts = plugin.hosts.copy(signedIn = true))
+        val db = MemoryPluginStore(PluginStore(installed = listOf(own)))
+        val seen = mutableListOf<HealthStep>()
+        val health = PluginHealth(db, { true }) { _, run ->
+            val _ = run.step(HealthStep.Novel) { }
+            val _ = run.step(HealthStep.Chapter) { error("Opened") }
+        }
+        val _ = health.check(own) { seen += it }
+        val res = checkNotNull(db.plugin.health).results
+        assertEquals(listOf(HealthStep.Novel), seen)
+        assertEquals(HealthOutcome.Working, res[HealthStep.Novel])
+        assertEquals(HealthOutcome.Skipped, res[HealthStep.Chapter])
+    }
+
+    @Test
     fun step_mapsReportedFailures() = runBlocking {
         val url = plugin.site.toHttpUrl()
         val cases = listOf(
