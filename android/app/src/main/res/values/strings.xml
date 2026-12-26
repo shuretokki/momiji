@@ -146,6 +146,18 @@
     <string name="keep_screen_on">Keep screen on</string>
     <string name="volume_keys">Volume keys scroll</string>
     <string name="reader">Reader</string>
+    <string name="reader_sample_title">A Light at Alder Halt</string>
+    <string name="reader_sample_text">
+        At dusk, Mina swept cinders from a bench at Alder Halt.
+        Wet roof tiles caught what little light was left.\n\n
+        “Any sign of him?” asked Ivo, lifting his lantern.\n\n
+        “No, but I brought his cup.” Mina took a blue enamel mug
+        from her bag and shook out a curled birch leaf.\n\n
+        Rails began to hum. As a carriage rounded a bend,
+        someone inside wiped a circle in its fogged glass.\n\n
+        Ivo raised his lantern. A hand waved through that clear
+        circle, and Mina set out a third cup on their bench.
+    </string>
     <string name="all_reader_settings">All reader settings</string>
     <string name="less_of">Less: %1$s</string>
     <string name="more_of">More: %1$s</string>

@@ -1,20 +1,29 @@
 package io.github.shuretokki.sonnet.reader
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import io.github.shuretokki.sonnet.R
 import io.github.shuretokki.sonnet.design.ChoiceSetting
 import io.github.shuretokki.sonnet.design.FontSetting
+import io.github.shuretokki.sonnet.design.PersistentSheet
 import io.github.shuretokki.sonnet.design.SettingGroup
 import io.github.shuretokki.sonnet.design.SonnetTheme
 import io.github.shuretokki.sonnet.design.StepSetting
 import io.github.shuretokki.sonnet.design.Steps
-import io.github.shuretokki.sonnet.design.SubPage
 import io.github.shuretokki.sonnet.design.SwitchSetting
+import io.github.shuretokki.sonnet.design.sheetPeekHeight
 import io.github.shuretokki.sonnet.shared.Dimens
 import kotlin.math.roundToInt
 
@@ -24,13 +33,29 @@ private const val MARGIN_STEP = 4
 
 private typealias Edit = ((ReaderSettings) -> ReaderSettings) -> Unit
 
-/** Show every reader setting on one page. */
 @Composable
 internal fun ReaderSettingsScreen(
     settings: ReaderSettings,
     onEdit: ((ReaderSettings) -> ReaderSettings) -> Unit,
     onBack: () -> Unit
-) = SubPage(stringResource(R.string.reader), onBack) {
+) = Box(Modifier.fillMaxSize()) {
+    val top = sampleTopInset
+    val peek = sheetPeekHeight
+    ReaderSample(settings, top, peek, onBack)
+    PersistentSheet(
+        stringResource(R.string.reader),
+        top,
+        Modifier.align(Alignment.BottomCenter)
+            .windowInsetsPadding(
+                WindowInsets.safeDrawing.only(
+                    WindowInsetsSides.Horizontal
+                )
+            )
+    ) { SettingsGroups(settings, onEdit) }
+}
+
+@Composable
+private fun SettingsGroups(settings: ReaderSettings, onEdit: Edit) {
     SettingGroup(stringResource(R.string.reading_text)) {
         TextSettings(settings, onEdit)
     }
