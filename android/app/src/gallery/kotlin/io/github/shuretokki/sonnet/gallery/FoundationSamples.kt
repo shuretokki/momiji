@@ -1,0 +1,156 @@
+package io.github.shuretokki.sonnet.gallery
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.unit.Dp
+import io.github.shuretokki.sonnet.design.SonnetTheme
+import io.github.shuretokki.sonnet.design.outlined
+import io.github.shuretokki.sonnet.shared.Dimens
+
+internal val foundationSamples = listOf(
+    Sample("Colors", "Pages read colors from SonnetTheme only.") {
+        Colors()
+    },
+    Sample(
+        "Text styles",
+        "Pick by role: name for rows, setting for settings, note for " +
+            "soft text."
+    ) {
+        TextStyles()
+    },
+    Sample("Spacing", "Gaps between parts of a page.") {
+        Spacing()
+    },
+    Sample(
+        "Corners",
+        "Small for controls, medium for covers, large for cards."
+    ) {
+        Corners()
+    }
+)
+
+@Composable
+private fun Colors() {
+    val c = SonnetTheme.colors
+    val swatches = listOf(
+        "page" to SolidColor(c.page),
+        "card" to SolidColor(c.card),
+        "raised" to SolidColor(c.raised),
+        "text" to SolidColor(c.text),
+        "textSoft" to SolidColor(c.textSoft),
+        "action" to SolidColor(c.action),
+        "outline.top" to SolidColor(c.outline.top),
+        "outline.bottom" to SolidColor(c.outline.bottom),
+        "shine" to c.shine,
+        "heroStart" to SolidColor(c.heroStart),
+        "heroMiddle" to c.heroMiddle?.let(::SolidColor),
+        "heroEnd" to c.heroEnd?.let(::SolidColor),
+        "pick" to c.pick?.let(::SolidColor),
+        "onHero" to SolidColor(c.onHero),
+        "onPicked" to SolidColor(c.onPicked),
+        "edge" to c.edge,
+        "hero" to c.hero,
+        "picked" to c.picked
+    )
+    Column(verticalArrangement = Arrangement.spacedBy(Dimens.spaceSm)) {
+        for ((name, fill) in swatches) Swatch(name, fill)
+    }
+}
+
+@Composable
+private fun Swatch(name: String, fill: Brush?) = Row(
+    horizontalArrangement = Arrangement.spacedBy(Dimens.spaceSm),
+    verticalAlignment = Alignment.CenterVertically
+) {
+    val tile = Modifier.size(Dimens.spaceLg)
+        .border(Dp.Hairline, SonnetTheme.colors.textSoft)
+    Box(if (fill == null) tile else tile.background(fill))
+    TokenLabel(if (fill == null) "$name (unset)" else name)
+}
+
+@Composable
+private fun TextStyles() {
+    val t = SonnetTheme.text
+    val styles = listOf(
+        "display" to t.display,
+        "title" to t.title,
+        "heading" to t.heading,
+        "name" to t.name,
+        "body" to t.body,
+        "setting" to t.setting,
+        "note" to t.note,
+        "label" to t.label
+    )
+    Column(verticalArrangement = Arrangement.spacedBy(Dimens.spaceXs)) {
+        for ((name, style) in styles) {
+            Text(name, color = SonnetTheme.colors.text, style = style)
+        }
+    }
+}
+
+@Composable
+private fun Spacing() {
+    val spaces = listOf(
+        "spaceXs" to Dimens.spaceXs,
+        "spaceSm" to Dimens.spaceSm,
+        "spaceMd" to Dimens.spaceMd,
+        "spaceLg" to Dimens.spaceLg,
+        "spaceXl" to Dimens.spaceXl
+    )
+    val ink = SonnetTheme.colors.action
+    val inset = Arrangement.spacedBy(Dimens.spaceXs)
+    Column(verticalArrangement = Arrangement.spacedBy(Dimens.spaceSm)) {
+        for ((name, gap) in spaces) {
+            Column(verticalArrangement = inset) {
+                TokenLabel("$name (${gap.value.toInt()} dp)")
+                Box(Modifier.size(gap, Dimens.spaceXs).background(ink))
+            }
+        }
+    }
+}
+
+@Composable
+private fun Corners() {
+    val s = SonnetTheme.shapes
+    val shapes = listOf(
+        "small" to s.small,
+        "medium" to s.medium,
+        "large" to s.large
+    )
+    val fill = SonnetTheme.colors.card
+    val gap = Arrangement.spacedBy(Dimens.spaceMd)
+    val inner = Arrangement.spacedBy(Dimens.spaceXs)
+    FlowRow(horizontalArrangement = gap, verticalArrangement = gap) {
+        for ((name, shape) in shapes) {
+            Column(
+                verticalArrangement = inner,
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Box(
+                    Modifier.size(Dimens.spaceXl * 2, Dimens.spaceXl)
+                        .background(fill, shape).outlined(shape)
+                )
+                TokenLabel(name)
+            }
+        }
+    }
+}
+
+@Composable
+private fun TokenLabel(name: String) = Text(
+    name,
+    color = SonnetTheme.colors.text,
+    style = SonnetTheme.text.label
+)

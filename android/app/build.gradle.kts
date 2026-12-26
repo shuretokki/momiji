@@ -53,6 +53,12 @@ android {
 
     sourceSets["main"].kotlin.directories.add("src/generated/kotlin")
     sourceSets["main"].assets.directories.add("src/generated/assets")
+    listOf("debug", "preview").forEach {
+        sourceSets[it].kotlin.directories.add("src/gallery/kotlin")
+        sourceSets[it].manifest.srcFile(
+            "src/gallery/AndroidManifest.xml"
+        )
+    }
 
     lint {
         abortOnError = true
