@@ -105,7 +105,6 @@ private fun CardNames(novel: NovelRecord) = Column {
     Text(
         novel.name,
         color = color,
-        fontWeight = FontWeight.SemiBold,
         maxLines = 2,
         overflow = TextOverflow.Ellipsis,
         style = SonnetTheme.text.heading
@@ -225,7 +224,7 @@ private fun TileText(
     Text(
         novel.name,
         color = SonnetTheme.colors.text,
-        fontWeight = FontWeight.SemiBold,
+        fontWeight = FontWeight.Medium,
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,
         style = SonnetTheme.text.note

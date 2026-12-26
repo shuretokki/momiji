@@ -17,22 +17,25 @@ class SonnetText internal constructor(
     private val scale: Float
 ) {
     val display = if (heavy) {
-        textStyle(30, FontWeight.ExtraBold).tight()
+        textStyle(30, FontWeight.Bold).tight()
     } else {
         textStyle(29, FontWeight.Bold)
     }
     val title = if (heavy) {
-        textStyle(26, FontWeight.ExtraBold).tight()
+        textStyle(26, FontWeight.Bold).tight()
     } else {
-        textStyle(27, FontWeight.SemiBold)
+        textStyle(27, FontWeight.Bold)
     }
     val heading = if (heavy) {
-        textStyle(19, FontWeight.Bold).tight()
+        textStyle(19, FontWeight.SemiBold).tight()
     } else {
-        textStyle(20, FontWeight.Medium)
+        textStyle(20, FontWeight.SemiBold)
     }
+
+    /** Name of a row, a choice or an action. */
+    val name = textStyle(16, FontWeight.Medium)
     val body = textStyle(16, FontWeight.Normal)
-    val setting = textStyle(15, FontWeight.Normal)
+    val setting = textStyle(15, FontWeight.Medium)
     val note = textStyle(14, FontWeight.Normal)
     val label = textStyle(13, FontWeight.Medium)
     internal val typography = Typography(

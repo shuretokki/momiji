@@ -92,7 +92,7 @@ private fun Summary(
     Text(
         check?.state?.label() ?: stringResource(R.string.health_never),
         color = check?.state?.tint() ?: c.text,
-        style = SonnetTheme.text.body
+        style = SonnetTheme.text.name
     )
     check?.let {
         Text(

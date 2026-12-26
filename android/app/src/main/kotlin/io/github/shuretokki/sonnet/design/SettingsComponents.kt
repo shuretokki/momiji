@@ -69,7 +69,7 @@ fun SettingsRow(
             Modifier.size(22.dp),
             colors.text
         )
-        Text(title, Modifier.weight(1f), colors.text, style = text.body)
+        Text(title, Modifier.weight(1f), colors.text, style = text.name)
         if (note != null) {
             Text(
                 note,
@@ -113,7 +113,7 @@ fun SwitchRow(
             label,
             Modifier.weight(1f),
             color = SonnetTheme.colors.text,
-            style = SonnetTheme.text.body
+            style = SonnetTheme.text.name
         )
         Switch(checked, null)
     }

@@ -149,7 +149,7 @@ private fun SelectLine(
             Text(
                 title,
                 color = c.text,
-                style = SonnetTheme.text.body
+                style = SonnetTheme.text.name
             )
             Text(
                 picked,

@@ -210,7 +210,7 @@ internal fun PluginLine(
     val text = SonnetTheme.text
     PluginIcon(title, iconUrl, Modifier.size(40.dp))
     Column(Modifier.weight(1f)) {
-        Text(title, color = c.text, style = text.body)
+        Text(title, color = c.text, style = text.name)
         subtitle()
     }
     action()

@@ -24,6 +24,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import coil3.compose.AsyncImage
@@ -56,6 +57,7 @@ internal fun NovelTile(
         color = SonnetTheme.colors.text,
         maxLines = 2,
         overflow = TextOverflow.Ellipsis,
+        fontWeight = FontWeight.Medium,
         style = SonnetTheme.text.note
     )
 }

@@ -63,7 +63,7 @@ internal fun MenuRow(
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,
         fontFamily = family,
-        style = SonnetTheme.text.body
+        style = SonnetTheme.text.name
     )
     note?.let {
         Text(it, color = c.textSoft, style = SonnetTheme.text.note)

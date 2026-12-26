@@ -101,7 +101,7 @@ private fun NovelRow(
             color = SonnetTheme.colors.text,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
-            style = SonnetTheme.text.body
+            style = SonnetTheme.text.name
         )
         RecordNote(novel)
     }
