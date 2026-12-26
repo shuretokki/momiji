@@ -1,8 +1,8 @@
 package io.github.shuretokki.sonnet.reader
 
-import io.github.shuretokki.sonnet.design.LoadState
 import io.github.shuretokki.sonnet.library.ReadingPlace
 import io.github.shuretokki.sonnet.plugin.ChapterLink
+import io.github.shuretokki.sonnet.sourceui.LoadState
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.cancelChildren
 import kotlinx.coroutines.flow.Flow

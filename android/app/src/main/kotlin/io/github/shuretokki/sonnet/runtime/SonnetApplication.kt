@@ -1,4 +1,4 @@
-package io.github.shuretokki.sonnet
+package io.github.shuretokki.sonnet.runtime
 
 import android.app.Application
 import android.content.Context
@@ -11,6 +11,7 @@ import coil3.network.okhttp.OkHttpNetworkFetcherFactory
 import coil3.request.CachePolicy
 import coil3.request.ImageRequest
 import coil3.request.SuccessResult
+import io.github.shuretokki.sonnet.R
 import io.github.shuretokki.sonnet.browse.health.HealthProbe
 import io.github.shuretokki.sonnet.browse.health.PluginHealth
 import io.github.shuretokki.sonnet.design.News
@@ -109,9 +110,8 @@ class SonnetApplication :
         }.build()
 
     private suspend fun pictureRules(key: SourceKey): HostRules =
-        pluginStore.data.first().installed.firstOrNull {
-            it.id == key.id && it.listUrl == key.listUrl
-        }?.hosts ?: throw IOException("Source is unavailable")
+        pluginStore.data.first().find(key)?.hosts
+            ?: throw IOException("Source is unavailable")
 
     private fun download(url: String): String {
         val req = Request.Builder().url(url)

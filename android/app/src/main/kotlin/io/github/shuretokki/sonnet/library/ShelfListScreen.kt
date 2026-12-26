@@ -18,7 +18,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.github.shuretokki.sonnet.R
-import io.github.shuretokki.sonnet.design.Cover
 import io.github.shuretokki.sonnet.design.EmptyNotice
 import io.github.shuretokki.sonnet.design.Hold
 import io.github.shuretokki.sonnet.design.PageHeader
@@ -28,6 +27,7 @@ import io.github.shuretokki.sonnet.design.keyedItems
 import io.github.shuretokki.sonnet.design.pressRow
 import io.github.shuretokki.sonnet.plugin.picture
 import io.github.shuretokki.sonnet.shared.Dimens
+import io.github.shuretokki.sonnet.sourceui.Cover
 
 @Composable
 internal fun ShelfListScreen(

@@ -1,4 +1,4 @@
-package io.github.shuretokki.sonnet.browse.health
+package io.github.shuretokki.sonnet.browse
 
 import androidx.annotation.DrawableRes
 import androidx.compose.animation.AnimatedVisibility
@@ -25,7 +25,6 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import io.github.shuretokki.sonnet.R
-import io.github.shuretokki.sonnet.browse.PluginStatus
 import io.github.shuretokki.sonnet.design.SonnetTheme
 import io.github.shuretokki.sonnet.design.cardRow
 import io.github.shuretokki.sonnet.design.pressRow

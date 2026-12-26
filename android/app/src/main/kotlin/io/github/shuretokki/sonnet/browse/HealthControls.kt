@@ -1,4 +1,4 @@
-package io.github.shuretokki.sonnet.browse.health
+package io.github.shuretokki.sonnet.browse
 
 import androidx.annotation.StringRes
 import androidx.compose.material3.MaterialTheme
@@ -15,7 +15,6 @@ import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.withStyle
 import io.github.shuretokki.sonnet.R
-import io.github.shuretokki.sonnet.browse.PluginStatus
 import io.github.shuretokki.sonnet.design.ButtonLook
 import io.github.shuretokki.sonnet.design.ButtonSize
 import io.github.shuretokki.sonnet.design.SonnetButton

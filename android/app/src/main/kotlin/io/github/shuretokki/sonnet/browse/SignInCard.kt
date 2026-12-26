@@ -26,7 +26,7 @@ import io.github.shuretokki.sonnet.design.cardRow
 import io.github.shuretokki.sonnet.plugin.InstalledPlugin
 import io.github.shuretokki.sonnet.plugin.source
 import io.github.shuretokki.sonnet.shared.Dimens
-import io.github.shuretokki.sonnet.verify.VerificationDialog
+import io.github.shuretokki.sonnet.sourceui.VerificationDialog
 import io.github.shuretokki.sonnet.verify.parseVerificationUrl
 import io.github.shuretokki.sonnet.verify.supportsAccounts
 import kotlinx.coroutines.launch

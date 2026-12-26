@@ -12,7 +12,6 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavKey
-import io.github.shuretokki.sonnet.SonnetApplication
 import io.github.shuretokki.sonnet.library.NovelKey
 import io.github.shuretokki.sonnet.library.ReadingPlace
 import io.github.shuretokki.sonnet.library.editAloud
@@ -26,6 +25,9 @@ import io.github.shuretokki.sonnet.novel.NovelViewModel
 import io.github.shuretokki.sonnet.novel.QuickLookSheet
 import io.github.shuretokki.sonnet.novel.novelViewModel
 import io.github.shuretokki.sonnet.plugin.InstalledPlugin
+import io.github.shuretokki.sonnet.routes.NovelPage
+import io.github.shuretokki.sonnet.routes.SourcePage
+import io.github.shuretokki.sonnet.runtime.SonnetApplication
 import kotlinx.coroutines.launch
 
 internal fun EntryProviderScope<NavKey>.novelEntry(

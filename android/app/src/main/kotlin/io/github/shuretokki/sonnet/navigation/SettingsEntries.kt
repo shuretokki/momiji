@@ -17,13 +17,13 @@ import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavKey
 import coil3.imageLoader
 import io.github.shuretokki.sonnet.R
-import io.github.shuretokki.sonnet.SonnetApplication
 import io.github.shuretokki.sonnet.appearance.Appearance
 import io.github.shuretokki.sonnet.design.Notice
 import io.github.shuretokki.sonnet.library.clearHistoryAloud
 import io.github.shuretokki.sonnet.reader.ReaderSettingsScreen
 import io.github.shuretokki.sonnet.reader.readerSettings
 import io.github.shuretokki.sonnet.reader.updateReaderSettings
+import io.github.shuretokki.sonnet.runtime.SonnetApplication
 import io.github.shuretokki.sonnet.settings.AppearanceScreen
 import io.github.shuretokki.sonnet.settings.SettingsCallbacks
 import io.github.shuretokki.sonnet.settings.SettingsScreen

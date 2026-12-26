@@ -9,7 +9,9 @@ import kotlinx.serialization.Serializable
 data class PluginStore(
     val lists: List<String> = emptyList(),
     val installed: List<InstalledPlugin> = emptyList()
-)
+) {
+    fun find(key: SourceKey) = installed.find { it.source == key }
+}
 
 @Serializable
 data class PluginDetails(

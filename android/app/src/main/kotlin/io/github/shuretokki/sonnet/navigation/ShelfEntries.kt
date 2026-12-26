@@ -14,10 +14,6 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavKey
-import io.github.shuretokki.sonnet.SonnetApplication
-import io.github.shuretokki.sonnet.design.LoadState
-import io.github.shuretokki.sonnet.design.loadState
-import io.github.shuretokki.sonnet.firstStep
 import io.github.shuretokki.sonnet.home.HomeCallbacks
 import io.github.shuretokki.sonnet.home.HomeScreen
 import io.github.shuretokki.sonnet.home.HomeState
@@ -35,6 +31,11 @@ import io.github.shuretokki.sonnet.library.editAloud
 import io.github.shuretokki.sonnet.library.page
 import io.github.shuretokki.sonnet.plugin.SourceKey
 import io.github.shuretokki.sonnet.plugin.pluginStore
+import io.github.shuretokki.sonnet.routes.page
+import io.github.shuretokki.sonnet.runtime.SonnetApplication
+import io.github.shuretokki.sonnet.sourceui.LoadState
+import io.github.shuretokki.sonnet.sourceui.firstStep
+import io.github.shuretokki.sonnet.sourceui.loadState
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 

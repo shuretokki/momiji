@@ -37,7 +37,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import io.github.shuretokki.sonnet.R
 import io.github.shuretokki.sonnet.design.keyedItems
-import io.github.shuretokki.sonnet.novel.visibleChapters
 import io.github.shuretokki.sonnet.plugin.ChapterLink
 import io.github.shuretokki.sonnet.shared.Dimens
 import kotlinx.coroutines.flow.drop

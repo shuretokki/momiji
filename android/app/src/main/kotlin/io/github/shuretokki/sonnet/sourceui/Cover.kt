@@ -1,4 +1,4 @@
-package io.github.shuretokki.sonnet.design
+package io.github.shuretokki.sonnet.sourceui
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearOutSlowInEasing
@@ -32,11 +32,19 @@ import androidx.compose.ui.text.style.TextOverflow
 import coil3.compose.AsyncImage
 import coil3.decode.DataSource
 import coil3.request.ImageRequest
+import io.github.shuretokki.sonnet.design.COVER_RATIO
+import io.github.shuretokki.sonnet.design.LocalSharedCover
+import io.github.shuretokki.sonnet.design.SonnetTheme
+import io.github.shuretokki.sonnet.design.glassRim
+import io.github.shuretokki.sonnet.design.pressFeedback
+import io.github.shuretokki.sonnet.design.pressQuiet
+import io.github.shuretokki.sonnet.design.quickLook
+import io.github.shuretokki.sonnet.design.sharedCover
+import io.github.shuretokki.sonnet.design.titleCover
 import io.github.shuretokki.sonnet.plugin.SourceKey
 import io.github.shuretokki.sonnet.plugin.SourcePicture
 import io.github.shuretokki.sonnet.shared.Dimens
 
-internal const val COVER_RATIO = 2f / 3f
 private const val COVER_FADE_MS = 150
 
 @Composable

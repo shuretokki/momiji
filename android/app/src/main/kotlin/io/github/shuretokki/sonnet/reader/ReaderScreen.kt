@@ -30,16 +30,15 @@ import androidx.compose.ui.res.stringResource
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import io.github.shuretokki.sonnet.R
-import io.github.shuretokki.sonnet.chapters.ChapterSheet
-import io.github.shuretokki.sonnet.design.LoadState
 import io.github.shuretokki.sonnet.design.PlainWeight
-import io.github.shuretokki.sonnet.design.ProblemNotice
 import io.github.shuretokki.sonnet.design.RecoloredTheme
 import io.github.shuretokki.sonnet.design.SonnetTheme
 import io.github.shuretokki.sonnet.design.pageFadeSpring
 import io.github.shuretokki.sonnet.design.pageSlideSpring
 import io.github.shuretokki.sonnet.design.pressPage
 import io.github.shuretokki.sonnet.design.riseIn
+import io.github.shuretokki.sonnet.sourceui.LoadState
+import io.github.shuretokki.sonnet.sourceui.ProblemNotice
 import kotlinx.coroutines.delay
 
 private const val SPINNER_DELAY_MS = 300L

@@ -16,7 +16,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import io.github.shuretokki.sonnet.FirstStep
 import io.github.shuretokki.sonnet.R
 import io.github.shuretokki.sonnet.design.EmptyNotice
 import io.github.shuretokki.sonnet.design.PageHeader
@@ -35,11 +34,12 @@ import io.github.shuretokki.sonnet.library.ShelfTile
 import io.github.shuretokki.sonnet.library.SoftNote
 import io.github.shuretokki.sonnet.library.page
 import io.github.shuretokki.sonnet.library.rememberCoverOrigin
-import io.github.shuretokki.sonnet.navigation.NovelPage
-import io.github.shuretokki.sonnet.navigation.page
 import io.github.shuretokki.sonnet.plugin.InstalledPlugin
 import io.github.shuretokki.sonnet.plugin.source
+import io.github.shuretokki.sonnet.routes.NovelPage
+import io.github.shuretokki.sonnet.routes.page
 import io.github.shuretokki.sonnet.shared.Dimens
+import io.github.shuretokki.sonnet.sourceui.FirstStep
 
 private const val ALSO_READING_COUNT = 4
 private const val FRESH = "fresh"

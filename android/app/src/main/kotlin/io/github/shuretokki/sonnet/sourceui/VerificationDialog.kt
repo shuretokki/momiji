@@ -1,4 +1,4 @@
-package io.github.shuretokki.sonnet.verify
+package io.github.shuretokki.sonnet.sourceui
 
 import android.annotation.SuppressLint
 import android.content.Context
@@ -25,6 +25,7 @@ import androidx.compose.ui.window.DialogProperties
 import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
 import io.github.shuretokki.sonnet.design.SonnetTheme
+import io.github.shuretokki.sonnet.verify.verificationDestination
 import okhttp3.HttpUrl
 
 /**

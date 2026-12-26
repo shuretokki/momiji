@@ -1,11 +1,12 @@
 package io.github.shuretokki.sonnet.novel
 
-import io.github.shuretokki.sonnet.design.LoadState
-import io.github.shuretokki.sonnet.navigation.NovelPage
+import io.github.shuretokki.sonnet.chapters.visibleChapters
 import io.github.shuretokki.sonnet.plugin.ChapterLink
 import io.github.shuretokki.sonnet.plugin.HostApprovalNeeded
 import io.github.shuretokki.sonnet.plugin.SourceKey
 import io.github.shuretokki.sonnet.plugin.SourceNovel
+import io.github.shuretokki.sonnet.routes.NovelPage
+import io.github.shuretokki.sonnet.sourceui.LoadState
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals

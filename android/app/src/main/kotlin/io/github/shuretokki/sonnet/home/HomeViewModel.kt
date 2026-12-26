@@ -2,14 +2,14 @@ package io.github.shuretokki.sonnet.home
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import io.github.shuretokki.sonnet.design.LoadState
-import io.github.shuretokki.sonnet.design.loadState
-import io.github.shuretokki.sonnet.design.screenScope
+import io.github.shuretokki.sonnet.content.novelText
 import io.github.shuretokki.sonnet.library.NovelKey
-import io.github.shuretokki.sonnet.novel.novelText
 import io.github.shuretokki.sonnet.plugin.InstalledPlugin
 import io.github.shuretokki.sonnet.plugin.NovelLink
 import io.github.shuretokki.sonnet.plugin.source
+import io.github.shuretokki.sonnet.sourceui.LoadState
+import io.github.shuretokki.sonnet.sourceui.loadState
+import io.github.shuretokki.sonnet.sourceui.screenScope
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.coroutineScope

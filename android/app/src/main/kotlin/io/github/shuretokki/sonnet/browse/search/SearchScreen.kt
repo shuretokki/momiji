@@ -33,8 +33,7 @@ import androidx.compose.ui.unit.dp
 import io.github.shuretokki.sonnet.R
 import io.github.shuretokki.sonnet.browse.PluginLine
 import io.github.shuretokki.sonnet.browse.health.healthOutcome
-import io.github.shuretokki.sonnet.browse.health.label
-import io.github.shuretokki.sonnet.design.NovelTile
+import io.github.shuretokki.sonnet.browse.label
 import io.github.shuretokki.sonnet.design.PluginIcon
 import io.github.shuretokki.sonnet.design.SearchField
 import io.github.shuretokki.sonnet.design.SonnetIconButton
@@ -48,6 +47,7 @@ import io.github.shuretokki.sonnet.plugin.NovelLink
 import io.github.shuretokki.sonnet.plugin.SourceKey
 import io.github.shuretokki.sonnet.plugin.picture
 import io.github.shuretokki.sonnet.shared.Dimens
+import io.github.shuretokki.sonnet.sourceui.NovelTile
 
 private val TILE_WIDTH = 104.dp
 

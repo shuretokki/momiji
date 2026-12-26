@@ -20,7 +20,6 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import io.github.shuretokki.sonnet.R
-import io.github.shuretokki.sonnet.browse.health.HealthCard
 import io.github.shuretokki.sonnet.design.ActionRow
 import io.github.shuretokki.sonnet.design.DIALOG_ICON_SIZE
 import io.github.shuretokki.sonnet.design.DialogChoices

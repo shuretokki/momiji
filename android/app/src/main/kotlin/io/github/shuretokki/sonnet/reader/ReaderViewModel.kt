@@ -2,34 +2,20 @@ package io.github.shuretokki.sonnet.reader
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import io.github.shuretokki.sonnet.SonnetApplication
-import io.github.shuretokki.sonnet.design.LoadState
-import io.github.shuretokki.sonnet.design.loadState
-import io.github.shuretokki.sonnet.design.screenScope
-import io.github.shuretokki.sonnet.library.NovelRecord
 import io.github.shuretokki.sonnet.library.ReadingPlace
-import io.github.shuretokki.sonnet.library.record
-import io.github.shuretokki.sonnet.navigation.ReadPage
-import io.github.shuretokki.sonnet.novel.FIRST_CHAPTER_PAGE
-import io.github.shuretokki.sonnet.novel.cleanNovel
-import io.github.shuretokki.sonnet.plugin.HealthOutcome
-import io.github.shuretokki.sonnet.plugin.HealthStep
 import io.github.shuretokki.sonnet.plugin.HostApprovalNeeded
-import io.github.shuretokki.sonnet.plugin.InstalledPlugin
-import io.github.shuretokki.sonnet.plugin.SourceGateway
-import kotlinx.coroutines.CoroutineDispatcher
+import io.github.shuretokki.sonnet.sourceui.LoadState
+import io.github.shuretokki.sonnet.sourceui.loadState
+import io.github.shuretokki.sonnet.sourceui.screenScope
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Deferred
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 
 internal interface ReaderActions {
     fun open(path: String)
@@ -270,77 +256,3 @@ private class Ahead(
     val path: String,
     val blocks: Deferred<LoadState<List<ChapterBlock>>>
 )
-
-internal fun readerViewModel(
-    route: ReadPage,
-    plugin: InstalledPlugin?,
-    app: SonnetApplication,
-    compute: CoroutineDispatcher = Dispatchers.Default
-): ReaderViewModel {
-    val novel = route.novel
-    val source = novel.source
-    val gateway = app.gateway(source)
-    val state = readerState(route, plugin)
-    return ReaderViewModel(
-        state,
-        fetchBlocks = { path ->
-            val fetch = suspend {
-                val content = gateway.use { it.chapter(path) }
-                withContext(compute) {
-                    content.blocks(source, path, plugin?.site)
-                }
-            }
-            app.pluginHealth.observeLoad(
-                source,
-                HealthStep.Chapter,
-                fetch
-            ) { body ->
-                HealthOutcome.Working.takeIf { body.isNotEmpty() }
-            }
-        },
-        fetchList = {
-            gateway.chapterList(novel.path, it, compute)
-        },
-        saveHost = gateway::saveHost,
-        store = NovelReaderStore(app, novel.record(state.sourceName))
-    )
-}
-
-private class NovelReaderStore(
-    private val app: SonnetApplication,
-    private val seed: NovelRecord
-) : ReaderStore {
-    override val settings = app.readerSettings
-
-    override suspend fun edit(
-        change: (ReaderSettings) -> ReaderSettings
-    ) = app.updateReaderSettings(change)
-
-    override suspend fun progress(): ReaderProgress {
-        val old = app.novels.shelf.first().find(seed.key)
-        return ReaderProgress(old?.place, old?.finished.orEmpty())
-    }
-
-    override suspend fun keep(
-        place: ReadingPlace,
-        finished: Set<String>
-    ) = app.novels.read(seed, place, finished)
-}
-
-private suspend fun SourceGateway.chapterList(
-    novelPath: String,
-    page: Int,
-    compute: CoroutineDispatcher
-): ChapterList {
-    val novel = use { it.novel(novelPath) }
-    val total = novel.totalPages?.coerceAtLeast(1) ?: 1
-    val links = if (page == FIRST_CHAPTER_PAGE) {
-        novel.chapters
-    } else {
-        use { it.chapters(novelPath, page.toString()) }
-    }
-    return withContext(compute) {
-        val clean = novel.copy(chapters = links).cleanNovel()
-        ChapterList(page, total, clean.chapters)
-    }
-}

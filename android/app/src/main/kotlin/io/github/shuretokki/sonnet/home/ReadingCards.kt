@@ -31,7 +31,6 @@ import androidx.compose.ui.unit.dp
 import io.github.shuretokki.sonnet.R
 import io.github.shuretokki.sonnet.design.ButtonLook
 import io.github.shuretokki.sonnet.design.ButtonSize
-import io.github.shuretokki.sonnet.design.Cover
 import io.github.shuretokki.sonnet.design.Hold
 import io.github.shuretokki.sonnet.design.PlainIconButton
 import io.github.shuretokki.sonnet.design.RecoloredTheme
@@ -51,6 +50,7 @@ import io.github.shuretokki.sonnet.library.ShelfKind
 import io.github.shuretokki.sonnet.library.page
 import io.github.shuretokki.sonnet.plugin.picture
 import io.github.shuretokki.sonnet.shared.Dimens
+import io.github.shuretokki.sonnet.sourceui.Cover
 
 private const val HERO_NOTE_ALPHA = 0.78f
 private val TILE_HEIGHT = 112.dp
