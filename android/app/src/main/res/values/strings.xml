@@ -105,8 +105,14 @@
     <string name="read_more">Read More</string>
     <string name="read_less">Read Less</string>
     <string name="search_novels">Search novels</string>
-    <string name="popular">Popular</string>
-    <string name="latest">Latest</string>
+    <string-array name="source_orders">
+        <item>Popular</item>
+        <item>Latest</item>
+    </string-array>
+    <plurals name="filters_on">
+        <item quantity="one">Filters, %1$d in use</item>
+        <item quantity="other">Filters, %1$d in use</item>
+    </plurals>
     <string name="quick_look">Quick look</string>
     <string name="no_novels">No novels found</string>
     <string name="no_novels_note">Try another search or other filters.</string>
@@ -116,6 +122,8 @@
     <string name="up_next">Up next</string>
     <string name="end_of_chapter">End of chapter</string>
     <string name="end_of_numbered">End of chapter %1$s</string>
+    <string name="back_to_number">Back to chapter %1$s</string>
+    <string name="back_to">Back to %1$s</string>
     <string name="chapter_number">Chapter %1$s</string>
     <string name="chapter_of">%1$d of %2$d</string>
     <string name="minutes">%1$d min</string>

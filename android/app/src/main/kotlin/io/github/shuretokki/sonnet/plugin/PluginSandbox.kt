@@ -47,7 +47,10 @@ private constructor(
         var loaded = false
         try {
             channel.load(host, code, settings)
-            val src = PluginSource(PluginRunner(channel, pages, rules))
+            val src = PluginSource(
+                PluginRunner(channel, pages, rules),
+                hasLatest = LATEST_OPTION in code
+            )
             loaded = true
             return src
         } catch (e: JavaScriptException) {

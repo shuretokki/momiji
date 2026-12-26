@@ -5,8 +5,17 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.decodeFromJsonElement
 
+/** Option name that a plugin reads when it can list new novels. */
+internal const val LATEST_OPTION = "showLatestNovels"
+
+/**
+ * One loaded plugin.
+ *
+ * @property hasLatest Whether this plugin can list its latest novels.
+ */
 class PluginSource internal constructor(
-    private val runner: PluginRunner
+    private val runner: PluginRunner,
+    val hasLatest: Boolean
 ) : AutoCloseable {
     internal val cookies get() = runner.cookies
     private val pictureLock = Mutex()

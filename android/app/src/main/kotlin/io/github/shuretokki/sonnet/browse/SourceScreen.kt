@@ -1,11 +1,9 @@
 package io.github.shuretokki.sonnet.browse
 
-import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -16,10 +14,7 @@ import androidx.compose.foundation.lazy.grid.LazyGridScope
 import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
-import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -33,16 +28,18 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import io.github.shuretokki.sonnet.R
+import io.github.shuretokki.sonnet.design.CoverBone
 import io.github.shuretokki.sonnet.design.EmptyNotice
 import io.github.shuretokki.sonnet.design.LoadState
 import io.github.shuretokki.sonnet.design.NovelTile
 import io.github.shuretokki.sonnet.design.PageHeader
 import io.github.shuretokki.sonnet.design.ProblemNotice
-import io.github.shuretokki.sonnet.design.SearchField
 import io.github.shuretokki.sonnet.design.SonnetButton
 import io.github.shuretokki.sonnet.design.SonnetIconButton
 import io.github.shuretokki.sonnet.design.SonnetTheme
+import io.github.shuretokki.sonnet.design.TextBone
 import io.github.shuretokki.sonnet.design.keyedItems
+import io.github.shuretokki.sonnet.design.pulse
 import io.github.shuretokki.sonnet.design.quickLook
 import io.github.shuretokki.sonnet.library.TitleRow
 import io.github.shuretokki.sonnet.plugin.HostApprovalNeeded
@@ -51,6 +48,8 @@ import io.github.shuretokki.sonnet.plugin.picture
 import io.github.shuretokki.sonnet.shared.Dimens
 
 private const val ITEMS_AHEAD = 9
+private const val WAITING_TILES = 12
+private const val TITLE_SHARE = 0.8f
 
 internal class SourceCallbacks(
     val onBack: () -> Unit,
@@ -68,7 +67,7 @@ internal fun SourceScreen(
 ) {
     val grid = rememberLazyGridState()
     var filtering by rememberSaveable { mutableStateOf(false) }
-    LoadAhead(grid, actions::loadMore)
+    LoadAhead(grid, state, actions::loadMore)
     LazyVerticalGrid(
         GridCells.Adaptive(104.dp),
         modifier.fillMaxSize().safeDrawingPadding(),
@@ -78,9 +77,18 @@ internal fun SourceScreen(
         horizontalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         wide {
-            SourceHeader(state, callbacks.onBack, { filtering = true })
+            PageHeader(
+                state.sourceName,
+                style = SonnetTheme.text.heading
+            ) { BackButton(callbacks.onBack) }
         }
-        wide { QueryRow(state.query, actions::show) }
+        wide {
+            SourceQueryRow(state, actions::show) { filtering = true }
+        }
+        if (state.novels.isEmpty() && state.load is LoadState.Loading) {
+            bones()
+            return@LazyVerticalGrid
+        }
         novels(state, callbacks)
         wide { Footer(state, actions, callbacks.recovery) }
     }
@@ -130,83 +138,49 @@ private fun LazyGridScope.novels(
     }
 }
 
+private fun LazyGridScope.bones() = items(WAITING_TILES) {
+    Column(
+        Modifier.pulse(),
+        Arrangement.spacedBy(Dimens.spaceSm)
+    ) {
+        CoverBone(Modifier.fillMaxWidth())
+        TextBone(
+            SonnetTheme.text.note,
+            Modifier.fillMaxWidth(TITLE_SHARE)
+        )
+    }
+}
+
 private fun LazyGridScope.wide(content: @Composable () -> Unit) =
     item(span = { GridItemSpan(maxLineSpan) }) { content() }
 
 @Composable
-private fun LoadAhead(grid: LazyGridState, onLoad: () -> Unit) {
+private fun LoadAhead(
+    grid: LazyGridState,
+    state: SourceState,
+    onLoad: () -> Unit
+) {
     val load by rememberUpdatedState(onLoad)
+    val ready = state.load is LoadState.Ready
+    val count by rememberUpdatedState(
+        if (ready) state.novels.size else 0
+    )
     LaunchedEffect(grid) {
         snapshotFlow {
-            val info = grid.layoutInfo
-            val last = info.visibleItemsInfo.lastOrNull()?.index ?: 0
-            info.totalItemsCount to last
+            val seen = grid.layoutInfo.visibleItemsInfo
+            count to (seen.lastOrNull()?.index ?: 0)
         }.collect { (count, last) ->
-            if (last >= count - ITEMS_AHEAD) load()
+            if (count > 0 && last + ITEMS_AHEAD >= count) load()
         }
     }
 }
 
 @Composable
-private fun SourceHeader(
-    state: SourceState,
-    onBack: () -> Unit,
-    onFilter: () -> Unit
-) = Row(verticalAlignment = Alignment.CenterVertically) {
-    PageHeader(
-        state.sourceName,
-        Modifier.weight(1f),
-        SonnetTheme.text.heading
-    ) {
-        SonnetIconButton(
-            R.drawable.ph_arrow_left,
-            stringResource(R.string.back),
-            onBack,
-            mirrorInRtl = true
-        )
-    }
-    val usable = state.filters?.entries.orEmpty().isNotEmpty()
-    if (usable && state.query.term.isBlank()) {
-        SonnetIconButton(
-            R.drawable.ph_sliders_horizontal,
-            stringResource(R.string.filters),
-            onFilter
-        )
-    }
-}
-
-@Composable
-private fun QueryRow(
-    query: SourceQuery,
-    onShow: (SourceQuery) -> Unit
-) = Column {
-    val field = rememberTextFieldState(query.term)
-    SearchField(
-        field,
-        stringResource(R.string.search_novels),
-        onDone = { onShow(query.copy(term = field.text.toString())) }
-    )
-    if (query.term.isBlank()) {
-        Row(
-            Modifier.padding(top = Dimens.spaceSm),
-            Arrangement.spacedBy(Dimens.spaceSm)
-        ) {
-            OrderChip(R.string.popular, latest = false, query, onShow)
-            OrderChip(R.string.latest, latest = true, query, onShow)
-        }
-    }
-}
-
-@Composable
-private fun OrderChip(
-    @StringRes label: Int,
-    latest: Boolean,
-    query: SourceQuery,
-    onShow: (SourceQuery) -> Unit
-) = FilterChip(
-    latest == query.latest,
-    { onShow(query.copy(latest = latest)) },
-    { Text(stringResource(label)) }
+private fun BackButton(onBack: () -> Unit) = SonnetIconButton(
+    R.drawable.ph_arrow_left,
+    stringResource(R.string.back),
+    onBack,
+    mirrorInRtl = true
 )
 
 @Composable

@@ -9,8 +9,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
@@ -32,6 +30,7 @@ import io.github.shuretokki.sonnet.chapters.ChapterLinks
 import io.github.shuretokki.sonnet.chapters.NovelChapterHeading
 import io.github.shuretokki.sonnet.chapters.NovelChapters
 import io.github.shuretokki.sonnet.design.LoadState
+import io.github.shuretokki.sonnet.design.PageChip
 import io.github.shuretokki.sonnet.design.ProblemNotice
 import io.github.shuretokki.sonnet.design.SonnetTheme
 import io.github.shuretokki.sonnet.design.pulse
@@ -163,11 +162,10 @@ internal fun ChapterPages(
     ) {
         items(totalPages) { index ->
             val page = index + 1
-            FilterChip(
-                page == selectedPage,
-                { onSelect(page) },
-                { Text(stringResource(R.string.chapter_page, page)) }
-            )
+            PageChip(
+                stringResource(R.string.chapter_page, page),
+                page == selectedPage
+            ) { onSelect(page) }
         }
     }
 }

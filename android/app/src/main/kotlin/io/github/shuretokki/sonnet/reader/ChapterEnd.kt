@@ -1,5 +1,6 @@
 package io.github.shuretokki.sonnet.reader
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -9,13 +10,13 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -30,6 +31,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import io.github.shuretokki.sonnet.R
+import io.github.shuretokki.sonnet.design.ButtonLook
+import io.github.shuretokki.sonnet.design.ButtonSize
+import io.github.shuretokki.sonnet.design.SonnetButton
 import io.github.shuretokki.sonnet.design.SonnetTheme
 import io.github.shuretokki.sonnet.design.outlined
 import io.github.shuretokki.sonnet.design.pressFeedback
@@ -99,17 +103,23 @@ private fun EndLinks(
     ways: Ways,
     callbacks: EndCallbacks,
     color: Color
-) = Row {
-    val colors = ButtonDefaults.textButtonColors(contentColor = color)
-    if (ways.hasPrevious) {
-        TextButton({ callbacks.onMove(-1) }, colors = colors) {
-            Text(stringResource(R.string.previous_chapter))
+) = CompositionLocalProvider(LocalContentColor provides color) {
+    Row {
+        if (ways.hasPrevious) {
+            EndLink(R.string.previous_chapter) { callbacks.onMove(-1) }
         }
-    }
-    TextButton(callbacks.onChapters, colors = colors) {
-        Text(stringResource(R.string.all_chapters))
+        EndLink(R.string.all_chapters, callbacks.onChapters)
     }
 }
+
+@Composable
+private fun EndLink(@StringRes label: Int, onClick: () -> Unit) =
+    SonnetButton(
+        stringResource(label),
+        onClick,
+        look = ButtonLook.Plain,
+        size = ButtonSize.Compact
+    )
 
 @Composable
 private fun EndNote(text: String) = Text(

@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.BasicSecureTextField
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
@@ -18,7 +17,6 @@ import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.TextObfuscationMode
 import androidx.compose.foundation.text.input.clearText
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -67,13 +65,12 @@ fun SearchField(
         inner()
     }
     if (field.text.isNotEmpty()) {
-        IconButton(field::clearText, Modifier.size(48.dp)) {
-            Icon(
-                painterResource(R.drawable.ph_x),
-                stringResource(R.string.clear_search),
-                tint = soft
-            )
-        }
+        PlainIconButton(
+            R.drawable.ph_x,
+            stringResource(R.string.clear_search),
+            field::clearText,
+            soft
+        )
     }
 }
 

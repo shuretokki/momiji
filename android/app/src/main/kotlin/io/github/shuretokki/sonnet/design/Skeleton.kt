@@ -7,6 +7,7 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
@@ -63,6 +64,17 @@ internal fun CapsuleBone(modifier: Modifier = Modifier) {
             .background(boneColor(), SonnetTheme.shapes.small)
     )
 }
+
+/**
+ * Stand in for one cover.
+ *
+ * @param modifier Must set a width.
+ */
+@Composable
+internal fun CoverBone(modifier: Modifier = Modifier) = Box(
+    modifier.aspectRatio(COVER_RATIO)
+        .background(boneColor(), SonnetTheme.shapes.medium)
+)
 
 @Composable
 @ReadOnlyComposable

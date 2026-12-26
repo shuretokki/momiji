@@ -14,6 +14,7 @@ import io.github.shuretokki.sonnet.plugin.SourceGateway
 import io.github.shuretokki.sonnet.plugin.SourceKey
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
@@ -29,6 +30,16 @@ internal data class FilterChoices(
     val entries: Map<String, SourceFilter>
 )
 
+/**
+ * What a source page can offer.
+ *
+ * @property hasLatest Whether a source lists its latest novels.
+ */
+internal data class SourceOptions(
+    val filters: FilterChoices,
+    val hasLatest: Boolean
+)
+
 internal data class SourceState(
     val sourceName: String,
     val sourceKey: SourceKey,
@@ -37,8 +48,25 @@ internal data class SourceState(
     val page: Int = 1,
     val ended: Boolean = false,
     val load: LoadState<Unit> = LoadState.Loading,
-    val filters: FilterChoices? = null
-)
+    val options: SourceOptions? = null
+) {
+    val filters get() = options?.filters
+    private val browsing get() = query.term.isBlank()
+    val canFilter
+        get() = browsing && !filters?.entries.isNullOrEmpty()
+
+    /** Both orders show until a source is known to lack one. */
+    val canOrder get() = browsing && options?.hasLatest != false
+
+    /** Filters that differ from what a source starts with. */
+    val filterCount: Int
+        get() {
+            val picked = query.filters?.entries.orEmpty()
+            return picked.count { (id, filter) ->
+                filter != filters?.entries?.get(id)
+            }
+        }
+}
 
 internal interface SourceActions {
     fun show(query: SourceQuery)
@@ -55,31 +83,37 @@ internal class SourceViewModel(
     private val gateway: SourceGateway,
     private val fetch: suspend (SourceQuery, Int) -> List<NovelLink> =
         { query, page -> gateway.use { it.links(query, page) } },
+    private val ask: suspend () -> SourceOptions =
+        { gateway.use { it.options() } },
     scope: CoroutineScope = screenScope(),
     first: SourceQuery = SourceQuery()
 ) : ViewModel(scope),
     SourceActions {
     private val mutableState = MutableStateFlow(
-        SourceState(sourceName, gateway.key)
+        SourceState(sourceName, gateway.key, first)
     )
     val state = mutableState.asStateFlow()
     private var listing: Job? = null
+    private var left: SourceState? = null
 
     init {
-        show(first)
-        loadFilters()
+        loadPage()
+        loadOptions()
     }
 
     override fun show(query: SourceQuery) {
-        mutableState.update {
-            SourceState(
-                it.sourceName,
-                it.sourceKey,
-                query,
-                filters = it.filters
-            )
+        val old = state.value
+        if (query == old.query) {
+            if (old.load is LoadState.Failed) retry()
+            return
         }
-        loadPage()
+        listing?.cancel()
+        val back = left?.takeIf { it.query == query }
+        left = old.takeIf { it.load is LoadState.Ready }
+        val fresh = SourceState(old.sourceName, old.sourceKey, query)
+        mutableState.value =
+            (back ?: fresh).copy(options = old.options)
+        if (back == null) loadPage()
     }
 
     override fun loadMore() {
@@ -103,16 +137,15 @@ internal class SourceViewModel(
         val _ = viewModelScope.launch {
             for (host in request.hosts) gateway.saveHost(host, allowed)
             if (state.value.load is LoadState.Failed) retry()
-            if (state.value.filters == null) loadFilters()
+            if (state.value.options == null) loadOptions()
         }
     }
 
-    private fun loadFilters() {
+    private fun loadOptions() {
         val _ = viewModelScope.launch {
-            val load = loadState { gateway.use { it.filters() } }
+            val load = loadState { ask() }
             if (load is LoadState.Ready) {
-                val choices = FilterChoices(load.value)
-                mutableState.update { it.copy(filters = choices) }
+                mutableState.update { it.copy(options = load.value) }
             }
         }
     }
@@ -122,6 +155,8 @@ internal class SourceViewModel(
         val s = state.value
         listing = viewModelScope.launch {
             val load = loadState { fetch(s.query, s.page) }
+            // a late answer must not replace a newer list.
+            ensureActive()
             mutableState.update { it.withPage(load) }
         }
     }
@@ -149,6 +184,9 @@ private fun SourceState.withPage(
 
 internal val SourceQuery.plainPopular get() =
     !latest && term.isBlank() && filters == null
+
+private suspend fun PluginSource.options() =
+    SourceOptions(FilterChoices(filters()), hasLatest)
 
 internal suspend fun PluginSource.links(query: SourceQuery, page: Int) =
     if (query.term.isBlank()) {

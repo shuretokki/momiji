@@ -33,7 +33,7 @@ import io.github.shuretokki.sonnet.plugin.SourceKey
 import io.github.shuretokki.sonnet.plugin.SourcePicture
 import io.github.shuretokki.sonnet.shared.Dimens
 
-private const val COVER_RATIO = 2f / 3f
+internal const val COVER_RATIO = 2f / 3f
 private const val COVER_FADE_MS = 150
 
 @Composable

@@ -18,7 +18,6 @@ import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.SolidColor
@@ -46,14 +45,15 @@ internal enum class ButtonSize(
 }
 
 /** Colors of a button. */
-internal enum class ButtonLook { Accent, Quiet, Light, Danger }
+internal enum class ButtonLook { Accent, Quiet, Light, Danger, Plain }
 
 /**
  * Show a button.
  *
  * @param onClick Action, or null while a button waits and stays dim.
  * @param look Accent for one main action on a page, Quiet for others,
- *   Light on a green card, Danger for what cannot come back.
+ *   Light on a green card, Danger for what cannot come back, Plain
+ *   for text without a shape in its surrounding color.
  */
 @Composable
 internal fun SonnetButton(
@@ -107,21 +107,26 @@ private fun ButtonLook.content() = when (this) {
     ButtonLook.Quiet -> SonnetTheme.colors.text
 
     ButtonLook.Light -> Color.Black
+
+    ButtonLook.Plain -> LocalContentColor.current
 }
 
 @Composable
 @ReadOnlyComposable
 private fun Modifier.fill(look: ButtonLook, shape: Shape): Modifier {
     val c = SonnetTheme.colors
-    val brush: Brush = when (look) {
+    val brush = when (look) {
         ButtonLook.Accent -> c.hero
         ButtonLook.Quiet -> SolidColor(c.raised)
         ButtonLook.Light -> SolidColor(Color.White)
         ButtonLook.Danger -> SolidColor(DANGER)
+        ButtonLook.Plain -> null
     }
-    val base = background(brush, shape)
-    if (look == ButtonLook.Light) return base
-    return base.border(1.dp, c.edge, shape)
+    return when {
+        brush == null -> this
+        look == ButtonLook.Light -> background(brush, shape)
+        else -> background(brush, shape).border(1.dp, c.edge, shape)
+    }
 }
 
 @Composable

@@ -1,11 +1,8 @@
 package io.github.shuretokki.sonnet.home
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
@@ -22,6 +19,7 @@ import io.github.shuretokki.sonnet.R
 import io.github.shuretokki.sonnet.browse.pluginCardRow
 import io.github.shuretokki.sonnet.design.ButtonLook
 import io.github.shuretokki.sonnet.design.ButtonSize
+import io.github.shuretokki.sonnet.design.CoverBone
 import io.github.shuretokki.sonnet.design.SonnetButton
 import io.github.shuretokki.sonnet.design.SonnetTheme
 import io.github.shuretokki.sonnet.design.quickLook
@@ -32,7 +30,6 @@ import io.github.shuretokki.sonnet.plugin.source
 import io.github.shuretokki.sonnet.shared.Dimens
 
 private const val WAITING_TILES = 3
-private const val COVER_RATIO = 2f / 3f
 
 /** Hold a place for novels while sources answer. */
 @Composable
@@ -45,12 +42,7 @@ internal fun WaitingShelf() = Column {
         Arrangement.spacedBy(12.dp)
     ) {
         repeat(WAITING_TILES) {
-            Box(
-                Modifier.weight(1f).aspectRatio(COVER_RATIO).background(
-                    SonnetTheme.colors.card,
-                    SonnetTheme.shapes.medium
-                )
-            )
+            CoverBone(Modifier.weight(1f))
         }
     }
 }

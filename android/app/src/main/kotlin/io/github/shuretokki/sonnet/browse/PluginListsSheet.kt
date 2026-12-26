@@ -20,9 +20,7 @@ import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.rememberCoroutineScope
@@ -44,6 +42,7 @@ import androidx.compose.ui.unit.dp
 import io.github.shuretokki.sonnet.R
 import io.github.shuretokki.sonnet.design.ButtonLook
 import io.github.shuretokki.sonnet.design.ButtonSize
+import io.github.shuretokki.sonnet.design.PlainIconButton
 import io.github.shuretokki.sonnet.design.SonnetButton
 import io.github.shuretokki.sonnet.design.SonnetTheme
 import io.github.shuretokki.sonnet.shared.Dimens
@@ -55,15 +54,7 @@ internal fun PluginListsSheet(
     actions: PluginActions,
     close: () -> Unit
 ) = PluginSheet(close) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Text(
-            stringResource(R.string.plugins_lists),
-            Modifier.weight(1f).semantics { heading() },
-            SonnetTheme.colors.text,
-            style = SonnetTheme.text.heading
-        )
-        TextButton(close) { Text(stringResource(R.string.verify_done)) }
-    }
+    ListsHeading(close)
     Column {
         for ((i, list) in state.lists.withIndex()) {
             SavedList(
@@ -96,6 +87,23 @@ internal fun PluginListsSheet(
 }
 
 @Composable
+private fun ListsHeading(close: () -> Unit) =
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(
+            stringResource(R.string.plugins_lists),
+            Modifier.weight(1f).semantics { heading() },
+            SonnetTheme.colors.text,
+            style = SonnetTheme.text.heading
+        )
+        SonnetButton(
+            stringResource(R.string.verify_done),
+            close,
+            look = ButtonLook.Quiet,
+            size = ButtonSize.Compact
+        )
+    }
+
+@Composable
 private fun SavedList(
     list: PluginList,
     enabled: Boolean,
@@ -110,14 +118,13 @@ private fun SavedList(
         listOfNotNull(count, list.owner).joinToString(" · "),
         Modifier.weight(1f)
     )
-    IconButton(onRemove, enabled = enabled) {
-        Icon(
-            painterResource(R.drawable.ph_trash),
-            stringResource(R.string.remove_list, list.name),
-            Modifier.size(20.dp),
-            SonnetTheme.colors.textSoft
-        )
-    }
+    PlainIconButton(
+        R.drawable.ph_trash,
+        stringResource(R.string.remove_list, list.name),
+        onRemove,
+        SonnetTheme.colors.textSoft,
+        enabled
+    )
 }
 
 @Composable
@@ -177,14 +184,12 @@ private fun PasteButton(field: TextFieldState) {
             }
         }
     }
-    IconButton(paste) {
-        Icon(
-            painterResource(R.drawable.ph_clipboard_text),
-            stringResource(R.string.paste),
-            Modifier.size(22.dp),
-            SonnetTheme.colors.action
-        )
-    }
+    PlainIconButton(
+        R.drawable.ph_clipboard_text,
+        stringResource(R.string.paste),
+        paste,
+        SonnetTheme.colors.action
+    )
 }
 
 @Composable
