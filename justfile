@@ -27,7 +27,7 @@ alias l := lint
 [group("checks")]
 [parallel]
 check mode="standard": lint actions links typecheck lint-ts test knip ast-grep sync-check && android
-    {{ if mode == "full" { "just depcruise semgrep" } else { "" } }}
+    {{ if mode == "full" { "just depcruise semgrep android-release" } else { "" } }}
 
 # Run text, YAML and recipe linters.
 [group("checks")]
@@ -281,6 +281,12 @@ plugin-host:
 [working-directory("android")]
 android: plugin-host
     {{ gradle }} --quiet ktlintCheck detektDebug lintDebug testDebugUnitTest testDebugScreenshotTestDefaultTestSuite assembleDebug
+
+# Build a shrunk release file, unsigned.
+[group("checks")]
+[working-directory("android")]
+android-release: plugin-host
+    {{ gradle }} --quiet assembleRelease
 
 # Record new pictures of each gallery sample after a wanted change.
 [group("fixes")]
