@@ -1,0 +1,112 @@
+package io.github.shuretokki.sonnet.reader
+
+import io.github.shuretokki.sonnet.design.LoadState
+import io.github.shuretokki.sonnet.library.ReadingPlace
+import io.github.shuretokki.sonnet.plugin.ChapterLink
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.cancelChildren
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.yield
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+private const val TEST_TIMEOUT_MS = 5_000L
+
+class ReaderOpeningTest {
+    private val opened = mutableListOf<String>()
+    private val links =
+        (1..3).map { ChapterLink("Chapter $it", "/$it") }
+    private var blocks: List<ChapterBlock> =
+        listOf(ChapterBlock.Separator)
+    private val kept = mutableListOf<ReadingPlace>()
+    private var finished = emptySet<String>()
+    private val store = object : ReaderStore {
+        override val settings = flowOf(ReaderSettings())
+
+        override suspend fun edit(
+            change: (ReaderSettings) -> ReaderSettings
+        ) = Unit
+
+        override suspend fun progress() = ReaderProgress()
+
+        override suspend fun keep(
+            place: ReadingPlace,
+            finished: Set<String>
+        ) {
+            val _ = kept.add(place)
+            this@ReaderOpeningTest.finished += finished
+        }
+    }
+
+    @Test(timeout = TEST_TIMEOUT_MS)
+    fun withoutPrefetch_opensOnlyChosenChapters() = readerTest {
+        val vm = reader(state("/1").copy(allowsChapterPrefetch = false))
+        val s = vm.ready("/1")
+        vm.loadAhead()
+        vm.extend()
+        repeat(9) { yield() }
+        assertEquals(listOf("/1"), opened)
+        assertEquals("Chapter 2", s.ways.next)
+        vm.move(1)
+        val _ = vm.ready("/2")
+        assertEquals(listOf("/1", "/2"), opened)
+    }
+
+    @Test(timeout = TEST_TIMEOUT_MS)
+    fun chapterMissingFromList_keepsKnownNameAndPage() = readerTest {
+        val start = ReadingPlace("/9", "Chapter 9", listPage = 4)
+        val vm = reader(state("/9").copy(start = start))
+        val s = vm.ready("/9")
+        val part = checkNotNull(s.strip).chapters.single()
+        vm.keepPlace(Spot(part, 0, 0), offsetPx = 5, finished = false)
+        while (kept.isEmpty()) yield()
+        assertEquals("Chapter 9", kept.last().name)
+        assertEquals(4, kept.last().listPage)
+        assertEquals(5, kept.last().offsetPx)
+    }
+
+    @Test(timeout = TEST_TIMEOUT_MS)
+    fun emptyChapter_isNeverRead() = readerTest {
+        blocks = emptyList()
+        val vm = reader(state("/1"))
+        val s = vm.ready("/1")
+        val part = checkNotNull(s.strip).chapters.single()
+        vm.keepPlace(Spot(part, 0, 0), offsetPx = 0, finished = true)
+        vm.move(1)
+        repeat(9) { yield() }
+        assertTrue(kept.isEmpty())
+        assertTrue(finished.isEmpty())
+        assertEquals(null, vm.state.value.from)
+    }
+
+    private fun state(path: String) =
+        ReaderState("Source", path, ChapterList(1))
+
+    private fun CoroutineScope.reader(state: ReaderState) =
+        ReaderViewModel(
+            state,
+            fetchBlocks = {
+                val _ = opened.add(it)
+                blocks
+            },
+            fetchList = { ChapterList(it, chapters = links) },
+            saveHost = { _, _ -> },
+            store,
+            this
+        )
+
+    private fun readerTest(body: suspend CoroutineScope.() -> Unit) =
+        runBlocking {
+            body()
+            coroutineContext.cancelChildren()
+        }
+
+    private suspend fun ReaderViewModel.ready(path: String) =
+        state.first {
+            it.path == path && it.blocks is LoadState.Ready &&
+                it.listLoad is LoadState.Ready
+        }
+}

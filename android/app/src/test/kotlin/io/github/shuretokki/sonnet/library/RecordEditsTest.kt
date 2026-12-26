@@ -5,9 +5,13 @@ import io.github.shuretokki.sonnet.R
 import io.github.shuretokki.sonnet.design.Notices
 import io.github.shuretokki.sonnet.plugin.SourceKey
 import java.io.IOException
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -23,16 +27,18 @@ class RecordEditsTest {
 
     private class Memory(
         first: NovelShelf,
-        private val broken: Boolean = false
+        var broken: Boolean = false
     ) : DataStore<NovelShelf> {
         private val held = MutableStateFlow(first)
         override val data: Flow<NovelShelf> = held
+        var writes = 0
 
         override suspend fun updateData(
             transform: suspend (NovelShelf) -> NovelShelf
         ): NovelShelf {
             if (broken) throw IOException("Disk is full")
             held.value = transform(held.value)
+            writes++
             return held.value
         }
     }
@@ -65,12 +71,23 @@ class RecordEditsTest {
             saved = false,
             place = ReadingPlace("/1", "Chapter 1", listPage = 1)
         )
-        val library = NovelLibrary(Memory(NovelShelf(listOf(read))))
+        val other = read.copy(key = read.key.copy(path = "/other"))
+        val shelf = NovelShelf(listOf(read, other))
+        val store = Memory(shelf)
+        val library = NovelLibrary(store)
         val notices = Notices()
         library.clearHistoryAloud(notices)
         assertNull(library.shelf.first().find(read.key))
+        store.broken = true
         notices.all.first().action?.run()
+        val fail = notices.all.first()
+        assertEquals(R.string.save_failed, fail.text)
+        assertEquals(shelf.withoutHistory(), store.data.first())
+        store.broken = false
+        fail.action?.run()
         assertEquals(read, library.shelf.first().find(read.key))
+        assertEquals(shelf, store.data.first())
+        assertEquals(2, store.writes)
     }
 
     @Test(timeout = 5000)
@@ -81,5 +98,61 @@ class RecordEditsTest {
         library.editAloud(novel, notices) { it.copy(saved = false) }
         assertEquals(R.string.save_failed, notices.all.first().text)
         assertEquals(novel, library.shelf.first().find(novel.key))
+    }
+
+    @Test(timeout = 5000)
+    fun editAloud_undoKeepsNewReading() = runBlocking {
+        val lib = NovelLibrary(Memory(NovelShelf(listOf(novel))))
+        val msgs = Notices()
+        lib.editAloud(novel, msgs) { it.copy(saved = false) }
+        val newer = novel.copy(saved = false, pinned = true).read(
+            ReadingPlace("/2", "Two", 1),
+            1,
+            1,
+            setOf("/1")
+        )
+        lib.edit(newer) { newer }
+        msgs.all.first().action?.run()
+        val got = lib.shelf.first().current
+        assertEquals(newer.copy(saved = true), got)
+    }
+
+    @Test(timeout = 5000)
+    fun clearHistoryAloud_undoJoinsOldAndNewReading() = runBlocking {
+        val old =
+            novel.read(ReadingPlace("/1", "One", 1), 1, 1, setOf("/1"))
+        val lib = NovelLibrary(Memory(NovelShelf(listOf(old))))
+        val msgs = Notices()
+        lib.clearHistoryAloud(msgs)
+        val at = ReadingPlace("/9", "Nine", 1)
+        lib.edit(novel) { it.read(at, 2, 2, setOf("/9")) }
+        msgs.all.first().action?.run()
+        val got = lib.shelf.first().novels.single()
+        assertEquals(at, got.place)
+        assertEquals(setOf("/1", "/9"), got.finished)
+        assertEquals(listOf(1L, 2L), got.readDays)
+    }
+
+    @Test(timeout = 5000)
+    fun check_discardsPartialCountsAndSkipsOverlap() = runBlocking {
+        val other = novel.copy(key = novel.key.copy(path = "/other"))
+        val shelf = NovelShelf(listOf(novel, other))
+        val store = Memory(shelf)
+        val lib = NovelLibrary(store)
+        val job = launch(start = CoroutineStart.UNDISPATCHED) {
+            lib.check {
+                if (it == novel.key) 2 else awaitCancellation()
+            }
+        }
+        lib.check { error("Overlapping request") }
+        job.cancelAndJoin()
+        assertEquals(shelf, store.data.first())
+        lib.check {
+            lib.edit(novel) { it.copy(pinned = true) }
+            2
+        }
+        assertEquals(3, store.writes)
+        val want = novel.copy(pinned = true).looked(2)
+        assertEquals(want, store.data.first().saved.first())
     }
 }

@@ -60,6 +60,7 @@ class NovelShelfTest {
         val next = start.withoutHistory()
         assertEquals(listOf("a"), next.novels.paths())
         assertNull(next.current)
+        assertEquals(0L, next.novels.single().readAtMs)
     }
 
     @Test

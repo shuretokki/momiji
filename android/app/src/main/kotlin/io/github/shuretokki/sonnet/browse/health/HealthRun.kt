@@ -16,11 +16,15 @@ import java.io.IOException
 private const val COMMON_WORD = "the"
 
 /**
- * One check, where a failed step does not stop later ones.
+ * Record each check step, and continue after a step fails.
  *
- * @param onStep Told about each step before it runs.
+ * @param canProbeChapter Report whether this check may open a chapter.
+ * @param onStep Receive each step before it runs.
  */
-internal class HealthRun(private val onStep: (HealthStep) -> Unit) {
+internal class HealthRun(
+    private val canProbeChapter: suspend () -> Boolean = { true },
+    private val onStep: (HealthStep) -> Unit
+) {
     private val seen = mutableMapOf<HealthStep, HealthOutcome>()
 
     /** Every step in order. Steps that never ran count as skipped. */
@@ -29,16 +33,21 @@ internal class HealthRun(private val onStep: (HealthStep) -> Unit) {
     }
 
     /**
-     * Run one step and note how it went.
+     * Run one step and record its outcome.
      *
      * @param step Step to report.
      * @param block Request that this step makes.
-     * @return Its value, or null when it failed.
+     * @return Its value, or null when it failed or was skipped.
      */
     suspend fun <T : Any> step(
         step: HealthStep,
         block: suspend () -> T
     ): T? {
+        if (step == HealthStep.Chapter &&
+            !canProbeChapter()
+        ) {
+            return null
+        }
         onStep(step)
         return try {
             block().also { seen[step] = HealthOutcome.Working }

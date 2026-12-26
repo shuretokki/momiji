@@ -27,7 +27,7 @@ internal fun KeepPlace(
     actions: ReaderActions
 ) {
     val strip = state.strip ?: return
-    if (state.title.isEmpty()) return
+    if (state.waitingForChapterList) return
     val keep = {
         val spot = strip.spot(place.firstVisibleItemIndex)
         val seen = place.layoutInfo.visibleItemsInfo.lastOrNull()

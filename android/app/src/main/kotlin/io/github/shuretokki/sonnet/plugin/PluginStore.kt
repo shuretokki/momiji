@@ -1,9 +1,8 @@
 package io.github.shuretokki.sonnet.plugin
 
 import android.content.Context
-import androidx.datastore.core.handlers.ReplaceFileCorruptionHandler
-import androidx.datastore.dataStore
 import io.github.shuretokki.sonnet.storage.JsonSerializer
+import io.github.shuretokki.sonnet.storage.recoveringDataStore
 import kotlinx.serialization.Serializable
 
 @Serializable
@@ -40,8 +39,7 @@ internal val pluginSerializer = JsonSerializer(
     "plugin store"
 )
 
-val Context.pluginStore by dataStore(
-    fileName = "plugins.json",
-    serializer = pluginSerializer,
-    corruptionHandler = ReplaceFileCorruptionHandler { PluginStore() }
+val Context.pluginStore by recoveringDataStore(
+    "plugins.json",
+    pluginSerializer
 )

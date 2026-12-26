@@ -6,13 +6,19 @@ import io.github.shuretokki.sonnet.verify.SiteAccount
 import io.github.shuretokki.sonnet.verify.openAccount
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.Serializable
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
+
+private const val CONNECT_TIMEOUT_MS = 30_000L
 
 @Serializable
 data class SourceKey(val listUrl: String, val id: String) {
@@ -33,13 +39,18 @@ class Sources(
 ) {
     private val app = context.applicationContext
     private val store = app.pluginStore.data
-    private val lock = Mutex()
-    private val opened = mutableMapOf<SourceRevision, PluginSource>()
-    private var sandbox: PluginSandbox? = null
+    private val sandboxLock = Mutex()
+    private var sandbox: Deferred<PluginSandbox>? = null
+    private val scope = CoroutineScope(io + SupervisorJob())
+    private val starts = SourceStarts(
+        scope,
+        { store.first().revisions() },
+        ::open
+    )
 
     init {
-        val _ = CoroutineScope(io).launch {
-            store.collect { val _ = lock.withLock { prune() } }
+        val _ = scope.launch {
+            store.collect { val _ = starts.prune() }
         }
     }
 
@@ -53,7 +64,7 @@ class Sources(
         block: suspend (PluginSource) -> T,
         retry: Boolean
     ): T {
-        val src = lock.withLock { source(key) }
+        val src = starts.source(key)
         val err = try {
             return block(src)
         } catch (e: IsolateTerminatedException) {
@@ -62,33 +73,33 @@ class Sources(
             if (e.cause !is IsolateTerminatedException) throw e
             e
         }
-        lock.withLock { if (src in opened.values) reset() }
+        starts.resetIfOpen(src, ::reset)
         return if (retry) use(key, block, retry = false) else throw err
     }
 
-    private fun reset() {
-        opened.retain(emptySet())
-        sandbox?.close()
+    private suspend fun reset() = sandboxLock.withLock {
+        sandbox?.await()?.close()
         sandbox = null
     }
 
-    private suspend fun source(key: SourceKey): PluginSource {
-        val rev = prune().firstOrNull { it.key == key }
-            ?: throw SourceBroken("Plugin is no longer installed")
-        return opened.getOrPut(rev) {
-            val conn = sandbox ?: PluginSandbox.connect(app, pageLoader)
-                .also { sandbox = it }
-            conn.open(
-                pluginLibrary.readCode(rev.revision),
-                rev.hosts,
-                rev.settings,
-                rev.account()
-            )
-        }
+    private suspend fun open(rev: SourceRevision): PluginSource {
+        // a failed connection must not serve a later start.
+        val conn = sandboxLock.withLock {
+            sandbox?.takeUnless { it.isCancelled }
+                ?: scope.async { connect() }.also { sandbox = it }
+        }.await()
+        return conn.open(
+            pluginLibrary.readCode(rev.revision),
+            rev.hosts,
+            rev.settings,
+            rev.account()
+        )
     }
 
-    private suspend fun prune() =
-        store.first().revisions().also(opened::retain)
+    private suspend fun connect() =
+        withTimeoutOrNull(CONNECT_TIMEOUT_MS) {
+            PluginSandbox.connect(app, pageLoader)
+        } ?: throw SandboxMissing("Sandbox connection timed out")
 }
 
 internal data class SourceRevision(

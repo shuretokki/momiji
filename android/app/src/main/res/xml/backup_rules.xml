@@ -2,4 +2,8 @@
 <!-- web view data holds sign-ins, which must stay on this device -->
 <full-backup-content>
     <exclude domain="root" path="app_webview" />
+    <exclude domain="file" path="datastore/plugins.json" />
+    <exclude domain="file" path="datastore/plugins.json.good" />
+    <exclude domain="file" path="datastore/plugins.json.good.tmp" />
+    <exclude domain="file" path="datastore/plugins.json.damaged" />
 </full-backup-content>

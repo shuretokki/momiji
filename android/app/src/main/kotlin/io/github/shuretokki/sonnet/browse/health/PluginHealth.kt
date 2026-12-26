@@ -37,7 +37,12 @@ internal class PluginHealth(
             false
         } else {
             if (installed(key)?.current == plugin.current) {
-                val run = HealthRun(onStep)
+                val run = HealthRun(
+                    canProbeChapter = {
+                        installed(key)?.hosts?.signedIn == false
+                    },
+                    onStep = onStep
+                )
                 probe(key, run)
                 if (isConnected()) {
                     store.recordCheck(

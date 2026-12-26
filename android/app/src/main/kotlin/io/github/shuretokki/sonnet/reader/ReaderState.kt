@@ -42,11 +42,14 @@ internal data class ReaderState(
     val opened: String = path,
     val later: List<ReadyChapter> = emptyList(),
     val from: ReadingPlace? = null,
-    val finished: Set<String> = emptySet()
+    val finished: Set<String> = emptySet(),
+    val allowsChapterPrefetch: Boolean = true
 ) {
     private val idx = openPage.chapters.indexOfFirst { it.path == path }
     val title = titleOf(path)
     val chapterCount = openPage.chapters.size
+    val waitingForChapterList =
+        listLoad is LoadState.Loading && openPage.chapters.isEmpty()
 
     /** Place of this chapter in a full list, or null on paged lists. */
     val position =
@@ -97,16 +100,12 @@ internal data class ReaderState(
         }
     }
 
-    /**
-     * Describe a place in a chapter that a person reads now.
-     *
-     * @param finished Whether that chapter counts as read.
-     */
     fun placeAt(item: Int, offsetPx: Int, finished: Boolean) =
         ReadingPlace(
             path,
             title,
-            openPage.page,
+            start?.takeIf { idx < 0 && it.path == path }?.listPage
+                ?: openPage.page,
             item,
             offsetPx,
             sample = !finished && from?.sample != false &&
@@ -115,6 +114,24 @@ internal data class ReaderState(
 
     fun titleOf(path: String) =
         openPage.chapters.find { it.path == path }?.name.orEmpty()
+            .ifEmpty {
+                start?.takeIf { it.path == path }?.name.orEmpty()
+            }
+            .ifEmpty {
+                from?.takeIf { it.path == path }?.name.orEmpty()
+            }
+
+    /** Whether moving to another chapter keeps this one as read. */
+    val leavesRead get() = resume == null && hasContent(path)
+
+    /** Chapters with text above one in a scrolling strip. */
+    fun above(path: String) = strip?.chapters.orEmpty()
+        .takeWhile { it.path != path }
+        .filter { it.blocks.isNotEmpty() }.map { it.path }.toSet()
+
+    fun hasContent(path: String) = strip?.chapters?.any {
+        it.path == path && it.blocks.isNotEmpty()
+    } == true
 
     /** Chapter to load below a last loaded one, on this list page. */
     fun following(): ChapterLink? {

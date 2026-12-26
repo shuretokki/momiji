@@ -172,11 +172,13 @@ internal class PluginsViewModel(
     }
 
     override fun uninstall(plugin: InstalledPlugin) = run {
-        if (plugin.hosts.signedIn) preferences.signOut(plugin)
         val _ = library.uninstall(plugin.listUrl, plugin.id)
-        val old = plugin.signedIn(false)
         notices.show(
-            old.uninstalledNotice { val _ = library.restore(old) }
+            plugin.uninstalledNotice {
+                if (library.restore(plugin).isFailure) {
+                    notices.show(plugin.restoreFailedNotice())
+                }
+            }
         )
         null
     }

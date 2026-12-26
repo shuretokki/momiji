@@ -146,7 +146,9 @@ private fun novelCallbacks(
     }
     return NovelCallbacks(
         onBack = onBack,
-        onRead = { read(ReadingPlace(it.path, it.name, state.page)) },
+        onRead = {
+            read(ReadingPlace(it.path, it.name, state.pageOf(it)))
+        },
         onContinue = read,
         onAuthor = {
             stack.open(

@@ -5,6 +5,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
@@ -88,13 +89,40 @@ class PluginStoreHealthTest {
     fun restore_bringsBackPluginWithItsCode() = runBlocking {
         val url = "https://example.org/list.json"
         val db = MemoryPluginStore(PluginStore(lists = listOf(url)))
-        val lib = PluginLibrary({ "demo v1" }, directory.root, db)
+        val wiped = mutableListOf<String>()
+        val lib = PluginLibrary({ "demo v1" }, directory.root, db) {
+            wiped += it
+        }
         val p = lib.install(url, entry).plugin
         val _ = lib.uninstall(url, p.id)
         assertEquals(0, db.data.value.installed.size)
-        val _ = lib.restore(p)
+        assertEquals(listOf(p.source.profile), wiped)
+        val _ = lib.addList("https://example.com/list.json")
+        val prior = p.copy(hosts = p.hosts.copy(signedIn = true))
+        val _ = lib.restore(prior)
         assertEquals(p, db.plugin)
         assertEquals("demo v1", lib.readCode(p.current))
+    }
+
+    @Test
+    fun restore_keepsReinstallOrReportsMissingCode() = runBlocking {
+        val url = "https://example.org/list.json"
+        val db = MemoryPluginStore(PluginStore(lists = listOf(url)))
+        var code = "old"
+        val lib = PluginLibrary({ code }, directory.root, db) {}
+        val old = lib.install(url, entry).plugin
+        val _ = lib.uninstall(url, old.id)
+        code = "new"
+        val newer = lib.install(url, entry.copy(version = "2")).plugin
+        val file = directory.root.resolve("${old.current.sha256}.js")
+        assertTrue(file.delete())
+        assertTrue(lib.restore(old).isSuccess)
+        assertEquals(newer, db.plugin)
+        val _ = lib.uninstall(url, newer.id)
+        val res = lib.restore(old)
+        val err = res.exceptionOrNull()
+        assertEquals("Plugin code is missing", err?.message)
+        assertTrue(db.data.value.installed.isEmpty())
     }
 }
 

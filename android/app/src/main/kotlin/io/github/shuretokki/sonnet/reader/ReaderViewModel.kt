@@ -150,7 +150,7 @@ internal class ReaderViewModel(
 
     override fun move(step: Int) {
         val s = state.value
-        if (s.resume == null) {
+        if (s.leavesRead) {
             // a chapter beside this one follows it, even if skipped fast.
             val here = s.placeAt(0, 0, finished = true)
             mutableState.update { it.copy(from = here) }
@@ -168,8 +168,10 @@ internal class ReaderViewModel(
     }
 
     override fun loadAhead() {
-        val path = state.value.neighbour(1)?.path ?: return
-        if (ahead?.path == path) return
+        val s = state.value
+        if (!s.allowsChapterPrefetch) return
+        val path = s.neighbour(1)?.path
+            ?.takeUnless { ahead?.path == it } ?: return
         ahead = Ahead(
             path,
             viewModelScope.async {
@@ -201,8 +203,11 @@ internal class ReaderViewModel(
     }
 
     override fun extend() {
-        if (extending?.isActive == true) return
-        val next = state.value.following() ?: return
+        val s = state.value
+        if (!s.allowsChapterPrefetch || extending?.isActive == true) {
+            return
+        }
+        val next = s.following() ?: return
         extending = viewModelScope.launch {
             val load = loadState { fetchBlocks(next.path) }
             if (load is LoadState.Ready) {
@@ -221,22 +226,13 @@ internal class ReaderViewModel(
         val old = state.value
         val path = spot.chapter.path
         // a closing page can still report a chapter that was left.
-        if (path != old.opened && old.later.none { it.path == path }) {
-            return
-        }
+        if (!old.hasContent(path)) return
         val done = finished || path != old.path
         val s = old.copy(path = path)
         val place = s.resume?.takeUnless { done }
             ?: s.placeAt(spot.item, offsetPx, done)
-        val paths = buildSet {
-            for (part in old.strip?.chapters.orEmpty()) {
-                if (part.path == path) break
-                val _ = add(part.path)
-            }
-            if (finished) {
-                val _ = add(path)
-            }
-        }
+        val paths = old.above(path) +
+            listOfNotNull(path.takeIf { finished })
         mutableState.update {
             it.copy(
                 path = path,
@@ -292,7 +288,8 @@ internal fun readerViewModel(
             route.place.path,
             ChapterList(route.place.listPage),
             start = route.place,
-            novelName = novel.name
+            novelName = novel.name,
+            allowsChapterPrefetch = plugin?.hosts?.signedIn != true
         ),
         fetchBlocks = { path ->
             val fetch = suspend {

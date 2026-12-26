@@ -64,7 +64,7 @@ internal fun ReaderScreen(
     val app = SonnetTheme.colors
     val colors = settings.colors(app)
     val place = rememberPlace(state)
-    LoadAhead(state, place, actions)
+    if (state.allowsChapterPrefetch) LoadAhead(state, place, actions)
     KeepPlace(state, place, actions)
     SystemBars(
         hidden = settings.fullScreen && !controls,

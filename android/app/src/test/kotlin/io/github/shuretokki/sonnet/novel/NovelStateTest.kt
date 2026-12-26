@@ -2,7 +2,9 @@ package io.github.shuretokki.sonnet.novel
 
 import io.github.shuretokki.sonnet.chapters.chapterEdge
 import io.github.shuretokki.sonnet.chapters.chapterStart
+import io.github.shuretokki.sonnet.navigation.NovelPage
 import io.github.shuretokki.sonnet.plugin.ChapterLink
+import io.github.shuretokki.sonnet.plugin.SourceKey
 import io.github.shuretokki.sonnet.plugin.SourceNovel
 import java.time.ZoneOffset
 import java.util.Locale
@@ -26,6 +28,22 @@ class NovelStateTest {
         assertEquals(9, chapterEdge(10, false, true))
         assertEquals(9, chapterEdge(10, true, false))
         assertEquals(0, chapterEdge(10, true, true))
+    }
+
+    @Test
+    fun pageOf_findsFirstChapterFromLaterListPage() {
+        val first = ChapterLink("One", "/1")
+        val later = ChapterLink("Ninety", "/90")
+        val key = SourceKey("https://list.example", "a")
+        val state = NovelState(
+            NovelPage(key, "/novel", "Novel", cover = null),
+            "Source",
+            website = null,
+            page = 4,
+            chapters = listOf(later)
+        )
+        assertEquals(1, state.pageOf(first))
+        assertEquals(4, state.pageOf(later))
     }
 
     @Test

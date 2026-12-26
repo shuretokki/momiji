@@ -43,6 +43,8 @@ class PluginRunnerTest {
             module.exports.default = {
                 id: "pictures",
                 popularNovels: () => [],
+                searchNovels: () => [],
+                parseNovel: () => ({}),
                 parseChapter: () => ({ pages: ["$img", "/two.png"] })
             };
         """.trimIndent()
