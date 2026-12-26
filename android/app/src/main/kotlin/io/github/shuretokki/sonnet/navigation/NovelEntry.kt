@@ -123,11 +123,10 @@ private fun LoadedNovel(
 @Composable
 private fun NoteVisit(state: NovelState) {
     val novels = sonnetApp().novels
-    val listed = state.chapters.size.takeIf {
-        state.novel != null && state.totalPages == 1
-    }
-    LaunchedEffect(state.route, listed) {
-        if (listed != null) novels.look(state.seed(), state.chapters)
+    val kept = state.record?.kept == true
+    LaunchedEffect(state.route, state.novel, kept) {
+        val novel = state.novel
+        if (kept && novel != null) novels.look(state.seed(), novel)
     }
 }
 

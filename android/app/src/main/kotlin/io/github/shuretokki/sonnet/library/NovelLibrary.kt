@@ -3,16 +3,18 @@ package io.github.shuretokki.sonnet.library
 import android.content.Context
 import androidx.datastore.core.DataStore
 import androidx.datastore.core.Serializer
-import io.github.shuretokki.sonnet.plugin.ChapterLink
+import io.github.shuretokki.sonnet.plugin.SourceNovel
 import io.github.shuretokki.sonnet.routes.NovelPage
 import io.github.shuretokki.sonnet.storage.JsonSerializer
 import io.github.shuretokki.sonnet.storage.recoveringDataStore
 import java.time.Clock
 import java.time.LocalDate
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.withContext
 
 internal const val SHELF_FILE = "novels.json"
 
@@ -45,10 +47,17 @@ internal class NovelLibrary(
         finished: Set<String>
     ) = edit(seed) { it.read(at, clock.millis(), today(), finished) }
 
-    suspend fun look(seed: NovelRecord, chapters: List<ChapterLink>) =
+    suspend fun look(seed: NovelRecord, page: SourceNovel) =
         edit(seed) {
-            val novel = it.withLegacyFinished(chapters)
-            if (novel.kept) novel.looked(chapters.size) else novel
+            if (!it.kept) return@edit it
+            val info = page.details()
+            val novel = it.copy(
+                genres = info.genres,
+                completed = info.completed
+            )
+            info.chapterCount?.let { count ->
+                novel.withLegacyFinished(page.chapters).looked(count)
+            } ?: novel
         }
 
     suspend fun checkEvery(rate: CheckRate) {
@@ -60,42 +69,42 @@ internal class NovelLibrary(
     }
 
     /**
-     * Ask each saved novel for new chapters, as often as a person chose.
+     * Save each answer before checking another novel.
      *
-     * @param count Chapters that a source lists now, or null when a
-     *   source cannot tell.
+     * @param fetchDetails Load novel details. Return null on failure.
      */
-    suspend fun check(count: suspend (NovelKey) -> Int?) {
+    suspend fun check(
+        fetchDetails: suspend (NovelKey) -> NovelDetails?
+    ) {
         if (!checkLock.tryLock()) return
         try {
-            val now = clock.millis()
-            val old = shelf.first()
-            val wait = old.checks.intervalMs
-            if (wait == null ||
-                now - old.checkedAtMs in 0..<wait
-            ) {
-                return
-            }
-            val byKey = old.saved.mapNotNull { novel ->
+            for (novel in shelf.first().due(clock.millis())) {
                 currentCoroutineContext().ensureActive()
-                count(novel.key)?.let { novel.key to it }
-            }.toMap()
-            currentCoroutineContext().ensureActive()
-            updateShelf { it.counted(byKey, now) }
+                val info = fetchDetails(novel.key)
+                val now = clock.millis()
+                withContext(NonCancellable) {
+                    updateShelf { it.recordCheck(novel.key, info, now) }
+                }
+            }
         } finally {
             checkLock.unlock()
         }
     }
 }
 
-private fun NovelShelf.counted(byKey: Map<NovelKey, Int>, now: Long) =
-    copy(
-        checkedAtMs = now,
-        novels = novels.map { novel ->
-            val total = byKey[novel.key]?.takeIf { novel.saved }
-            total?.let(novel::counted) ?: novel
-        }
-    )
+private fun NovelShelf.recordCheck(
+    key: NovelKey,
+    info: NovelDetails?,
+    now: Long
+) = copy(
+    novels = novels.map { novel ->
+        if (novel.key != key || !novel.saved) return@map novel
+        val entry = novel.copy(checkedAtMs = now)
+        if (info == null) return@map entry
+        val next = info.chapterCount?.let(entry::counted) ?: entry
+        next.copy(genres = info.genres, completed = info.completed)
+    }
+)
 
 /** Describe this novel for a shelf that may not know it yet. */
 internal fun NovelPage.record(sourceName: String) =

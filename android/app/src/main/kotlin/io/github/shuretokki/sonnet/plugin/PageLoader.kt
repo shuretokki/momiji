@@ -10,6 +10,7 @@ import kotlinx.coroutines.runInterruptible
 import okhttp3.Cookie
 import okhttp3.CookieJar
 import okhttp3.HttpUrl
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
@@ -42,6 +43,7 @@ class PageLoader(
     private val userAgent: String,
     private val io: CoroutineDispatcher = Dispatchers.IO
 ) {
+    private val sites = SiteRequests(System::currentTimeMillis)
     private val client =
         OkHttpClient
             .Builder()
@@ -59,15 +61,23 @@ class PageLoader(
         request: PluginMessage.Fetch,
         client: OkHttpClient,
         check: HostCheck
-    ): Result<Page> = runInterruptible(io) {
-        runCatching {
-            client.newCall(build(request, check)).execute().use(
-                ::read
-            )
+    ): Result<Page> = try {
+        val host = request.url.toHttpUrlOrNull()?.host.orEmpty()
+        sites.run(host) {
+            runInterruptible(io) {
+                runCatching {
+                    client.newCall(build(request, check)).execute().use(
+                        ::read
+                    )
+                }
+            }
         }
+    } catch (e: SiteWaiting) {
+        Result.failure(e)
     }
 
     private fun read(res: Response): Page {
+        sites.remember(res.request.url.host, res.code, res.headers)
         val body = res.body
         if (body.contentLength() > MAX_PAGE_BYTES ||
             body.source().request(MAX_PAGE_BYTES + 1)

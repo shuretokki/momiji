@@ -102,4 +102,38 @@ class NovelShelfTest {
     fun current_isNullBeforeReading() {
         assertNull(shelf(novel("a").copy(saved = true)).current)
     }
+
+    @Test
+    fun due_usesReadingAgeAndCompletion() {
+        val now = 30 * DAY_MS
+        val new = novel("new").copy(saved = true)
+        val unread = new.copy(checkedAtMs = now - DAY_MS)
+        val recent = unread.copy(readAtMs = now - 14 * DAY_MS)
+        val old = recent.copy(readAtMs = recent.readAtMs - 2)
+        for ((rec, wait) in listOf(
+            recent to requireNotNull(CheckRate.Hourly.intervalMs),
+            unread to DAY_MS,
+            old to DAY_MS,
+            recent.copy(completed = true) to 7 * DAY_MS
+        )) {
+            val s = shelf(rec.copy(checkedAtMs = now - wait))
+            assertTrue(s.due(now - 1).isEmpty())
+            assertEquals(1, s.due(now).size)
+            assertTrue(
+                s.copy(checks = CheckRate.Off).due(now).isEmpty()
+            )
+        }
+        assertEquals(listOf(new), shelf(new).due(now))
+    }
+
+    @Test
+    fun due_takesTwentyMostRecentlyRead() {
+        val all = (1..21).map {
+            novel("$it").copy(saved = true, readAtMs = it.toLong())
+        }
+        assertEquals(
+            all.drop(1).reversed(),
+            NovelShelf(all).due(DAY_MS)
+        )
+    }
 }

@@ -89,7 +89,7 @@ class ChapterHistoryTest {
     @Test
     fun readFrom_decodesOldShelfWithoutFinished() = runBlocking {
         val json = """
-            {"novels":[{
+            {"checkedAtMs":5000,"novels":[{
                 "key":{
                     "source":{
                         "listUrl":"https://list.example",
@@ -105,6 +105,9 @@ class ChapterHistoryTest {
         val shelf =
             NovelShelfSerializer.readFrom(json.byteInputStream())
         val old = shelf.novels.single()
+        assertEquals(0L, old.checkedAtMs)
+        assertTrue(old.genres.isEmpty())
+        assertEquals(false, old.completed)
         assertEquals(place, old.place)
         assertTrue(old.finished.isEmpty())
         assertEquals(

@@ -21,12 +21,14 @@ import io.github.shuretokki.sonnet.home.HomeViewModel
 import io.github.shuretokki.sonnet.home.homeSources
 import io.github.shuretokki.sonnet.home.suggest
 import io.github.shuretokki.sonnet.library.LibraryScreen
+import io.github.shuretokki.sonnet.library.NovelDetails
 import io.github.shuretokki.sonnet.library.NovelKey
 import io.github.shuretokki.sonnet.library.NovelRecord
 import io.github.shuretokki.sonnet.library.NovelShelf
 import io.github.shuretokki.sonnet.library.RecordSheet
 import io.github.shuretokki.sonnet.library.ShelfCallbacks
 import io.github.shuretokki.sonnet.library.ShelfListScreen
+import io.github.shuretokki.sonnet.library.details
 import io.github.shuretokki.sonnet.library.editAloud
 import io.github.shuretokki.sonnet.library.page
 import io.github.shuretokki.sonnet.plugin.SourceKey
@@ -118,18 +120,15 @@ private fun homeModel(app: SonnetApplication) = HomeViewModel(
             it.popular(1, latest = false)
         }
     },
-    checkNovels = { app.novels.check(app::chapterCount) }
+    checkNovels = { app.novels.check(app::fetchNovelDetails) }
 )
 
-/** Count chapters, or return null for paged lists and failures. */
-private suspend fun SonnetApplication.chapterCount(
+private suspend fun SonnetApplication.fetchNovelDetails(
     key: NovelKey
-): Int? {
+): NovelDetails? {
     val load =
         loadState { gateway(key.source).use { it.novel(key.path) } }
-    val novel = (load as? LoadState.Ready)?.value ?: return null
-    return novel.chapters.distinctBy { it.path }.size
-        .takeIf { (novel.totalPages ?: 1) <= 1 }
+    return (load as? LoadState.Ready)?.value?.details()
 }
 
 @Composable
