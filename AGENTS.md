@@ -8,9 +8,9 @@ Use the `pm` Just module for issue and change commands.
 
 ## Before building interface
 
-1. Look for a fitting part in `android/app/src/main/kotlin/io/github/shuretokki/sonnet/design/` and read its note in `android/app/src/gallery/`. Reuse it.
+1. Look for a fitting part in `android/app/src/main/kotlin/io/github/shuretokki/sonnet/design/` and read its note in `android/app/src/gallery/`. Reuse it. [Our parts page](docs/parts.md) lists which states each part has.
 2. Take sizes, fades, colors, text styles and motion from that same folder. Name a size as a constant only when it fits one page.
-3. If no part fits, add one to `design/` with a sample and a note in our gallery. Leave no copy inside a page.
+3. If no part fits, add one to `design/` with a sample and a note in our gallery, and a line in `docs/parts.md`. Leave no copy inside a page.
 4. Follow [design rules](docs/design.md) for wording, vibration and accessibility.
 5. Open "Sonnet gallery" from a debug or preview build and compare your page with its parts, in dark and light.
 

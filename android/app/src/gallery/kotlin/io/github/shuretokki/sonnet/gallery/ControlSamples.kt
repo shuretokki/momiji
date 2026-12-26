@@ -16,10 +16,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import io.github.shuretokki.sonnet.R.drawable
+import io.github.shuretokki.sonnet.design.BusyButton
 import io.github.shuretokki.sonnet.design.ButtonLook
 import io.github.shuretokki.sonnet.design.ButtonSize
 import io.github.shuretokki.sonnet.design.EntryField
+import io.github.shuretokki.sonnet.design.FieldState
 import io.github.shuretokki.sonnet.design.PageChip
+import io.github.shuretokki.sonnet.design.PlainField
 import io.github.shuretokki.sonnet.design.PlainIconButton
 import io.github.shuretokki.sonnet.design.SearchField
 import io.github.shuretokki.sonnet.design.Segment
@@ -38,6 +41,9 @@ internal val controlSamples = listOf(
             "sits on a green card, Danger is for what cannot come " +
             "back, Plain sits beside another button."
     ) { Buttons() },
+    Sample("BusyButton", "Show work in progress inside its button.") {
+        BusyButton("Save shelf", busy = true, onClick = {})
+    },
     Sample(
         "SonnetIconButton and PlainIconButton",
         "SonnetIconButton sits alone in a page bar. PlainIconButton " +
@@ -47,8 +53,9 @@ internal val controlSamples = listOf(
         val id = if (read) drawable.ph_check else drawable.ph_book_open
         Row(Modifier, Arrangement.spacedBy(Dimens.spaceSm)) {
             SonnetIconButton(id, "Read", { read = !read })
+            SonnetIconButton(id, "Read", null)
             PlainIconButton(id, "Read", { read = !read })
-            PlainIconButton(drawable.ph_x, "Clear", {}, enabled = false)
+            PlainIconButton(id, "Read", null)
         }
     },
     Sample(
@@ -84,6 +91,7 @@ internal val controlSamples = listOf(
         var value by remember { mutableStateOf(1f) }
         val scale = SliderScale(0f..2f, Float::toInt)
         ValueSlider(value, "Spacing", { value = it }, scale)
+        ValueSlider(value, "Spacing", null, scale)
     },
     Sample(
         "SearchField",
@@ -96,6 +104,19 @@ internal val controlSamples = listOf(
         "Type one value into a form, such as a shelf name."
     ) {
         EntryField(rememberTextFieldState("Paper Lanterns"), "Shelf")
+        EntryField(
+            rememberTextFieldState("Paper Lanterns"),
+            "Shelf",
+            state = FieldState(enabled = false)
+        )
+        EntryField(
+            rememberTextFieldState(),
+            "Shelf",
+            state = FieldState(error = "Enter a shelf name.")
+        )
+    },
+    Sample("PlainField", "Type one value into a row without a card.") {
+        PlainField(rememberTextFieldState(), "List address")
     }
 )
 

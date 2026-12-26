@@ -214,6 +214,7 @@
     <string name="clear_search">Clear search</string>
     <string name="plugins_no_lists">No plugin lists</string>
     <string name="plugins_add">Add</string>
+    <string name="button_working">In progress</string>
     <string name="plugins_confirm_uninstall">Uninstall %1$s?</string>
     <string name="uninstall_note">You can install it again at any time.</string>
     <string name="plugins_cancel">Cancel</string>

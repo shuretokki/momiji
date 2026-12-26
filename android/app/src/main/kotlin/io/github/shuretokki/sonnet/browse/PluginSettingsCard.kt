@@ -20,9 +20,11 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.input.KeyboardType
 import io.github.shuretokki.sonnet.R
 import io.github.shuretokki.sonnet.design.AnchoredMenu
 import io.github.shuretokki.sonnet.design.EntryField
+import io.github.shuretokki.sonnet.design.FieldKeyboard
 import io.github.shuretokki.sonnet.design.IconSize
 import io.github.shuretokki.sonnet.design.MenuRow
 import io.github.shuretokki.sonnet.design.RowSize
@@ -183,11 +185,15 @@ private fun TextRow(
         snapshotFlow { field.text.toString() }.drop(1)
             .debounce(TYPING_PAUSE_MS).collect { save(it) }
     }
+    val type = if (label.contains("password", ignoreCase = true)) {
+        KeyboardType.Password
+    } else {
+        KeyboardType.Text
+    }
     EntryField(
         field,
         label,
         modifier.padding(Dimens.spaceMd, Dimens.spaceSm),
-        password = label.contains("password", ignoreCase = true),
-        onDone = { save(field.text.toString()) }
+        FieldKeyboard(type = type) { save(field.text.toString()) }
     )
 }

@@ -11,14 +11,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.clearText
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -26,28 +22,26 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import io.github.shuretokki.sonnet.R
 import io.github.shuretokki.sonnet.design.ButtonLook
 import io.github.shuretokki.sonnet.design.ButtonSize
+import io.github.shuretokki.sonnet.design.FieldKeyboard
 import io.github.shuretokki.sonnet.design.IconSize
-import io.github.shuretokki.sonnet.design.LineSize
+import io.github.shuretokki.sonnet.design.PlainField
 import io.github.shuretokki.sonnet.design.PlainIconButton
 import io.github.shuretokki.sonnet.design.PluginSize
 import io.github.shuretokki.sonnet.design.RowSize
 import io.github.shuretokki.sonnet.design.SonnetButton
 import io.github.shuretokki.sonnet.design.SonnetTheme
+import io.github.shuretokki.sonnet.design.Spinner
 import io.github.shuretokki.sonnet.design.cardRow
 import io.github.shuretokki.sonnet.shared.Dimens
 import kotlinx.coroutines.launch
@@ -126,9 +120,8 @@ private fun SavedList(
     PlainIconButton(
         R.drawable.ph_trash,
         stringResource(R.string.remove_list, list.name),
-        onRemove,
-        SonnetTheme.colors.textSoft,
-        enabled
+        if (enabled) onRemove else null,
+        SonnetTheme.colors.textSoft
     )
 }
 
@@ -140,11 +133,7 @@ private fun AddingList(url: String, modifier: Modifier = Modifier) =
             stringResource(R.string.plugins_adding),
             Modifier.weight(1f)
         )
-        CircularProgressIndicator(
-            Modifier.padding(end = Dimens.spaceSm)
-                .size(IconSize.medium),
-            strokeWidth = LineSize.thick
-        )
+        Spinner(Modifier.padding(end = Dimens.spaceSm))
     }
 
 @Composable
@@ -161,7 +150,12 @@ private fun NewList(
     }
     LaunchedEffect(saved) { if (saved) field.clearText() }
     ListRow(R.drawable.ph_plus, modifier) {
-        AddressField(field, Modifier.weight(1f), add)
+        PlainField(
+            field,
+            stringResource(R.string.plugins_address),
+            Modifier.weight(1f),
+            FieldKeyboard(type = KeyboardType.Uri, onDone = add)
+        )
         if (url.isEmpty()) {
             PasteButton(field)
         } else {
@@ -195,48 +189,6 @@ private fun PasteButton(field: TextFieldState) {
         stringResource(R.string.paste),
         paste,
         SonnetTheme.colors.action
-    )
-}
-
-@Composable
-private fun AddressField(
-    field: TextFieldState,
-    modifier: Modifier = Modifier,
-    onDone: () -> Unit
-) {
-    val c = SonnetTheme.colors
-    val style = SonnetTheme.text.body
-    val label = stringResource(R.string.plugins_address)
-    BasicTextField(
-        field,
-        modifier.semantics { contentDescription = label },
-        textStyle = style.copy(color = c.text),
-        cursorBrush = SolidColor(c.action),
-        lineLimits = TextFieldLineLimits.SingleLine,
-        keyboardOptions = KeyboardOptions(
-            keyboardType = KeyboardType.Uri,
-            imeAction = ImeAction.Done
-        ),
-        onKeyboardAction = { hideKeyboard ->
-            onDone()
-            hideKeyboard()
-        },
-        decorator = { inner ->
-            Box(
-                Modifier.heightIn(min = RowSize.touch),
-                Alignment.CenterStart
-            ) {
-                if (field.text.isEmpty()) {
-                    Text(
-                        label,
-                        Modifier.clearAndSetSemantics { },
-                        color = c.textSoft,
-                        style = style
-                    )
-                }
-                inner()
-            }
-        }
     )
 }
 

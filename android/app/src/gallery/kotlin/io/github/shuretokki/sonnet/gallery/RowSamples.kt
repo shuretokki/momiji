@@ -37,6 +37,7 @@ internal val rowSamples = listOf(
         var saved by remember { mutableStateOf(false) }
         val label = if (saved) "Remove bookmark" else "Add bookmark"
         ActionRow(R.drawable.ph_books, label, { saved = !saved })
+        ActionRow(R.drawable.ph_books, label, null)
     },
     Sample("cardRow", "Rows of a long list that look like one card.") {
         val names = listOf("Lanterns", "Salt Orchard", "Moth Atlas")
@@ -57,6 +58,7 @@ private fun ReadingSettings() {
     SettingGroup("Reading") {
         SettingRow("Shelf") { SettingNote("Paper Lanterns") }
         SwitchSetting("Wide margins", wide) { wide = it }
+        SwitchSetting("Wide margins", wide, onChange = null)
         StepSetting("Columns", Steps(count, 1..2)) { count = it }
         MenuSetting("Theme", theme, R.drawable.ph_book_open) { close ->
             for (name in listOf("System", "Light")) {
@@ -67,5 +69,6 @@ private fun ReadingSettings() {
             }
         }
         LinkSetting("Reading history", { wide = !wide })
+        LinkSetting("Reading history", null)
     }
 }

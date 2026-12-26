@@ -14,7 +14,6 @@ import androidx.compose.foundation.lazy.grid.LazyGridScope
 import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -37,6 +36,8 @@ import io.github.shuretokki.sonnet.design.PageHeader
 import io.github.shuretokki.sonnet.design.SonnetButton
 import io.github.shuretokki.sonnet.design.SonnetIconButton
 import io.github.shuretokki.sonnet.design.SonnetTheme
+import io.github.shuretokki.sonnet.design.Spinner
+import io.github.shuretokki.sonnet.design.SpinnerSize
 import io.github.shuretokki.sonnet.design.SpokenStatus
 import io.github.shuretokki.sonnet.design.TextBone
 import io.github.shuretokki.sonnet.design.keyedItems
@@ -212,7 +213,7 @@ private fun Footer(
         LoadState.Loading -> Box(
             Modifier.fillMaxWidth().padding(Dimens.spaceLg),
             Alignment.Center
-        ) { CircularProgressIndicator() }
+        ) { Spinner(size = SpinnerSize.Page) }
 
         is LoadState.Failed -> ProblemNotice(
             load.error,

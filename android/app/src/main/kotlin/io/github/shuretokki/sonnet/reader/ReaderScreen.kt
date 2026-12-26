@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.lazy.LazyListState
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -33,6 +32,8 @@ import io.github.shuretokki.sonnet.R
 import io.github.shuretokki.sonnet.design.PlainWeight
 import io.github.shuretokki.sonnet.design.RecoloredTheme
 import io.github.shuretokki.sonnet.design.SonnetTheme
+import io.github.shuretokki.sonnet.design.Spinner
+import io.github.shuretokki.sonnet.design.SpinnerSize
 import io.github.shuretokki.sonnet.design.pageFadeSpring
 import io.github.shuretokki.sonnet.design.pageSlideSpring
 import io.github.shuretokki.sonnet.design.pressPage
@@ -183,7 +184,7 @@ private fun LateSpinner() {
         delay(SPINNER_DELAY_MS)
         late = true
     }
-    if (late) CircularProgressIndicator()
+    if (late) Spinner(size = SpinnerSize.Page)
 }
 
 @Composable

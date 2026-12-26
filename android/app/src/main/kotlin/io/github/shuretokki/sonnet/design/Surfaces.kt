@@ -34,14 +34,18 @@ fun Modifier.outlined(shape: Shape): Modifier {
 fun SonnetIconButton(
     @DrawableRes icon: Int,
     label: String,
-    onClick: () -> Unit,
+    onClick: (() -> Unit)?,
     modifier: Modifier = Modifier,
     mirrorInRtl: Boolean = false
 ) {
     val shape = SonnetTheme.shapes.small
     Box(
-        modifier.size(RowSize.touch).pressFeedback().clip(shape)
-            .clickable(role = Role.Button, onClick = onClick)
+        modifier.size(RowSize.touch).dimUnless(onClick != null)
+            .pressWhen(onClick != null).clip(shape).clickable(
+                enabled = onClick != null,
+                role = Role.Button,
+                onClick = onClick ?: {}
+            )
             .background(SonnetTheme.colors.card, shape).outlined(shape),
         contentAlignment = Alignment.Center
     ) {

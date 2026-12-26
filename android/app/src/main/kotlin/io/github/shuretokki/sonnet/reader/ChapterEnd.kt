@@ -10,8 +10,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.Text
@@ -32,7 +30,9 @@ import io.github.shuretokki.sonnet.R
 import io.github.shuretokki.sonnet.design.ButtonLook
 import io.github.shuretokki.sonnet.design.ButtonSize
 import io.github.shuretokki.sonnet.design.IconSize
+import io.github.shuretokki.sonnet.design.ProgressRing
 import io.github.shuretokki.sonnet.design.SonnetButton
+import io.github.shuretokki.sonnet.design.SonnetDivider
 import io.github.shuretokki.sonnet.design.SonnetTheme
 import io.github.shuretokki.sonnet.design.mirrorInRtl
 import io.github.shuretokki.sonnet.design.outlined
@@ -215,12 +215,7 @@ private fun PullRing(
 ) {
     val c = SonnetTheme.colors
     Box(contentAlignment = Alignment.Center) {
-        CircularProgressIndicator(
-            { pull.share },
-            Modifier.size(RING_SIZE),
-            color = c.action,
-            trackColor = c.raised
-        )
+        ProgressRing({ pull.share }, Modifier.size(RING_SIZE))
         Icon(
             painterResource(R.drawable.ph_caret_down),
             null,
@@ -254,9 +249,9 @@ internal fun ChapterJoin(next: ReadyChapter) = Row(
     Alignment.CenterVertically
 ) {
     val line = SonnetTheme.colors.raised
-    HorizontalDivider(Modifier.weight(1f), color = line)
+    SonnetDivider(Modifier.weight(1f), color = line)
     EndNote(
         next.heading.label() ?: stringResource(R.string.next_chapter)
     )
-    HorizontalDivider(Modifier.weight(1f), color = line)
+    SonnetDivider(Modifier.weight(1f), color = line)
 }

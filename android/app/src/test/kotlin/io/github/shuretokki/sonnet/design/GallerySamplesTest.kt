@@ -32,13 +32,19 @@ private val unseen = mapOf(
     "wallpaperAccent" to "feeds colors",
     "rememberFontFamily" to "feeds text styles",
     "stiffness" to "feeds springs",
+    "dimUnless" to "parts that are off use it",
+    "pressWhen" to "parts that can be off use it",
+    "fieldDecorator" to "SearchField and EntryField hold it",
     "titleBrush" to "titleCover draws it",
     "titleHue" to "titleCover draws it",
     "titleLetter" to "titleCover draws it",
     "shapeHeight" to "sets a height"
 )
 
+private const val STATE_COUNT = 6
+
 class GallerySamplesTest {
+    private val page = File("../../docs/parts.md").readText()
     private val parts = File("src/main/kotlin").kotlinFiles()
         .filter { it.parentFile?.name == "design" }
         .flatMap { file -> part.findAll(file.readText()) }
@@ -60,6 +66,27 @@ class GallerySamplesTest {
     @Test
     fun unseenParts_stillExist() =
         assertEquals(emptySet<String>(), unseen.keys - parts)
+
+    @Test
+    fun partsPage_namesEachPart() {
+        val named = Regex("`([A-Z]\\w+)`").findAll(page)
+            .map { it.groupValues[1] }.toSet()
+        val shown = (parts - unseen.keys)
+            .filter { it.first().isUpperCase() }.toSet()
+        assertEquals("Update docs/parts.md.", shown, named)
+    }
+
+    @Test
+    fun partsPage_fillsEachState() {
+        val states = setOf("yes", "later", "no")
+        val wrong = page.lines().filter { it.startsWith("| `") }
+            .filterNot { line ->
+                val cells = line.trim('|').split("|").drop(1)
+                cells.size == STATE_COUNT &&
+                    cells.all { it.trim() in states }
+            }
+        assertEquals(emptyList<String>(), wrong)
+    }
 
     private fun File.kotlinFiles() =
         walk().filter { it.extension == "kt" }

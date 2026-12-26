@@ -1,7 +1,8 @@
 package io.github.shuretokki.sonnet.gallery
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.wrapContentHeight
@@ -48,10 +49,11 @@ internal class Shots : PreviewParameterProvider<Shot> {
 internal fun GallerySample(@PreviewParameter(Shots::class) shot: Shot) =
     SonnetTheme(shot.look) {
         val page = SonnetTheme.colors.page
-        Box(
+        Column(
             Modifier.fillMaxWidth().background(page)
                 // our pages scroll. a wrapping row drops lines without room.
                 .wrapContentHeight(unbounded = true)
-                .padding(Dimens.spaceMd)
+                .padding(Dimens.spaceMd),
+            Arrangement.spacedBy(Dimens.spaceSm)
         ) { shot.sample.content() }
     }

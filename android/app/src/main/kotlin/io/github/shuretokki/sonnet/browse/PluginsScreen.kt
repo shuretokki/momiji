@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.text.input.rememberTextFieldState
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -40,13 +39,13 @@ import io.github.shuretokki.sonnet.design.ButtonLook
 import io.github.shuretokki.sonnet.design.ButtonSize
 import io.github.shuretokki.sonnet.design.EmptyNotice
 import io.github.shuretokki.sonnet.design.IconSize
-import io.github.shuretokki.sonnet.design.LineSize
 import io.github.shuretokki.sonnet.design.PageHeader
 import io.github.shuretokki.sonnet.design.RowSize
 import io.github.shuretokki.sonnet.design.SearchField
 import io.github.shuretokki.sonnet.design.SonnetButton
 import io.github.shuretokki.sonnet.design.SonnetIconButton
 import io.github.shuretokki.sonnet.design.SonnetTheme
+import io.github.shuretokki.sonnet.design.Spinner
 import io.github.shuretokki.sonnet.design.cardRow
 import io.github.shuretokki.sonnet.design.keyedItemsIndexed
 import io.github.shuretokki.sonnet.design.menuSpring
@@ -183,11 +182,8 @@ private fun InstallControl(
     entry: PluginEntry,
     onInstall: () -> Unit
 ) = when (entry.key) {
-    in status.installing -> CircularProgressIndicator(
-        Modifier.padding(horizontal = Dimens.spaceMd).size(
-            IconSize.medium
-        ),
-        strokeWidth = LineSize.thick
+    in status.installing -> Spinner(
+        Modifier.padding(horizontal = Dimens.spaceMd)
     )
 
     in status.justInstalled -> InstalledMark()

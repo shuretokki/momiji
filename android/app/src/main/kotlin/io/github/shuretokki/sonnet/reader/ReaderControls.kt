@@ -254,8 +254,11 @@ private fun StepButton(
     PlainIconButton(
         icon,
         stringResource(label),
-        { onMove(step) },
-        enabled = state.canMove(step)
+        if (state.canMove(step)) {
+            { onMove(step) }
+        } else {
+            null
+        }
     )
 }
 

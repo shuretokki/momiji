@@ -16,7 +16,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.text.input.rememberTextFieldState
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -35,13 +34,13 @@ import io.github.shuretokki.sonnet.browse.health.healthOutcome
 import io.github.shuretokki.sonnet.browse.label
 import io.github.shuretokki.sonnet.design.CoverSize
 import io.github.shuretokki.sonnet.design.IconSize
-import io.github.shuretokki.sonnet.design.LineSize
 import io.github.shuretokki.sonnet.design.PluginIcon
 import io.github.shuretokki.sonnet.design.PluginSize
 import io.github.shuretokki.sonnet.design.RowSize
 import io.github.shuretokki.sonnet.design.SearchField
 import io.github.shuretokki.sonnet.design.SonnetIconButton
 import io.github.shuretokki.sonnet.design.SonnetTheme
+import io.github.shuretokki.sonnet.design.Spinner
 import io.github.shuretokki.sonnet.design.SpokenStatus
 import io.github.shuretokki.sonnet.design.cardRow
 import io.github.shuretokki.sonnet.design.keyedItems
@@ -154,10 +153,7 @@ private fun Waiting(count: Int) = Row(
     Arrangement.spacedBy(Dimens.spaceSm),
     Alignment.CenterVertically
 ) {
-    CircularProgressIndicator(
-        Modifier.size(IconSize.medium),
-        strokeWidth = LineSize.thick
-    )
+    Spinner()
     Text(
         pluralStringResource(R.plurals.searching, count, count),
         Modifier.semantics { liveRegion = LiveRegionMode.Polite },
