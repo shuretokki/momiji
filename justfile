@@ -276,6 +276,12 @@ gradle := if os_family() == "windows" { "./gradlew.bat" } else { "./gradlew" }
 plugin-host:
     bun build src/boundary/plugin-host/host.ts --target browser --format iife --minify --ignore-dce-annotations --outfile android/app/src/generated/assets/plugin-host.js
 
+# Check Kotlin style and run unit tests, for use after each edit.
+[group("checks")]
+[working-directory("android")]
+quick: plugin-host
+    {{ gradle }} --quiet --continue ktlintCheck detektDebug testDebugUnitTest
+
 # Check Kotlin formatting, Android lint, unit tests, pictures and a debug build.
 [group("checks")]
 [working-directory("android")]
