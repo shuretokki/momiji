@@ -17,6 +17,7 @@ import io.github.shuretokki.sonnet.R
 import io.github.shuretokki.sonnet.design.EmptyNotice
 import io.github.shuretokki.sonnet.design.IconSize
 import io.github.shuretokki.sonnet.design.MainPage
+import io.github.shuretokki.sonnet.design.PageSize
 import io.github.shuretokki.sonnet.design.SearchField
 import io.github.shuretokki.sonnet.design.SonnetButton
 import io.github.shuretokki.sonnet.design.SonnetIconButton
@@ -85,7 +86,7 @@ internal class BrowseCallbacks(
 @Composable
 private fun SourcesHeading() = Text(
     stringResource(R.string.sources),
-    Modifier.padding(top = Dimens.spaceMd, bottom = Dimens.spaceSm)
+    Modifier.padding(top = PageSize.section, bottom = Dimens.spaceSm)
         .semantics { heading() },
     color = SonnetTheme.colors.text,
     style = SonnetTheme.text.heading
@@ -97,7 +98,6 @@ private fun SearchAll(onSearch: (String) -> Unit) {
     SearchField(
         field,
         stringResource(R.string.search_all),
-        Modifier.padding(top = Dimens.spaceSm),
         onDone = {
             val term = field.text.toString()
             if (term.isNotBlank()) onSearch(term)

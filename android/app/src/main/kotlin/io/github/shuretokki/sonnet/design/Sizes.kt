@@ -35,6 +35,16 @@ internal object PluginSize {
     val page = 56.dp
 }
 
+/** Strip for buttons, those buttons, and space above a section. */
+internal object PageSize {
+    val strip = 52.dp
+    val button = 46.dp
+    val section = 28.dp
+
+    /** Above a shelf, whose heading is as tall as a touch target. */
+    val shelf = 16.dp
+}
+
 internal object LineSize {
     val thin = 1.dp
     val thick = 2.dp

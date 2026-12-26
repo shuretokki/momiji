@@ -34,6 +34,7 @@ import io.github.shuretokki.sonnet.browse.health.healthOutcome
 import io.github.shuretokki.sonnet.browse.label
 import io.github.shuretokki.sonnet.design.CoverSize
 import io.github.shuretokki.sonnet.design.IconSize
+import io.github.shuretokki.sonnet.design.PageSize
 import io.github.shuretokki.sonnet.design.PluginIcon
 import io.github.shuretokki.sonnet.design.PluginSize
 import io.github.shuretokki.sonnet.design.RowSize
@@ -59,28 +60,31 @@ internal fun SearchScreen(
     state: SearchState,
     callbacks: SearchCallbacks,
     modifier: Modifier = Modifier
-) = Box(modifier.fillMaxSize().safeDrawingPadding()) {
-    LazyColumn(
-        Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(vertical = Dimens.spaceSm)
-    ) {
-        item { SearchHeader(state.term, callbacks) }
-        keyedItems(state.hits, { it.plugin.rowKey() }) { hit ->
-            HitRow(hit, callbacks, Modifier.animateItem())
+) = Column(modifier.fillMaxSize().safeDrawingPadding()) {
+    SearchHeader(state.term, callbacks)
+    Box {
+        LazyColumn(
+            Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(bottom = Dimens.spaceSm)
+        ) {
+            keyedItems(state.hits, { it.plugin.rowKey() }) { hit ->
+                HitRow(hit, callbacks, Modifier.animateItem())
+            }
+            if (state.waiting > 0) item { Waiting(state.waiting) }
+            misses(state, callbacks.onSource)
         }
-        if (state.waiting > 0) item { Waiting(state.waiting) }
-        misses(state, callbacks.onSource)
+        val done = state.waiting == 0 &&
+            (state.hits.isNotEmpty() || state.misses.isNotEmpty())
+        val count = state.hits.sumOf { it.novels.size }
+        SpokenStatus(if (done) searchResultText(count) else "")
     }
-    val done = state.waiting == 0 &&
-        (state.hits.isNotEmpty() || state.misses.isNotEmpty())
-    val count = state.hits.sumOf { it.novels.size }
-    SpokenStatus(if (done) searchResultText(count) else "")
 }
 
 @Composable
 private fun SearchHeader(term: String, callbacks: SearchCallbacks) =
     Row(
-        Modifier.padding(horizontal = Dimens.spaceMd),
+        Modifier.heightIn(min = PageSize.strip)
+            .padding(horizontal = Dimens.spaceMd),
         Arrangement.spacedBy(Dimens.spaceSm),
         Alignment.CenterVertically
     ) {
@@ -89,6 +93,7 @@ private fun SearchHeader(term: String, callbacks: SearchCallbacks) =
             R.drawable.ph_arrow_left,
             stringResource(R.string.back),
             callbacks.onBack,
+            Modifier.size(PageSize.button),
             mirrorInRtl = true
         )
         SearchField(

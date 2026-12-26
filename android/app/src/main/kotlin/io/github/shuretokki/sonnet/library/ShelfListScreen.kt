@@ -7,9 +7,9 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -20,9 +20,10 @@ import io.github.shuretokki.sonnet.R
 import io.github.shuretokki.sonnet.design.CoverSize
 import io.github.shuretokki.sonnet.design.EmptyNotice
 import io.github.shuretokki.sonnet.design.Hold
-import io.github.shuretokki.sonnet.design.PageHeader
-import io.github.shuretokki.sonnet.design.SonnetIconButton
+import io.github.shuretokki.sonnet.design.PageTitle
+import io.github.shuretokki.sonnet.design.PinnedPage
 import io.github.shuretokki.sonnet.design.SonnetTheme
+import io.github.shuretokki.sonnet.design.headerOffset
 import io.github.shuretokki.sonnet.design.keyedItems
 import io.github.shuretokki.sonnet.design.pressRow
 import io.github.shuretokki.sonnet.plugin.picture
@@ -36,35 +37,35 @@ internal fun ShelfListScreen(
     today: Long,
     callbacks: ShelfCallbacks,
     onBack: () -> Unit
-) = LazyColumn(
-    Modifier.fillMaxSize().safeDrawingPadding(),
-    contentPadding = PaddingValues(bottom = Dimens.spaceMd)
 ) {
     val novels = kind.pick(shelf, today)
-    item {
-        PageHeader(
-            stringResource(kind.title),
-            Modifier.padding(horizontal = Dimens.spaceMd)
+    val list = rememberLazyListState()
+    val title = stringResource(kind.title)
+    PinnedPage(title, onBack, { list.headerOffset() }) { top ->
+        LazyColumn(
+            Modifier.fillMaxSize(),
+            list,
+            PaddingValues(bottom = Dimens.spaceMd)
         ) {
-            SonnetIconButton(
-                R.drawable.ph_arrow_left,
-                stringResource(R.string.back),
-                onBack,
-                mirrorInRtl = true
-            )
+            item {
+                PageTitle(
+                    title,
+                    top.padding(horizontal = Dimens.spaceMd)
+                )
+            }
+            if (novels.isEmpty()) {
+                item {
+                    EmptyNotice(
+                        R.drawable.ph_books,
+                        stringResource(R.string.shelf_empty),
+                        stringResource(R.string.library_empty_note)
+                    )
+                }
+            }
+            keyedItems(novels, { it.key.toString() }) {
+                NovelRow(it, callbacks, Modifier.animateItem())
+            }
         }
-    }
-    if (novels.isEmpty()) {
-        item {
-            EmptyNotice(
-                R.drawable.ph_books,
-                stringResource(R.string.shelf_empty),
-                stringResource(R.string.library_empty_note)
-            )
-        }
-    }
-    keyedItems(novels, { it.key.toString() }) {
-        NovelRow(it, callbacks, Modifier.animateItem())
     }
 }
 

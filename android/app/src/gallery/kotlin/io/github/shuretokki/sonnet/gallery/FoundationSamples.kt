@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -24,18 +25,38 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
 import io.github.shuretokki.sonnet.R
 import io.github.shuretokki.sonnet.design.Fade
 import io.github.shuretokki.sonnet.design.IconSize
+import io.github.shuretokki.sonnet.design.PageTitle
+import io.github.shuretokki.sonnet.design.PageTop
 import io.github.shuretokki.sonnet.design.SonnetButton
 import io.github.shuretokki.sonnet.design.SonnetTheme
 import io.github.shuretokki.sonnet.design.SpokenStatus
+import io.github.shuretokki.sonnet.design.SubPage
 import io.github.shuretokki.sonnet.design.mirrorInRtl
 import io.github.shuretokki.sonnet.design.outlined
 import io.github.shuretokki.sonnet.design.searchResultText
 import io.github.shuretokki.sonnet.shared.Dimens
 
+private val PAGE_SAMPLE_HEIGHT_DP = 216.dp
+private const val SAMPLE_ROWS = 10
+
 internal val foundationSamples = listOf(
+    Sample("PageTop", "A button strip followed by a two-line title.") {
+        PageTop("Reading lists from your favorite sources")
+    },
+    Sample("PageTitle", "Scrolls away on a page with Back.") {
+        PageTitle("Appearance")
+    },
+    Sample("PinnedPage", "Scroll to bring a title beside Back.") {
+        Box(Modifier.heightIn(max = PAGE_SAMPLE_HEIGHT_DP)) {
+            SubPage("Reading lists from your favorite sources", {}) {
+                repeat(SAMPLE_ROWS) { Text("A light at Alder Halt") }
+            }
+        }
+    },
     Sample("Colors", "Pages read colors from SonnetTheme only.") {
         Colors()
     },
