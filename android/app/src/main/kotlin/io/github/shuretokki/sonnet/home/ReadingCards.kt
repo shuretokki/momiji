@@ -29,7 +29,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.github.shuretokki.sonnet.R
-import io.github.shuretokki.sonnet.Started
 import io.github.shuretokki.sonnet.design.ButtonLook
 import io.github.shuretokki.sonnet.design.ButtonSize
 import io.github.shuretokki.sonnet.design.Cover
@@ -44,6 +43,7 @@ import io.github.shuretokki.sonnet.design.pressFeedback
 import io.github.shuretokki.sonnet.design.pressRow
 import io.github.shuretokki.sonnet.library.CoverOrigin
 import io.github.shuretokki.sonnet.library.NovelRecord
+import io.github.shuretokki.sonnet.library.PinMark
 import io.github.shuretokki.sonnet.library.RecordNote
 import io.github.shuretokki.sonnet.library.ShelfCallbacks
 import io.github.shuretokki.sonnet.library.ShelfHeading
@@ -231,14 +231,6 @@ private fun TileText(
     )
     RecordNote(novel)
 }
-
-@Composable
-internal fun PinMark(modifier: Modifier = Modifier) = Icon(
-    painterResource(R.drawable.ph_push_pin_fill),
-    stringResource(R.string.pinned),
-    modifier.size(16.dp),
-    SonnetTheme.colors.action
-)
 
 @Composable
 @ReadOnlyComposable

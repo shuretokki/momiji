@@ -45,6 +45,7 @@ import io.github.shuretokki.sonnet.design.ButtonSize
 import io.github.shuretokki.sonnet.design.PlainIconButton
 import io.github.shuretokki.sonnet.design.SonnetButton
 import io.github.shuretokki.sonnet.design.SonnetTheme
+import io.github.shuretokki.sonnet.design.cardRow
 import io.github.shuretokki.sonnet.shared.Dimens
 import kotlinx.coroutines.launch
 
@@ -60,18 +61,18 @@ internal fun PluginListsSheet(
             SavedList(
                 list,
                 !state.status.busy,
-                Modifier.pluginCardRow(first = i == 0, last = false)
+                Modifier.cardRow(first = i == 0, last = false)
             ) { actions.removeList(list.url) }
         }
         state.status.adding?.let {
             AddingList(
                 it,
-                Modifier.pluginCardRow(state.lists.isEmpty(), false)
+                Modifier.cardRow(state.lists.isEmpty(), false)
             )
         }
         NewList(
             state,
-            Modifier.pluginCardRow(
+            Modifier.cardRow(
                 state.lists.isEmpty() && state.status.adding == null,
                 last = true
             ),

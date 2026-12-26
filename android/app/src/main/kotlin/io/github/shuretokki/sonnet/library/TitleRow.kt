@@ -10,9 +10,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import io.github.shuretokki.sonnet.browse.pluginCardRow
 import io.github.shuretokki.sonnet.design.Hold
 import io.github.shuretokki.sonnet.design.SonnetTheme
+import io.github.shuretokki.sonnet.design.cardRow
 import io.github.shuretokki.sonnet.design.pressRow
 import io.github.shuretokki.sonnet.shared.Dimens
 
@@ -20,7 +20,7 @@ import io.github.shuretokki.sonnet.shared.Dimens
  * Show a novel by its name, for sources without covers.
  *
  * @param name Novel name.
- * @param modifier Place in a card, from [pluginCardRow].
+ * @param modifier Place in a card, from [cardRow].
  * @param hold Action for a long press, or null.
  * @param onClick Action for a press.
  */

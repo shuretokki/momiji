@@ -11,10 +11,10 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import io.github.shuretokki.sonnet.R
-import io.github.shuretokki.sonnet.browse.pluginCardRow
 import io.github.shuretokki.sonnet.design.ActionRow
 import io.github.shuretokki.sonnet.design.SonnetSheet
 import io.github.shuretokki.sonnet.design.SonnetTheme
+import io.github.shuretokki.sonnet.design.cardRow
 import io.github.shuretokki.sonnet.shared.Dimens
 
 /**
@@ -53,7 +53,7 @@ internal fun RecordSheet(
                 if (novel.pinned) R.string.unpin else R.string.pin
             ),
             { edit { it.copy(pinned = !it.pinned) } },
-            Modifier.pluginCardRow(first = true, last = false)
+            Modifier.cardRow(first = true, last = false)
         )
         KeepRows(novel, ::edit)
     }
@@ -74,14 +74,14 @@ private fun KeepRows(
         icon,
         stringResource(label),
         { onEdit { it.copy(saved = !it.saved) } },
-        Modifier.pluginCardRow(first = false, last = !started)
+        Modifier.cardRow(first = false, last = !started)
     )
     if (started) {
         ActionRow(
             R.drawable.ph_clock_counter_clockwise,
             stringResource(R.string.forget),
             { onEdit { it.forgotten() } },
-            Modifier.pluginCardRow(first = false, last = true),
+            Modifier.cardRow(first = false, last = true),
             MaterialTheme.colorScheme.error
         )
     }

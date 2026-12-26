@@ -1,4 +1,4 @@
-package io.github.shuretokki.sonnet
+package io.github.shuretokki.sonnet.library
 
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.layout.Box
@@ -17,6 +17,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import io.github.shuretokki.sonnet.R
 import io.github.shuretokki.sonnet.design.EmptyNotice
 import io.github.shuretokki.sonnet.design.PageHeader
 import io.github.shuretokki.sonnet.design.SettingsGroup
@@ -24,16 +25,6 @@ import io.github.shuretokki.sonnet.design.SettingsRow
 import io.github.shuretokki.sonnet.design.SonnetButton
 import io.github.shuretokki.sonnet.design.keyedItems
 import io.github.shuretokki.sonnet.design.options
-import io.github.shuretokki.sonnet.library.CoverOrigin
-import io.github.shuretokki.sonnet.library.NovelRecord
-import io.github.shuretokki.sonnet.library.NovelShelf
-import io.github.shuretokki.sonnet.library.RecordNote
-import io.github.shuretokki.sonnet.library.Shelf
-import io.github.shuretokki.sonnet.library.ShelfCallbacks
-import io.github.shuretokki.sonnet.library.ShelfKind
-import io.github.shuretokki.sonnet.library.ShelfTile
-import io.github.shuretokki.sonnet.library.page
-import io.github.shuretokki.sonnet.library.rememberCoverOrigin
 import io.github.shuretokki.sonnet.shared.Dimens
 
 private const val SHELF_SIZE = 12

@@ -1,4 +1,4 @@
-package io.github.shuretokki.sonnet.appearance
+package io.github.shuretokki.sonnet.settings
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -19,6 +19,8 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import io.github.shuretokki.sonnet.R
+import io.github.shuretokki.sonnet.appearance.Appearance
+import io.github.shuretokki.sonnet.appearance.Scheme
 import io.github.shuretokki.sonnet.design.SETTING_HEIGHT
 import io.github.shuretokki.sonnet.design.SettingRow
 import io.github.shuretokki.sonnet.design.SonnetTheme

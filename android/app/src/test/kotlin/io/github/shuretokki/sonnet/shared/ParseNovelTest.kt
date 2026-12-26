@@ -1,6 +1,5 @@
-package io.github.shuretokki.sonnet
+package io.github.shuretokki.sonnet.shared
 
-import io.github.shuretokki.sonnet.shared.NovelStatus
 import java.io.File
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue

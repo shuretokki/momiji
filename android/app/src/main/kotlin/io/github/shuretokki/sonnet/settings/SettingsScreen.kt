@@ -1,4 +1,4 @@
-package io.github.shuretokki.sonnet
+package io.github.shuretokki.sonnet.settings
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
@@ -11,6 +11,7 @@ import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import io.github.shuretokki.sonnet.R
 import io.github.shuretokki.sonnet.appearance.Scheme
 import io.github.shuretokki.sonnet.design.LinkSetting
 import io.github.shuretokki.sonnet.design.MainPage

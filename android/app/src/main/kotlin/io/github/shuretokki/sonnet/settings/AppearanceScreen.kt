@@ -1,9 +1,12 @@
-package io.github.shuretokki.sonnet.appearance
+package io.github.shuretokki.sonnet.settings
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import io.github.shuretokki.sonnet.R
+import io.github.shuretokki.sonnet.appearance.Appearance
+import io.github.shuretokki.sonnet.appearance.Style
+import io.github.shuretokki.sonnet.appearance.textPercents
 import io.github.shuretokki.sonnet.design.ChoiceSetting
 import io.github.shuretokki.sonnet.design.FontSetting
 import io.github.shuretokki.sonnet.design.SettingGroup

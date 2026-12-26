@@ -10,11 +10,11 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavKey
-import io.github.shuretokki.sonnet.BrowseCallbacks
-import io.github.shuretokki.sonnet.BrowseScreen
 import io.github.shuretokki.sonnet.R
 import io.github.shuretokki.sonnet.SonnetApplication
 import io.github.shuretokki.sonnet.browse.AuthorNovels
+import io.github.shuretokki.sonnet.browse.BrowseCallbacks
+import io.github.shuretokki.sonnet.browse.BrowseScreen
 import io.github.shuretokki.sonnet.browse.PluginPreferences
 import io.github.shuretokki.sonnet.browse.PluginsScreen
 import io.github.shuretokki.sonnet.browse.PluginsViewModel

@@ -1,4 +1,4 @@
-package io.github.shuretokki.sonnet
+package io.github.shuretokki.sonnet.browse
 
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -13,16 +13,17 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import io.github.shuretokki.sonnet.browse.PluginLine
+import io.github.shuretokki.sonnet.R
 import io.github.shuretokki.sonnet.browse.health.HealthNote
-import io.github.shuretokki.sonnet.browse.pluginCardRow
 import io.github.shuretokki.sonnet.design.EmptyNotice
 import io.github.shuretokki.sonnet.design.MainPage
 import io.github.shuretokki.sonnet.design.SearchField
 import io.github.shuretokki.sonnet.design.SonnetButton
 import io.github.shuretokki.sonnet.design.SonnetIconButton
 import io.github.shuretokki.sonnet.design.SonnetTheme
+import io.github.shuretokki.sonnet.design.cardRow
 import io.github.shuretokki.sonnet.design.pressRow
+import io.github.shuretokki.sonnet.firstStep
 import io.github.shuretokki.sonnet.plugin.HealthState
 import io.github.shuretokki.sonnet.plugin.InstalledPlugin
 import io.github.shuretokki.sonnet.plugin.PluginStore
@@ -66,7 +67,7 @@ internal fun BrowseScreen(
     for ((i, plugin) in rows.withIndex()) {
         SourceRow(
             plugin,
-            Modifier.pluginCardRow(i == 0, i == rows.lastIndex)
+            Modifier.cardRow(i == 0, i == rows.lastIndex)
                 .pressRow {
                     callbacks.onOpen(plugin)
                 }

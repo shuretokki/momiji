@@ -1,4 +1,4 @@
-package io.github.shuretokki.sonnet
+package io.github.shuretokki.sonnet.home
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
@@ -16,19 +16,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import io.github.shuretokki.sonnet.FirstStep
+import io.github.shuretokki.sonnet.R
 import io.github.shuretokki.sonnet.design.EmptyNotice
 import io.github.shuretokki.sonnet.design.PageHeader
 import io.github.shuretokki.sonnet.design.SonnetButton
 import io.github.shuretokki.sonnet.design.keyedItems
 import io.github.shuretokki.sonnet.design.options
 import io.github.shuretokki.sonnet.design.quickLook
-import io.github.shuretokki.sonnet.home.AlsoReading
-import io.github.shuretokki.sonnet.home.ContinueCard
-import io.github.shuretokki.sonnet.home.MissingSources
-import io.github.shuretokki.sonnet.home.Popular
-import io.github.shuretokki.sonnet.home.Suggestions
-import io.github.shuretokki.sonnet.home.TitleShelf
-import io.github.shuretokki.sonnet.home.WaitingShelf
 import io.github.shuretokki.sonnet.library.CoverOrigin
 import io.github.shuretokki.sonnet.library.NovelRecord
 import io.github.shuretokki.sonnet.library.NovelShelf
