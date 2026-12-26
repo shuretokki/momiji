@@ -2,11 +2,13 @@ package io.github.shuretokki.sonnet.reader
 
 import io.github.shuretokki.sonnet.design.LoadState
 import io.github.shuretokki.sonnet.library.ReadingPlace
+import io.github.shuretokki.sonnet.novel.FIRST_CHAPTER_PAGE
 import io.github.shuretokki.sonnet.plugin.ChapterContent
 import io.github.shuretokki.sonnet.plugin.ChapterLink
 import io.github.shuretokki.sonnet.plugin.SourceKey
 import io.github.shuretokki.sonnet.plugin.SourcePicture
 import io.github.shuretokki.sonnet.plugin.picture
+import kotlin.math.abs
 
 internal data class ChapterList(
     val page: Int,
@@ -20,6 +22,7 @@ internal data class ChapterList(
  * @property path Chapter that a person reads now.
  * @property opened First chapter of a scrolling strip.
  * @property later Chapters loaded below it.
+ * @property from Place that was kept last, or null for a new novel.
  */
 internal data class ReaderState(
     val sourceName: String,
@@ -32,7 +35,8 @@ internal data class ReaderState(
     val start: ReadingPlace? = null,
     val novelName: String = "",
     val opened: String = path,
-    val later: List<ReadyChapter> = emptyList()
+    val later: List<ReadyChapter> = emptyList(),
+    val from: ReadingPlace? = null
 ) {
     private val idx = openPage.chapters.indexOfFirst { it.path == path }
     val title = titleOf(path)
@@ -41,6 +45,14 @@ internal data class ReaderState(
     /** Place of this chapter in a full list, or null on paged lists. */
     val position =
         (idx + 1).takeIf { idx >= 0 && openPage.totalPages == 1 }
+
+    /**
+     * Older place that stays kept while a person tries a chapter far
+     * from it, or null.
+     */
+    val resume = from?.takeIf {
+        !it.sample && it.path != path && idx >= 0 && !isBeside(it)
+    }
 
     /** Opened chapter and those that scrolled in after it. */
     val strip = (blocks as? LoadState.Ready)?.let {
@@ -63,6 +75,37 @@ internal data class ReaderState(
                 canMove(-1)
             )
         }
+
+    private fun isBeside(old: ReadingPlace): Boolean {
+        val at = openPage.chapters.indexOfFirst { it.path == old.path }
+        if (at >= 0) return abs(at - idx) <= 1
+        return when (old.listPage - openPage.page) {
+            -1 -> idx == 0
+
+            1 -> idx == openPage.chapters.lastIndex
+
+            // a source dropped that old chapter.
+            0 -> true
+
+            else -> false
+        }
+    }
+
+    /**
+     * Describe a place in a chapter that a person reads now.
+     *
+     * @param finished Whether that chapter counts as read.
+     */
+    fun placeAt(item: Int, offsetPx: Int, finished: Boolean) =
+        ReadingPlace(
+            path,
+            title,
+            openPage.page,
+            item,
+            offsetPx,
+            sample = !finished && from?.sample != false &&
+                !(openPage.page == FIRST_CHAPTER_PAGE && idx == 0)
+        )
 
     fun titleOf(path: String) =
         openPage.chapters.find { it.path == path }?.name.orEmpty()

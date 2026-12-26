@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
@@ -35,6 +34,7 @@ import io.github.shuretokki.sonnet.design.ButtonLook
 import io.github.shuretokki.sonnet.design.ButtonSize
 import io.github.shuretokki.sonnet.design.Cover
 import io.github.shuretokki.sonnet.design.Hold
+import io.github.shuretokki.sonnet.design.PlainIconButton
 import io.github.shuretokki.sonnet.design.RecoloredTheme
 import io.github.shuretokki.sonnet.design.SonnetButton
 import io.github.shuretokki.sonnet.design.SonnetTheme
@@ -139,14 +139,12 @@ private fun CardButtons(onRead: () -> Unit, onNovel: () -> Unit) = Row(
             Modifier.padding(start = 6.dp)
         )
     }
-    IconButton(onNovel) {
-        Icon(
-            painterResource(R.drawable.ph_list_bullets),
-            stringResource(R.string.chapters_title),
-            Modifier.size(22.dp),
-            SonnetTheme.colors.onHero
-        )
-    }
+    PlainIconButton(
+        R.drawable.ph_list_bullets,
+        stringResource(R.string.chapters_title),
+        onNovel,
+        SonnetTheme.colors.onHero
+    )
 }
 
 /** Show other started novels in two columns. */

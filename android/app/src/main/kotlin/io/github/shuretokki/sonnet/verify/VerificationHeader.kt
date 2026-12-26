@@ -9,10 +9,8 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -23,6 +21,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.github.shuretokki.sonnet.R
+import io.github.shuretokki.sonnet.design.ButtonLook
+import io.github.shuretokki.sonnet.design.ButtonSize
+import io.github.shuretokki.sonnet.design.PlainIconButton
+import io.github.shuretokki.sonnet.design.SonnetButton
 import io.github.shuretokki.sonnet.design.SonnetTheme
 import io.github.shuretokki.sonnet.design.outlined
 import io.github.shuretokki.sonnet.design.shapeHeight
@@ -38,16 +40,19 @@ internal fun VerificationHeader(
     Modifier.fillMaxWidth().padding(Dimens.spaceXs),
     verticalAlignment = Alignment.CenterVertically
 ) {
-    TextButton(onDone) { Text(stringResource(R.string.verify_done)) }
+    SonnetButton(
+        stringResource(R.string.verify_done),
+        onDone,
+        look = ButtonLook.Quiet,
+        size = ButtonSize.Compact
+    )
     AddressBar(host, loading, Modifier.weight(1f))
-    IconButton(onReload) {
-        Icon(
-            painterResource(R.drawable.ph_arrow_clockwise),
-            stringResource(R.string.reload),
-            Modifier.size(20.dp),
-            SonnetTheme.colors.action
-        )
-    }
+    PlainIconButton(
+        R.drawable.ph_arrow_clockwise,
+        stringResource(R.string.reload),
+        onReload,
+        SonnetTheme.colors.action
+    )
 }
 
 @Composable

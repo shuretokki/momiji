@@ -1,0 +1,198 @@
+package io.github.shuretokki.sonnet.reader
+
+import io.github.shuretokki.sonnet.design.LoadState
+import io.github.shuretokki.sonnet.library.ReadingPlace
+import io.github.shuretokki.sonnet.plugin.ChapterLink
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.cancelChildren
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.yield
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+private const val PAGE_SIZE = 10
+
+class KeepPlaceTest {
+    private val kept = mutableListOf<ReadingPlace>()
+    private var old: ReadingPlace? = null
+    private val store = object : ReaderStore {
+        override val settings: Flow<ReaderSettings> =
+            flowOf(ReaderSettings())
+
+        override suspend fun edit(
+            change: (ReaderSettings) -> ReaderSettings
+        ) = Unit
+
+        override suspend fun place() = old
+
+        override suspend fun keep(place: ReadingPlace) {
+            val _ = kept.add(place)
+        }
+    }
+
+    @Test(timeout = 5000)
+    fun farChapter_keepsOldPlaceUntilFinished() = placeTest {
+        old = at(6)
+        val vm = reader(18)
+        assertEquals(at(6), vm.ready(18).resume)
+        vm.scroll(18)
+        assertEquals(at(6), last())
+        vm.scroll(18, finished = true)
+        assertEquals("/18", last().path)
+        assertNull(vm.state.value.resume)
+    }
+
+    @Test(timeout = 5000)
+    fun farChapter_staysTriedWhenSkippingOn() = placeTest {
+        old = at(6)
+        val vm = reader(18)
+        val _ = vm.ready(18)
+        vm.move(1)
+        assertEquals(at(6), vm.ready(19).resume)
+        vm.scroll(19)
+        assertEquals(at(6), last())
+    }
+
+    @Test(timeout = 5000)
+    fun back_opensOldChapterWhereItStopped() = placeTest {
+        old = at(6).copy(item = 1, offsetPx = 30)
+        val vm = reader(18)
+        val _ = vm.ready(18)
+        vm.open("/6")
+        val s = vm.ready(6)
+        assertEquals(old, s.start)
+        assertEquals(1, s.openPage.page)
+        assertNull(s.resume)
+        vm.scroll(6)
+        assertEquals("/6", last().path)
+    }
+
+    @Test(timeout = 5000)
+    fun nextChapter_movesPlaceAtOnce() = placeTest {
+        old = at(6)
+        val vm = reader(7)
+        assertNull(vm.ready(7).resume)
+        vm.scroll(7)
+        assertEquals("/7", last().path)
+    }
+
+    @Test(timeout = 5000)
+    fun nextChapter_countsAcrossListPages() = placeTest {
+        old = at(10)
+        assertNull(reader(11).ready(11).resume)
+        old = at(11)
+        assertNull(reader(10).ready(10).resume)
+    }
+
+    @Test(timeout = 5000)
+    fun skippingFast_isNoFarJump() = placeTest {
+        old = at(3)
+        val vm = reader(3)
+        val _ = vm.ready(3)
+        repeat(4) {
+            vm.move(1)
+            val _ = vm.ready(4 + it)
+        }
+        assertNull(vm.state.value.resume)
+        vm.scroll(7)
+        assertEquals("/7", last().path)
+        assertFalse(last().sample)
+    }
+
+    @Test(timeout = 5000)
+    fun sampledChapter_givesWayToFirstChapter() = placeTest {
+        val vm = reader(18)
+        val _ = vm.ready(18)
+        vm.scroll(18)
+        assertTrue(last().sample)
+        old = last()
+        val again = reader(1)
+        assertNull(again.ready(1).resume)
+        again.scroll(1)
+        assertEquals("/1", last().path)
+        assertFalse(last().sample)
+    }
+
+    @Test(timeout = 5000)
+    fun firstChapter_keepsRealProgress() = placeTest {
+        old = at(16)
+        val vm = reader(1)
+        assertEquals(at(16), vm.ready(1).resume)
+        vm.scroll(1)
+        assertEquals(at(16), last())
+    }
+
+    @Test(timeout = 5000)
+    fun droppedChapter_offersNoWayBack() = placeTest {
+        old = ReadingPlace("/gone", "Gone", 1)
+        val vm = reader(5)
+        assertNull(vm.ready(5).resume)
+        vm.scroll(5)
+        assertEquals("/5", last().path)
+    }
+
+    @Test(timeout = 5000)
+    fun closingChapter_cannotTakePlaceBack() = placeTest {
+        old = at(6)
+        val vm = reader(6)
+        val _ = vm.ready(6)
+        vm.open("/9")
+        vm.scroll(6)
+        assertEquals("/9", vm.state.value.path)
+        assertTrue(kept.isEmpty())
+    }
+
+    private fun placeTest(body: suspend CoroutineScope.() -> Unit) =
+        runBlocking {
+            body()
+            coroutineContext.cancelChildren()
+        }
+
+    private fun at(number: Int) = ReadingPlace(
+        "/$number",
+        "Chapter $number",
+        pageOf(number)
+    )
+
+    private fun pageOf(number: Int) = (number - 1) / PAGE_SIZE + 1
+
+    private suspend fun last(): ReadingPlace {
+        yield()
+        return kept.last()
+    }
+
+    private fun CoroutineScope.reader(number: Int) = ReaderViewModel(
+        ReaderState("Source", "/$number", ChapterList(pageOf(number))),
+        fetchBlocks = { listOf(ChapterBlock.Separator) },
+        fetchList = { page ->
+            val first = (page - 1) * PAGE_SIZE + 1
+            val links = List(PAGE_SIZE) {
+                ChapterLink("Chapter ${first + it}", "/${first + it}")
+            }
+            ChapterList(page, 2, links)
+        },
+        saveHost = { _, _ -> },
+        store,
+        this
+    )
+
+    private fun ReaderViewModel.scroll(
+        number: Int,
+        finished: Boolean = false
+    ) {
+        val chapter = ReadyChapter("/$number", "", emptyList())
+        keepPlace(Spot(chapter, 0, 1), 0, finished)
+    }
+
+    private suspend fun ReaderViewModel.ready(number: Int) =
+        state.first {
+            it.path == "/$number" && it.blocks is LoadState.Ready &&
+                it.listLoad is LoadState.Ready && it.title.isNotEmpty()
+        }
+}

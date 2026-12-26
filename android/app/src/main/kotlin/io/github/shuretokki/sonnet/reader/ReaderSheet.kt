@@ -5,13 +5,10 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.TextStyle
@@ -21,22 +18,19 @@ import io.github.shuretokki.sonnet.design.FontSetting
 import io.github.shuretokki.sonnet.design.LinkSetting
 import io.github.shuretokki.sonnet.design.SliderScale
 import io.github.shuretokki.sonnet.design.SonnetColors
+import io.github.shuretokki.sonnet.design.SonnetSheet
 import io.github.shuretokki.sonnet.design.SonnetTheme
 import io.github.shuretokki.sonnet.design.ValueSlider
 import io.github.shuretokki.sonnet.shared.Dimens
 import kotlin.math.roundToInt
 
 /** Change what readers change most, with a chapter still in view. */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun ReaderSheet(
     settings: ReaderSettings,
     app: SonnetColors,
     callbacks: SheetCallbacks
-) = ModalBottomSheet(
-    callbacks.onDismiss,
-    scrimColor = Color.Transparent
-) {
+) = SonnetSheet(callbacks.onDismiss, clear = true) {
     val onEdit = callbacks.onEdit
     Column(Modifier.padding(bottom = Dimens.spaceSm)) {
         TextSize(settings.textSizeSp) { size ->

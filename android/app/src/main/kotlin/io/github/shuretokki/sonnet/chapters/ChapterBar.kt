@@ -12,14 +12,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.LinearProgressIndicator
-import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -44,13 +38,19 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.github.shuretokki.sonnet.R
 import io.github.shuretokki.sonnet.design.AnchoredMenu
+import io.github.shuretokki.sonnet.design.ButtonLook
+import io.github.shuretokki.sonnet.design.ButtonSize
 import io.github.shuretokki.sonnet.design.LoadState
 import io.github.shuretokki.sonnet.design.MenuRow
 import io.github.shuretokki.sonnet.design.ProblemNotice
 import io.github.shuretokki.sonnet.design.SearchField
+import io.github.shuretokki.sonnet.design.SonnetButton
 import io.github.shuretokki.sonnet.design.SonnetIconButton
+import io.github.shuretokki.sonnet.design.SonnetSheet
 import io.github.shuretokki.sonnet.design.SonnetTheme
 import io.github.shuretokki.sonnet.design.overCover
+import io.github.shuretokki.sonnet.design.pulse
+import io.github.shuretokki.sonnet.novel.ChapterBones
 import io.github.shuretokki.sonnet.novel.ChapterPages
 import io.github.shuretokki.sonnet.reader.ReaderActions
 import io.github.shuretokki.sonnet.reader.ReaderState
@@ -203,9 +203,12 @@ internal fun ChapterTools(
     if (state.searching) {
         BackHandler(onBack = state::closeSearch)
         ChapterSearch(state, inBar, Modifier.weight(1f))
-        TextButton(state::closeSearch) {
-            Text(stringResource(R.string.plugins_cancel))
-        }
+        SonnetButton(
+            stringResource(R.string.plugins_cancel),
+            state::closeSearch,
+            look = ButtonLook.Plain,
+            size = ButtonSize.Compact
+        )
     } else {
         Box(Modifier.weight(1f)) { title() }
         SonnetIconButton(
@@ -258,28 +261,19 @@ private fun ChapterMenu(state: ChapterBrowserState, count: Int) =
         }
     }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun ChapterSheet(
     state: ReaderState,
     actions: ReaderActions,
     onDismiss: () -> Unit
-) = ModalBottomSheet(
-    onDismiss,
-    sheetState = rememberBottomSheetState(
-        SheetValue.Hidden,
-        setOf(SheetValue.Hidden, SheetValue.Expanded)
-    )
-) {
+) = SonnetSheet(onDismiss) {
     ChapterPages(
         state.list.page,
         state.list.totalPages,
         actions::showListPage
     )
     when (val load = state.listLoad) {
-        LoadState.Loading -> LinearProgressIndicator(
-            Modifier.fillMaxWidth().padding(Dimens.spaceMd)
-        )
+        LoadState.Loading -> ChapterBones(Modifier.pulse())
 
         is LoadState.Failed -> ProblemNotice(
             load.error,

@@ -9,12 +9,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -30,8 +25,11 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import io.github.shuretokki.sonnet.R
+import io.github.shuretokki.sonnet.design.ButtonLook
+import io.github.shuretokki.sonnet.design.ButtonSize
 import io.github.shuretokki.sonnet.design.EntryField
 import io.github.shuretokki.sonnet.design.SonnetButton
+import io.github.shuretokki.sonnet.design.SonnetSheet
 import io.github.shuretokki.sonnet.design.SonnetTheme
 import io.github.shuretokki.sonnet.plugin.SourceFilter
 import io.github.shuretokki.sonnet.shared.Dimens
@@ -40,20 +38,13 @@ import kotlinx.coroutines.flow.dropWhile
 private const val SHOW_MORE_THRESHOLD_COUNT = 60
 private const val INITIAL_OPTION_COUNT = 40
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun FilterSheet(
     choices: FilterChoices,
     defaults: FilterChoices,
     onApply: (FilterChoices?) -> Unit,
     onDismiss: () -> Unit
-) = ModalBottomSheet(
-    onDismiss,
-    sheetState = rememberBottomSheetState(
-        SheetValue.Hidden,
-        setOf(SheetValue.Hidden, SheetValue.Expanded)
-    )
-) {
+) = SonnetSheet(onDismiss) {
     var picked by remember(choices) { mutableStateOf(choices) }
     FilterHeading { onApply(null) }
     Column(
@@ -83,12 +74,12 @@ private fun FilterHeading(reset: () -> Unit) {
             color = SonnetTheme.colors.text,
             style = SonnetTheme.text.heading
         )
-        TextButton(reset) {
-            Text(
-                stringResource(R.string.reset),
-                color = SonnetTheme.colors.textSoft
-            )
-        }
+        SonnetButton(
+            stringResource(R.string.reset),
+            reset,
+            look = ButtonLook.Quiet,
+            size = ButtonSize.Compact
+        )
     }
 }
 
@@ -162,9 +153,12 @@ private fun Options(
     val count = if (limited) INITIAL_OPTION_COUNT else options.size
     OptionChips(filter, count, onChange)
     if (limited) {
-        TextButton({ showAll = true }) {
-            Text(stringResource(R.string.show_more))
-        }
+        SonnetButton(
+            stringResource(R.string.show_more),
+            { showAll = true },
+            look = ButtonLook.Quiet,
+            size = ButtonSize.Compact
+        )
     }
 }
 

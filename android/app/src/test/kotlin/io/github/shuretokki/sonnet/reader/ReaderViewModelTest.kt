@@ -21,7 +21,11 @@ class ReaderViewModelTest {
     private val broken = mutableSetOf<String>()
     private val pages = mapOf(
         1 to listOf(ChapterLink("One", "/1"), ChapterLink("Two", "/2")),
-        2 to listOf(ChapterLink("Three", "/3"))
+        2 to
+            listOf(
+                ChapterLink("Three", "/3"),
+                ChapterLink("Four", "/4")
+            )
     )
     private val store = object : ReaderStore {
         override val settings = MutableStateFlow(ReaderSettings())
@@ -32,6 +36,8 @@ class ReaderViewModelTest {
         ) {
             settings.update(change)
         }
+
+        override suspend fun place() = place
 
         override suspend fun keep(place: ReadingPlace) {
             this.place = place
@@ -51,7 +57,7 @@ class ReaderViewModelTest {
         vm.move(1)
         val last = vm.ready("/3")
         assertEquals(2, last.list.page)
-        assertFalse(last.canMove(1))
+        assertTrue(last.canMove(1))
         vm.move(-1)
         assertEquals("Two", vm.ready("/2").title)
     }
@@ -61,9 +67,12 @@ class ReaderViewModelTest {
         val vm = reader("/2")
         val _ = vm.ready("/2")
         val chapter = ReadyChapter("/2", "Two", emptyList())
-        vm.keepPlace(Spot(chapter, first = 9, item = 4), offsetPx = 20)
+        vm.keepPlace(Spot(chapter, 9, 4), 20, finished = false)
         while (store.place == null) yield()
-        assertEquals(ReadingPlace("/2", "Two", 1, 4, 20), store.place)
+        assertEquals(
+            ReadingPlace("/2", "Two", 1, 4, 20, sample = true),
+            store.place
+        )
     }
 
     @Test(timeout = 5000)
@@ -77,7 +86,7 @@ class ReaderViewModelTest {
         val strip = checkNotNull(s.strip)
         assertEquals(listOf("/1", "/2"), strip.chapters.map { it.path })
         assertEquals("", s.ways.next)
-        vm.keepPlace(strip.spot(3), offsetPx = 0)
+        vm.keepPlace(strip.spot(3), offsetPx = 0, finished = false)
         assertEquals("Two", vm.state.value.title)
         assertEquals("/1", vm.state.value.opened)
         assertEquals(listOf("/1", "/2"), opened)

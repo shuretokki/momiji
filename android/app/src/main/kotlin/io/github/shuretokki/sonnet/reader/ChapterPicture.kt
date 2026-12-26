@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -24,6 +23,9 @@ import coil3.compose.AsyncImage
 import coil3.request.CachePolicy
 import coil3.request.ImageRequest
 import io.github.shuretokki.sonnet.R
+import io.github.shuretokki.sonnet.design.ButtonLook
+import io.github.shuretokki.sonnet.design.ButtonSize
+import io.github.shuretokki.sonnet.design.SonnetButton
 import io.github.shuretokki.sonnet.design.SonnetTheme
 import io.github.shuretokki.sonnet.shared.Dimens
 
@@ -90,8 +92,11 @@ private fun PictureRetry(
             stringResource(R.string.chapter_picture_failed),
             color = SonnetTheme.colors.textSoft
         )
-        TextButton(onClick = onRetry) {
-            Text(stringResource(R.string.retry))
-        }
+        SonnetButton(
+            stringResource(R.string.retry),
+            onRetry,
+            look = ButtonLook.Quiet,
+            size = ButtonSize.Compact
+        )
     }
 }

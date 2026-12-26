@@ -26,6 +26,7 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -45,7 +46,12 @@ internal interface ReaderActions {
 
     fun edit(change: (ReaderSettings) -> ReaderSettings)
 
-    fun keepPlace(spot: Spot, offsetPx: Int)
+    /**
+     * Keep a place, unless an older one far away still counts.
+     *
+     * @param finished Whether an end of this chapter is on screen.
+     */
+    fun keepPlace(spot: Spot, offsetPx: Int, finished: Boolean)
 
     /** Load one more chapter below those on screen. */
     fun extend()
@@ -56,6 +62,9 @@ internal interface ReaderStore {
     val settings: Flow<ReaderSettings>
 
     suspend fun edit(change: (ReaderSettings) -> ReaderSettings)
+
+    /** Read which place was kept last, or null. */
+    suspend fun place(): ReadingPlace?
 
     suspend fun keep(place: ReadingPlace)
 }
@@ -83,10 +92,23 @@ internal class ReaderViewModel(
             }
         }
         open(initial.path, initial.openPage)
-        loadList(initial.list.page)
+        val _ = viewModelScope.launch {
+            val old = store.place()
+            mutableState.update { it.copy(from = old) }
+            loadList(initial.list.page)
+        }
     }
 
-    override fun open(path: String) = open(path, state.value.list)
+    override fun open(path: String) {
+        val s = state.value
+        val page = s.resume?.takeIf { it.path == path }?.listPage
+        if (page == null || page == s.list.page) {
+            open(path, s.list)
+        } else {
+            open(path, ChapterList(page))
+            loadList(page)
+        }
+    }
 
     override fun showListPage(page: Int) {
         val s = state.value
@@ -107,7 +129,9 @@ internal class ReaderViewModel(
                 opened = path,
                 later = emptyList(),
                 openPage = page,
-                blocks = LoadState.Loading
+                blocks = LoadState.Loading,
+                start = it.from?.takeIf { at -> at.path == path }
+                    ?: it.start
             )
         }
         reading = viewModelScope.launch {
@@ -119,6 +143,11 @@ internal class ReaderViewModel(
 
     override fun move(step: Int) {
         val s = state.value
+        if (s.resume == null) {
+            // a chapter beside this one follows it, even if skipped fast.
+            val here = s.placeAt(0, 0, finished = true)
+            mutableState.update { it.copy(from = here) }
+        }
         val link = s.neighbour(step)
         if (link != null) {
             open(link.path, s.openPage)
@@ -177,16 +206,22 @@ internal class ReaderViewModel(
         }
     }
 
-    override fun keepPlace(spot: Spot, offsetPx: Int) {
-        mutableState.update { it.copy(path = spot.chapter.path) }
-        val s = state.value
-        val place = ReadingPlace(
-            s.path,
-            s.title,
-            s.openPage.page,
-            spot.item,
-            offsetPx
-        )
+    override fun keepPlace(
+        spot: Spot,
+        offsetPx: Int,
+        finished: Boolean
+    ) {
+        val old = state.value
+        val path = spot.chapter.path
+        // a closing page can still report a chapter that was left.
+        if (path != old.opened && old.later.none { it.path == path }) {
+            return
+        }
+        val done = finished || path != old.path
+        val s = old.copy(path = path)
+        val place = s.resume?.takeUnless { done }
+            ?: s.placeAt(spot.item, offsetPx, done)
+        mutableState.update { it.copy(path = path, from = place) }
         val _ = viewModelScope.launch { store.keep(place) }
     }
 
@@ -262,6 +297,11 @@ internal fun readerViewModel(
             override suspend fun edit(
                 change: (ReaderSettings) -> ReaderSettings
             ) = app.updateReaderSettings(change)
+
+            override suspend fun place() =
+                app.novels.shelf.first().find(
+                    novel.record(sourceName).key
+                )?.place
 
             override suspend fun keep(place: ReadingPlace) =
                 app.novels.read(novel.record(sourceName), place)
