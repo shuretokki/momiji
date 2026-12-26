@@ -11,9 +11,19 @@ internal fun parseVerificationUrl(address: String): HttpUrl? =
             it.username.isEmpty() && it.password.isEmpty()
     }
 
+/**
+ * Check where a page may take a person.
+ *
+ * @param address Next page.
+ * @param signingIn Whether this page is for signing in, which often
+ *   continues on another company's site.
+ * @return Next page, or null when it must not open.
+ */
 internal fun HttpUrl.verificationDestination(
-    address: String
+    address: String,
+    signingIn: Boolean = false
 ): HttpUrl? = parseVerificationUrl(address)?.takeIf {
-    it.host == "challenges.cloudflare.com" ||
+    signingIn ||
+        it.host == "challenges.cloudflare.com" ||
         it.topPrivateDomain() == topPrivateDomain()
 }

@@ -1,5 +1,6 @@
 package io.github.shuretokki.sonnet.plugin
 
+import io.github.shuretokki.sonnet.verify.SiteAccount
 import io.github.shuretokki.sonnet.verify.VerificationCookies
 import java.net.HttpURLConnection.HTTP_MOVED_TEMP
 import java.net.HttpURLConnection.HTTP_OK
@@ -31,6 +32,28 @@ class VerificationCookiesTest {
         val other = send(http, "https://example.com:8443/books/one")
         assertNull(other.header("Cookie"))
         assertEquals("clearance=web", send(http).header("Cookie"))
+    }
+
+    @Test
+    fun intercept_sharesSignInWithHostsOfOneSite() {
+        val account = SiteAccount("demo", site) { "key=web" }
+        val cookies = VerificationCookies(account) { "key=shared" }
+        val http = client(cookies)
+        val api = send(http, "https://api.example.com/v1")
+        assertEquals("key=web", api.header("Cookie"))
+        val other = send(http, "https://example.org/")
+        assertNull(other.header("Cookie"))
+        val open = send(http, "http://api.example.com/v1")
+        assertNull(open.header("Cookie"))
+        assertEquals("demo", cookies.profileFor(site))
+    }
+
+    @Test
+    fun intercept_sharesOnlyClearanceWithOtherPlugins() {
+        val req = send(
+            client(VerificationCookies { "key=a; cf_clearance=web" })
+        )
+        assertEquals("cf_clearance=web", req.header("Cookie"))
     }
 
     @Test

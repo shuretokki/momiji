@@ -12,6 +12,7 @@ import io.github.shuretokki.sonnet.plugin.PluginLibrary
 import io.github.shuretokki.sonnet.plugin.PluginStore
 import io.github.shuretokki.sonnet.plugin.SourceKey
 import java.io.IOException
+import java.io.InputStream
 import java.util.Locale
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -39,6 +40,9 @@ internal interface PluginActions {
     fun addList(url: String)
 
     fun removeList(url: String)
+
+    /** Add a plugin from a person's own file. */
+    fun addFile(open: () -> InputStream)
 
     fun install(entry: PluginEntry)
 
@@ -91,7 +95,12 @@ internal class PluginsViewModel(
         val _ = viewModelScope.launch {
             store.map { it.lists }.distinctUntilChanged().collect {
                 for (url in it - listed.value.keys) {
-                    if (listUrl == null || url == listUrl) load(url)
+                    if (listUrl != null && url != listUrl) continue
+                    run {
+                        val entries = library.loadList(url)
+                        listed.update { old -> old + (url to entries) }
+                        null
+                    }
                 }
             }
         }
@@ -118,6 +127,17 @@ internal class PluginsViewModel(
         null
     }
 
+    override fun addFile(open: () -> InputStream) = run {
+        try {
+            notices.show(library.addFile(open).installedNotice())
+            null
+        } catch (_: IllegalArgumentException) {
+            PluginNotice.InvalidFile
+        } catch (_: SecurityException) {
+            PluginNotice.InvalidFile
+        }
+    }
+
     override fun install(entry: PluginEntry) = run(entry.key) {
         val key = entry.key
         status.update {
@@ -137,7 +157,11 @@ internal class PluginsViewModel(
     }
 
     override fun update(entry: PluginEntry) = run {
-        val res = library.update(entry.key.listUrl, entry.plugin)
+        val res = library.install(
+            entry.key.listUrl,
+            entry.plugin,
+            updating = true
+        )
         if (!res.sameVersion) notices.show(res.plugin.updatedNotice())
         PluginNotice.CodeChanged.takeIf { res.sameVersion }
     }
@@ -148,9 +172,11 @@ internal class PluginsViewModel(
     }
 
     override fun uninstall(plugin: InstalledPlugin) = run {
+        if (plugin.hosts.signedIn) preferences.signOut(plugin)
         val _ = library.uninstall(plugin.listUrl, plugin.id)
+        val old = plugin.signedIn(false)
         notices.show(
-            plugin.uninstalledNotice { val _ = library.restore(plugin) }
+            old.uninstalledNotice { val _ = library.restore(old) }
         )
         null
     }
@@ -189,12 +215,6 @@ internal class PluginsViewModel(
 
     override fun cancelCheck() {
         checkJob?.cancel()
-    }
-
-    private fun load(url: String) = run {
-        val entries = library.loadList(url)
-        listed.update { it + (url to entries) }
-        null
     }
 
     private fun run(

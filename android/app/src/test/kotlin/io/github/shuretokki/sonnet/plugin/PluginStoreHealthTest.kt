@@ -70,7 +70,11 @@ class PluginStoreHealthTest {
         db.recordCheck(p, good)
         assertEquals(good, db.plugin.health?.results)
         code = "demo v2"
-        val next = lib.update(url, entry.copy(version = "2")).plugin
+        val next = lib.install(
+            url,
+            entry.copy(version = "2"),
+            updating = true
+        ).plugin
         assertNull(db.plugin.lastCheck)
         db.recordCheck(p, good)
         assertNull(db.plugin.lastCheck)

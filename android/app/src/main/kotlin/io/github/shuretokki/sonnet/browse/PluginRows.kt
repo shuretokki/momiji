@@ -48,7 +48,8 @@ import io.github.shuretokki.sonnet.shared.Dimens
 internal enum class PluginNotice(@StringRes val text: Int) {
     Unreachable(R.string.plugins_unreachable),
     InvalidList(R.string.plugins_invalid_list),
-    CodeChanged(R.string.plugins_code_changed)
+    CodeChanged(R.string.plugins_code_changed),
+    InvalidFile(R.string.plugins_invalid_file)
 }
 
 internal data class PluginRow(
@@ -86,7 +87,7 @@ internal data class PluginList(
     private val onGitHub = path.size > 3 &&
         path[0] in setOf("raw.githubusercontent.com", "github.com")
     val name = if (onGitHub) path[2] else path[0]
-    val owner = path[1].takeIf { onGitHub }
+    val owner = path.getOrNull(1)?.takeIf { onGitHub }
     val repository = owner?.let { "https://github.com/$it/$name" }
 }
 

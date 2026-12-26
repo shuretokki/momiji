@@ -37,8 +37,10 @@ internal fun VerificationHeader(
     onReload: () -> Unit,
     onDone: () -> Unit
 ) = Row(
-    Modifier.fillMaxWidth().padding(Dimens.spaceXs),
-    verticalAlignment = Alignment.CenterVertically
+    Modifier.fillMaxWidth()
+        .padding(Dimens.spaceSm, Dimens.spaceXs),
+    Arrangement.spacedBy(Dimens.spaceSm),
+    Alignment.CenterVertically
 ) {
     SonnetButton(
         stringResource(R.string.verify_done),

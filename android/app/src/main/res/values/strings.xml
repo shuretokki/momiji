@@ -216,6 +216,12 @@
     <string name="paste">Paste</string>
     <string name="remove_list">Remove %1$s</string>
     <string name="update_to_version">Update to version %1$s</string>
+    <string name="sign_in">Sign in</string>
+    <string name="sign_in_page">Open sign-in page</string>
+    <string name="sign_out">Sign out</string>
+    <string name="sign_in_note">Use your own account on %1$s. This plugin can then act as you there, and never sees your password.</string>
+    <string name="plugins_add_file">Add a plugin from a file</string>
+    <string name="plugins_invalid_file">This is not a plugin file.</string>
     <string name="open_website">Open website</string>
     <string name="open_repository">Open repository</string>
     <string name="check">Check</string>

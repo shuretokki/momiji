@@ -7,6 +7,7 @@ import androidx.javascriptengine.JavaScriptException
 import androidx.javascriptengine.JavaScriptIsolate
 import androidx.javascriptengine.JavaScriptSandbox
 import androidx.javascriptengine.SandboxUnsupportedException
+import io.github.shuretokki.sonnet.verify.SiteAccount
 import kotlinx.coroutines.guava.await
 
 private const val HOST_FILE = "plugin-host.js"
@@ -35,20 +36,22 @@ private constructor(
      * @param code Compiled plugin text.
      * @param rules Specify which hosts this plugin can reach.
      * @param settings Values available during plugin construction.
+     * @param account Sign-in that this plugin may use, if any.
      * @return This source owns its isolate.
      *     Close this source after use.
      */
-    suspend fun open(
+    internal suspend fun open(
         code: String,
         rules: HostRules,
-        settings: Map<String, SettingValue> = emptyMap()
+        settings: Map<String, SettingValue> = emptyMap(),
+        account: SiteAccount? = null
     ): PluginSource {
         val channel = PluginChannel(createIsolate())
         var loaded = false
         try {
             channel.load(host, code, settings)
             val src = PluginSource(
-                PluginRunner(channel, pages, rules),
+                PluginRunner(channel, pages, rules, account),
                 hasLatest = LATEST_OPTION in code
             )
             loaded = true

@@ -7,6 +7,7 @@ import io.github.shuretokki.sonnet.plugin.PluginSetting
 import io.github.shuretokki.sonnet.plugin.SettingValue
 import io.github.shuretokki.sonnet.plugin.SourceKey
 import io.github.shuretokki.sonnet.plugin.Sources
+import io.github.shuretokki.sonnet.verify.forgetAccount
 import java.io.IOException
 
 /** Settings that a plugin declares, by their storage key. */
@@ -45,6 +46,22 @@ internal class PluginPreferences(
             it.copy(settings = it.settings + (key to value))
         }
     }
+
+    /** Let a plugin use what a person signed in to. */
+    suspend fun signIn(plugin: InstalledPlugin) = use(plugin, true)
+
+    /** Stop that, and erase this sign-in from this device. */
+    suspend fun signOut(plugin: InstalledPlugin) {
+        use(plugin, false)
+        forgetAccount(plugin.key().profile)
+    }
+
+    private suspend fun use(plugin: InstalledPlugin, account: Boolean) {
+        val _ = library.edit(plugin.key()) { it.signedIn(account) }
+    }
 }
+
+internal fun InstalledPlugin.signedIn(on: Boolean) =
+    copy(hosts = hosts.copy(signedIn = on))
 
 private fun InstalledPlugin.key() = SourceKey(listUrl, id)

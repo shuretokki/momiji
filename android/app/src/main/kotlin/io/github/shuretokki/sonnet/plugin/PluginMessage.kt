@@ -100,6 +100,7 @@ class ChallengeNeeded internal constructor(
     message: String,
     url: HttpUrl,
     val refused: Boolean = false,
+    internal val profile: String? = null,
     internal val onVerified: () -> Unit
 ) : PluginException(message) {
     val url = url.also { require(it.isHttps) }
@@ -140,9 +141,12 @@ internal fun PluginMessage.Failure.toException(
         if (url == null) {
             SiteFailed(message)
         } else {
-            ChallengeNeeded(message, url, cookies.isVerified(url)) {
-                cookies.allowOrigin(url)
-            }
+            ChallengeNeeded(
+                message,
+                url,
+                cookies.isVerified(url),
+                cookies.profileFor(url)
+            ) { cookies.allowOrigin(url) }
         }
     }
 

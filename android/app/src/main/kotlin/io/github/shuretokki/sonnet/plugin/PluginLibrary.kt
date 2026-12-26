@@ -2,12 +2,15 @@ package io.github.shuretokki.sonnet.plugin
 
 import androidx.datastore.core.DataStore
 import java.io.File
+import java.io.InputStream
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import okio.buffer
+import okio.source
 
 data class PluginUpdate(
     val plugin: InstalledPlugin,
@@ -37,44 +40,62 @@ class PluginLibrary(
         parsePluginList(download(url)).getOrThrow()
     }
 
-    suspend fun update(listUrl: String, entry: ListedPlugin) =
-        install(listUrl, entry, updating = true)
-
-    suspend fun install(
+    /**
+     * Install a plugin, or update an installed one.
+     *
+     * @param text Its code when a person added it from a file. Null
+     *   downloads code from [entry], which needs a registered list.
+     */
+    internal suspend fun install(
         listUrl: String,
         entry: ListedPlugin,
-        updating: Boolean = false
+        updating: Boolean = false,
+        text: String? = null
     ): PluginUpdate = withContext(ioDispatcher) {
-        require(isHttps(entry.url) && isHttps(entry.iconUrl))
-        val bytes = download(entry.url).encodeToByteArray()
+        require(text != null || isHttps(entry.url))
+        val bytes = (text ?: download(entry.url)).encodeToByteArray()
         require(bytes.size <= PLUGIN_LIMIT_BYTES) { "Code too large" }
         val rev = Revision(entry.version, code.sha256(bytes))
         var old: Revision? = null
         val saved = change {
-            require(listUrl in lists) { "List is not registered" }
             val p = installed.find { it.matches(listUrl, entry.id) }
-            check(updating == (p != null)) { "Invalid install state" }
+            if (text == null) {
+                require(listUrl in lists) { "List is not registered" }
+                check(updating == (p != null)) {
+                    "Invalid install state"
+                }
+            }
             old = p?.current
             code.write(rev, bytes)
-            if (old == rev) return@change this
-            val next =
-                p?.copy(current = rev, previous = old, lastCheck = null)
-                    ?: InstalledPlugin(
-                        entry.id,
-                        entry.name,
-                        entry.site,
-                        entry.lang,
-                        entry.iconUrl,
-                        listUrl,
-                        rev,
-                        hosts = HostRules(entry.site)
-                    )
+            val kept = p?.takeIf { it.accepts(entry) }
+            if (kept != null && old == rev) return@change this
+            val next = kept
+                ?.copy(current = rev, previous = old, lastCheck = null)
+                ?: entry.installed(listUrl, rev)
             copy(installed = installed - listOfNotNull(p) + next)
         }
         val p = saved.installed.first { it.matches(listUrl, entry.id) }
         val same = old?.version == rev.version && old != rev
         PluginUpdate(p, rev.version, sameVersion = same)
     }
+
+    /**
+     * Add a plugin from a person's own file, or replace it.
+     *
+     * @param open Opens that file.
+     * @throws IllegalArgumentException If this is not a plugin file.
+     */
+    suspend fun addFile(open: () -> InputStream): InstalledPlugin =
+        withContext(ioDispatcher) {
+            val json = open().source().buffer().use {
+                require(!it.request(PLUGIN_LIMIT_BYTES + 1L)) {
+                    "File too large"
+                }
+                it.readUtf8()
+            }
+            val file = parsePluginFile(json)
+            install(OWN_FILES, file.entry(), text = file.code).plugin
+        }
 
     suspend fun goBack(listUrl: String, id: String) = change {
         val p = installed.first { it.matches(listUrl, id) }
@@ -135,5 +156,21 @@ class PluginLibrary(
     }
 }
 
+// a file for another site must not inherit any permission
+private fun InstalledPlugin.accepts(entry: ListedPlugin) =
+    listUrl != OWN_FILES || site == entry.site
+
 private fun InstalledPlugin.matches(url: String, id: String) =
     listUrl == url && this.id == id
+
+private fun ListedPlugin.installed(listUrl: String, rev: Revision) =
+    InstalledPlugin(
+        id,
+        name,
+        site,
+        lang,
+        iconUrl,
+        listUrl,
+        rev,
+        hosts = HostRules(site)
+    )

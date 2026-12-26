@@ -21,6 +21,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import androidx.webkit.WebViewCompat
+import androidx.webkit.WebViewFeature
 import io.github.shuretokki.sonnet.design.SonnetTheme
 import okhttp3.HttpUrl
 
@@ -28,15 +30,22 @@ import okhttp3.HttpUrl
  * Let a person complete a site's browser check.
  *
  * @param url Page that asked for a check.
- * @param onDone Call when a person leaves, in any way. A check can pass
- *   without a visible question, and its caller then loads again.
+ * @param profile Web view profile to use. Null uses a shared one.
+ * @param onCancel Call when a person leaves without pressing Done.
+ * @param onDone Call when a person presses Done.
  */
 @Composable
-internal fun VerificationDialog(url: HttpUrl, onDone: () -> Unit) {
+internal fun VerificationDialog(
+    url: HttpUrl,
+    profile: String?,
+    onCancel: () -> Unit,
+    onDone: () -> Unit
+) {
     var host by remember(url) { mutableStateOf(url.host) }
     var loading by remember(url) { mutableStateOf(true) }
     var web by remember(url) { mutableStateOf<WebView?>(null) }
-    Dialog(onDone, DialogProperties(usePlatformDefaultWidth = false)) {
+    val full = DialogProperties(usePlatformDefaultWidth = false)
+    Dialog(onCancel, full) {
         Column(
             Modifier.fillMaxSize()
                 .background(SonnetTheme.colors.page)
@@ -47,7 +56,7 @@ internal fun VerificationDialog(url: HttpUrl, onDone: () -> Unit) {
                 factory = { ctx ->
                     WebView(ctx).apply {
                         web = this
-                        configure(url, onDone) { next ->
+                        configure(url, profile, onCancel) { next ->
                             loading = next != null
                             if (next != null) host = next
                         }
@@ -65,9 +74,19 @@ internal fun VerificationDialog(url: HttpUrl, onDone: () -> Unit) {
 
 private fun WebView.configure(
     url: HttpUrl,
+    profile: String?,
     onRendererGone: () -> Unit,
     onLoadingHost: (String?) -> Unit
 ) {
+    // set a profile before any other web view call
+    if (
+        WebViewFeature.isFeatureSupported(
+            WebViewFeature.MULTI_PROFILE
+        ) &&
+        profile != null
+    ) {
+        WebViewCompat.setProfile(this, profile)
+    }
     val _ = settings.apply {
         enableVerificationScripts()
         domStorageEnabled = true
@@ -78,7 +97,12 @@ private fun WebView.configure(
     }
     setDownloadListener { _, _, _, _, _ -> }
     webViewClient =
-        VerificationClient(url, onRendererGone, onLoadingHost)
+        VerificationClient(
+            url,
+            signingIn = profile != null,
+            onRendererGone,
+            onLoadingHost
+        )
     loadUrl(url.toString())
 }
 
@@ -90,6 +114,7 @@ private fun WebSettings.enableVerificationScripts() {
 
 private class VerificationClient(
     private val site: HttpUrl,
+    private val signingIn: Boolean,
     private val onRendererGone: () -> Unit,
     private val onLoadingHost: (String?) -> Unit
 ) : WebViewClient() {
@@ -112,7 +137,7 @@ private class VerificationClient(
         url: String,
         favicon: Bitmap?
     ) {
-        val next = site.verificationDestination(url)
+        val next = site.verificationDestination(url, signingIn)
         if (next ==
             null
         ) {
@@ -135,5 +160,8 @@ private class VerificationClient(
 
     private fun blocksNavigation(req: WebResourceRequest): Boolean =
         req.isForMainFrame &&
-            site.verificationDestination(req.url.toString()) == null
+            site.verificationDestination(
+                req.url.toString(),
+                signingIn
+            ) == null
 }

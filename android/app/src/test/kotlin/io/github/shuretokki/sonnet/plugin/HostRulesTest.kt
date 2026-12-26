@@ -5,6 +5,7 @@ import okhttp3.HttpUrl.Companion.toHttpUrl
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertThrows
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class HostRulesTest {
@@ -23,6 +24,21 @@ class HostRulesTest {
         assertNull(site.verificationDestination("https://other.co.uk"))
         assertNull(site.verificationDestination("https://127.0.0.1"))
         assertNull(site.verificationDestination("https://localhost"))
+    }
+
+    @Test
+    fun verificationDestination_opensOtherSitesOnlyToSignIn() {
+        val site = "https://www.example.co.uk".toHttpUrl()
+        val other = "https://accounts.example.org/start"
+        assertNull(site.verificationDestination(other))
+        val url = site.verificationDestination(other, signingIn = true)
+        assertEquals("accounts.example.org", url?.host)
+        val bad = listOf("http://example.org", "https://127.0.0.1")
+        for (address in bad) {
+            assertNull(
+                site.verificationDestination(address, signingIn = true)
+            )
+        }
     }
 
     @Test
@@ -67,5 +83,12 @@ class HostRulesTest {
             hosts.requireApproval()
         }
         assertEquals(setOf("example.co.uk"), err.hosts)
+    }
+
+    @Test
+    fun answered_keepsSignIn() {
+        val rules = HostRules("https://example.com", signedIn = true)
+        assertTrue(rules.answered("example.org", true).signedIn)
+        assertTrue(rules.answered("example.org", false).signedIn)
     }
 }
