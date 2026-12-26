@@ -22,6 +22,13 @@ internal fun PluginUpdate.notice() = Notice(
     name = plugin.name
 )
 
+internal fun InstalledPlugin.restoreFailedNotice() = Notice(
+    R.string.plugin_restore_failed,
+    R.drawable.ph_warning_circle,
+    News.Failed,
+    name
+)
+
 internal fun InstalledPlugin.uninstalledNotice(
     back: suspend () -> Unit
 ) = Notice(

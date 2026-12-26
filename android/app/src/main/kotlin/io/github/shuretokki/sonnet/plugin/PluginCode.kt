@@ -14,6 +14,7 @@ internal class PluginCode(private val directory: File) {
         require(codeFilename.matches(name)) { "Invalid revision hash" }
         val file = File(directory, name)
         check(file.length() <= PLUGIN_LIMIT_BYTES) { "Code too large" }
+        if (!file.exists()) throw IOException("Plugin code is missing")
         val bytes = file.readBytes()
         if (sha256(bytes) != revision.sha256) {
             throw IOException("Bad hash")

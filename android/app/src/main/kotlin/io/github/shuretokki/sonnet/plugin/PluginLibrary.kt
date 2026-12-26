@@ -1,7 +1,9 @@
 package io.github.shuretokki.sonnet.plugin
 
 import androidx.datastore.core.DataStore
+import io.github.shuretokki.sonnet.verify.forgetAccount
 import java.io.File
+import java.io.IOException
 import java.io.InputStream
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
@@ -29,10 +31,12 @@ class PluginLibrary(
     private val download: suspend (url: String) -> String,
     codeDirectory: File,
     private val store: DataStore<PluginStore>,
-    private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO
+    private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
+    private val forgetSignIn: suspend (String) -> Unit = ::forgetAccount
 ) {
     private val lock = Mutex()
     private val code = PluginCode(codeDirectory)
+    private val undoHashes = mutableSetOf<String>()
 
     suspend fun addList(url: String): PluginStore = change {
         require(isHttps(url)) { "Expected an HTTPS list URL" }
@@ -74,7 +78,7 @@ class PluginLibrary(
             }
             old = p?.current
             code.write(rev, bytes)
-            val kept = p?.takeIf { it.accepts(entry) }
+            val kept = p?.keptFor(entry, forgetSignIn)
             if (kept != null && old == rev) return@change this
             val next = kept
                 ?.copy(current = rev, previous = old, lastCheck = null)
@@ -118,21 +122,37 @@ class PluginLibrary(
         copy(installed = installed - p + back)
     }
 
-    /** Remove a plugin. Its code stays until another plugin changes. */
-    suspend fun uninstall(listUrl: String, id: String) =
-        change(cleanUp = false) {
-            val kept = installed.filterNot { it.matches(listUrl, id) }
-            copy(installed = kept)
-        }
-
-    /** Bring back a plugin that was just removed. */
-    suspend fun restore(plugin: InstalledPlugin) = change {
-        val _ = code.readVerified(plugin.current)
-        val rest = installed.filterNot {
-            it.matches(plugin.listUrl, plugin.id)
-        }
-        copy(installed = rest + plugin)
+    suspend fun uninstall(listUrl: String, id: String) = change {
+        val key = SourceKey(listUrl, id)
+        forgetSignIn(key.profile)
+        val (gone, kept) = installed.partition { it.source == key }
+        undoHashes += gone.flatMap { it.hashes() }
+        copy(installed = kept)
     }
+
+    /**
+     * Restore a removed plugin with sign-in disabled.
+     *
+     * If a plugin with a matching key is installed, keep that plugin.
+     *
+     * @param plugin Installation to restore.
+     * @return Saved store on success, or an I/O failure.
+     */
+    suspend fun restore(plugin: InstalledPlugin): Result<PluginStore> =
+        try {
+            val saved = change {
+                if (installed.any { it.source == plugin.source }) {
+                    return@change this
+                }
+                val _ = code.readVerified(plugin.current)
+                val hosts = plugin.hosts.copy(signedIn = false)
+                val p = plugin.copy(hosts = hosts)
+                copy(installed = installed + p)
+            }
+            Result.success(saved)
+        } catch (e: IOException) {
+            Result.failure(e)
+        }
 
     suspend fun readCode(revision: Revision): String = lock.withLock {
         val buf = withContext(ioDispatcher) {
@@ -153,24 +173,26 @@ class PluginLibrary(
     }
 
     private suspend fun change(
-        cleanUp: Boolean = true,
-        edit: PluginStore.() -> PluginStore
+        edit: suspend PluginStore.() -> PluginStore
     ): PluginStore = lock.withLock {
         withContext(ioDispatcher + NonCancellable) {
             val saved = store.updateData { it.edit() }
-            if (!cleanUp) return@withContext saved
-            val used = saved.installed.flatMap { p ->
-                listOfNotNull(p.current.sha256, p.previous?.sha256)
-            }.toSet()
-            code.deleteUnused(used)
+            val used = saved.installed.flatMap { it.hashes() }.toSet()
+            code.deleteUnused(used + undoHashes)
             saved
         }
     }
 }
 
 // a file for another site must not inherit any permission
-private fun InstalledPlugin.accepts(entry: ListedPlugin) =
-    listUrl != OWN_FILES || site == entry.site
+private suspend fun InstalledPlugin.keptFor(
+    entry: ListedPlugin,
+    forgetSignIn: suspend (String) -> Unit
+) = takeIf { listUrl != OWN_FILES || site == entry.site }
+    .also { if (it == null) forgetSignIn(source.profile) }
+
+private fun InstalledPlugin.hashes() =
+    listOfNotNull(current.sha256, previous?.sha256)
 
 private fun InstalledPlugin.matches(url: String, id: String) =
     listUrl == url && this.id == id
