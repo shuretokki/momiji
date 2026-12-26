@@ -97,7 +97,12 @@ private fun WebView.configure(
     }
     setDownloadListener { _, _, _, _, _ -> }
     webViewClient =
-        VerificationClient(url, onRendererGone, onLoadingHost)
+        VerificationClient(
+            url,
+            signingIn = profile != null,
+            onRendererGone,
+            onLoadingHost
+        )
     loadUrl(url.toString())
 }
 
@@ -109,6 +114,7 @@ private fun WebSettings.enableVerificationScripts() {
 
 private class VerificationClient(
     private val site: HttpUrl,
+    private val signingIn: Boolean,
     private val onRendererGone: () -> Unit,
     private val onLoadingHost: (String?) -> Unit
 ) : WebViewClient() {
@@ -131,7 +137,7 @@ private class VerificationClient(
         url: String,
         favicon: Bitmap?
     ) {
-        val next = site.verificationDestination(url)
+        val next = site.verificationDestination(url, signingIn)
         if (next ==
             null
         ) {
@@ -154,5 +160,8 @@ private class VerificationClient(
 
     private fun blocksNavigation(req: WebResourceRequest): Boolean =
         req.isForMainFrame &&
-            site.verificationDestination(req.url.toString()) == null
+            site.verificationDestination(
+                req.url.toString(),
+                signingIn
+            ) == null
 }

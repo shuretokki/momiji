@@ -27,6 +27,21 @@ class HostRulesTest {
     }
 
     @Test
+    fun verificationDestination_opensOtherSitesOnlyToSignIn() {
+        val site = "https://www.example.co.uk".toHttpUrl()
+        val other = "https://accounts.example.org/start"
+        assertNull(site.verificationDestination(other))
+        val url = site.verificationDestination(other, signingIn = true)
+        assertEquals("accounts.example.org", url?.host)
+        val bad = listOf("http://example.org", "https://127.0.0.1")
+        for (address in bad) {
+            assertNull(
+                site.verificationDestination(address, signingIn = true)
+            )
+        }
+    }
+
+    @Test
     fun check_registrableDomains() {
         val rules = HostRules(
             "https://www.example.co.uk",
