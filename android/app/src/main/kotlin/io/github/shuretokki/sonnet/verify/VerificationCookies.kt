@@ -8,6 +8,12 @@ import okhttp3.Response
 
 private const val CLEARANCE_COOKIE = "cf_clearance="
 
+internal fun String?.clearanceCookie(): String? = this?.split(';')
+    ?.map { it.trim(' ', '\t') }
+    ?.firstOrNull { it.startsWith(CLEARANCE_COOKIE) }
+    ?.removePrefix(CLEARANCE_COOKIE)
+    ?.takeIf { it.isNotEmpty() }
+
 /**
  * Cookies that a person collected in a web view.
  *

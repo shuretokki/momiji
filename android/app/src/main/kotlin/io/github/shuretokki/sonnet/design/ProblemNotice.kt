@@ -18,7 +18,7 @@ import io.github.shuretokki.sonnet.plugin.SandboxMissing
 import io.github.shuretokki.sonnet.plugin.SiteFailed
 import io.github.shuretokki.sonnet.plugin.SourceBroken
 import io.github.shuretokki.sonnet.shared.Dimens
-import io.github.shuretokki.sonnet.verify.VerificationDialog
+import io.github.shuretokki.sonnet.verify.VerificationSheet
 
 @Composable
 fun ProblemNotice(
@@ -60,7 +60,7 @@ fun ProblemNotice(
             error.onVerified()
             onRetry()
         }
-        VerificationDialog(error.url, error.profile, leave, leave)
+        VerificationSheet(error.url, error.profile, leave, leave)
     }
 }
 
