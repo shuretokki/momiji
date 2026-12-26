@@ -42,7 +42,9 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.github.shuretokki.sonnet.R
-import io.github.shuretokki.sonnet.design.QuietButton
+import io.github.shuretokki.sonnet.design.ButtonLook
+import io.github.shuretokki.sonnet.design.ButtonSize
+import io.github.shuretokki.sonnet.design.SonnetButton
 import io.github.shuretokki.sonnet.design.SonnetTheme
 import io.github.shuretokki.sonnet.shared.Dimens
 import kotlinx.coroutines.launch
@@ -150,7 +152,11 @@ private fun NewList(
         if (url.isEmpty()) {
             PasteButton(field)
         } else {
-            QuietButton(add) {
+            SonnetButton(
+                add,
+                look = ButtonLook.Quiet,
+                size = ButtonSize.Compact
+            ) {
                 Text(stringResource(R.string.plugins_add))
             }
         }

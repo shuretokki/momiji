@@ -65,7 +65,14 @@
     <string name="new_chapters">New chapters</string>
     <string name="new_to_you">New to you</string>
     <string name="undo">Undo</string>
-    <string name="save_failed">That change was not saved. Try again.</string>
+    <string name="save_failed">Could not save</string>
+    <string name="added_saved">Saved to library</string>
+    <string name="history_cleared">History cleared</string>
+    <string name="pictures_cleared">Pictures cleared</string>
+    <string name="plugin_installed">%1$s installed</string>
+    <string name="plugin_updated">%1$s updated</string>
+    <string name="plugin_uninstalled">%1$s uninstalled</string>
+    <string name="open_novel">Open novel page</string>
     <string name="removed_saved">Removed from library</string>
     <string name="removed_history">Removed from history</string>
     <string name="controls_hint">Tap a page to show controls</string>

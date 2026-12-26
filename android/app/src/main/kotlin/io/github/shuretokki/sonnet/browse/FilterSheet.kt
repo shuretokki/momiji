@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.SheetValue
@@ -32,6 +31,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import io.github.shuretokki.sonnet.R
 import io.github.shuretokki.sonnet.design.EntryField
+import io.github.shuretokki.sonnet.design.SonnetButton
 import io.github.shuretokki.sonnet.design.SonnetTheme
 import io.github.shuretokki.sonnet.plugin.SourceFilter
 import io.github.shuretokki.sonnet.shared.Dimens
@@ -63,10 +63,11 @@ internal fun FilterSheet(
     ) {
         FilterRows(defaults, picked) { picked = it }
     }
-    Button(
+    SonnetButton(
+        stringResource(R.string.show_novels),
         { onApply(picked) },
         Modifier.fillMaxWidth().padding(Dimens.spaceMd)
-    ) { Text(stringResource(R.string.show_novels)) }
+    )
 }
 
 @Composable

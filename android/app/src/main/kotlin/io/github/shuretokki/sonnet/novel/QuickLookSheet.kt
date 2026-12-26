@@ -18,6 +18,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import io.github.shuretokki.sonnet.design.ButtonSize
 import io.github.shuretokki.sonnet.design.Cover
 import io.github.shuretokki.sonnet.design.SonnetTheme
 import io.github.shuretokki.sonnet.design.pressFeedback
@@ -60,7 +61,7 @@ internal fun QuickLookSheet(
         callbacks,
         Modifier.fillMaxWidth().padding(horizontal = Dimens.spaceMd)
             .padding(bottom = Dimens.spaceSm).navigationBarsPadding(),
-        wide = true
+        ButtonSize.Large
     )
 }
 

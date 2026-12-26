@@ -3,7 +3,6 @@ package io.github.shuretokki.sonnet
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.input.rememberTextFieldState
-import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -20,6 +19,7 @@ import io.github.shuretokki.sonnet.browse.pluginCardRow
 import io.github.shuretokki.sonnet.design.EmptyNotice
 import io.github.shuretokki.sonnet.design.MainPage
 import io.github.shuretokki.sonnet.design.SearchField
+import io.github.shuretokki.sonnet.design.SonnetButton
 import io.github.shuretokki.sonnet.design.SonnetIconButton
 import io.github.shuretokki.sonnet.design.SonnetTheme
 import io.github.shuretokki.sonnet.design.pressRow
@@ -54,9 +54,10 @@ internal fun BrowseScreen(
             stringResource(R.string.browse_empty),
             stringResource(step.note)
         ) {
-            Button(callbacks.onPlugins) {
-                Text(stringResource(step.action))
-            }
+            SonnetButton(
+                stringResource(step.action),
+                callbacks.onPlugins
+            )
         }
         return@MainPage
     }

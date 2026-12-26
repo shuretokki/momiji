@@ -36,8 +36,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import io.github.shuretokki.sonnet.R
 import io.github.shuretokki.sonnet.browse.health.HealthNote
-import io.github.shuretokki.sonnet.design.CompactButton
+import io.github.shuretokki.sonnet.design.ButtonSize
 import io.github.shuretokki.sonnet.design.PluginIcon
+import io.github.shuretokki.sonnet.design.SonnetButton
 import io.github.shuretokki.sonnet.design.SonnetTheme
 import io.github.shuretokki.sonnet.design.pressRow
 import io.github.shuretokki.sonnet.plugin.InstalledPlugin
@@ -175,9 +176,10 @@ internal fun InstalledPluginRow(
         modifier.pressRow { show = true }
     ) {
         if (row.hasUpdate && row.latest != null) {
-            CompactButton(
+            SonnetButton(
                 stringResource(R.string.update),
-                { actions.update(row.latest) }
+                { actions.update(row.latest) },
+                size = ButtonSize.Compact
             )
         } else {
             Icon(

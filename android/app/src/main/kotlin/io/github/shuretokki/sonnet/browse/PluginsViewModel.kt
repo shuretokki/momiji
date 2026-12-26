@@ -4,6 +4,7 @@ import android.os.LocaleList
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import io.github.shuretokki.sonnet.browse.health.PluginHealth
+import io.github.shuretokki.sonnet.design.Notices
 import io.github.shuretokki.sonnet.plugin.HealthStep
 import io.github.shuretokki.sonnet.plugin.InstalledPlugin
 import io.github.shuretokki.sonnet.plugin.ListedPlugin
@@ -64,6 +65,7 @@ internal class PluginsViewModel(
     store: Flow<PluginStore>,
     private val health: PluginHealth,
     override val preferences: PluginPreferences,
+    private val notices: Notices,
     listUrl: String? = null
 ) : ViewModel(),
     PluginActions {
@@ -122,7 +124,8 @@ internal class PluginsViewModel(
             it.copy(justInstalled = it.justInstalled + key)
         }
         try {
-            val _ = library.install(key.listUrl, entry.plugin)
+            val new = library.install(key.listUrl, entry.plugin)
+            notices.show(new.plugin.installedNotice())
             status.update { it.copy(installing = it.installing - key) }
             delay(INSTALL_MARK_MS)
         } finally {
@@ -135,6 +138,7 @@ internal class PluginsViewModel(
 
     override fun update(entry: PluginEntry) = run {
         val res = library.update(entry.key.listUrl, entry.plugin)
+        if (!res.sameVersion) notices.show(res.plugin.updatedNotice())
         PluginNotice.CodeChanged.takeIf { res.sameVersion }
     }
 
@@ -145,6 +149,9 @@ internal class PluginsViewModel(
 
     override fun uninstall(plugin: InstalledPlugin) = run {
         val _ = library.uninstall(plugin.listUrl, plugin.id)
+        notices.show(
+            plugin.uninstalledNotice { val _ = library.restore(plugin) }
+        )
         null
     }
 

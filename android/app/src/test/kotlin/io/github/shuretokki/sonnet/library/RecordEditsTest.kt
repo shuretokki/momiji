@@ -45,8 +45,32 @@ class RecordEditsTest {
         assertNull(library.shelf.first().find(novel.key))
         val notice = notices.all.first()
         assertEquals(R.string.removed_saved, notice.text)
-        notice.undo?.invoke()
+        notice.action?.run()
         assertEquals(novel, library.shelf.first().find(novel.key))
+    }
+
+    @Test(timeout = 5000)
+    fun editAloud_saysSaved() = runBlocking {
+        val library = NovelLibrary(Memory(NovelShelf()))
+        val notices = Notices()
+        library.editAloud(novel, notices) { it.copy(saved = true) }
+        val notice = notices.all.first()
+        assertEquals(R.string.added_saved, notice.text)
+        assertNull(notice.action)
+    }
+
+    @Test(timeout = 5000)
+    fun clearHistoryAloud_undoesClearing() = runBlocking {
+        val read = novel.copy(
+            saved = false,
+            place = ReadingPlace("/1", "Chapter 1", listPage = 1)
+        )
+        val library = NovelLibrary(Memory(NovelShelf(listOf(read))))
+        val notices = Notices()
+        library.clearHistoryAloud(notices)
+        assertNull(library.shelf.first().find(read.key))
+        notices.all.first().action?.run()
+        assertEquals(read, library.shelf.first().find(read.key))
     }
 
     @Test(timeout = 5000)

@@ -20,7 +20,9 @@ import androidx.compose.ui.unit.dp
 import io.github.shuretokki.sonnet.HomeCallbacks
 import io.github.shuretokki.sonnet.R
 import io.github.shuretokki.sonnet.browse.pluginCardRow
-import io.github.shuretokki.sonnet.design.QuietButton
+import io.github.shuretokki.sonnet.design.ButtonLook
+import io.github.shuretokki.sonnet.design.ButtonSize
+import io.github.shuretokki.sonnet.design.SonnetButton
 import io.github.shuretokki.sonnet.design.SonnetTheme
 import io.github.shuretokki.sonnet.design.quickLook
 import io.github.shuretokki.sonnet.library.ShelfHeading
@@ -76,7 +78,12 @@ internal fun MissingSources(
         color = SonnetTheme.colors.textSoft,
         style = SonnetTheme.text.note
     )
-    QuietButton(onRetry) { Text(stringResource(R.string.retry)) }
+    SonnetButton(
+        stringResource(R.string.retry),
+        onRetry,
+        look = ButtonLook.Quiet,
+        size = ButtonSize.Compact
+    )
 }
 
 /** List popular novels of a source that has no covers. */

@@ -16,6 +16,7 @@ import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavKey
 import coil3.imageLoader
+import io.github.shuretokki.sonnet.R
 import io.github.shuretokki.sonnet.SettingsCallbacks
 import io.github.shuretokki.sonnet.SettingsScreen
 import io.github.shuretokki.sonnet.SettingsState
@@ -23,6 +24,8 @@ import io.github.shuretokki.sonnet.SettingsTopic
 import io.github.shuretokki.sonnet.SonnetApplication
 import io.github.shuretokki.sonnet.appearance.Appearance
 import io.github.shuretokki.sonnet.appearance.AppearanceScreen
+import io.github.shuretokki.sonnet.design.Notice
+import io.github.shuretokki.sonnet.library.clearHistoryAloud
 import io.github.shuretokki.sonnet.reader.ReaderSettingsScreen
 import io.github.shuretokki.sonnet.reader.readerSettings
 import io.github.shuretokki.sonnet.reader.updateReaderSettings
@@ -77,10 +80,21 @@ private fun SettingsList(
                 val _ = scope.launch { app.novels.checkEvery(it) }
             },
             onClearHistory = {
-                val _ = scope.launch { app.novels.clearHistory() }
+                val _ =
+                    scope.launch {
+                        app.novels.clearHistoryAloud(app.notices)
+                    }
             },
             onClearPictures = {
-                val _ = scope.launch { pictures.clear() }
+                val _ = scope.launch {
+                    pictures.clear()
+                    app.notices.show(
+                        Notice(
+                            R.string.pictures_cleared,
+                            R.drawable.ph_check
+                        )
+                    )
+                }
             }
         ),
         bottomPadding = bottomPadding

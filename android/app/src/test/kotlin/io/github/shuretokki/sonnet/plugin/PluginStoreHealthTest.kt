@@ -63,18 +63,9 @@ class PluginStoreHealthTest {
     fun update_clearsHealthAndRejectsStaleChecks() = runBlocking {
         val url = "https://example.org/list.json"
         val db = MemoryPluginStore(PluginStore(lists = listOf(url)))
-        val entry = ListedPlugin(
-            "demo",
-            "Demo",
-            "https://example.org",
-            "en",
-            "1",
-            "https://example.org/source.js",
-            "https://example.org/icon.png"
-        )
         var code = "demo v1"
         val lib = PluginLibrary({ code }, directory.root, db)
-        val p = lib.install(url, entry)
+        val p = lib.install(url, entry).plugin
         val good = mapOf(HealthStep.Code to HealthOutcome.Working)
         db.recordCheck(p, good)
         assertEquals(good, db.plugin.health?.results)
@@ -88,7 +79,30 @@ class PluginStoreHealthTest {
         assertEquals(p.current, db.plugin.current)
         assertNull(db.plugin.lastCheck)
     }
+
+    @Test
+    fun restore_bringsBackPluginWithItsCode() = runBlocking {
+        val url = "https://example.org/list.json"
+        val db = MemoryPluginStore(PluginStore(lists = listOf(url)))
+        val lib = PluginLibrary({ "demo v1" }, directory.root, db)
+        val p = lib.install(url, entry).plugin
+        val _ = lib.uninstall(url, p.id)
+        assertEquals(0, db.data.value.installed.size)
+        val _ = lib.restore(p)
+        assertEquals(p, db.plugin)
+        assertEquals("demo v1", lib.readCode(p.current))
+    }
 }
+
+private val entry = ListedPlugin(
+    "demo",
+    "Demo",
+    "https://example.org",
+    "en",
+    "1",
+    "https://example.org/source.js",
+    "https://example.org/icon.png"
+)
 
 internal val healthTestPlugin = InstalledPlugin(
     id = "demo",

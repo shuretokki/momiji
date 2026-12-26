@@ -77,7 +77,7 @@ private fun AppShell(
         modifier.fillMaxSize().background(SonnetTheme.colors.page),
         containerColor = Color.Transparent,
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
-        snackbarHost = { NoticeHost(notices) },
+        snackbarHost = { NoticeHost(notices, stack::open) },
         bottomBar = {
             SonnetNavigationBar(
                 stack.last { it in tabs },

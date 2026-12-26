@@ -6,8 +6,10 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.material3.Icon
@@ -25,9 +27,12 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
 import io.github.shuretokki.sonnet.R
 import io.github.shuretokki.sonnet.chapters.ChapterSheet
 import io.github.shuretokki.sonnet.design.SliderScale
@@ -36,6 +41,7 @@ import io.github.shuretokki.sonnet.design.SonnetIconButton
 import io.github.shuretokki.sonnet.design.SonnetTheme
 import io.github.shuretokki.sonnet.design.ValueSlider
 import io.github.shuretokki.sonnet.design.outlined
+import io.github.shuretokki.sonnet.design.pressRow
 import io.github.shuretokki.sonnet.shared.Dimens
 import kotlin.math.roundToInt
 import kotlinx.coroutines.launch
@@ -49,24 +55,66 @@ internal class SheetCallbacks(
 )
 
 @Composable
-internal fun ReaderTopBar(title: String, onBack: () -> Unit) = Row(
+internal fun ReaderTopBar(
+    chapter: String,
+    novel: String,
+    links: ReaderLinks
+) = Row(
     Modifier.fillMaxWidth().background(SonnetTheme.colors.page)
-        .statusBarsPadding().padding(Dimens.spaceMd, Dimens.spaceSm),
-    Arrangement.spacedBy(Dimens.spaceMd),
+        .statusBarsPadding()
+        .padding(start = Dimens.spaceMd, end = Dimens.spaceSm)
+        .padding(vertical = Dimens.spaceSm),
+    Arrangement.spacedBy(Dimens.spaceXs),
     Alignment.CenterVertically
 ) {
     SonnetIconButton(
         R.drawable.ph_arrow_left,
         stringResource(R.string.back),
-        onBack,
+        links.onBack,
         mirrorInRtl = true
     )
-    Text(
-        title,
-        color = SonnetTheme.colors.text,
-        maxLines = 1,
-        overflow = TextOverflow.Ellipsis,
-        style = SonnetTheme.text.body
+    NovelLink(chapter, novel, links.onNovel)
+}
+
+/** Name what a person reads. A press opens its novel page. */
+@Composable
+private fun NovelLink(
+    chapter: String,
+    novel: String,
+    onClick: () -> Unit
+) = Row(
+    Modifier.fillMaxWidth().clip(SonnetTheme.shapes.medium)
+        .pressRow(
+            stringResource(R.string.open_novel),
+            onClick = onClick
+        )
+        .heightIn(min = 48.dp).padding(horizontal = Dimens.spaceSm),
+    Arrangement.spacedBy(Dimens.spaceSm),
+    Alignment.CenterVertically
+) {
+    val c = SonnetTheme.colors
+    Column(Modifier.weight(1f)) {
+        Text(
+            novel,
+            color = c.text,
+            fontWeight = FontWeight.SemiBold,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            style = SonnetTheme.text.body
+        )
+        Text(
+            chapter,
+            color = c.textSoft,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            style = SonnetTheme.text.label
+        )
+    }
+    Icon(
+        painterResource(R.drawable.ph_caret_right),
+        null,
+        Modifier.size(18.dp),
+        c.textSoft
     )
 }
 
