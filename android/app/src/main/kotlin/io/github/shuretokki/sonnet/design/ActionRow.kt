@@ -35,5 +35,5 @@ internal fun ActionRow(
     Alignment.CenterVertically
 ) {
     Icon(painterResource(icon), null, Modifier.size(22.dp), tint)
-    Text(label, color = tint, style = SonnetTheme.text.body)
+    Text(label, color = tint, style = SonnetTheme.text.name)
 }

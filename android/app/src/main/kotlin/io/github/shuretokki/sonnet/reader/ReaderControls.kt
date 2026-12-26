@@ -27,7 +27,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.github.shuretokki.sonnet.R
@@ -98,10 +97,9 @@ private fun NovelLink(
         Text(
             novel,
             color = c.text,
-            fontWeight = FontWeight.SemiBold,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
-            style = SonnetTheme.text.body
+            style = SonnetTheme.text.name
         )
         Text(
             chapter,

@@ -78,9 +78,8 @@ fun SonnetTheme(
         MaterialTheme(
             colors.colorScheme(dark),
             corners.shapes(),
-            text.typography,
-            content
-        )
+            text.typography
+        ) { PlainWeight(keepBoldText = true, content) }
     }
 }
 

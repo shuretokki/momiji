@@ -269,7 +269,7 @@ private fun ListText(
         color = SonnetTheme.colors.text,
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,
-        style = SonnetTheme.text.body
+        style = SonnetTheme.text.name
     )
     Text(
         note,

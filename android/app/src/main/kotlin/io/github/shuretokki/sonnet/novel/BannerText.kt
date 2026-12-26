@@ -13,7 +13,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.github.shuretokki.sonnet.R
@@ -49,16 +48,15 @@ internal fun AuthorAndFacts(
     modifier: Modifier = Modifier
 ) = Column(modifier, Arrangement.spacedBy(Dimens.spaceXs)) {
     if (state.waiting) {
-        TextBone(SonnetTheme.text.body, Modifier.width(92.dp).pulse())
+        TextBone(SonnetTheme.text.name, Modifier.width(92.dp).pulse())
     }
     state.novel?.author?.takeIf(String::isNotBlank)?.let {
         Text(
             it,
             color = SonnetTheme.colors.action,
-            fontWeight = FontWeight.Medium,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
-            style = SonnetTheme.text.body
+            style = SonnetTheme.text.name
         )
     }
     Facts(state)

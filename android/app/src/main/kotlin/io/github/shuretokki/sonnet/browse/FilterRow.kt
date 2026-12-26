@@ -86,7 +86,7 @@ private fun FilterHeader(line: FilterLine, onToggle: () -> Unit) {
         Column(Modifier.weight(1f)) {
             Text(
                 line.filter.label,
-                style = SonnetTheme.text.body,
+                style = SonnetTheme.text.name,
                 color = SonnetTheme.colors.text
             )
             FilterSummaryText(line.filter, line.changed)

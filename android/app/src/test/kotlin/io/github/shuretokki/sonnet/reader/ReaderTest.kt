@@ -53,7 +53,7 @@ class ReaderTest {
             for (dark in listOf(false, true)) {
                 val app = sonnetColors(style, Scheme.Green, dark)
                 for (background in ReaderBackground.entries) {
-                    val colors = background.colors(app)
+                    val colors = ReaderSettings(background).colors(app)
                     val a = colors.page.luminance() + 0.05f
                     val b = colors.textSoft.luminance() + 0.05f
                     val ratio = maxOf(a, b) / minOf(a, b)

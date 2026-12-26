@@ -166,7 +166,7 @@ private fun BoxScope.ThumbLabel(name: String) = Text(
     color = SonnetTheme.colors.text,
     maxLines = 2,
     overflow = TextOverflow.Ellipsis,
-    style = SonnetTheme.text.body
+    style = SonnetTheme.text.name
 )
 
 @Composable
@@ -187,7 +187,7 @@ internal fun ChapterRow(
         Text(
             link.name,
             color = tone.text,
-            style = SonnetTheme.text.body,
+            style = SonnetTheme.text.name,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis
         )
