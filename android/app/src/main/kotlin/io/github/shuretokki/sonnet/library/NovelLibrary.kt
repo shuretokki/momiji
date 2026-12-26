@@ -6,6 +6,7 @@ import androidx.datastore.core.Serializer
 import androidx.datastore.core.handlers.ReplaceFileCorruptionHandler
 import androidx.datastore.dataStore
 import io.github.shuretokki.sonnet.navigation.NovelPage
+import io.github.shuretokki.sonnet.plugin.ChapterLink
 import io.github.shuretokki.sonnet.storage.JsonSerializer
 import java.time.Clock
 import java.time.LocalDate
@@ -36,13 +37,17 @@ internal class NovelLibrary(
         val _ = store.updateData { it.edit(seed, change) }
     }
 
-    suspend fun read(seed: NovelRecord, at: ReadingPlace) =
-        edit(seed) { it.read(at, clock.millis(), today()) }
+    suspend fun read(
+        seed: NovelRecord,
+        at: ReadingPlace,
+        finished: Set<String>
+    ) = edit(seed) { it.read(at, clock.millis(), today(), finished) }
 
-    /** Remember how many chapters a person has seen of a kept novel. */
-    suspend fun look(seed: NovelRecord, count: Int) = edit(seed) {
-        if (it.kept) it.looked(count) else it
-    }
+    suspend fun look(seed: NovelRecord, chapters: List<ChapterLink>) =
+        edit(seed) {
+            val novel = it.withLegacyFinished(chapters)
+            if (novel.kept) novel.looked(chapters.size) else novel
+        }
 
     suspend fun checkEvery(rate: CheckRate) {
         val _ = store.updateData { it.copy(checks = rate) }

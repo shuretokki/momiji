@@ -30,6 +30,7 @@ class ReaderViewModelTest {
     private val store = object : ReaderStore {
         override val settings = MutableStateFlow(ReaderSettings())
         var place: ReadingPlace? = null
+        var finished = emptySet<String>()
 
         override suspend fun edit(
             change: (ReaderSettings) -> ReaderSettings
@@ -37,10 +38,15 @@ class ReaderViewModelTest {
             settings.update(change)
         }
 
-        override suspend fun place() = place
+        override suspend fun progress() =
+            ReaderProgress(place, finished)
 
-        override suspend fun keep(place: ReadingPlace) {
+        override suspend fun keep(
+            place: ReadingPlace,
+            finished: Set<String>
+        ) {
             this.place = place
+            this.finished += finished
         }
     }
 
@@ -66,6 +72,8 @@ class ReaderViewModelTest {
     fun keepPlace_storesOpenChapterAndPosition() = readerTest {
         val vm = reader("/2")
         val _ = vm.ready("/2")
+        assertTrue(vm.state.value.finished.isEmpty())
+        assertTrue(store.place == null)
         val chapter = ReadyChapter("/2", "Two", emptyList())
         vm.keepPlace(Spot(chapter, 9, 4), 20, finished = false)
         while (store.place == null) yield()
@@ -73,12 +81,14 @@ class ReaderViewModelTest {
             ReadingPlace("/2", "Two", 1, 4, 20, sample = true),
             store.place
         )
+        assertTrue(store.finished.isEmpty())
     }
 
     @Test(timeout = 5000)
     fun extend_addsNextChapterOnceAndKeepsReadingPlace() = readerTest {
+        store.finished = setOf("/4")
         val vm = reader("/1")
-        val _ = vm.ready("/1")
+        assertEquals(setOf("/4"), vm.ready("/1").finished)
         vm.extend()
         vm.extend()
         val s = vm.state.first { it.later.isNotEmpty() }
@@ -90,6 +100,7 @@ class ReaderViewModelTest {
         assertEquals("Two", vm.state.value.title)
         assertEquals("/1", vm.state.value.opened)
         assertEquals(listOf("/1", "/2"), opened)
+        assertEquals(setOf("/1", "/4"), vm.state.value.finished)
     }
 
     @Test(timeout = 5000)

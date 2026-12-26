@@ -20,10 +20,17 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
+/**
+ * What a source page lists.
+ *
+ * @property author Writer whose novels it lists, or empty for a page
+ *   that a person can search.
+ */
 internal data class SourceQuery(
     val latest: Boolean = false,
     val term: String = "",
-    val filters: FilterChoices? = null
+    val filters: FilterChoices? = null,
+    val author: String = ""
 )
 
 internal data class FilterChoices(
@@ -194,7 +201,7 @@ private fun SourceState.withPage(
 }
 
 internal val SourceQuery.plainPopular get() =
-    !latest && term.isBlank() && filters == null
+    this == SourceQuery()
 
 private suspend fun PluginSource.options() =
     SourceOptions(FilterChoices(filters()), hasLatest)

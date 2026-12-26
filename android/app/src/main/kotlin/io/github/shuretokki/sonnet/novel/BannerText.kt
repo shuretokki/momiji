@@ -3,6 +3,7 @@ package io.github.shuretokki.sonnet.novel
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -18,15 +19,18 @@ import androidx.compose.ui.unit.dp
 import io.github.shuretokki.sonnet.R
 import io.github.shuretokki.sonnet.design.SonnetTheme
 import io.github.shuretokki.sonnet.design.TextBone
+import io.github.shuretokki.sonnet.design.pressArea
 import io.github.shuretokki.sonnet.design.pulse
 import io.github.shuretokki.sonnet.shared.Dimens
 
 private const val FACT_SEPARATOR = " · "
+private val authorInset = PaddingValues(vertical = 4.dp)
 
 @Composable
 internal fun ColumnScope.BannerText(
     state: NovelState,
-    opening: Boolean
+    opening: Boolean,
+    onAuthor: (String) -> Unit
 ) {
     val c = SonnetTheme.colors
     Text(
@@ -38,13 +42,14 @@ internal fun ColumnScope.BannerText(
         style = SonnetTheme.text.display
     )
     val fade = Modifier.reveal(opening, Reveal.Actions)
-    AuthorAndFacts(state, fade)
+    AuthorAndFacts(state, onAuthor, fade)
 }
 
 /** Name an author, a status and a source, or hold their place. */
 @Composable
 internal fun AuthorAndFacts(
     state: NovelState,
+    onAuthor: (String) -> Unit,
     modifier: Modifier = Modifier
 ) = Column(modifier, Arrangement.spacedBy(Dimens.spaceXs)) {
     if (state.waiting) {
@@ -53,6 +58,10 @@ internal fun AuthorAndFacts(
     state.novel?.author?.takeIf(String::isNotBlank)?.let {
         Text(
             it,
+            Modifier.pressArea(
+                SonnetTheme.shapes.small,
+                authorInset
+            ) { onAuthor(it) },
             color = SonnetTheme.colors.action,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,

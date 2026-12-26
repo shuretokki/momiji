@@ -15,6 +15,7 @@ import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -40,8 +41,6 @@ import io.github.shuretokki.sonnet.design.SonnetTheme
 import io.github.shuretokki.sonnet.design.TextBone
 import io.github.shuretokki.sonnet.design.keyedItems
 import io.github.shuretokki.sonnet.design.pulse
-import io.github.shuretokki.sonnet.design.quickLook
-import io.github.shuretokki.sonnet.library.TitleRow
 import io.github.shuretokki.sonnet.plugin.HostApprovalNeeded
 import io.github.shuretokki.sonnet.plugin.NovelLink
 import io.github.shuretokki.sonnet.plugin.picture
@@ -78,12 +77,18 @@ internal fun SourceScreen(
     ) {
         wide {
             PageHeader(
-                state.sourceName,
+                state.query.author.ifEmpty { state.sourceName },
                 style = SonnetTheme.text.heading
             ) { BackButton(callbacks.onBack) }
         }
         wide {
-            SourceQueryRow(state, actions::show) { filtering = true }
+            if (state.query.author.isEmpty()) {
+                SourceQueryRow(state, actions::show) {
+                    filtering = true
+                }
+            } else {
+                AuthorNote(state.sourceName)
+            }
         }
         if (state.novels.isEmpty() && state.load is LoadState.Loading) {
             bones()
@@ -119,16 +124,7 @@ private fun LazyGridScope.novels(
     state: SourceState,
     callbacks: SourceCallbacks
 ) {
-    val titles = state.novels.none { it.hasCover }
-    keyedItems(state.novels, { it.path }, titles) { link ->
-        if (titles) {
-            TitleRow(
-                link.name,
-                Modifier.pluginCardRow(first = true, last = true),
-                quickLook { callbacks.onPeek(link) }
-            ) { callbacks.onOpen(link) }
-            return@keyedItems
-        }
+    keyedItems(state.novels, { it.path }) { link ->
         NovelTile(
             link.cover.picture(state.sourceKey),
             link.name,
@@ -137,6 +133,13 @@ private fun LazyGridScope.novels(
         ) { callbacks.onPeek(link) }
     }
 }
+
+@Composable
+private fun AuthorNote(sourceName: String) = Text(
+    stringResource(R.string.author_note, sourceName),
+    color = SonnetTheme.colors.textSoft,
+    style = SonnetTheme.text.note
+)
 
 private fun LazyGridScope.bones() = items(WAITING_TILES) {
     Column(
@@ -209,7 +212,7 @@ private fun Footer(
 
         is LoadState.Ready -> if (state.novels.isEmpty()) {
             EmptySource(
-                state.query.plainPopular,
+                state.query,
                 actions::retry,
                 recoveryActions
             )
@@ -219,11 +222,11 @@ private fun Footer(
 
 @Composable
 private fun EmptySource(
-    plain: Boolean,
+    query: SourceQuery,
     onRetry: () -> Unit,
     recovery: @Composable (() -> Unit)?
 ) {
-    if (plain) {
+    if (query.plainPopular) {
         EmptyNotice(
             R.drawable.ph_magnifying_glass,
             stringResource(R.string.health_empty),
@@ -236,7 +239,13 @@ private fun EmptySource(
         EmptyNotice(
             R.drawable.ph_magnifying_glass,
             stringResource(R.string.no_novels),
-            stringResource(R.string.no_novels_note)
+            stringResource(
+                if (query.author.isEmpty()) {
+                    R.string.no_novels_note
+                } else {
+                    R.string.no_author_novels_note
+                }
+            )
         )
     }
 }

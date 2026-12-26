@@ -281,8 +281,11 @@ internal fun ChapterSheet(
         )
 
         is LoadState.Ready -> ReaderChapters(
-            ChapterLinks(state.list.chapters),
-            state.path
+            ChapterLinks(
+                state.list.chapters,
+                state.finished,
+                state.path
+            )
         ) { link ->
             actions.open(link.path)
             onDismiss()

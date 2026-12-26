@@ -12,9 +12,13 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.IntState
 import androidx.compose.runtime.MutableIntState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
@@ -35,6 +39,7 @@ import io.github.shuretokki.sonnet.design.coverTravel
 import io.github.shuretokki.sonnet.design.overCover
 import io.github.shuretokki.sonnet.design.shapeHeight
 import io.github.shuretokki.sonnet.design.sharedCover
+import io.github.shuretokki.sonnet.design.titleBrush
 import io.github.shuretokki.sonnet.plugin.picture
 import io.github.shuretokki.sonnet.shared.Dimens
 
@@ -74,7 +79,7 @@ internal fun NovelBanner(
             .padding(horizontal = Dimens.spaceMd),
         Arrangement.spacedBy(Dimens.spaceXs)
     ) {
-        BannerText(state, opening)
+        BannerText(state, opening, callbacks.onAuthor)
         BannerButtons(
             state,
             callbacks,
@@ -130,13 +135,20 @@ private fun BannerCover(
             .transformations(CoverSharpening)
             .crossfade(false).build()
     }
-    val name = route.source.coverKey(route.path)
-        .takeIf { route.cover != null }
+    var missing by remember(req) { mutableStateOf(false) }
+    val drawn = url == null || missing
+    val paint = remember(route.name) { titleBrush(route.name) }
     AsyncImage(
         req,
         contentDescription = null,
-        modifier.sharedCover(name, tile = false)
-            .dissolveBelow(textHeight),
+        modifier
+            .sharedCover(
+                route.source.coverKey(route.path),
+                tile = false
+            )
+            .dissolveBelow(textHeight)
+            .drawBehind { if (drawn) drawRect(paint) },
+        onError = { missing = true },
         alignment = Alignment.TopCenter,
         contentScale = ContentScale.Crop
     )

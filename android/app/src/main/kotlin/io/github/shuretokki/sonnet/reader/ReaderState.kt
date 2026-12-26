@@ -16,6 +16,11 @@ internal data class ChapterList(
     val chapters: List<ChapterLink> = emptyList()
 )
 
+internal data class ReaderProgress(
+    val place: ReadingPlace? = null,
+    val finished: Set<String> = emptySet()
+)
+
 /**
  * What a reading page shows.
  *
@@ -36,7 +41,8 @@ internal data class ReaderState(
     val novelName: String = "",
     val opened: String = path,
     val later: List<ReadyChapter> = emptyList(),
-    val from: ReadingPlace? = null
+    val from: ReadingPlace? = null,
+    val finished: Set<String> = emptySet()
 ) {
     private val idx = openPage.chapters.indexOfFirst { it.path == path }
     val title = titleOf(path)

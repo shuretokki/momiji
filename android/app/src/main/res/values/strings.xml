@@ -95,6 +95,9 @@
     <string name="pinned">Pinned</string>
     <string name="options">Options</string>
     <string name="chapters_title">Chapters</string>
+    <string name="chapter_read">Already read</string>
+    <string name="chapter_reading">Reading now</string>
+    <string name="chapter_reading_date">Reading now · %1$s</string>
     <string name="newest_first">Newest first</string>
     <string name="oldest_first">Oldest first</string>
     <string name="search_chapters">Search chapters</string>
@@ -117,6 +120,8 @@
     </plurals>
     <string name="quick_look">Quick look</string>
     <string name="no_novels">No novels found</string>
+    <string name="author_note">From %1$s. Found by name, which can miss novels or include others.</string>
+    <string name="no_author_novels_note">This site found nothing under this name.</string>
     <string name="no_novels_note">Try another search or other filters.</string>
     <string name="previous_chapter">Previous chapter</string>
     <string name="next_chapter">Next chapter</string>
