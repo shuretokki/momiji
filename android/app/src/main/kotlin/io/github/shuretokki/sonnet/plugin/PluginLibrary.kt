@@ -8,6 +8,9 @@ import java.io.InputStream
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -37,6 +40,11 @@ class PluginLibrary(
     private val lock = Mutex()
     private val code = PluginCode(codeDirectory)
     private val undoHashes = mutableSetOf<String>()
+    private val mutableLists =
+        MutableStateFlow(emptyMap<String, List<ListedPlugin>>())
+
+    /** Plugin lists loaded since this app started, by address. */
+    val lists = mutableLists.asStateFlow()
 
     suspend fun addList(url: String): PluginStore = change {
         require(isHttps(url)) { "Expected an HTTPS list URL" }
@@ -48,7 +56,9 @@ class PluginLibrary(
 
     suspend fun loadList(url: String) = withContext(ioDispatcher) {
         require(isHttps(url)) { "Expected an HTTPS list URL" }
-        parsePluginList(download(url)).getOrThrow()
+        parsePluginList(download(url)).getOrThrow().also { list ->
+            mutableLists.update { it + (url to list) }
+        }
     }
 
     /**

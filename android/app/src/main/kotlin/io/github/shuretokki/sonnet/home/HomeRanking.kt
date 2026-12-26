@@ -74,7 +74,15 @@ internal fun suggest(
         .filter { it.size >= MIN_RAIL_NOVELS }
     val titles = open.filter { row -> row.none { it.link.hasCover } }
         .filter { it.isNotEmpty() }.map { it.take(MAX_TITLES) }
-    return Suggestions(mixed, (pictures + titles).map(::rail))
+    val rails = (pictures + titles).map(::rail)
+    val daily = if (shelf.history.isEmpty() || rails.isEmpty()) {
+        rails
+    } else {
+        // an order by reading would change this row within a day.
+        val fixed = rails.sortedBy { it.plugin.source.toString() }
+        listOf(fixed[today.mod(fixed.size)])
+    }
+    return Suggestions(mixed, daily)
 }
 
 private fun rail(row: List<Offer>) =

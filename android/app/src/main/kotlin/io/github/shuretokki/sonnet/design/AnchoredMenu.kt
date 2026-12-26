@@ -31,6 +31,7 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntRect
 import androidx.compose.ui.unit.IntSize
@@ -52,11 +53,13 @@ private const val CLOSED_SCALE = 0.92f
  * opens above. A long menu scrolls inside the room that is left.
  *
  * @param anchor Button that opens the menu. It receives an open function.
+ * @param width Preferred width. Narrow windows constrain this width.
  * @param content Menu rows. They receive a close function.
  */
 @Composable
 internal fun AnchoredMenu(
     anchor: @Composable (open: () -> Unit) -> Unit,
+    width: Dp = MENU_WIDTH,
     content: @Composable ColumnScope.(close: () -> Unit) -> Unit
 ) {
     val shown = remember { MutableTransitionState(false) }
@@ -65,7 +68,7 @@ internal fun AnchoredMenu(
     val density = LocalDensity.current
     val insets = WindowInsets.safeDrawing
     val ltr = LocalLayoutDirection.current == LayoutDirection.Ltr
-    val menuPx = with(density) { MENU_WIDTH.toPx() }
+    val menuPx = with(density) { width.toPx() }
     Box(
         Modifier.onGloballyPositioned {
             val box = it.boundsInWindow()
@@ -84,7 +87,7 @@ internal fun AnchoredMenu(
                 remember(room) { BesideAnchor(room) },
                 close,
                 PopupProperties(focusable = true)
-            ) { MenuCard(shown, room) { content(close) } }
+            ) { MenuCard(shown, room, width) { content(close) } }
         }
     }
 }
@@ -130,6 +133,7 @@ private fun Rect.alignsRight(ltr: Boolean, menu: Float, window: Int) =
 private fun MenuCard(
     shown: MutableTransitionState<Boolean>,
     room: Room,
+    width: Dp,
     content: @Composable ColumnScope.() -> Unit
 ) {
     val origin = TransformOrigin(
@@ -147,7 +151,7 @@ private fun MenuCard(
         val shape = SonnetTheme.shapes.large
         Column(
             Modifier.padding(vertical = Dimens.spaceXs)
-                .width(MENU_WIDTH)
+                .width(width)
                 .heightIn(max = minOf(MENU_MAX_HEIGHT, space))
                 .clip(shape).background(SonnetTheme.colors.raised)
                 .outlined(shape).verticalScroll(rememberScrollState())

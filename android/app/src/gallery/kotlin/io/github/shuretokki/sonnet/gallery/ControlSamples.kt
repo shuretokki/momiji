@@ -19,8 +19,11 @@ import io.github.shuretokki.sonnet.R.drawable
 import io.github.shuretokki.sonnet.design.BusyButton
 import io.github.shuretokki.sonnet.design.ButtonLook
 import io.github.shuretokki.sonnet.design.ButtonSize
+import io.github.shuretokki.sonnet.design.CountBadge
 import io.github.shuretokki.sonnet.design.EntryField
 import io.github.shuretokki.sonnet.design.FieldState
+import io.github.shuretokki.sonnet.design.IconCapsule
+import io.github.shuretokki.sonnet.design.LinkRow
 import io.github.shuretokki.sonnet.design.PageChip
 import io.github.shuretokki.sonnet.design.PlainField
 import io.github.shuretokki.sonnet.design.PlainIconButton
@@ -56,6 +59,22 @@ internal val controlSamples = listOf(
             SonnetIconButton(id, "Read", null)
             PlainIconButton(id, "Read", { read = !read })
             PlainIconButton(id, "Read", null)
+        }
+    },
+    Sample("CountBadge", "A number on a button. Nothing for zero.") {
+        CountBadge(3)
+        CountBadge(12)
+    },
+    Sample(
+        "LinkRow",
+        "Opens a page. Use ActionRow for something that happens here."
+    ) {
+        LinkRow(drawable.ph_books, "New chapters", "2 novels") {}
+    },
+    Sample("IconCapsule", "Two separate actions share one edge.") {
+        IconCapsule {
+            PlainIconButton(drawable.ph_bell, "News", {})
+            PlainIconButton(drawable.ph_magnifying_glass, "Search", {})
         }
     },
     Sample(

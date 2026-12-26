@@ -10,10 +10,13 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
@@ -82,11 +85,25 @@ internal fun Shelf(
 }
 
 @Composable
-private fun ShelfRow(content: LazyListScope.() -> Unit) = LazyRow(
-    contentPadding = PaddingValues(horizontal = Dimens.spaceMd),
-    horizontalArrangement = Arrangement.spacedBy(Dimens.spaceTile),
-    content = content
-)
+private fun ShelfRow(content: LazyListScope.() -> Unit) {
+    val state = rememberLazyListState()
+    // a lazy row follows its first tile, even behind newer ones.
+    SideEffect { state.holdStart() }
+    LazyRow(
+        state = state,
+        contentPadding = PaddingValues(horizontal = Dimens.spaceMd),
+        horizontalArrangement = Arrangement.spacedBy(Dimens.spaceTile),
+        content = content
+    )
+}
+
+private fun LazyListState.holdStart() {
+    if (!isScrollInProgress && firstVisibleItemIndex == 0 &&
+        firstVisibleItemScrollOffset == 0
+    ) {
+        requestScrollToItem(0)
+    }
+}
 
 /**
  * Show one novel in a shelf.

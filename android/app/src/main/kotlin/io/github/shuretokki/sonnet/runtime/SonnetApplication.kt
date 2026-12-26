@@ -3,6 +3,7 @@ package io.github.shuretokki.sonnet.runtime
 import android.app.Application
 import android.content.Context
 import android.net.ConnectivityManager
+import android.os.SystemClock
 import android.webkit.WebSettings.getDefaultUserAgent
 import coil3.ImageLoader
 import coil3.SingletonImageLoader
@@ -26,6 +27,7 @@ import io.github.shuretokki.sonnet.plugin.InstalledSource
 import io.github.shuretokki.sonnet.plugin.PLUGIN_LIMIT_BYTES
 import io.github.shuretokki.sonnet.plugin.PageLoader
 import io.github.shuretokki.sonnet.plugin.PluginLibrary
+import io.github.shuretokki.sonnet.plugin.PluginUpdates
 import io.github.shuretokki.sonnet.plugin.SourceGateway
 import io.github.shuretokki.sonnet.plugin.SourceKey
 import io.github.shuretokki.sonnet.plugin.SourcePicture
@@ -66,6 +68,13 @@ class SonnetApplication :
         PluginHealth(pluginStore, ::isConnected) { key, run ->
             HealthProbe(sources, key, run, ::decodesCover).start()
         }
+    }
+    internal val pluginUpdates by lazy {
+        PluginUpdates(
+            pluginLibrary,
+            pluginStore.data,
+            SystemClock::elapsedRealtime
+        )
     }
 
     override fun onRecovered(fileName: String, restored: Boolean) {

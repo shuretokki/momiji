@@ -76,7 +76,7 @@
     <string name="view_all">View all</string>
     <string name="also_reading">Also reading</string>
     <string name="new_chapters">New chapters</string>
-    <string name="new_to_you">New to you</string>
+    <string name="picked_for_you">Picked for you</string>
     <string name="close_message">Close message</string>
     <string name="undo">Undo</string>
     <string name="save_failed">Could not save</string>
@@ -101,7 +101,26 @@
     <string name="browse_source">Browse %s</string>
     <string name="popular_on">Popular on %1$s</string>
     <string name="reading_now">Reading</string>
-    <string name="not_started">Not started</string>
+    <string name="no_news">Nothing new</string>
+    <string name="over_nine">9+</string>
+    <string name="news_check">%1$s needs a check</string>
+    <string name="news_open_once">Open its page once</string>
+    <plurals name="news_count">
+        <item quantity="one">News, %d item</item>
+        <item quantity="other">News, %d items</item>
+    </plurals>
+    <plurals name="news_chapters">
+        <item quantity="one">%d new chapter</item>
+        <item quantity="other">%d new chapters</item>
+    </plurals>
+    <plurals name="news_saved">
+        <item quantity="one">%d saved novel</item>
+        <item quantity="other">%d saved novels</item>
+    </plurals>
+    <plurals name="news_updates">
+        <item quantity="one">%d plugin update</item>
+        <item quantity="other">%d plugin updates</item>
+    </plurals>
     <string name="all_novels">All novels</string>
     <string name="history">History</string>
     <string name="shelf_empty">Nothing here yet</string>

@@ -31,6 +31,7 @@ import io.github.shuretokki.sonnet.design.mirrorInRtl
 import io.github.shuretokki.sonnet.design.pressRow
 import io.github.shuretokki.sonnet.plugin.InstalledPlugin
 import io.github.shuretokki.sonnet.plugin.SourceKey
+import io.github.shuretokki.sonnet.plugin.hasUpdate
 import io.github.shuretokki.sonnet.shared.Dimens
 
 internal enum class PluginNotice(@StringRes val text: Int) {
@@ -45,8 +46,7 @@ internal data class PluginRow(
     val latest: PluginEntry?,
     val status: PluginStatus = PluginStatus()
 ) {
-    val hasUpdate get() = latest != null &&
-        latest.plugin.version != plugin.current.version
+    val hasUpdate get() = plugin.hasUpdate(latest?.plugin)
 }
 
 internal data class PluginSearch(

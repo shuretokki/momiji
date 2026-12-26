@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import io.github.shuretokki.sonnet.content.novelText
 import io.github.shuretokki.sonnet.library.NovelKey
+import io.github.shuretokki.sonnet.plugin.ChallengeNeeded
 import io.github.shuretokki.sonnet.plugin.InstalledPlugin
 import io.github.shuretokki.sonnet.plugin.NovelLink
 import io.github.shuretokki.sonnet.plugin.source
@@ -18,6 +19,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
@@ -50,7 +52,8 @@ internal data class Suggestions(
 internal data class Offers(
     val popular: List<Popular> = emptyList(),
     val missing: List<InstalledPlugin> = emptyList(),
-    val waiting: Int = 0
+    val waiting: Int = 0,
+    val needsCheck: List<InstalledPlugin> = emptyList()
 )
 
 /** Load popular novels from chosen sources, and new chapter counts. */
@@ -74,22 +77,35 @@ internal class HomeViewModel(
         }
     }
 
+    /** Look for new chapters, and ask checked sites again. */
     fun refresh() {
-        if (check?.isActive == true) return
-        check = viewModelScope.launch { checkNovels() }
+        if (check?.isActive != true) {
+            check = viewModelScope.launch { checkNovels() }
+        }
+        if (offers.value.needsCheck.isNotEmpty()) {
+            askAgain { it.needsCheck }
+        }
     }
 
     /** Ask only those sources again that failed. */
-    fun retry() {
+    fun retry() = askAgain { it.missing }
+
+    private fun askAgain(pick: (Offers) -> List<InstalledPlugin>) {
         if (again?.isActive == true) return
-        again = viewModelScope.launch { ask(offers.value.missing) }
+        again = viewModelScope.launch {
+            // a request during a first load would reset its count.
+            ask(pick(offers.first { it.waiting == 0 }))
+        }
     }
 
     private suspend fun load(plugins: List<InstalledPlugin>) {
         again?.cancel()
         val keys = plugins.mapTo(mutableSetOf()) { it.source }
         mutableOffers.update { old ->
-            Offers(old.popular.filter { it.plugin.source in keys })
+            Offers(
+                old.popular.filter { it.plugin.source in keys },
+                needsCheck = old.needsCheck.filter { it.source in keys }
+            )
         }
         ask(plugins)
     }
@@ -115,9 +131,17 @@ private fun Offers.withLoad(
     plugin: InstalledPlugin,
     load: LoadState<List<NovelLink>>
 ): Offers {
-    val left = copy(waiting = waiting - 1)
+    val left = copy(
+        waiting = waiting - 1,
+        needsCheck = needsCheck.filterNot { it.source == plugin.source }
+    )
     if (load !is LoadState.Ready) {
-        return left.copy(missing = missing + plugin)
+        val err = (load as? LoadState.Failed)?.error
+        return if (err is ChallengeNeeded) {
+            left.copy(needsCheck = left.needsCheck + plugin)
+        } else {
+            left.copy(missing = missing + plugin)
+        }
     }
     val novels = load.value.distinctBy { it.path }
         .map { it.copy(name = it.name.novelText()) }

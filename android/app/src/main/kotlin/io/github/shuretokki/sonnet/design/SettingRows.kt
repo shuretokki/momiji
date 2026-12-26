@@ -251,4 +251,4 @@ internal fun MenuSetting(
             SonnetTheme.colors.textSoft
         )
     }
-}, content)
+}, content = content)

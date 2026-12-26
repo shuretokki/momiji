@@ -4,6 +4,7 @@ import io.github.shuretokki.sonnet.library.NovelKey
 import io.github.shuretokki.sonnet.library.NovelRecord
 import io.github.shuretokki.sonnet.library.NovelShelf
 import io.github.shuretokki.sonnet.library.ReadingPlace
+import io.github.shuretokki.sonnet.plugin.ChallengeNeeded
 import io.github.shuretokki.sonnet.plugin.InstalledPlugin
 import io.github.shuretokki.sonnet.plugin.NovelLink
 import io.github.shuretokki.sonnet.plugin.SiteFailed
@@ -13,6 +14,7 @@ import kotlinx.coroutines.cancelChildren
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.runBlocking
+import okhttp3.HttpUrl.Companion.toHttpUrl
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
@@ -79,6 +81,57 @@ class HomeViewModelTest {
         val next = homeSources(all, reader(all[5]), 9)
         assertEquals(first.take(3), next.take(3))
         assertNotEquals(first.last(), next.last())
+    }
+
+    @Test
+    fun suggest_showsOnePopularRowOncePersonReads() {
+        val offers =
+            listOf(Popular(a, links("a", 9)), Popular(b, links("b", 9)))
+        assertEquals(2, suggest(offers, NovelShelf(), 8).rails.size)
+        val first = suggest(offers, reader(a), 8).rails.single()
+        val next = suggest(offers, reader(a), 9).rails.single()
+        assertNotEquals(first.plugin.id, next.plugin.id)
+    }
+
+    @Test(timeout = 5000)
+    fun refresh_asksSiteAgainAfterItsCheck() = runBlocking {
+        var checked = false
+        val vm = HomeViewModel(
+            flowOf(listOf(a)),
+            {
+                if (!checked) {
+                    val url = "https://example.org/".toHttpUrl()
+                    throw ChallengeNeeded("Check", url) {}
+                }
+                links("a", 1)
+            },
+            {},
+            this
+        )
+        val asked = vm.offers.first { it.needsCheck.isNotEmpty() }
+        assertTrue(asked.missing.isEmpty())
+        checked = true
+        vm.refresh()
+        val done = vm.offers.first { it.popular.isNotEmpty() }
+        assertTrue(done.needsCheck.isEmpty())
+        coroutineContext.cancelChildren()
+    }
+
+    @Test
+    fun newsCount_addsEveryKind() {
+        val novel = reader(a).novels.single()
+        val shelf = NovelShelf(
+            listOf(novel.copy(saved = true, newCount = 3))
+        )
+        val state = HomeState(
+            shelf,
+            Suggestions(),
+            0,
+            null,
+            Offers(needsCheck = listOf(a)),
+            listOf(a, b)
+        )
+        assertEquals(4, state.newsCount)
     }
 
     private fun reader(plugin: InstalledPlugin) = NovelShelf(

@@ -1,0 +1,51 @@
+package io.github.shuretokki.sonnet.design
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.defaultMinSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import io.github.shuretokki.sonnet.R
+import io.github.shuretokki.sonnet.shared.Dimens
+
+private val BADGE_SIZE = 16.dp
+private const val MAX_COUNT = 9
+
+/**
+ * Show a small number on a button, and nothing for zero.
+ *
+ * A screen reader skips this number. Name it in that button's label.
+ *
+ * @param count Number to show. Above nine it reads "9+".
+ * @param modifier Place on its button.
+ */
+@Composable
+internal fun CountBadge(count: Int, modifier: Modifier = Modifier) {
+    if (count <= 0) return
+    Text(
+        if (count > MAX_COUNT) {
+            stringResource(R.string.over_nine)
+        } else {
+            count.toString()
+        },
+        modifier.clearAndSetSemantics {}
+            .background(SonnetTheme.colors.action, CircleShape)
+            .defaultMinSize(BADGE_SIZE, BADGE_SIZE)
+            .wrapContentHeight()
+            .padding(horizontal = Dimens.spaceXs),
+        color = SonnetTheme.colors.page,
+        textAlign = TextAlign.Center,
+        style = SonnetTheme.text.label.copy(
+            fontSize = 11.sp,
+            lineHeight = 12.sp
+        )
+    )
+}
