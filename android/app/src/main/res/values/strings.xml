@@ -165,6 +165,8 @@
     <string name="less_motion">Less motion</string>
     <string name="vibration">Vibration</string>
     <string name="background">Background</string>
+    <string name="color_strength">Strength</string>
+    <string name="brightness">Brightness</string>
     <string name="font_system">System</string>
     <string name="font_system_serif">System serif</string>
     <string name="font">Font</string>
@@ -292,15 +294,9 @@
         <item>Same as app</item>
         <item>Black</item>
         <item>Grey</item>
-        <item>Brown</item>
-        <item>Green</item>
-        <item>Blue</item>
-        <item>White</item>
         <item>Paper</item>
-        <item>Sepia</item>
-        <item>Mint</item>
-        <item>Sky</item>
-        <item>Rose</item>
+        <item>White</item>
+        <item>Your own</item>
     </string-array>
     <string-array name="reader_alignments">
         <item>Left</item>

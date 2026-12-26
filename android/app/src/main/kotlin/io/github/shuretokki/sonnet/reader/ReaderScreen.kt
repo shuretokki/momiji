@@ -62,7 +62,7 @@ internal fun ReaderScreen(
     ChapterChangeFeedback(state.path)
     var controls by rememberSaveable { mutableStateOf(true) }
     val app = SonnetTheme.colors
-    val colors = settings.background.colors(app)
+    val colors = settings.colors(app)
     val place = rememberPlace(state)
     LoadAhead(state, place, actions)
     KeepPlace(state, place, actions)

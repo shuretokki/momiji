@@ -1,20 +1,21 @@
 package io.github.shuretokki.sonnet.reader
 
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import io.github.shuretokki.sonnet.R
 import io.github.shuretokki.sonnet.design.ChoiceSetting
 import io.github.shuretokki.sonnet.design.FontSetting
 import io.github.shuretokki.sonnet.design.SettingGroup
-import io.github.shuretokki.sonnet.design.SettingRow
 import io.github.shuretokki.sonnet.design.SonnetTheme
 import io.github.shuretokki.sonnet.design.StepSetting
 import io.github.shuretokki.sonnet.design.Steps
 import io.github.shuretokki.sonnet.design.SubPage
 import io.github.shuretokki.sonnet.design.SwitchSetting
+import io.github.shuretokki.sonnet.shared.Dimens
 import kotlin.math.roundToInt
 
 private const val TENTHS = 10
@@ -103,13 +104,13 @@ private fun Int.fromTenths() = toFloat() / TENTHS
 
 @Composable
 private fun PageSettings(settings: ReaderSettings, onEdit: Edit) {
-    SettingRow(stringResource(R.string.background)) {
-        Backgrounds(
-            settings.background,
-            SonnetTheme.colors,
-            36.dp,
-            Modifier.width(224.dp)
-        ) { picked -> onEdit { it.copy(background = picked) } }
+    Column(Modifier.padding(Dimens.spaceMd, Dimens.spaceSm)) {
+        Text(
+            stringResource(R.string.background),
+            color = SonnetTheme.colors.text,
+            style = SonnetTheme.text.setting
+        )
+        Backgrounds(settings, SonnetTheme.colors, onEdit = onEdit)
     }
     ChoiceSetting(
         R.string.reading_layout,

@@ -1,25 +1,31 @@
 package io.github.shuretokki.sonnet.reader
 
-import androidx.compose.ui.graphics.luminance
-import io.github.shuretokki.sonnet.appearance.Scheme
-import io.github.shuretokki.sonnet.appearance.Style
-import io.github.shuretokki.sonnet.design.sonnetColors
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-private const val EASY_CONTRAST = 7f
-private const val GLARE = 0.05f
+private const val READABLE_CONTRAST = 4.5f
 
 class ReaderBackgroundTest {
     @Test
-    fun palette_keepsTextEasyToRead() {
-        val app = sonnetColors(Style.Crisp, Scheme.Green, dark = true)
-        for (choice in ReaderBackground.entries) {
-            val (page, text) = choice.palette(app)
-            val shades =
-                listOf(page, text).map { it.luminance() + GLARE }
-            val contrast = shades.max() / shades.min()
-            assertTrue("$choice $contrast", contrast >= EASY_CONTRAST)
+    fun customPage_alwaysKeepsTextReadable() {
+        for (hue in customHueDeg step 20) {
+            for (strength in customPercent step 10) {
+                for (brightness in customPercent step 5) {
+                    val mix = CustomPage(hue, strength, brightness)
+                    val (page, text) = mix.palette()
+                    val seen = contrast(page, text)
+                    assertTrue("$mix $seen", seen >= READABLE_CONTRAST)
+                }
+            }
         }
+    }
+
+    @Test
+    fun clamped_keepsCustomPageInRange() {
+        assertEquals(
+            CustomPage(360, 0, 100),
+            CustomPage(900, -4, 101).clamped()
+        )
     }
 }

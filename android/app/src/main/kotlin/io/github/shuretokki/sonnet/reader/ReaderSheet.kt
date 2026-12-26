@@ -3,7 +3,6 @@ package io.github.shuretokki.sonnet.reader
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -37,11 +36,11 @@ internal fun ReaderSheet(
             onEdit { it.copy(textSizeSp = size) }
         }
         Backgrounds(
-            settings.background,
+            settings,
             app,
-            48.dp,
-            Modifier.fillMaxWidth().padding(14.dp, Dimens.spaceXs)
-        ) { picked -> onEdit { it.copy(background = picked) } }
+            Modifier.padding(Dimens.spaceMd, Dimens.spaceXs),
+            onEdit
+        )
         FontSetting(settings.font, forInterface = false) { picked ->
             onEdit { it.copy(font = picked) }
         }
@@ -77,4 +76,4 @@ private fun SizeMark(style: TextStyle) = Text(
     style = style
 )
 
-private fun IntRange.floats() = first.toFloat()..last.toFloat()
+internal fun IntRange.floats() = first.toFloat()..last.toFloat()

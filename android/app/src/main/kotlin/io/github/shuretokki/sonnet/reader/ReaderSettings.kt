@@ -43,7 +43,8 @@ internal data class ReaderSettings(
     val footer: Boolean = true,
     val keepScreenOn: Boolean = true,
     val volumeKeys: Boolean = false,
-    val knowsControls: Boolean = false
+    val knowsControls: Boolean = false,
+    val custom: CustomPage = CustomPage()
 ) {
     /** Text edges that a person picked, or what a layout suits. */
     val edges get() = alignment ?: when (layout) {
@@ -58,7 +59,8 @@ internal data class ReaderSettings(
         marginDp = marginDp.coerceIn(readerMarginDp),
         paragraphSpacing = paragraphSpacing.takeUnless { it.isNaN() }
             ?.coerceIn(readerParagraphSpacing) ?: 1f,
-        letterSpacing = letterSpacing.coerceIn(readerLetterSpacing)
+        letterSpacing = letterSpacing.coerceIn(readerLetterSpacing),
+        custom = custom.clamped()
     )
 }
 

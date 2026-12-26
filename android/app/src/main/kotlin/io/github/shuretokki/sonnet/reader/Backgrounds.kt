@@ -1,57 +1,80 @@
 package io.github.shuretokki.sonnet.reader
 
+import androidx.annotation.StringRes
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringArrayResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.shuretokki.sonnet.R
+import io.github.shuretokki.sonnet.design.SliderScale
 import io.github.shuretokki.sonnet.design.SonnetColors
 import io.github.shuretokki.sonnet.design.SonnetTheme
+import io.github.shuretokki.sonnet.design.ValueSlider
 import io.github.shuretokki.sonnet.design.pickQuiet
 import io.github.shuretokki.sonnet.design.pressFeedback
+import io.github.shuretokki.sonnet.design.shapeHeight
+import io.github.shuretokki.sonnet.shared.Dimens
+import kotlin.math.roundToInt
 
-private const val IN_ONE_ROW = 6
+private const val HUE_STOPS = 7
+private const val STOP_DEG = 60f
+private val rainbow = Brush.horizontalGradient(
+    List(HUE_STOPS) { Color.hsv(it * STOP_DEG, 1f, 1f) }
+)
 
 /**
- * Show page colors side by side.
+ * Pick a page color, or mix one.
  *
  * @param app Colors behind the choice that follows this app.
- * @param size Width of one choice, with its touch area.
  */
 @Composable
 internal fun Backgrounds(
-    picked: ReaderBackground,
+    settings: ReaderSettings,
     app: SonnetColors,
-    size: Dp,
     modifier: Modifier = Modifier,
-    onPick: (ReaderBackground) -> Unit
-) = FlowRow(
-    modifier.selectableGroup(),
-    Arrangement.SpaceBetween,
-    maxItemsInEachRow = IN_ONE_ROW
-) {
+    onEdit: ((ReaderSettings) -> ReaderSettings) -> Unit
+) = Column(modifier) {
     val names = stringArrayResource(R.array.reader_backgrounds)
-    for (choice in ReaderBackground.entries) {
-        val mod = Modifier.size(size).semantics {
-            contentDescription = names[choice.ordinal]
+    Row(
+        Modifier.fillMaxWidth().selectableGroup(),
+        Arrangement.spacedBy(Dimens.spaceSm)
+    ) {
+        for (choice in ReaderBackground.entries) {
+            Swatch(
+                settings.palette(choice, app),
+                choice == settings.background,
+                Modifier.weight(1f).semantics {
+                    contentDescription = names[choice.ordinal]
+                },
+                mixed = choice == ReaderBackground.Custom
+            ) { onEdit { it.copy(background = choice) } }
         }
-        Swatch(choice.palette(app), choice == picked, mod) {
-            onPick(choice)
+    }
+    AnimatedVisibility(settings.background == ReaderBackground.Custom) {
+        Mixer(settings.custom) { page ->
+            onEdit { it.copy(custom = page) }
         }
     }
 }
@@ -61,26 +84,94 @@ private fun Swatch(
     palette: ReaderPalette,
     selected: Boolean,
     modifier: Modifier = Modifier,
+    mixed: Boolean = false,
     onClick: () -> Unit
 ) {
     val c = SonnetTheme.colors
+    val shape = SonnetTheme.shapes.small
     val ring = if (selected) c.action else c.textSoft
     Box(
         modifier.pressFeedback()
-            .pickQuiet(
-                selected,
-                Role.RadioButton,
-                CircleShape,
-                onClick
-            )
-            .padding(4.dp).background(palette.page, CircleShape)
-            .border(if (selected) 2.dp else 1.dp, ring, CircleShape),
+            .pickQuiet(selected, Role.RadioButton, shape, onClick)
+            .padding(vertical = 5.dp).background(palette.page, shape)
+            .border(if (selected) 2.dp else 1.dp, ring, shape)
+            .heightIn(min = 38.dp),
         Alignment.Center
     ) {
-        Text(
-            "A",
-            color = palette.text,
-            style = SonnetTheme.text.label
-        )
+        if (mixed) {
+            Icon(
+                painterResource(R.drawable.ph_paint_brush),
+                null,
+                Modifier.size(18.dp),
+                palette.text
+            )
+        } else {
+            Text(
+                "A",
+                color = palette.text,
+                style = SonnetTheme.text.name
+            )
+        }
     }
+}
+
+@Composable
+private fun Mixer(
+    page: CustomPage,
+    modifier: Modifier = Modifier,
+    onChange: (CustomPage) -> Unit
+) = Column(modifier.padding(top = Dimens.spaceSm)) {
+    val pure = page.copy(strengthPercent = 100, brightnessPercent = 100)
+    Mix(
+        R.string.colour,
+        page.hueDeg,
+        customHueDeg,
+        rainbow
+    ) { onChange(page.copy(hueDeg = it)) }
+    Mix(
+        R.string.color_strength,
+        page.strengthPercent,
+        customPercent,
+        Brush.horizontalGradient(listOf(Color.White, pure.color))
+    ) { onChange(page.copy(strengthPercent = it)) }
+    Mix(
+        R.string.brightness,
+        page.brightnessPercent,
+        customPercent,
+        Brush.horizontalGradient(
+            listOf(
+                Color.Black,
+                page.copy(brightnessPercent = 100).color
+            )
+        )
+    ) { onChange(page.copy(brightnessPercent = it)) }
+}
+
+/** Slide through one part of a color, below a strip of its results. */
+@Composable
+private fun Mix(
+    @StringRes label: Int,
+    value: Int,
+    range: IntRange,
+    strip: Brush,
+    onChange: (Int) -> Unit
+) = Column(Modifier.padding(top = Dimens.spaceXs)) {
+    Text(
+        stringResource(label),
+        color = SonnetTheme.colors.textSoft,
+        style = SonnetTheme.text.label
+    )
+    Box(
+        Modifier.padding(top = Dimens.spaceXs).fillMaxWidth()
+            .shapeHeight(6.dp).background(
+                strip,
+                SonnetTheme.shapes.small
+            )
+    )
+    ValueSlider(
+        value.toFloat(),
+        stringResource(label),
+        { onChange(it.roundToInt()) },
+        SliderScale(range.floats(), Float::roundToInt)
+    )
 }
