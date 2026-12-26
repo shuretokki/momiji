@@ -2,6 +2,14 @@
 
 Our gallery shows each design part with a note on when to use it. Open "Sonnet gallery" from a debug or preview build. This page holds what a sample cannot show.
 
+## Pictures
+
+Each gallery sample has a reference picture in dark, in Soft light and at a text size of 140%. `just android` compares them and fails on any difference.
+
+1. Open `android/app/build/reports/tests/testDebugScreenshotTestDefaultTestSuite/index.html` to see old, new and difference side by side.
+2. Fix your change if that difference was not wanted.
+3. Run `just screenshots` if it was, and look at each changed picture before you commit it.
+
 ## Wording
 
 - Name a button with a verb and, if needed, one noun: `Add plugin`, `Clear history`. Leave out `OK` and `Submit`.

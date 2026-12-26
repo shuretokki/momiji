@@ -73,6 +73,22 @@ android {
             )
     }
 
+    testOptions {
+        screenshotTests.create("screenshotTest") {
+            engineVersion = libs.versions.screenshot.get()
+            targetVariants.add("debug")
+            dependencies {
+                implementation(
+                    project.dependencies.platform(
+                        libs.androidx.compose.bom
+                    )
+                )
+                implementation(libs.androidx.compose.ui.tooling)
+                implementation(libs.screenshot.api)
+            }
+        }
+    }
+
     packaging {
         resources {
             excludes += "/META-INF/{AL2.0,LGPL2.1}"
@@ -130,6 +146,13 @@ configurations.matching {
 tasks.withType<dev.detekt.gradle.Detekt>().configureEach {
     exclude { "generated" in it.file.invariantSeparatorsPath }
 }
+
+// a removed or renamed sample would leave its old picture behind.
+val clearScreenshots by tasks.registering(Delete::class) {
+    delete("src/screenshotTestDefaultDebug/reference")
+}
+tasks.matching { it.name.startsWith("updateDebugScreenshotTest") }
+    .configureEach { mustRunAfter(clearScreenshots) }
 
 detekt {
     buildUponDefaultConfig = true
