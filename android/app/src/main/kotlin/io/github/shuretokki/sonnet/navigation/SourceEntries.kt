@@ -1,7 +1,5 @@
 package io.github.shuretokki.sonnet.navigation
 
-import androidx.compose.material3.Button
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
@@ -30,6 +28,7 @@ import io.github.shuretokki.sonnet.browse.plainPopular
 import io.github.shuretokki.sonnet.browse.search.SearchCallbacks
 import io.github.shuretokki.sonnet.browse.search.SearchScreen
 import io.github.shuretokki.sonnet.browse.search.SearchViewModel
+import io.github.shuretokki.sonnet.design.SonnetButton
 import io.github.shuretokki.sonnet.library.page
 import io.github.shuretokki.sonnet.plugin.HealthOutcome
 import io.github.shuretokki.sonnet.plugin.HealthStep
@@ -62,7 +61,8 @@ internal fun EntryProviderScope<NavKey>.pluginEntries(
                 app.pluginLibrary,
                 app.pluginStore.data,
                 app.pluginHealth,
-                PluginPreferences(app.sources, app.pluginLibrary)
+                PluginPreferences(app.sources, app.pluginLibrary),
+                app.notices
             )
         }
         val state by model.state.collectAsStateWithLifecycle()
@@ -180,6 +180,7 @@ private fun SourceRecovery(
             app.pluginStore.data,
             app.pluginHealth,
             PluginPreferences(app.sources, app.pluginLibrary),
+            app.notices,
             key.listUrl
         )
     }
@@ -197,9 +198,10 @@ private fun SourceRecovery(
     )
     val entry = row.latest
     if (row.hasUpdate && entry != null) {
-        Button({ model.update(entry) }) {
-            Text(stringResource(R.string.update))
-        }
+        SonnetButton(
+            stringResource(R.string.update),
+            { model.update(entry) }
+        )
     }
 }
 
@@ -225,9 +227,20 @@ internal fun EntryProviderScope<NavKey>.readerEntry(
                 model,
                 ReaderLinks(
                     onBack = { val _ = stack.remove(route) },
-                    onSettings = { stack.open(ReaderSettingsPage) }
+                    onSettings = { stack.open(ReaderSettingsPage) },
+                    onNovel = { stack.leaveFor(route) }
                 )
             )
         }
+    }
+}
+
+/** Close a reader and show its novel page, once, behind it. */
+private fun NavBackStack<NavKey>.leaveFor(reader: ReadPage) {
+    val novel = reader.novel
+    val _ = remove(reader)
+    val below = last() as? NovelPage
+    if (below?.source != novel.source || below.path != novel.path) {
+        open(novel)
     }
 }

@@ -47,7 +47,8 @@ private const val LOAD_AHEAD_SHARE = 0.8f
 
 internal class ReaderLinks(
     val onBack: () -> Unit,
-    val onSettings: () -> Unit
+    val onSettings: () -> Unit,
+    val onNovel: () -> Unit
 )
 
 @Composable
@@ -83,7 +84,7 @@ internal fun ReaderScreen(
             PlainWeight { Chapter(state, settings, place, actions) }
             Footer(!controls, state, settings, place, actions)
             Overlay(controls, Alignment.TopCenter) {
-                ReaderTopBar(state.title, links.onBack)
+                ReaderTopBar(state.title, state.novelName, links)
             }
             Overlay(controls, Alignment.BottomCenter) {
                 ReaderControls(state, app, place, actions, links)
