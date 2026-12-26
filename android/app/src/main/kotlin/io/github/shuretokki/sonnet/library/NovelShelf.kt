@@ -56,7 +56,10 @@ internal data class NovelRecord(
     val seenCount: Int? = null,
     val newCount: Int = 0,
     val finished: Set<String> = emptySet(),
-    val tracksFinished: Boolean = false
+    val tracksFinished: Boolean = false,
+    val checkedAtMs: Long = 0,
+    val genres: List<String> = emptyList(),
+    val completed: Boolean = false
 ) {
     val kept get() = saved || place != null
 
@@ -119,7 +122,7 @@ internal fun NovelRecord.withLegacyFinished(
 }
 
 private const val HOUR_MS = 3_600_000L
-private const val DAY_MS = 86_400_000L
+internal const val DAY_MS = 86_400_000L
 
 /** How often saved novels are checked for new chapters. */
 @Serializable
@@ -132,7 +135,6 @@ internal enum class CheckRate(val intervalMs: Long?) {
 @Serializable
 internal data class NovelShelf(
     val novels: List<NovelRecord> = emptyList(),
-    val checkedAtMs: Long = 0,
     val checks: CheckRate = CheckRate.Hourly
 ) {
     val history get() = novels.filter { it.place != null }

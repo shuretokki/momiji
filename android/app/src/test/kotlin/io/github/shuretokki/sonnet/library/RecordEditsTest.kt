@@ -4,6 +4,7 @@ import androidx.datastore.core.DataStore
 import io.github.shuretokki.sonnet.R
 import io.github.shuretokki.sonnet.design.Notices
 import io.github.shuretokki.sonnet.plugin.SourceKey
+import io.github.shuretokki.sonnet.plugin.SourceNovel
 import java.io.IOException
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.awaitCancellation
@@ -134,25 +135,55 @@ class RecordEditsTest {
     }
 
     @Test(timeout = 5000)
-    fun check_discardsPartialCountsAndSkipsOverlap() = runBlocking {
+    fun check_keepsPartialCountsAndSkipsOverlap() = runBlocking {
         val other = novel.copy(key = novel.key.copy(path = "/other"))
         val shelf = NovelShelf(listOf(novel, other))
         val store = Memory(shelf)
         val lib = NovelLibrary(store)
         val job = launch(start = CoroutineStart.UNDISPATCHED) {
             lib.check {
-                if (it == novel.key) 2 else awaitCancellation()
+                if (it == novel.key) {
+                    NovelDetails(2, emptyList(), false)
+                } else {
+                    awaitCancellation()
+                }
             }
         }
         lib.check { error("Overlapping request") }
         job.cancelAndJoin()
-        assertEquals(shelf, store.data.first())
+        val saved = store.data.first()
+        assertEquals(2, saved.find(novel.key)?.seenCount)
+        assertEquals(other, saved.find(other.key))
         lib.check {
-            lib.edit(novel) { it.copy(pinned = true) }
-            2
+            assertEquals(other.key, it)
+            null
         }
-        assertEquals(3, store.writes)
-        val want = novel.copy(pinned = true).looked(2)
-        assertEquals(want, store.data.first().saved.first())
+        lib.check { error("A failed answer was checked again") }
+        assertEquals(2, store.writes)
+    }
+
+    @Test
+    fun look_storesCleanDetailsForKeptPagedNovels() = runBlocking {
+        val store = Memory(NovelShelf(listOf(novel)))
+        val lib = NovelLibrary(store)
+        val genres = (1..12).joinToString(",") { "Genre $it" }
+        val info = SourceNovel(
+            "Novel",
+            "/n",
+            genres = " , Genre 1 , genre 1, $genres, Extra",
+            status = "FiNiShEd",
+            totalPages = 2
+        )
+        val other = novel.copy(
+            key = novel.key.copy(path = "/other"),
+            saved = false
+        )
+        lib.look(other, info)
+        lib.look(novel, info)
+        val saved = store.data.first().novels.single()
+        val want =
+            novel.copy(genres = genres.split(','), completed = true)
+        assertEquals(want, saved)
+        assertEquals(false, isCompletedStatus("not completed"))
     }
 }
