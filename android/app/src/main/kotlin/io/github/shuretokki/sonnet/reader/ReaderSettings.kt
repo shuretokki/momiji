@@ -27,6 +27,7 @@ internal val readerLetterSpacing = 0..10
  * @property paragraphSpacing Gap after a paragraph, in text heights.
  * @property letterSpacing Extra room between letters, in hundredths of
  *   a letter's height.
+ * @property knowsControls Whether a person saw how to show controls.
  */
 @Serializable
 internal data class ReaderSettings(
@@ -44,7 +45,8 @@ internal data class ReaderSettings(
     val letterSpacing: Int = 0,
     val footer: Boolean = true,
     val keepScreenOn: Boolean = true,
-    val volumeKeys: Boolean = false
+    val volumeKeys: Boolean = false,
+    val knowsControls: Boolean = false
 ) {
     /** Text edges that a person picked, or what a layout suits. */
     val edges get() = alignment ?: when (layout) {

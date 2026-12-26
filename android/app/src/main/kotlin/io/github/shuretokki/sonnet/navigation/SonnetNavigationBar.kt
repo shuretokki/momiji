@@ -38,6 +38,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -135,10 +136,11 @@ private fun Dock(
     modifier: Modifier = Modifier
 ) {
     val shape = SonnetTheme.shapes.small
+    val textScale = LocalDensity.current.fontScale.coerceAtLeast(1f)
     Row(
         modifier.fillMaxWidth().windowInsetsPadding(barInsets)
             .wrapContentWidth().padding(Dimens.spaceSm)
-            .widthIn(max = 320.dp).fillMaxWidth()
+            .widthIn(max = 320.dp * textScale).fillMaxWidth()
             .background(SonnetTheme.colors.card, shape).outlined(shape)
             .padding(Dimens.spaceXs).dockHighlight(selected, labels)
             .selectableGroup()

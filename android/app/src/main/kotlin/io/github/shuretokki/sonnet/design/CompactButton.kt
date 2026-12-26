@@ -3,7 +3,7 @@ package io.github.shuretokki.sonnet.design
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.RowScope
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Text
@@ -23,7 +23,7 @@ internal fun CompactButton(
     modifier: Modifier = Modifier
 ) = Button(
     onClick,
-    modifier.height(COMPACT_HEIGHT),
+    modifier.heightIn(min = COMPACT_HEIGHT),
     contentPadding = compactPadding
 ) { Text(label) }
 
@@ -37,7 +37,7 @@ internal fun QuietButton(
     val c = SonnetTheme.colors
     Button(
         onClick,
-        modifier.height(COMPACT_HEIGHT),
+        modifier.heightIn(min = COMPACT_HEIGHT),
         colors = ButtonDefaults.buttonColors(
             containerColor = c.raised,
             contentColor = c.text

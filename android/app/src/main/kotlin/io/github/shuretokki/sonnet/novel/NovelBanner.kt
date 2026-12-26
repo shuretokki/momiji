@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -34,6 +33,7 @@ import coil3.request.transformations
 import io.github.shuretokki.sonnet.design.SonnetTheme
 import io.github.shuretokki.sonnet.design.coverTravel
 import io.github.shuretokki.sonnet.design.overCover
+import io.github.shuretokki.sonnet.design.shapeHeight
 import io.github.shuretokki.sonnet.design.sharedCover
 import io.github.shuretokki.sonnet.plugin.picture
 import io.github.shuretokki.sonnet.shared.Dimens
@@ -57,7 +57,7 @@ internal fun NovelBanner(
         Modifier.matchParentSize()
     )
     Box(
-        Modifier.overCover().fillMaxWidth().height(FADE_HEIGHT)
+        Modifier.overCover().fillMaxWidth().shapeHeight(FADE_HEIGHT)
             .background(
                 Brush.verticalGradient(
                     listOf(

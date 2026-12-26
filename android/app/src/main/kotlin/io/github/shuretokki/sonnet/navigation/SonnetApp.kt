@@ -39,6 +39,7 @@ import androidx.navigation3.ui.NavDisplay
 import io.github.shuretokki.sonnet.appearance.Appearance
 import io.github.shuretokki.sonnet.appearance.StartPage
 import io.github.shuretokki.sonnet.appearance.appearanceStore
+import io.github.shuretokki.sonnet.design.NoticeHost
 import io.github.shuretokki.sonnet.design.SonnetTheme
 import io.github.shuretokki.sonnet.design.pageSlide
 import kotlinx.coroutines.launch
@@ -69,12 +70,14 @@ private fun AppShell(
     onChange: ((Appearance) -> Appearance) -> Unit
 ) {
     val stack = rememberStack(appearance.start)
+    val notices = sonnetApp().notices
     val prefs = rememberUpdatedState(appearance)
     val bar = remember { BarMotion() }
     Scaffold(
         modifier.fillMaxSize().background(SonnetTheme.colors.page),
         containerColor = Color.Transparent,
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
+        snackbarHost = { NoticeHost(notices) },
         bottomBar = {
             SonnetNavigationBar(
                 stack.last { it in tabs },

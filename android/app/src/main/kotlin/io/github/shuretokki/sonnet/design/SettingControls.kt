@@ -171,12 +171,13 @@ private fun StepButton(
     }
     val tint = SonnetTheme.colors.text
     Box(
-        Modifier.fillMaxHeight().pressArea(PILL_SHAPE, pillInset, on) {
-            haptic.performHapticFeedback(
-                HapticFeedbackType.SegmentFrequentTick
-            )
-            onChange(next)
-        }.padding(horizontal = 12.dp),
+        Modifier.fillMaxHeight().widthIn(min = 48.dp)
+            .pressArea(PILL_SHAPE, pillInset, on) {
+                haptic.performHapticFeedback(
+                    HapticFeedbackType.SegmentFrequentTick
+                )
+                onChange(next)
+            }.padding(horizontal = 12.dp),
         Alignment.Center
     ) {
         Icon(

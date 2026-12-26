@@ -36,6 +36,7 @@ import io.github.shuretokki.sonnet.library.NovelKey
 import io.github.shuretokki.sonnet.library.NovelLibrary
 import io.github.shuretokki.sonnet.library.NovelRecord
 import io.github.shuretokki.sonnet.library.ReadingPlace
+import io.github.shuretokki.sonnet.library.editAloud
 import io.github.shuretokki.sonnet.library.page
 import io.github.shuretokki.sonnet.library.record
 import io.github.shuretokki.sonnet.novel.NovelCallbacks
@@ -79,7 +80,12 @@ internal fun EntryProviderScope<NavKey>.pluginEntries(
         }
         val state by model.state.collectAsStateWithLifecycle()
         val onBack = { val _ = stack.remove(PluginsPage) }
-        PluginsScreen(state, model, onBack)
+        PluginsScreen(
+            state,
+            model,
+            onBack,
+            { plugin -> stack.open(plugin.page()) }
+        )
     }
 }
 
@@ -134,6 +140,7 @@ private fun novelCallbacks(
     novels: NovelLibrary
 ): NovelCallbacks {
     val scope = rememberCoroutineScope()
+    val notices = sonnetApp().notices
     val seed = state.seed()
     val read = { place: ReadingPlace ->
         stack.open(ReadPage(seed.page(), place))
@@ -146,7 +153,7 @@ private fun novelCallbacks(
             val count = state.chapters.size
                 .takeIf { state.totalPages == 1 && it > 0 }
             val _ = scope.launch {
-                novels.edit(seed) {
+                novels.editAloud(seed, notices) {
                     it.copy(
                         saved = !it.saved,
                         seenCount = count ?: it.seenCount

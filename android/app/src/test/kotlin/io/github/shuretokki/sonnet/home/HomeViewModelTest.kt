@@ -1,15 +1,20 @@
 package io.github.shuretokki.sonnet.home
 
+import io.github.shuretokki.sonnet.library.NovelKey
 import io.github.shuretokki.sonnet.library.NovelRecord
 import io.github.shuretokki.sonnet.library.NovelShelf
+import io.github.shuretokki.sonnet.library.ReadingPlace
+import io.github.shuretokki.sonnet.plugin.InstalledPlugin
 import io.github.shuretokki.sonnet.plugin.NovelLink
 import io.github.shuretokki.sonnet.plugin.SiteFailed
 import io.github.shuretokki.sonnet.plugin.healthTestPlugin
+import io.github.shuretokki.sonnet.plugin.source
 import kotlinx.coroutines.cancelChildren
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -18,13 +23,13 @@ class HomeViewModelTest {
     private val b = healthTestPlugin.copy(id = "b")
 
     private fun links(name: String, count: Int) =
-        List(count) { NovelLink("$name$it", "/$name$it") }
+        List(count) { NovelLink("$name$it", "/$name$it", "/$it.jpg") }
 
     @Test
     fun suggest_takesTurnsAndNeverRepeats() {
         val offers =
             listOf(Popular(a, links("a", 9)), Popular(b, links("b", 5)))
-        val s = suggest(offers, NovelShelf())
+        val s = suggest(offers, NovelShelf(), 0)
         assertEquals(
             listOf("a0", "b0", "a1", "b1"),
             s.mixed.take(4).map { it.link.name }
@@ -43,21 +48,75 @@ class HomeViewModelTest {
         val shelf = NovelShelf(listOf(NovelRecord(key, "a0", "A")))
         assertEquals(
             listOf("a1"),
-            suggest(offers, shelf).mixed.map { it.link.name }
+            suggest(offers, shelf, 0).mixed.map { it.link.name }
         )
     }
 
     @Test
-    fun suggest_prefersNovelsWithCovers() {
-        val bare = links("a", 9)
-        val covered = links("b", 9).map { it.copy(cover = "/c.jpg") }
-        val s = suggest(
-            listOf(Popular(a, bare), Popular(b, covered)),
-            NovelShelf()
-        )
+    fun suggest_listsTitlesOfSourceWithoutCovers() {
+        val bare = links("a", 9).map { it.copy(cover = null) }
+        val offers =
+            listOf(Popular(a, bare), Popular(b, links("b", 9)))
+        val s = suggest(offers, NovelShelf(), 0)
         assertTrue(s.mixed.all { it.plugin.id == "b" })
-        val alone = suggest(listOf(Popular(a, bare)), NovelShelf())
-        assertEquals("a0", alone.mixed.first().link.name)
+        assertEquals(bare.take(5), s.rails.single().novels)
+    }
+
+    @Test
+    fun suggest_startsWithSourceReadMost() {
+        val offers =
+            listOf(Popular(a, links("a", 3)), Popular(b, links("b", 3)))
+        val s = suggest(offers, reader(b), 9)
+        assertEquals("b0", s.mixed.first().link.name)
+    }
+
+    @Test
+    fun homeSources_keepsReadOnesAndOneOther() {
+        val all = List(7) { a.copy(id = "$it") }
+        val first = homeSources(all, reader(all[5]), 8)
+        assertEquals("5", first.first().id)
+        assertEquals(4, first.size)
+        val next = homeSources(all, reader(all[5]), 9)
+        assertEquals(first.take(3), next.take(3))
+        assertNotEquals(first.last(), next.last())
+    }
+
+    private fun reader(plugin: InstalledPlugin) = NovelShelf(
+        listOf(
+            NovelRecord(
+                NovelKey(plugin.source, "/kept"),
+                "Kept",
+                "S",
+                place = ReadingPlace("/c", "", listPage = 1),
+                readDays = listOf(7, 8)
+            )
+        )
+    )
+
+    @Test(timeout = 5000)
+    fun retry_asksOnlyFailedSources() = runBlocking {
+        val asked = mutableListOf<String>()
+        val vm = HomeViewModel(
+            flowOf(listOf(a, b)),
+            {
+                asked += it.id
+                if (it.id == "a" &&
+                    asked.count { id -> id == "a" } < 2
+                ) {
+                    throw SiteFailed("Down")
+                }
+                links(it.id, 1)
+            },
+            {},
+            this
+        )
+        val failed = vm.offers.first { it.missing.isNotEmpty() }
+        assertEquals(listOf("a"), failed.missing.map { it.id })
+        vm.retry()
+        val all = vm.offers.first { it.popular.size == 2 }
+        assertTrue(all.missing.isEmpty())
+        assertEquals(1, asked.count { it == "b" })
+        coroutineContext.cancelChildren()
     }
 
     @Test(timeout = 5000)
@@ -76,8 +135,11 @@ class HomeViewModelTest {
             {},
             this
         )
-        val offers = vm.offers.first { it.size == 2 }
-        assertEquals(listOf(0, 1), offers.map { it.novels.size })
+        val offers = vm.offers.first {
+            it.waiting == 0 && it.popular.isNotEmpty()
+        }
+        assertEquals(listOf("b"), offers.popular.map { it.plugin.id })
+        assertEquals(listOf("a"), offers.missing.map { it.id })
         coroutineContext.cancelChildren()
     }
 }

@@ -5,7 +5,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
@@ -25,6 +25,7 @@ import androidx.compose.ui.unit.dp
 import io.github.shuretokki.sonnet.R
 import io.github.shuretokki.sonnet.design.SonnetTheme
 import io.github.shuretokki.sonnet.design.outlined
+import io.github.shuretokki.sonnet.design.shapeHeight
 import io.github.shuretokki.sonnet.shared.Dimens
 
 @Composable
@@ -58,7 +59,7 @@ private fun AddressBar(
     val c = SonnetTheme.colors
     val shape = SonnetTheme.shapes.medium
     Box(
-        modifier.height(38.dp).clip(shape).background(c.raised)
+        modifier.heightIn(min = 38.dp).clip(shape).background(c.raised)
             .outlined(shape),
         Alignment.Center
     ) {
@@ -85,7 +86,7 @@ private fun AddressBar(
         if (loading) {
             LinearProgressIndicator(
                 Modifier.align(Alignment.BottomCenter).fillMaxWidth()
-                    .height(2.dp),
+                    .shapeHeight(2.dp),
                 trackColor = Color.Transparent
             )
         }

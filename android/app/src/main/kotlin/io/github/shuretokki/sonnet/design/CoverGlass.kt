@@ -22,7 +22,8 @@ internal fun Modifier.glassRim(shape: CornerBasedShape): Modifier =
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
         glassLayer(shape)
     } else {
-        border(FALLBACK_RIM_DP, SonnetTheme.colors.edge, shape)
+        val edge = SonnetTheme.colors.outline
+        border(FALLBACK_RIM_DP, RimLight(edge.top, edge.bottom), shape)
     }
 
 @RequiresApi(Build.VERSION_CODES.TIRAMISU)

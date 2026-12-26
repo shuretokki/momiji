@@ -6,34 +6,27 @@ import io.github.shuretokki.sonnet.design.LoadState
 import io.github.shuretokki.sonnet.design.loadState
 import io.github.shuretokki.sonnet.design.screenScope
 import io.github.shuretokki.sonnet.library.NovelKey
-import io.github.shuretokki.sonnet.library.NovelShelf
 import io.github.shuretokki.sonnet.novel.novelText
 import io.github.shuretokki.sonnet.plugin.InstalledPlugin
 import io.github.shuretokki.sonnet.plugin.NovelLink
-import io.github.shuretokki.sonnet.plugin.SourceKey
+import io.github.shuretokki.sonnet.plugin.source
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-
-private const val MAX_SOURCES = 4
-private const val MIXED_PER_SOURCE = 4
-private const val MIXED_FROM_ONE_SOURCE = 8
-private const val MIN_RAIL_NOVELS = 3
-private const val MAX_RAIL_NOVELS = 15
 
 /** Novel that a source offers, with that source. */
 internal data class Offer(
     val plugin: InstalledPlugin,
     val link: NovelLink
 ) {
-    val source get() = SourceKey(plugin.listUrl, plugin.id)
+    val source get() = plugin.source
     val key get() = NovelKey(source, link.path)
 }
 
@@ -48,23 +41,36 @@ internal data class Suggestions(
     val rails: List<Popular> = emptyList()
 )
 
-/** Load popular novels from installed sources, and new chapter counts. */
+/**
+ * What sources offered so far.
+ *
+ * @property missing Sources that failed. Their older novels stay.
+ * @property waiting Number of sources that have not answered.
+ */
+internal data class Offers(
+    val popular: List<Popular> = emptyList(),
+    val missing: List<InstalledPlugin> = emptyList(),
+    val waiting: Int = 0
+)
+
+/** Load popular novels from chosen sources, and new chapter counts. */
 internal class HomeViewModel(
     plugins: Flow<List<InstalledPlugin>>,
     private val popular: suspend (InstalledPlugin) -> List<NovelLink>,
     private val checkNovels: suspend () -> Unit,
     scope: CoroutineScope = screenScope()
 ) : ViewModel(scope) {
-    private val mutableOffers = MutableStateFlow(emptyList<Popular>())
+    private val mutableOffers = MutableStateFlow(Offers())
     val offers = mutableOffers.asStateFlow()
     private var check: Job? = null
+    private var again: Job? = null
 
     init {
         val _ = viewModelScope.launch {
-            plugins.map { it.take(MAX_SOURCES) }
-                .distinctUntilChanged { a, b ->
-                    a.map { it.id } == b.map { it.id }
-                }.collectLatest { load(it) }
+            plugins.distinctUntilChanged { a, b ->
+                a.mapTo(mutableSetOf()) { it.source } ==
+                    b.mapTo(mutableSetOf()) { it.source }
+            }.collectLatest { load(it) }
         }
     }
 
@@ -73,48 +79,48 @@ internal class HomeViewModel(
         check = viewModelScope.launch { checkNovels() }
     }
 
+    /** Ask only those sources again that failed. */
+    fun retry() {
+        if (again?.isActive == true) return
+        again = viewModelScope.launch { ask(offers.value.missing) }
+    }
+
     private suspend fun load(plugins: List<InstalledPlugin>) {
-        mutableOffers.value = emptyList()
-        for (p in plugins) {
-            val load = loadState { popular(p) }
-            val novels = (load as? LoadState.Ready)?.value.orEmpty()
-                .distinctBy { it.path }
-                .map { it.copy(name = it.name.novelText()) }
-            mutableOffers.update { it + Popular(p, novels) }
+        again?.cancel()
+        val keys = plugins.mapTo(mutableSetOf()) { it.source }
+        mutableOffers.update { old ->
+            Offers(old.popular.filter { it.plugin.source in keys })
         }
+        ask(plugins)
     }
+
+    private suspend fun ask(plugins: List<InstalledPlugin>) =
+        coroutineScope {
+            mutableOffers.update {
+                it.copy(
+                    missing = it.missing - plugins.toSet(),
+                    waiting = plugins.size
+                )
+            }
+            for (p in plugins) {
+                val _ = launch {
+                    val load = loadState { popular(p) }
+                    mutableOffers.update { it.withLoad(p, load) }
+                }
+            }
+        }
 }
 
-/**
- * Pick novels that a person has not started or saved.
- *
- * @param offers Popular novels by source.
- * @param shelf Novels to leave out.
- * @return A mix that takes turns between sources, then what is left of
- *   each source. No novel appears twice. Novels without a cover appear
- *   only when no source has covers.
- */
-internal fun suggest(
-    offers: List<Popular>,
-    shelf: NovelShelf
-): Suggestions {
-    val known = shelf.novels.mapTo(mutableSetOf()) { it.key }
-    val open = offers.map { p ->
-        p.novels.map { Offer(p.plugin, it) }.filter { it.key !in known }
-    }.preferCovers()
-    val share =
-        if (open.size == 1) MIXED_FROM_ONE_SOURCE else MIXED_PER_SOURCE
-    val mixed = (0 until share).flatMap { turn ->
-        open.mapNotNull { it.getOrNull(turn) }
+private fun Offers.withLoad(
+    plugin: InstalledPlugin,
+    load: LoadState<List<NovelLink>>
+): Offers {
+    val left = copy(waiting = waiting - 1)
+    if (load !is LoadState.Ready) {
+        return left.copy(missing = missing + plugin)
     }
-    val rails = open.map { it.drop(share).take(MAX_RAIL_NOVELS) }
-        .filter { it.size >= MIN_RAIL_NOVELS }
-        .map { rail -> Popular(rail[0].plugin, rail.map { it.link }) }
-    return Suggestions(mixed, rails)
-}
-
-private fun List<List<Offer>>.preferCovers(): List<List<Offer>> {
-    val covered = map { row -> row.filter { it.link.hasCover } }
-    return (if (covered.any { it.isNotEmpty() }) covered else this)
-        .filter { it.isNotEmpty() }
+    val novels = load.value.distinctBy { it.path }
+        .map { it.copy(name = it.name.novelText()) }
+    val rest = popular.filter { it.plugin.source != plugin.source }
+    return left.copy(popular = rest + Popular(plugin, novels))
 }

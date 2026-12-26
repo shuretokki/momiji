@@ -5,9 +5,10 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -28,7 +29,7 @@ import io.github.shuretokki.sonnet.design.QuietButton
 import io.github.shuretokki.sonnet.design.SonnetTheme
 import io.github.shuretokki.sonnet.shared.Dimens
 
-private val BUTTON_HEIGHT = 40.dp
+private val BUTTON_HEIGHT = 48.dp
 private val ICON_BUTTON_WIDTH = 56.dp
 private const val FACT_SEPARATOR = " · "
 
@@ -132,7 +133,7 @@ private fun ReadButton(state: NovelState, callbacks: NovelCallbacks) {
                 callbacks.onRead(first)
             }
         },
-        Modifier.height(BUTTON_HEIGHT),
+        Modifier.heightIn(min = BUTTON_HEIGHT),
         contentPadding = PaddingValues(horizontal = 20.dp)
     ) {
         Icon(
@@ -156,5 +157,5 @@ private fun IconCapsule(
     onClick: () -> Unit
 ) = QuietButton(
     onClick,
-    Modifier.size(ICON_BUTTON_WIDTH, BUTTON_HEIGHT)
+    Modifier.sizeIn(ICON_BUTTON_WIDTH, BUTTON_HEIGHT)
 ) { Icon(painterResource(icon), label, Modifier.size(20.dp)) }

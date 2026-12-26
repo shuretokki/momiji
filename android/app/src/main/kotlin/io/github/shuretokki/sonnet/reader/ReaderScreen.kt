@@ -40,12 +40,9 @@ import io.github.shuretokki.sonnet.design.pageFadeSpring
 import io.github.shuretokki.sonnet.design.pageSlideSpring
 import io.github.shuretokki.sonnet.design.pressPage
 import io.github.shuretokki.sonnet.design.riseIn
-import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.debounce
 
 private const val SPINNER_DELAY_MS = 300L
-private const val KEEP_DELAY_MS = 300L
 private const val LOAD_AHEAD_SHARE = 0.8f
 
 internal class ReaderLinks(
@@ -84,7 +81,7 @@ internal fun ReaderScreen(
             Alignment.Center
         ) {
             PlainWeight { Chapter(state, settings, place, actions) }
-            Footer(!controls, state, settings, place)
+            Footer(!controls, state, settings, place, actions)
             Overlay(controls, Alignment.TopCenter) {
                 ReaderTopBar(state.title, links.onBack)
             }
@@ -95,17 +92,22 @@ internal fun ReaderScreen(
     }
 }
 
-/** Show a footer until an ending takes its place. */
+/** Show a hint once, then a footer, until an ending comes. */
 @Composable
 private fun BoxScope.Footer(
     visible: Boolean,
     state: ReaderState,
     settings: ReaderSettings,
-    place: LazyListState
+    place: LazyListState,
+    actions: ReaderActions
 ) {
     val atEnd by remember(place) { derivedStateOf(place::showsLast) }
-    val shown = settings.footer && visible && !atEnd
-    Overlay(shown, Alignment.BottomCenter) {
+    val free = visible && !atEnd
+    val knows = settings.knowsControls
+    Overlay(free && !knows, Alignment.BottomCenter) {
+        ControlsHint { actions.edit { it.copy(knowsControls = true) } }
+    }
+    Overlay(free && knows && settings.footer, Alignment.BottomCenter) {
         ReaderFooter(state, settings.layout, place)
     }
 }
@@ -113,14 +115,6 @@ private fun BoxScope.Footer(
 private fun LazyListState.showsLast() = layoutInfo.run {
     visibleItemsInfo.lastOrNull()?.index == totalItemsCount - 1
 }
-
-/** Start a chapter at its top, or where reading stopped. */
-@Composable
-private fun rememberPlace(state: ReaderState) =
-    rememberSaveable(state.opened, saver = LazyListState.Saver) {
-        val at = state.start?.takeIf { it.path == state.opened }
-        LazyListState(at?.item ?: 0, at?.offsetPx ?: 0)
-    }
 
 @Composable
 private fun ChapterChangeFeedback(path: String) {
@@ -217,23 +211,6 @@ private fun LoadAhead(
 
             else -> actions.loadAhead()
         }
-    }
-}
-
-@OptIn(FlowPreview::class)
-@Composable
-private fun KeepPlace(
-    state: ReaderState,
-    place: LazyListState,
-    actions: ReaderActions
-) = LaunchedEffect(place, state.title, state.strip) {
-    val strip = state.strip ?: return@LaunchedEffect
-    if (state.title.isEmpty()) return@LaunchedEffect
-    snapshotFlow {
-        place.firstVisibleItemIndex to
-            place.firstVisibleItemScrollOffset
-    }.debounce(KEEP_DELAY_MS).collect { (item, offset) ->
-        actions.keepPlace(strip.spot(item), offset)
     }
 }
 
