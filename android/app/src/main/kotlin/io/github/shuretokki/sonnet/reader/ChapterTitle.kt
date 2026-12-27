@@ -60,6 +60,16 @@ internal fun ChapterTitle(
 }
 
 @Composable
+private fun TitleNote(text: String?) {
+    if (text.isNullOrEmpty()) return
+    Text(
+        text,
+        color = SonnetTheme.colors.textSoft,
+        style = SonnetTheme.text.label
+    )
+}
+
+@Composable
 private fun TitleName(
     chapter: ReadyChapter,
     style: TextStyle,
@@ -74,13 +84,3 @@ private fun TitleName(
         textAlign = align
     )
 )
-
-@Composable
-private fun TitleNote(text: String?) {
-    if (text.isNullOrEmpty()) return
-    Text(
-        text,
-        color = SonnetTheme.colors.textSoft,
-        style = SonnetTheme.text.label
-    )
-}

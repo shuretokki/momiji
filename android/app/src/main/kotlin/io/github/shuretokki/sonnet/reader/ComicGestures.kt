@@ -56,13 +56,6 @@ internal fun rememberComicGestures(
     }
 }
 
-internal data class ComicTransform(
-    val pivot: Offset,
-    val pan: Offset,
-    val viewportWidth: Float,
-    val factor: Float
-)
-
 @Composable
 internal fun Modifier.comicGestures(
     gestures: ComicGestures,
@@ -96,6 +89,11 @@ internal fun Modifier.comicGestures(
     }
 }
 
+private class ComicGlideGesture {
+    var glide: Job? = null
+    var stoppedGlide = false
+}
+
 private suspend fun PointerInputScope.comicDrags(
     touch: ComicGlideGesture,
     enlarged: () -> Boolean,
@@ -114,11 +112,6 @@ private suspend fun PointerInputScope.comicDrags(
             for (change in event.changes) change.consume()
         }
     } while (event.changes.any { it.pressed })
-}
-
-private class ComicGlideGesture {
-    var glide: Job? = null
-    var stoppedGlide = false
 }
 
 private class ComicDrag(
@@ -174,6 +167,13 @@ private fun PointerEvent.pinch(width: Float) = ComicTransform(
     calculatePan(),
     width,
     calculateZoom()
+)
+
+internal data class ComicTransform(
+    val pivot: Offset,
+    val pan: Offset,
+    val viewportWidth: Float,
+    val factor: Float
 )
 
 internal fun LazyListState.transformComic(

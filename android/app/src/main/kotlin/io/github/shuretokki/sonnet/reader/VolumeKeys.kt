@@ -14,9 +14,6 @@ import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.keepScreenOn
 
-internal fun Modifier.awake(on: Boolean) =
-    if (on) keepScreenOn() else this
-
 /**
  * Turn volume keys into steps through a page.
  *
@@ -48,3 +45,6 @@ internal fun Modifier.volumeKeys(
         true
     }.focusTarget()
 }
+
+internal fun Modifier.awake(on: Boolean) =
+    if (on) keepScreenOn() else this

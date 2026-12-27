@@ -27,29 +27,6 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-internal data class ComicEntry(
-    val listIndex: Int,
-    val picture: SourcePicture
-)
-
-internal data class ComicPage(
-    val entry: ComicEntry,
-    val image: Image?,
-    val attempt: Int
-) {
-    val shownImage: Image?
-        get() = image.takeUnless {
-            it is ComicImage &&
-                (it.tileDecodeFailed || !it.hasDecodedAnyTile)
-        }
-}
-
-internal data class ComicPages(
-    val readPictureSizes: () -> Map<SourcePicture, ComicSize>,
-    val pageAt: (Int) -> ComicPage?,
-    val retry: (Int) -> Unit
-)
-
 @Composable
 internal fun rememberComicPages(
     strip: Strip,
@@ -95,6 +72,29 @@ internal fun rememberComicPages(
         )
     }
 }
+
+internal data class ComicPages(
+    val readPictureSizes: () -> Map<SourcePicture, ComicSize>,
+    val pageAt: (Int) -> ComicPage?,
+    val retry: (Int) -> Unit
+)
+
+internal data class ComicPage(
+    val entry: ComicEntry,
+    val image: Image?,
+    val attempt: Int
+) {
+    val shownImage: Image?
+        get() = image.takeUnless {
+            it is ComicImage &&
+                (it.tileDecodeFailed || !it.hasDecodedAnyTile)
+        }
+}
+
+internal data class ComicEntry(
+    val listIndex: Int,
+    val picture: SourcePicture
+)
 
 private data class ComicWindow(
     val entries: List<ComicEntry>,

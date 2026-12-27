@@ -12,17 +12,6 @@ import io.github.shuretokki.sonnet.plugin.picture
 import io.github.shuretokki.sonnet.sourceui.LoadState
 import kotlin.math.abs
 
-internal data class ChapterList(
-    val page: Int,
-    val totalPages: Int = page,
-    val chapters: List<ChapterLink> = emptyList()
-)
-
-internal data class ReaderProgress(
-    val place: ReadingPlace? = null,
-    val finished: Set<ChapterPath> = emptySet()
-)
-
 /**
  * What a reading page shows.
  *
@@ -87,6 +76,9 @@ internal data class ReaderState(
             )
         }
 
+    /** Whether moving to another chapter keeps this one as read. */
+    val leavesRead get() = resume == null && hasContent(path)
+
     private fun isBeside(old: ReadingPlace): Boolean {
         val at = openPage.chapters.indexOfFirst { it.path == old.path }
         if (at >= 0) return abs(at - idx) <= 1
@@ -123,9 +115,6 @@ internal data class ReaderState(
                 from?.takeIf { it.path == path }?.name.orEmpty()
             }
 
-    /** Whether moving to another chapter keeps this one as read. */
-    val leavesRead get() = resume == null && hasContent(path)
-
     fun chaptersToFinishAbove(
         path: ChapterPath,
         sizes: Map<SourcePicture, ComicSize>
@@ -153,6 +142,17 @@ internal data class ReaderState(
     fun canMove(step: Int): Boolean = neighbour(step) != null ||
         (idx >= 0 && openPage.page + step in 1..openPage.totalPages)
 }
+
+internal data class ChapterList(
+    val page: Int,
+    val totalPages: Int = page,
+    val chapters: List<ChapterLink> = emptyList()
+)
+
+internal data class ReaderProgress(
+    val place: ReadingPlace? = null,
+    val finished: Set<ChapterPath> = emptySet()
+)
 
 internal fun ChapterContent.blocks(
     key: SourceKey,

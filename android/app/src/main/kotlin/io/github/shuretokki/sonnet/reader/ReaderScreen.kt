@@ -53,12 +53,6 @@ import kotlinx.coroutines.delay
 private const val SPINNER_DELAY_MS = 300L
 private const val LOAD_AHEAD_SHARE = 0.8f
 
-internal class ReaderLinks(
-    val onBack: () -> Unit,
-    val onSettings: () -> Unit,
-    val onNovel: () -> Unit
-)
-
 @Composable
 internal fun ReaderScreen(
     state: ReaderState,
@@ -105,6 +99,23 @@ internal fun ReaderScreen(
     }
 }
 
+internal class ReaderLinks(
+    val onBack: () -> Unit,
+    val onSettings: () -> Unit,
+    val onNovel: () -> Unit
+)
+
+@Composable
+private fun ChapterChangeFeedback(path: ChapterPath) {
+    val touch = LocalHapticFeedback.current
+    var prior by remember { mutableStateOf(path) }
+    SideEffect(path) {
+        if (path == prior) return@SideEffect
+        prior = path
+        touch.performHapticFeedback(HapticFeedbackType.Confirm)
+    }
+}
+
 @Composable
 private fun BoxScope.Footer(
     chrome: ReaderChrome,
@@ -138,17 +149,6 @@ private fun BoxScope.Footer(
 
 private fun LazyListState.showsLast() = layoutInfo.run {
     visibleItemsInfo.lastOrNull()?.index == totalItemsCount - 1
-}
-
-@Composable
-private fun ChapterChangeFeedback(path: ChapterPath) {
-    val touch = LocalHapticFeedback.current
-    var prior by remember { mutableStateOf(path) }
-    SideEffect(path) {
-        if (path == prior) return@SideEffect
-        prior = path
-        touch.performHapticFeedback(HapticFeedbackType.Confirm)
-    }
 }
 
 @Composable
@@ -202,12 +202,6 @@ private fun Chapter(
     if (list) ChapterSheet(state, actions) { list = false }
 }
 
-private data class ChapterControls(
-    val active: Boolean,
-    val gestures: ComicGestures,
-    val onList: () -> Unit
-)
-
 private data class ChapterFrame(
     val state: ReaderState,
     val place: LazyListState,
@@ -234,6 +228,12 @@ private fun shownChapter(frame: ChapterFrame): ChapterFrame? {
     if (!wait) SideEffect { prior = frame }
     return if (wait && !late) prior else frame
 }
+
+private data class ChapterControls(
+    val active: Boolean,
+    val gestures: ComicGestures,
+    val onList: () -> Unit
+)
 
 @Composable
 private fun ChapterBody(

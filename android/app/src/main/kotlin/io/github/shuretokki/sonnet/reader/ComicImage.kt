@@ -112,6 +112,27 @@ internal class ComicImage(
     }
 }
 
+@OptIn(ExperimentalCoilApi::class)
+internal suspend fun Context.loadComicPicture(
+    picture: SourcePicture,
+    retry: Boolean = false,
+    prefetch: Boolean = false,
+    allowHardware: Boolean = true
+): SuccessResult? {
+    val disk = if (retry) {
+        CachePolicy.WRITE_ONLY
+    } else {
+        CachePolicy.ENABLED
+    }
+    val req = ImageRequest.Builder(this).data(picture)
+        .allowHardware(allowHardware)
+        .memoryCachePolicy(CachePolicy.DISABLED).diskCachePolicy(disk)
+        .decoderFactory(
+            if (prefetch) BlackholeDecoder.Factory() else comicDecoder
+        ).build()
+    return imageLoader.execute(req) as? SuccessResult
+}
+
 private val comicDecoder = Decoder.Factory { res, _, _ ->
     Decoder {
         openRegions(res.source)?.let {
@@ -140,25 +161,4 @@ private fun openRegions(src: ImageSource): BitmapRegionDecoder? {
     } catch (_: IOException) {
         null
     }
-}
-
-@OptIn(ExperimentalCoilApi::class)
-internal suspend fun Context.loadComicPicture(
-    picture: SourcePicture,
-    retry: Boolean = false,
-    prefetch: Boolean = false,
-    allowHardware: Boolean = true
-): SuccessResult? {
-    val disk = if (retry) {
-        CachePolicy.WRITE_ONLY
-    } else {
-        CachePolicy.ENABLED
-    }
-    val req = ImageRequest.Builder(this).data(picture)
-        .allowHardware(allowHardware)
-        .memoryCachePolicy(CachePolicy.DISABLED).diskCachePolicy(disk)
-        .decoderFactory(
-            if (prefetch) BlackholeDecoder.Factory() else comicDecoder
-        ).build()
-    return imageLoader.execute(req) as? SuccessResult
 }

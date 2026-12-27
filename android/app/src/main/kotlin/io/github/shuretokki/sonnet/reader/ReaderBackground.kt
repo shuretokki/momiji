@@ -14,9 +14,6 @@ private const val GLARE = 0.05f
 internal val customHueDeg = 0..360
 internal val customPercent = 0..100
 
-/** Page color with a text color that reads well on it. */
-internal data class ReaderPalette(val page: Color, val text: Color)
-
 /** Page behind a chapter. */
 @Serializable
 internal enum class ReaderBackground {
@@ -27,6 +24,9 @@ internal enum class ReaderBackground {
     White,
     Custom
 }
+
+/** Page color with a text color that reads well on it. */
+internal data class ReaderPalette(val page: Color, val text: Color)
 
 /** Page color that a person mixed. Its text color follows from it. */
 @Serializable
@@ -64,6 +64,12 @@ internal fun contrast(a: Color, b: Color): Float {
     return shades.max() / shades.min()
 }
 
+internal fun ReaderSettings.colors(app: SonnetColors): SonnetColors {
+    if (background == ReaderBackground.App) return app
+    val (page, text) = palette(background, app)
+    return app.onPage(page, text)
+}
+
 internal fun ReaderSettings.palette(
     choice: ReaderBackground,
     app: SonnetColors
@@ -87,10 +93,4 @@ internal fun ReaderSettings.palette(
         ReaderPalette(Color.White, Color(color = 0xFF202122))
 
     ReaderBackground.Custom -> custom.palette()
-}
-
-internal fun ReaderSettings.colors(app: SonnetColors): SonnetColors {
-    if (background == ReaderBackground.App) return app
-    val (page, text) = palette(background, app)
-    return app.onPage(page, text)
 }

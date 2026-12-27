@@ -14,6 +14,21 @@ private val numbered = Regex(
 )
 private val spaces = Regex("""\s+""")
 
+/** Chapters that follow each other in one scrolling list. */
+internal data class Strip(val chapters: List<ReadyChapter>) {
+    fun spot(index: Int): Spot {
+        var first = 0
+        for (chapter in chapters) {
+            val inside = index < first + chapter.itemCount
+            if (inside || chapter === chapters.last()) {
+                return Spot(chapter, first, index - first)
+            }
+            first += chapter.itemCount
+        }
+        error("A strip holds at least one chapter")
+    }
+}
+
 /** Chapter name split into its number and what follows. */
 internal data class ChapterName(val number: String?, val name: String)
 
@@ -40,17 +55,17 @@ internal data class ReadyChapter(
     // saved indices count comic headers even when their height is zero.
     val itemCount = blocks.size + 2
 
-    fun hasAllComicSizes(sizes: Map<SourcePicture, ComicSize>) =
-        !hasComicPictures || blocks.none {
-            it is ChapterBlock.Picture && it.isComic &&
-                it.picture !in sizes
-        }
-
     private val words by lazy {
         blocks.runningFold(0) { sum, block ->
             sum + block.wordCount()
         }
     }
+
+    fun hasAllComicSizes(sizes: Map<SourcePicture, ComicSize>) =
+        !hasComicPictures || blocks.none {
+            it is ChapterBlock.Picture && it.isComic &&
+                it.picture !in sizes
+        }
 
     /**
      * Estimate reading time.
@@ -104,19 +119,4 @@ internal data class Spot(
         sizes: Map<SourcePicture, ComicSize>
     ) = lastVisibleIndex >= first + last &&
         chapter.hasAllComicSizes(sizes)
-}
-
-/** Chapters that follow each other in one scrolling list. */
-internal data class Strip(val chapters: List<ReadyChapter>) {
-    fun spot(index: Int): Spot {
-        var first = 0
-        for (chapter in chapters) {
-            val inside = index < first + chapter.itemCount
-            if (inside || chapter === chapters.last()) {
-                return Spot(chapter, first, index - first)
-            }
-            first += chapter.itemCount
-        }
-        error("A strip holds at least one chapter")
-    }
 }

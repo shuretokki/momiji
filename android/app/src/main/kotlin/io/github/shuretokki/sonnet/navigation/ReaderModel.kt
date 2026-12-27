@@ -28,16 +28,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 
-internal fun readerState(route: ReadPage, plugin: InstalledPlugin?) =
-    ReaderState(
-        (plugin?.name ?: route.novel.source.id).novelText(),
-        route.place.path,
-        ChapterList(route.place.listPage),
-        start = route.place,
-        novelName = route.novel.name,
-        allowsChapterPrefetch = plugin?.allowsChapterPrefetch ?: true
-    )
-
 internal fun readerViewModel(
     route: ReadPage,
     plugin: InstalledPlugin?,
@@ -73,6 +63,34 @@ internal fun readerViewModel(
     )
 }
 
+internal fun readerState(route: ReadPage, plugin: InstalledPlugin?) =
+    ReaderState(
+        (plugin?.name ?: route.novel.source.id).novelText(),
+        route.place.path,
+        ChapterList(route.place.listPage),
+        start = route.place,
+        novelName = route.novel.name,
+        allowsChapterPrefetch = plugin?.allowsChapterPrefetch ?: true
+    )
+
+private suspend fun SourceGateway.chapterList(
+    novelPath: NovelPath,
+    page: Int,
+    compute: CoroutineDispatcher
+): ChapterList {
+    val novel = use { it.novel(novelPath) }
+    val total = novel.totalPages?.coerceAtLeast(1) ?: 1
+    val links = if (page == FIRST_CHAPTER_PAGE) {
+        novel.chapters
+    } else {
+        use { it.chapters(novelPath, page.toString()) }
+    }
+    return withContext(compute) {
+        val clean = novel.copy(chapters = links).cleanNovel()
+        ChapterList(page, total, clean.chapters)
+    }
+}
+
 private class NovelReaderStore(
     private val app: SonnetApplication,
     private val seed: NovelRecord
@@ -93,22 +111,4 @@ private class NovelReaderStore(
         finished: Set<ChapterPath>,
         learned: TitleKind?
     ) = app.novels.read(seed, place, finished, learned)
-}
-
-private suspend fun SourceGateway.chapterList(
-    novelPath: NovelPath,
-    page: Int,
-    compute: CoroutineDispatcher
-): ChapterList {
-    val novel = use { it.novel(novelPath) }
-    val total = novel.totalPages?.coerceAtLeast(1) ?: 1
-    val links = if (page == FIRST_CHAPTER_PAGE) {
-        novel.chapters
-    } else {
-        use { it.chapters(novelPath, page.toString()) }
-    }
-    return withContext(compute) {
-        val clean = novel.copy(chapters = links).cleanNovel()
-        ChapterList(page, total, clean.chapters)
-    }
 }

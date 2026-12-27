@@ -17,6 +17,16 @@ import org.jsoup.nodes.Element
 import org.jsoup.nodes.Node
 import org.jsoup.nodes.TextNode
 
+internal fun parseChapterText(
+    html: String,
+    picture: (String) -> SourcePicture?
+): List<ChapterBlock> = buildList {
+    val text = ChapterText(this, picture)
+    text.visit(Jsoup.parse(html).body(), plain) {
+        ChapterBlock.Paragraph(it)
+    }
+}
+
 private val omitted =
     setOf("script", "style", "iframe", "form", "template")
 private val headings = setOf("h1", "h2", "h3", "h4", "h5", "h6")
@@ -40,16 +50,6 @@ private val inlineStyles = mapOf(
     "sup" to SpanStyle(baselineShift = BaselineShift.Superscript)
 )
 
-internal fun parseChapterText(
-    html: String,
-    picture: (String) -> SourcePicture?
-): List<ChapterBlock> = buildList {
-    val text = ChapterText(this, picture)
-    text.visit(Jsoup.parse(html).body(), plain) {
-        ChapterBlock.Paragraph(it)
-    }
-}
-
 private typealias Block = (AnnotatedString) -> ChapterBlock
 
 private class ChapterText(
@@ -65,6 +65,23 @@ private class ChapterText(
             is TextNode -> append(node.getWholeText(), style)
             is Element -> element(node, style, block)
         }
+    }
+
+    private fun append(raw: String, style: SpanStyle) {
+        val normalized = htmlSpace.replace(raw, " ")
+        val content = normalized.trim(' ')
+        if (content.isNotEmpty()) {
+            when {
+                text.length == 0 -> Unit
+                lineBreak -> text.append("\n")
+                space || normalized.startsWith(' ') -> text.append(" ")
+            }
+            val start = text.length
+            text.append(content)
+            if (style != plain) text.addStyle(style, start, text.length)
+            lineBreak = false
+        }
+        space = normalized.endsWith(' ')
     }
 
     private fun element(el: Element, style: SpanStyle, block: Block) {
@@ -100,23 +117,6 @@ private class ChapterText(
         val next = inlineStyles[tag]?.let(style::withInline) ?: style
         for (child in el.childNodes()) visit(child, next, kind)
         if (boundary) flush(kind)
-    }
-
-    private fun append(raw: String, style: SpanStyle) {
-        val normalized = htmlSpace.replace(raw, " ")
-        val content = normalized.trim(' ')
-        if (content.isNotEmpty()) {
-            when {
-                text.length == 0 -> Unit
-                lineBreak -> text.append("\n")
-                space || normalized.startsWith(' ') -> text.append(" ")
-            }
-            val start = text.length
-            text.append(content)
-            if (style != plain) text.addStyle(style, start, text.length)
-            lineBreak = false
-        }
-        space = normalized.endsWith(' ')
     }
 
     private fun flush(block: Block) {

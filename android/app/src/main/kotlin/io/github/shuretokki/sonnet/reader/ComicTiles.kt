@@ -33,19 +33,6 @@ internal fun ComicPixels(
     }
 }
 
-private fun DrawScope.drawFallback(
-    image: Image,
-    scale: Float,
-    left: Float
-) {
-    withTransform({
-        translate(-left, 0f)
-        scale(scale, scale, Offset.Zero)
-    }) {
-        drawIntoCanvas { image.draw(it.nativeCanvas) }
-    }
-}
-
 private fun DrawScope.drawTile(
     bitmap: ImageBitmap,
     rect: IntRect,
@@ -62,5 +49,18 @@ private fun DrawScope.drawTile(
             dstOffset = IntOffset(x, y),
             dstSize = IntSize(endX - x, endY - y)
         )
+    }
+}
+
+private fun DrawScope.drawFallback(
+    image: Image,
+    scale: Float,
+    left: Float
+) {
+    withTransform({
+        translate(-left, 0f)
+        scale(scale, scale, Offset.Zero)
+    }) {
+        drawIntoCanvas { image.draw(it.nativeCanvas) }
     }
 }

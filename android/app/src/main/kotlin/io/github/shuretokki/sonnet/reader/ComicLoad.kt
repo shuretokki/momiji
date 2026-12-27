@@ -16,12 +16,6 @@ internal data class ComicLoad(
     val attempt: Int = 0
 )
 
-private sealed interface ComicQueueEvent {
-    data class Demand(val loads: List<ComicLoad>) : ComicQueueEvent
-
-    data class Finished(val picture: SourcePicture) : ComicQueueEvent
-}
-
 internal suspend fun runComicQueue(
     demand: Flow<List<ComicLoad>>,
     needsLoad: (ComicLoad) -> Boolean,
@@ -33,6 +27,12 @@ internal suspend fun runComicQueue(
     }
     val queue = ComicQueue(this, events, needsLoad, load)
     for (event in events) queue.accept(event)
+}
+
+private sealed interface ComicQueueEvent {
+    data class Demand(val loads: List<ComicLoad>) : ComicQueueEvent
+
+    data class Finished(val picture: SourcePicture) : ComicQueueEvent
 }
 
 private class ComicQueue(

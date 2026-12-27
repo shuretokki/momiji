@@ -26,25 +26,6 @@ import io.github.shuretokki.sonnet.design.SonnetTheme
 import io.github.shuretokki.sonnet.plugin.ChapterPath
 import io.github.shuretokki.sonnet.shared.Dimens
 
-internal val sampleTopInset: Dp
-    @Composable get() = RowSize.touch + Dimens.spaceSm * 2 +
-        WindowInsets.safeDrawing.asPaddingValues().calculateTopPadding()
-
-@Composable
-private fun sampleChapter(): ReadyChapter {
-    val title = stringResource(R.string.reader_sample_title)
-    val text = stringResource(R.string.reader_sample_text)
-    return remember(title, text) {
-        ReadyChapter(
-            ChapterPath("sample"),
-            title,
-            text.split("\n\n").map {
-                ChapterBlock.Paragraph(AnnotatedString(it.trim()))
-            }
-        )
-    }
-}
-
 @Composable
 internal fun ReaderSample(
     settings: ReaderSettings,
@@ -79,3 +60,22 @@ internal fun ReaderSample(
         }
     }
 }
+
+@Composable
+private fun sampleChapter(): ReadyChapter {
+    val title = stringResource(R.string.reader_sample_title)
+    val text = stringResource(R.string.reader_sample_text)
+    return remember(title, text) {
+        ReadyChapter(
+            ChapterPath("sample"),
+            title,
+            text.split("\n\n").map {
+                ChapterBlock.Paragraph(AnnotatedString(it.trim()))
+            }
+        )
+    }
+}
+
+internal val sampleTopInset: Dp
+    @Composable get() = RowSize.touch + Dimens.spaceSm * 2 +
+        WindowInsets.safeDrawing.asPaddingValues().calculateTopPadding()
