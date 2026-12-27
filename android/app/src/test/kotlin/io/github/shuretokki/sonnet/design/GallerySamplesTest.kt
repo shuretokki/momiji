@@ -45,7 +45,7 @@ private val unseen = mapOf(
 private const val STATE_COUNT = 6
 
 class GallerySamplesTest {
-    private val page = File("../../docs/parts.md").readText()
+    private val page = File("../../docs/android/parts.md").readText()
     private val parts = File("src/main/kotlin").kotlinFiles()
         .filter { it.parentFile?.name == "design" }
         .flatMap { file -> part.findAll(file.readText()) }
@@ -74,7 +74,7 @@ class GallerySamplesTest {
             .map { it.groupValues[1] }.toSet()
         val shown = (parts - unseen.keys)
             .filter { it.first().isUpperCase() }.toSet()
-        assertEquals("Update docs/parts.md.", shown, named)
+        assertEquals("Update docs/android/parts.md.", shown, named)
     }
 
     @Test

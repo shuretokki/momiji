@@ -66,10 +66,10 @@ path = [
 
   ".config/.copier.yml",
   "docs/.gitignore",
-  "docs/design.md",
-  "docs/motion.md",
-  "docs/settings.md",
-  "docs/parts.md",
+  "docs/android/design.md",
+  "docs/android/motion.md",
+  "docs/android/settings.md",
+  "docs/android/parts.md",
   "docs/specscore.yaml",
   "docs/spec/**",
 ]

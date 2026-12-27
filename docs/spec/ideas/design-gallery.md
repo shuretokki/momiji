@@ -35,7 +35,7 @@ Add a gallery with its own launcher icon to debug and preview builds. It shows r
 
 - `GallerySamplesTest` fails when a part in `design/` has no sample. Parts with nothing to show are listed there with a reason.
 - detekt blocks every Material component on pages except a short list of allowed ones, such as `Text` and `Icon`. A new stock part therefore needs a decision first.
-- Rules that a sample cannot show live in `docs/design.md`.
+- Rules that a sample cannot show live in `docs/android/design.md`.
 
 ## MVP Scope
 
