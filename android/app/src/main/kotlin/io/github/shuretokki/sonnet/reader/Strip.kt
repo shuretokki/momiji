@@ -2,8 +2,10 @@ package io.github.shuretokki.sonnet.reader
 
 import androidx.compose.ui.text.AnnotatedString
 import io.github.shuretokki.sonnet.plugin.ChapterPath
+import io.github.shuretokki.sonnet.plugin.SourcePicture
 
 private const val WORDS_PER_MIN = 230
+internal const val FIRST_CHAPTER_BLOCK_INDEX = 1
 
 // "Chapter 3: Name", "3. Name" and "Ch 3 - Name" all hold a number.
 private val numbered = Regex(
@@ -28,9 +30,21 @@ internal data class ReadyChapter(
     val blocks: List<ChapterBlock>
 ) {
     val heading = title.chapterName()
+    val hasComicPictures = blocks.any {
+        it is ChapterBlock.Picture && it.isComic
+    }
+    val isComic = blocks.isNotEmpty() && blocks.all {
+        it is ChapterBlock.Picture && it.isComic
+    }
 
-    // a title comes before its text, and an ending comes after.
+    // saved indices count comic headers even when their height is zero.
     val itemCount = blocks.size + 2
+
+    fun hasAllComicSizes(sizes: Map<SourcePicture, ComicSize>) =
+        !hasComicPictures || blocks.none {
+            it is ChapterBlock.Picture && it.isComic &&
+                it.picture !in sizes
+        }
 
     private val words by lazy {
         blocks.runningFold(0) { sum, block ->
@@ -75,6 +89,21 @@ internal data class Spot(
 ) {
     /** Last index within this chapter. */
     val last get() = chapter.itemCount - 1
+
+    val comicPicture get() =
+        (
+            chapter.blocks.getOrNull(item - FIRST_CHAPTER_BLOCK_INDEX)
+                as? ChapterBlock.Picture
+            )
+            ?.takeIf { it.isComic }?.picture
+
+    val isComicPicture get() = comicPicture != null
+
+    fun canFinishChapter(
+        lastVisibleIndex: Int,
+        sizes: Map<SourcePicture, ComicSize>
+    ) = lastVisibleIndex >= first + last &&
+        chapter.hasAllComicSizes(sizes)
 }
 
 /** Chapters that follow each other in one scrolling list. */

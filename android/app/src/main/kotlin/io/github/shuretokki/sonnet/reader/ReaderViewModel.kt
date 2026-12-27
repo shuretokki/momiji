@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import io.github.shuretokki.sonnet.library.ReadingPlace
 import io.github.shuretokki.sonnet.plugin.ChapterPath
 import io.github.shuretokki.sonnet.plugin.HostApprovalNeeded
+import io.github.shuretokki.sonnet.plugin.SourcePicture
 import io.github.shuretokki.sonnet.sourceui.LoadState
 import io.github.shuretokki.sonnet.sourceui.loadState
 import io.github.shuretokki.sonnet.sourceui.screenScope
@@ -34,13 +35,19 @@ internal interface ReaderActions {
     fun edit(change: (ReaderSettings) -> ReaderSettings)
 
     /**
-     * Keep a place, unless an older one far away still counts.
+     * Save a reading place unless a distant saved place takes priority.
      *
-     * @param spot Identifies which item is first on screen.
-     * @param offsetPx Measures scroll into that item in pixels.
-     * @param finished Whether an end of this chapter is on screen.
+     * @param spot Identifies a first visible item.
+     * @param offsetPx Measures pixels into a first visible item.
+     * @param finished Indicates a visible end and known comic sizes.
+     * @param sizes Maps each measured picture to its dimensions.
      */
-    fun keepPlace(spot: Spot, offsetPx: Int, finished: Boolean)
+    fun keepPlace(
+        spot: Spot,
+        offsetPx: Int,
+        finished: Boolean,
+        sizes: Map<SourcePicture, ComicSize> = emptyMap()
+    )
 
     /** Load one more chapter below those on screen. */
     fun extend()
@@ -208,18 +215,20 @@ internal class ReaderViewModel(
     override fun keepPlace(
         spot: Spot,
         offsetPx: Int,
-        finished: Boolean
+        finished: Boolean,
+        sizes: Map<SourcePicture, ComicSize>
     ) {
         val old = state.value
         val path = spot.chapter.path
         // a closing page can still report a chapter that was left.
         if (!old.hasContent(path)) return
-        val done = finished || path != old.path
+        val read = finished && spot.chapter.hasAllComicSizes(sizes)
+        val done = read || path != old.path
         val s = old.copy(path = path)
         val place = s.resume?.takeUnless { done }
             ?: s.placeAt(spot.item, offsetPx, done)
-        val paths = old.above(path) +
-            listOfNotNull(path.takeIf { finished })
+        val paths = old.chaptersToFinishAbove(path, sizes) +
+            listOfNotNull(path.takeIf { read })
         mutableState.update {
             it.copy(
                 path = path,

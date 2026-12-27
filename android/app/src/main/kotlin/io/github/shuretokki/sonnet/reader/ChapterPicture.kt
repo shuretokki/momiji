@@ -29,8 +29,6 @@ import io.github.shuretokki.sonnet.design.SonnetButton
 import io.github.shuretokki.sonnet.design.SonnetTheme
 import io.github.shuretokki.sonnet.shared.Dimens
 
-private const val PICTURE_MIN_HEIGHT_DP = 144
-
 @Composable
 internal fun ChapterPicture(
     block: ChapterBlock.Picture,
@@ -75,7 +73,7 @@ internal fun ChapterPicture(
 }
 
 @Composable
-private fun PictureRetry(
+internal fun PictureRetry(
     modifier: Modifier = Modifier,
     onRetry: () -> Unit
 ) {

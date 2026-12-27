@@ -14,6 +14,7 @@ internal sealed interface ChapterBlock {
 
     data class Picture(
         val picture: SourcePicture,
-        val alt: String = ""
+        val alt: String = "",
+        val isComic: Boolean = false
     ) : ChapterBlock
 }

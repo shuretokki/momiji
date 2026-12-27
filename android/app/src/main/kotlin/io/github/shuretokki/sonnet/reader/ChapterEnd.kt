@@ -8,10 +8,15 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
@@ -74,7 +79,16 @@ internal fun ChapterEnd(
     callbacks: EndCallbacks,
     modifier: Modifier = Modifier
 ) = Column(
-    modifier.fillMaxWidth()
+    modifier.then(
+        if (chapter.isComic) {
+            val inset = WindowInsets.safeDrawing.only(
+                WindowInsetsSides.Horizontal
+            )
+            Modifier.windowInsetsPadding(inset)
+        } else {
+            Modifier
+        }
+    ).fillMaxWidth()
         .padding(start = NEXT_INSET, end = Dimens.spaceMd)
         .padding(top = END_GAP),
     horizontalAlignment = Alignment.CenterHorizontally

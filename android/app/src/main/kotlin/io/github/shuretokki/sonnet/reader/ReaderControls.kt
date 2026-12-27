@@ -219,6 +219,7 @@ private fun PlaceRow(
     val share by remember(place, strip) {
         derivedStateOf {
             when {
+                strip == null -> 0f
                 !place.canScrollForward -> 1f
                 else -> spot?.run { item / last.toFloat() } ?: 0f
             }

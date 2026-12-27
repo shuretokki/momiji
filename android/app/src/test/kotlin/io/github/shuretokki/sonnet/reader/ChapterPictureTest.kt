@@ -70,7 +70,7 @@ class ChapterPictureTest {
             text.blocks(key, ChapterPath("/story/one"), site)
         )
         assertEquals(
-            listOf(ChapterBlock.Picture(pic)),
+            listOf(ChapterBlock.Picture(pic, isComic = true)),
             pages.blocks(key, ChapterPath("/story/one"), site)
         )
     }
