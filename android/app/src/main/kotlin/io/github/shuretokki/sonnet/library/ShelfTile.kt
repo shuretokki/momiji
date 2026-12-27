@@ -40,72 +40,6 @@ import io.github.shuretokki.sonnet.routes.NovelPage
 import io.github.shuretokki.sonnet.shared.Dimens
 import io.github.shuretokki.sonnet.sourceui.Cover
 
-/** Name a section, with an optional way to its full list. */
-@Composable
-internal fun ShelfHeading(
-    title: String,
-    modifier: Modifier = Modifier,
-    onMore: (() -> Unit)? = null
-) = Row(
-    modifier.fillMaxWidth().heightIn(min = RowSize.touch)
-        .padding(start = Dimens.spaceMd),
-    verticalAlignment = Alignment.CenterVertically
-) {
-    Text(
-        title,
-        Modifier.weight(1f).semantics { heading() },
-        color = SonnetTheme.colors.text,
-        maxLines = 1,
-        overflow = TextOverflow.Ellipsis,
-        style = SonnetTheme.text.heading
-    )
-    if (onMore != null) {
-        Text(
-            stringResource(R.string.view_all),
-            Modifier.pressArea(
-                SonnetTheme.shapes.small,
-                PaddingValues(Dimens.spaceXs, Dimens.spaceSm),
-                onClick = onMore
-            ).padding(Dimens.spaceTile, Dimens.spaceXs),
-            color = SonnetTheme.colors.textSoft,
-            style = SonnetTheme.text.note
-        )
-    }
-}
-
-/** Show a named row of tiles. */
-@Composable
-internal fun Shelf(
-    title: String,
-    modifier: Modifier = Modifier,
-    onMore: (() -> Unit)? = null,
-    tiles: LazyListScope.() -> Unit
-) = Column(modifier) {
-    ShelfHeading(title, onMore = onMore)
-    ShelfRow(tiles)
-}
-
-@Composable
-private fun ShelfRow(content: LazyListScope.() -> Unit) {
-    val state = rememberLazyListState()
-    // a lazy row follows its first tile, even behind newer ones.
-    SideEffect { state.holdStart() }
-    LazyRow(
-        state = state,
-        contentPadding = PaddingValues(horizontal = Dimens.spaceMd),
-        horizontalArrangement = Arrangement.spacedBy(Dimens.spaceTile),
-        content = content
-    )
-}
-
-private fun LazyListState.holdStart() {
-    if (!isScrollInProgress && firstVisibleItemIndex == 0 &&
-        firstVisibleItemScrollOffset == 0
-    ) {
-        requestScrollToItem(0)
-    }
-}
-
 /**
  * Show one novel in a shelf.
  *
@@ -144,6 +78,72 @@ internal fun ShelfTile(
         style = SonnetTheme.text.note
     )
     note()
+}
+
+/** Show a named row of tiles. */
+@Composable
+internal fun Shelf(
+    title: String,
+    modifier: Modifier = Modifier,
+    onMore: (() -> Unit)? = null,
+    tiles: LazyListScope.() -> Unit
+) = Column(modifier) {
+    ShelfHeading(title, onMore = onMore)
+    ShelfRow(tiles)
+}
+
+/** Name a section, with an optional way to its full list. */
+@Composable
+internal fun ShelfHeading(
+    title: String,
+    modifier: Modifier = Modifier,
+    onMore: (() -> Unit)? = null
+) = Row(
+    modifier.fillMaxWidth().heightIn(min = RowSize.touch)
+        .padding(start = Dimens.spaceMd),
+    verticalAlignment = Alignment.CenterVertically
+) {
+    Text(
+        title,
+        Modifier.weight(1f).semantics { heading() },
+        color = SonnetTheme.colors.text,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+        style = SonnetTheme.text.heading
+    )
+    if (onMore != null) {
+        Text(
+            stringResource(R.string.view_all),
+            Modifier.pressArea(
+                SonnetTheme.shapes.small,
+                PaddingValues(Dimens.spaceXs, Dimens.spaceSm),
+                onClick = onMore
+            ).padding(Dimens.spaceTile, Dimens.spaceXs),
+            color = SonnetTheme.colors.textSoft,
+            style = SonnetTheme.text.note
+        )
+    }
+}
+
+@Composable
+private fun ShelfRow(content: LazyListScope.() -> Unit) {
+    val state = rememberLazyListState()
+    // a lazy row follows its first tile, even behind newer ones.
+    SideEffect { state.holdStart() }
+    LazyRow(
+        state = state,
+        contentPadding = PaddingValues(horizontal = Dimens.spaceMd),
+        horizontalArrangement = Arrangement.spacedBy(Dimens.spaceTile),
+        content = content
+    )
+}
+
+private fun LazyListState.holdStart() {
+    if (!isScrollInProgress && firstVisibleItemIndex == 0 &&
+        firstVisibleItemScrollOffset == 0
+    ) {
+        requestScrollToItem(0)
+    }
 }
 
 @Composable

@@ -35,56 +35,7 @@ import io.github.shuretokki.sonnet.plugin.InstalledPlugin
 import io.github.shuretokki.sonnet.shared.Dimens
 import java.time.LocalTime
 
-private val MORNING = 5..11
-private val AFTERNOON = 12..17
-private val BADGE_START = 18.dp
-private val BADGE_TOP = 7.dp
 private val NEWS_WIDTH = 318.dp
-private val MARK_ROOM = 48.dp
-
-@Composable
-internal fun HomeTop(state: HomeState) {
-    var hour by remember { mutableIntStateOf(LocalTime.now().hour) }
-    LifecycleResumeEffect(Unit) {
-        hour = LocalTime.now().hour
-        onPauseOrDispose {}
-    }
-    val chapters = state.shelf.fresh.sumOf { it.newCount }
-    val news = pluralStringResource(
-        R.plurals.news_chapters,
-        chapters,
-        chapters
-    )
-    WelcomeTop(
-        stringResource(greeting(hour)),
-        news.takeIf { chapters > 0 },
-        Modifier.padding(horizontal = Dimens.spaceMd)
-    )
-}
-
-@Composable
-internal fun HomeBar(
-    state: HomeState,
-    callbacks: HomeCallbacks,
-    pill: PillStatus?
-) = Row(
-    Modifier.fillMaxWidth(),
-    verticalAlignment = Alignment.CenterVertically
-) {
-    StatusPill(
-        pill,
-        Modifier.weight(1f)
-            .padding(start = MARK_ROOM, end = Dimens.spaceSm)
-    )
-    HomeNews(state, callbacks)
-}
-
-@StringRes
-internal fun greeting(hour: Int) = when (hour) {
-    in MORNING -> R.string.good_morning
-    in AFTERNOON -> R.string.good_afternoon
-    else -> R.string.good_evening
-}
 
 @Composable
 internal fun HomeNews(state: HomeState, callbacks: HomeCallbacks) {
@@ -110,24 +61,18 @@ internal fun HomeNews(state: HomeState, callbacks: HomeCallbacks) {
     }
 }
 
+private val BADGE_START = 18.dp
+private val BADGE_TOP = 7.dp
+
 @Composable
-private fun CheckNews(
-    offers: Offers,
-    close: () -> Unit,
-    onSource: (InstalledPlugin) -> Unit
-) = FoldRow(offers.needsCheck.takeIf { it.isNotEmpty() }) { rows ->
-    Column {
-        for (p in rows) {
-            LinkRow(
-                R.drawable.ph_warning_circle,
-                stringResource(R.string.news_check, p.name),
-                stringResource(R.string.news_open_once)
-            ) {
-                close()
-                onSource(p)
-            }
-        }
-    }
+private fun NewsBell(count: Int, onClick: () -> Unit) = Box {
+    val label = pluralStringResource(R.plurals.news_count, count, count)
+    PlainIconButton(R.drawable.ph_bell, label, onClick)
+    CountBadge(
+        count,
+        Modifier.align(Alignment.TopCenter)
+            .padding(start = BADGE_START, top = BADGE_TOP)
+    )
 }
 
 @Composable
@@ -161,12 +106,70 @@ private fun UpdateNews(count: Int, names: String, open: () -> Unit) =
     }
 
 @Composable
-private fun NewsBell(count: Int, onClick: () -> Unit) = Box {
-    val label = pluralStringResource(R.plurals.news_count, count, count)
-    PlainIconButton(R.drawable.ph_bell, label, onClick)
-    CountBadge(
-        count,
-        Modifier.align(Alignment.TopCenter)
-            .padding(start = BADGE_START, top = BADGE_TOP)
+private fun CheckNews(
+    offers: Offers,
+    close: () -> Unit,
+    onSource: (InstalledPlugin) -> Unit
+) = FoldRow(offers.needsCheck.takeIf { it.isNotEmpty() }) { rows ->
+    Column {
+        for (p in rows) {
+            LinkRow(
+                R.drawable.ph_warning_circle,
+                stringResource(R.string.news_check, p.name),
+                stringResource(R.string.news_open_once)
+            ) {
+                close()
+                onSource(p)
+            }
+        }
+    }
+}
+
+@Composable
+internal fun HomeTop(state: HomeState) {
+    var hour by remember { mutableIntStateOf(LocalTime.now().hour) }
+    LifecycleResumeEffect(Unit) {
+        hour = LocalTime.now().hour
+        onPauseOrDispose {}
+    }
+    val chapters = state.shelf.fresh.sumOf { it.newCount }
+    val news = pluralStringResource(
+        R.plurals.news_chapters,
+        chapters,
+        chapters
     )
+    WelcomeTop(
+        stringResource(greeting(hour)),
+        news.takeIf { chapters > 0 },
+        Modifier.padding(horizontal = Dimens.spaceMd)
+    )
+}
+
+private val MORNING = 5..11
+private val AFTERNOON = 12..17
+
+@StringRes
+internal fun greeting(hour: Int) = when (hour) {
+    in MORNING -> R.string.good_morning
+    in AFTERNOON -> R.string.good_afternoon
+    else -> R.string.good_evening
+}
+
+private val MARK_ROOM = 48.dp
+
+@Composable
+internal fun HomeBar(
+    state: HomeState,
+    callbacks: HomeCallbacks,
+    pill: PillStatus?
+) = Row(
+    Modifier.fillMaxWidth(),
+    verticalAlignment = Alignment.CenterVertically
+) {
+    StatusPill(
+        pill,
+        Modifier.weight(1f)
+            .padding(start = MARK_ROOM, end = Dimens.spaceSm)
+    )
+    HomeNews(state, callbacks)
 }

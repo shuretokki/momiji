@@ -30,42 +30,6 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
-/** Novel that a source offers, with that source. */
-internal data class Offer(
-    val plugin: InstalledPlugin,
-    val link: NovelLink,
-    val popularRank: Int = 1,
-    val reason: PickReason = PickReason.Popular
-) {
-    val source get() = plugin.source
-    val key get() = NovelKey(source, link.path)
-}
-
-/** Popular novels of one source. */
-internal data class Popular(
-    val plugin: InstalledPlugin,
-    val novels: List<NovelLink>
-)
-
-internal data class Suggestions(
-    val mixed: List<Offer> = emptyList(),
-    val rails: List<Popular> = emptyList()
-)
-
-/**
- * What sources offered so far.
- *
- * @property missing Sources that failed. Their older novels stay.
- * @property waiting Batch size, or zero when popular requests finish.
- */
-internal data class Offers(
-    val popular: List<Popular> = emptyList(),
-    val missing: List<InstalledPlugin> = emptyList(),
-    val waiting: Int = 0,
-    val needsCheck: List<InstalledPlugin> = emptyList(),
-    val cache: HomeCache = HomeCache()
-)
-
 /** Load popular novels from chosen sources, and new chapter counts. */
 internal class HomeViewModel(
     plugins: Flow<List<InstalledPlugin>>,
@@ -141,21 +105,6 @@ internal class HomeViewModel(
         it.missing
     }
 
-    private fun askAgain(
-        manual: Boolean,
-        chapters: Boolean,
-        pick: (Offers) -> List<InstalledPlugin>
-    ) {
-        if (again?.isActive == true) return
-        val id = visit
-        again = viewModelScope.launch {
-            ready.await()
-            requests.withLock {
-                runRefresh(pick(offers.value), manual, chapters, id)
-            }
-        }
-    }
-
     private suspend fun load(plugins: List<InstalledPlugin>) {
         genreJob?.cancel()
         selected = plugins
@@ -178,6 +127,21 @@ internal class HomeViewModel(
             cached[it.source]?.isFresh(now) != true
         }
         runRefresh(stale, false, first, visit)
+    }
+
+    private fun askAgain(
+        manual: Boolean,
+        chapters: Boolean,
+        pick: (Offers) -> List<InstalledPlugin>
+    ) {
+        if (again?.isActive == true) return
+        val id = visit
+        again = viewModelScope.launch {
+            ready.await()
+            requests.withLock {
+                runRefresh(pick(offers.value), manual, chapters, id)
+            }
+        }
     }
 
     private suspend fun runRefresh(
@@ -248,6 +212,22 @@ internal class HomeViewModel(
         }
     }
 
+    private suspend fun fetchPopular(plugins: List<InstalledPlugin>) =
+        coroutineScope {
+            plugins.map { p ->
+                async {
+                    val load = loadState { popular(p) }
+                    val row = (load as? LoadState.Ready)?.let { reply ->
+                        val links = reply.value.distinctBy { it.path }
+                            .map { it.copy(name = it.name.novelText()) }
+                        Popular(p, links)
+                    }
+                    mutableOffers.update { it.withReply(p, load, row) }
+                    row
+                }
+            }.awaitAll().filterNotNull()
+        }
+
     private suspend fun publishPopular(rows: List<Popular>, now: Long) {
         val bySrc = rows.associateBy { it.plugin.source }
         val batch = rows.map {
@@ -268,22 +248,6 @@ internal class HomeViewModel(
         }
         feed.saveCacheIfAvailable(edit)
     }
-
-    private suspend fun fetchPopular(plugins: List<InstalledPlugin>) =
-        coroutineScope {
-            plugins.map { p ->
-                async {
-                    val load = loadState { popular(p) }
-                    val row = (load as? LoadState.Ready)?.let { reply ->
-                        val links = reply.value.distinctBy { it.path }
-                            .map { it.copy(name = it.name.novelText()) }
-                        Popular(p, links)
-                    }
-                    mutableOffers.update { it.withReply(p, load, row) }
-                    row
-                }
-            }.awaitAll().filterNotNull()
-        }
 }
 
 private fun Offers.withReply(
@@ -310,3 +274,39 @@ private fun Offers.withReply(
         left.copy(popular = popular.filterNot { it == shown } + row)
     }
 }
+
+/** Novel that a source offers, with that source. */
+internal data class Offer(
+    val plugin: InstalledPlugin,
+    val link: NovelLink,
+    val popularRank: Int = 1,
+    val reason: PickReason = PickReason.Popular
+) {
+    val source get() = plugin.source
+    val key get() = NovelKey(source, link.path)
+}
+
+/** Popular novels of one source. */
+internal data class Popular(
+    val plugin: InstalledPlugin,
+    val novels: List<NovelLink>
+)
+
+internal data class Suggestions(
+    val mixed: List<Offer> = emptyList(),
+    val rails: List<Popular> = emptyList()
+)
+
+/**
+ * What sources offered so far.
+ *
+ * @property missing Sources that failed. Their older novels stay.
+ * @property waiting Batch size, or zero when popular requests finish.
+ */
+internal data class Offers(
+    val popular: List<Popular> = emptyList(),
+    val missing: List<InstalledPlugin> = emptyList(),
+    val waiting: Int = 0,
+    val needsCheck: List<InstalledPlugin> = emptyList(),
+    val cache: HomeCache = HomeCache()
+)

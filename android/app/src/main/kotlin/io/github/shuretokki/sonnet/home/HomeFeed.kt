@@ -15,9 +15,6 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 
-private const val MAX_GENRE_REQUESTS = 8
-private const val MAX_GENRE_REQUESTS_PER_SOURCE = 2
-
 internal class HomeFeed(
     val shelf: Flow<NovelShelf> = flowOf(NovelShelf()),
     val now: () -> Long = System::currentTimeMillis,
@@ -28,18 +25,17 @@ internal class HomeFeed(
 ) {
     val cacheState get() = store?.homeCacheState ?: flowOf(HomeCache())
 
-    suspend fun save(edit: (HomeCache) -> HomeCache) {
-        val _ = store?.updateData { edit(it) }
-    }
-
     suspend fun saveCacheIfAvailable(edit: (HomeCache) -> HomeCache) {
         try {
-            save(edit)
+            val _ = store?.updateData { edit(it) }
         } catch (_: IOException) {
             // offers reach Home before this cache write.
         }
     }
 }
+
+private const val MAX_GENRE_REQUESTS = 8
+private const val MAX_GENRE_REQUESTS_PER_SOURCE = 2
 
 internal suspend fun HomeFeed.learnGenres(
     offers: Offers,

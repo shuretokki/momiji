@@ -26,10 +26,6 @@ class HomeViewModelTest {
     private val a = healthTestPlugin.copy(id = "a")
     private val b = healthTestPlugin.copy(id = "b")
 
-    private fun links(name: String, count: Int) = List(count) {
-        NovelLink("$name$it", NovelPath("/$name$it"), "/$it.jpg")
-    }
-
     @Test
     fun suggest_takesTurnsAndNeverRepeats() {
         val offers =
@@ -138,18 +134,6 @@ class HomeViewModelTest {
         assertEquals(4, state.newsCount)
     }
 
-    private fun reader(plugin: InstalledPlugin) = NovelShelf(
-        listOf(
-            NovelRecord(
-                NovelKey(plugin.source, NovelPath("/kept")),
-                "Kept",
-                "S",
-                place = ReadingPlace(ChapterPath("/c"), "", 1),
-                readDays = listOf(7, 8)
-            )
-        )
-    )
-
     @Test(timeout = 5000)
     fun retry_asksOnlyFailedSources() = runBlocking {
         val asked = mutableListOf<String>()
@@ -181,13 +165,8 @@ class HomeViewModelTest {
         val vm = HomeViewModel(
             flowOf(listOf(a, b)),
             {
-                if (it.id ==
-                    "a"
-                ) {
-                    throw SiteFailed("Down")
-                } else {
-                    links("b", 1)
-                }
+                if (it.id == "a") throw SiteFailed("Down")
+                links("b", 1)
             },
             {},
             this
@@ -199,4 +178,20 @@ class HomeViewModelTest {
         assertEquals(listOf("a"), offers.missing.map { it.id })
         coroutineContext.cancelChildren()
     }
+
+    private fun links(name: String, count: Int) = List(count) {
+        NovelLink("$name$it", NovelPath("/$name$it"), "/$it.jpg")
+    }
+
+    private fun reader(plugin: InstalledPlugin) = NovelShelf(
+        listOf(
+            NovelRecord(
+                NovelKey(plugin.source, NovelPath("/kept")),
+                "Kept",
+                "S",
+                place = ReadingPlace(ChapterPath("/c"), "", 1),
+                readDays = listOf(7, 8)
+            )
+        )
+    )
 }

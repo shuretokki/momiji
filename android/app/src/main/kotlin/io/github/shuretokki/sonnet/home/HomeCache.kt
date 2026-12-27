@@ -14,9 +14,39 @@ import java.io.IOException
 import kotlinx.coroutines.flow.catch
 import kotlinx.serialization.Serializable
 
-private const val POPULAR_AGE_MS = DAY_MS / 4
 private const val GENRE_AGE_MS = 30 * DAY_MS
 private const val MAX_LEARNED_NOVELS = 500
+
+@Serializable
+internal data class HomeCache(
+    val popular: List<CachedPopular> = emptyList(),
+    val genres: List<LearnedGenres> = emptyList(),
+    val hidden: List<HiddenNovel> = emptyList()
+) {
+    val hiddenKeys get() = hidden.mapTo(mutableSetOf()) { it.key }
+
+    fun keepGenres(now: Long, learned: List<LearnedGenres>) = copy(
+        genres = (learned + genres)
+            .filter { now - it.atMs in 0..<GENRE_AGE_MS }
+            .distinctBy { it.key }.take(MAX_LEARNED_NOVELS)
+    )
+
+    fun keepPopular(rows: List<CachedPopular>) = copy(
+        popular = (rows + popular).distinctBy { it.source }
+    )
+
+    fun hide(novel: HiddenNovel): HomeCache {
+        if (hidden.any { it.key == novel.key }) return this
+        return copy(
+            hidden = (listOf(novel) + hidden)
+                .sortedByDescending(HiddenNovel::hiddenAtMs)
+        )
+    }
+
+    fun restore(novel: HiddenNovel) = copy(hidden = hidden - novel)
+}
+
+private const val POPULAR_AGE_MS = DAY_MS / 4
 
 @Serializable
 internal data class CachedPopular(
@@ -41,35 +71,6 @@ internal data class HiddenNovel(
     val sourceName: String,
     val hiddenAtMs: Long
 )
-
-@Serializable
-internal data class HomeCache(
-    val popular: List<CachedPopular> = emptyList(),
-    val genres: List<LearnedGenres> = emptyList(),
-    val hidden: List<HiddenNovel> = emptyList()
-) {
-    val hiddenKeys get() = hidden.mapTo(mutableSetOf()) { it.key }
-
-    fun keepGenres(now: Long, learned: List<LearnedGenres>) = copy(
-        genres = (learned + genres)
-            .filter { now - it.atMs in 0..<GENRE_AGE_MS }
-            .distinctBy { it.key }.take(MAX_LEARNED_NOVELS)
-    )
-
-    fun keepPopular(rows: List<CachedPopular>) = copy(
-        popular = (rows + popular).distinctBy { it.source }
-    )
-
-    fun hide(novel: HiddenNovel): HomeCache {
-        if (hidden.any { it.key == novel.key }) return this
-        val rows = (listOf(novel) + hidden).sortedByDescending {
-            it.hiddenAtMs
-        }
-        return copy(hidden = rows)
-    }
-
-    fun restore(novel: HiddenNovel) = copy(hidden = hidden - novel)
-}
 
 internal val DataStore<HomeCache>.homeCacheState
     get() = data.catch { err ->

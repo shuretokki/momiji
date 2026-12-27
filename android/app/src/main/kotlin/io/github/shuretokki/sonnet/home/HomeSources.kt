@@ -14,7 +14,6 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.unit.Dp
 import io.github.shuretokki.sonnet.R
 import io.github.shuretokki.sonnet.design.ButtonLook
 import io.github.shuretokki.sonnet.design.ButtonSize
@@ -83,13 +82,13 @@ internal fun MissingSources(
 internal fun LazyListScope.titleShelf(
     rail: Popular,
     callbacks: HomeCallbacks,
-    gap: Dp
+    afterContent: Boolean
 ) {
     val plugin = rail.plugin
     item(plugin.source.toString()) {
         ShelfHeading(
             stringResource(R.string.popular_on, plugin.name),
-            Modifier.animateItem().padding(top = gap)
+            Modifier.animateItem().shelfGap(afterContent)
         ) { callbacks.onSource(plugin) }
     }
     keyedItemsIndexed(rail.novels, { _, link ->

@@ -13,20 +13,6 @@ private const val TODAY = 20_000L
 class NovelShelfTest {
     private val place = ReadingPlace(ChapterPath("/1"), "One", 1)
 
-    private fun novel(path: String) = NovelRecord(
-        NovelKey(
-            SourceKey("https://list.example", "a"),
-            NovelPath(path)
-        ),
-        path,
-        "Source"
-    )
-
-    private fun shelf(vararg novels: NovelRecord) =
-        NovelShelf(novels.toList())
-
-    private fun List<NovelRecord>.paths() = map { it.key.path.text }
-
     @Test
     fun edit_dropsNovelThatNothingKeeps() {
         val saved = NovelShelf().edit(novel("a")) {
@@ -48,12 +34,9 @@ class NovelShelfTest {
     fun edit_keepsCoverWhenSourceSendsNone() {
         val start = shelf(novel("a").copy(saved = true, cover = "c"))
         val next = start.edit(novel("a").copy(name = "New")) { it }
-        assertEquals(
-            "New" to "c",
-            next.novels.single().run {
-                name to cover
-            }
-        )
+        val kept = next.novels.single()
+        assertEquals("New", kept.name)
+        assertEquals("c", kept.cover)
     }
 
     @Test
@@ -141,4 +124,18 @@ class NovelShelfTest {
             NovelShelf(all).due(DAY_MS)
         )
     }
+
+    private fun novel(path: String) = NovelRecord(
+        NovelKey(
+            SourceKey("https://list.example", "a"),
+            NovelPath(path)
+        ),
+        path,
+        "Source"
+    )
+
+    private fun List<NovelRecord>.paths() = map { it.key.path.text }
+
+    private fun shelf(vararg novels: NovelRecord) =
+        NovelShelf(novels.toList())
 }

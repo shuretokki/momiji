@@ -6,11 +6,6 @@ import io.github.shuretokki.sonnet.plugin.InstalledPlugin
 import io.github.shuretokki.sonnet.plugin.source
 
 private const val MAX_SOURCES = 4
-private const val MIXED_PER_SOURCE = 4
-private const val MIXED_FROM_ONE_SOURCE = 8
-private const val MIN_RAIL_NOVELS = 3
-private const val MAX_RAIL_NOVELS = 15
-private const val MAX_TITLES = 5
 
 /**
  * Choose sources that Home asks for novels.
@@ -37,6 +32,9 @@ internal fun homeSources(
     return ranked.take(MAX_SOURCES - 1) +
         rest[today.mod(rest.size)]
 }
+
+private const val MIXED_PER_SOURCE = 4
+private const val MIXED_FROM_ONE_SOURCE = 8
 
 /**
  * Pick novels that a person has not started or saved.
@@ -83,6 +81,10 @@ internal fun suggest(
     }
     return Suggestions(mixed, popularRails(open, mixed, shelf, today))
 }
+
+private const val MIN_RAIL_NOVELS = 3
+private const val MAX_RAIL_NOVELS = 15
+private const val MAX_TITLES = 5
 
 private fun popularRails(
     open: List<List<Offer>>,

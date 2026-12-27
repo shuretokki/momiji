@@ -9,9 +9,6 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 
-private const val AUTO_PILL_MS = 1000L
-private const val RESULT_PILL_MS = 2500L
-
 internal sealed interface HomeRefreshState {
     data object Idle : HomeRefreshState
 
@@ -23,6 +20,8 @@ internal sealed interface HomeRefreshState {
 }
 
 internal enum class RefreshResult { Found, Failed, UpToDate }
+
+private const val AUTO_PILL_MS = 1000L
 
 internal fun CoroutineScope.showChecking(
     phase: MutableStateFlow<HomeRefreshState>,
@@ -38,6 +37,8 @@ internal fun CoroutineScope.showChecking(
     }
 }
 
+private const val RESULT_PILL_MS = 2500L
+
 internal fun CoroutineScope.showResult(
     phase: MutableStateFlow<HomeRefreshState>,
     chapters: Int,
@@ -49,18 +50,6 @@ internal fun CoroutineScope.showResult(
         delay(RESULT_PILL_MS)
         val _ = phase.compareAndSet(done, HomeRefreshState.Idle)
     }
-}
-
-internal fun NovelShelf.refreshSiteCount(
-    plugins: List<InstalledPlugin>,
-    checkChapters: Boolean,
-    now: Long
-): Int {
-    val sites = plugins.mapTo(mutableSetOf()) { it.source }
-    if (checkChapters) {
-        val _ = due(now).mapTo(sites) { it.key.source }
-    }
-    return sites.size
 }
 
 internal fun refreshResult(chapters: Int, failures: Int) = when {
@@ -75,6 +64,18 @@ internal fun refreshResult(chapters: Int, failures: Int) = when {
     )
 
     else -> HomeRefreshState.Finished(RefreshResult.UpToDate)
+}
+
+internal fun NovelShelf.refreshSiteCount(
+    plugins: List<InstalledPlugin>,
+    checkChapters: Boolean,
+    now: Long
+): Int {
+    val sites = plugins.mapTo(mutableSetOf()) { it.source }
+    if (checkChapters) {
+        val _ = due(now).mapTo(sites) { it.key.source }
+    }
+    return sites.size
 }
 
 internal fun NovelShelf.chaptersAddedSince(before: NovelShelf): Int {

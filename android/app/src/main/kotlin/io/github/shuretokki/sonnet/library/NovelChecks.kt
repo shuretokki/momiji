@@ -3,17 +3,27 @@ package io.github.shuretokki.sonnet.library
 import io.github.shuretokki.sonnet.plugin.SourceNovel
 import io.github.shuretokki.sonnet.plugin.TitleKind
 
+private const val MAX_CHECKS = 20
+
+internal fun NovelShelf.due(now: Long): List<NovelRecord> {
+    val rate = checks.intervalMs ?: return emptyList()
+    return novels.filter { it.saved && it.due(now, rate) }
+        .sortedByDescending { it.readAtMs }.take(MAX_CHECKS)
+}
+
 private const val RECENT_READ_MS = 14 * DAY_MS
 private const val COMPLETED_WAIT_MS = 7 * DAY_MS
-private const val MAX_CHECKS = 20
-private const val MAX_GENRES = 12
 
-internal data class NovelDetails(
-    val chapterCount: Int?,
-    val genres: List<String>,
-    val completed: Boolean,
-    val kind: TitleKind? = null
-)
+private fun NovelRecord.due(now: Long, rate: Long): Boolean {
+    val wait = when {
+        completed -> COMPLETED_WAIT_MS
+        readAtMs != 0L && now - readAtMs <= RECENT_READ_MS -> rate
+        else -> DAY_MS
+    }
+    return now - checkedAtMs !in 0..<maxOf(wait, rate)
+}
+
+private const val MAX_GENRES = 12
 
 internal fun SourceNovel.details() = NovelDetails(
     chapters.distinctBy { it.path }.size.takeIf {
@@ -33,17 +43,9 @@ internal fun isCompletedStatus(status: String?): Boolean = when (
     else -> false
 }
 
-internal fun NovelShelf.due(now: Long): List<NovelRecord> {
-    val rate = checks.intervalMs ?: return emptyList()
-    return novels.filter { it.saved && it.due(now, rate) }
-        .sortedByDescending { it.readAtMs }.take(MAX_CHECKS)
-}
-
-private fun NovelRecord.due(now: Long, rate: Long): Boolean {
-    val wait = when {
-        completed -> COMPLETED_WAIT_MS
-        readAtMs != 0L && now - readAtMs <= RECENT_READ_MS -> rate
-        else -> DAY_MS
-    }
-    return now - checkedAtMs !in 0..<maxOf(wait, rate)
-}
+internal data class NovelDetails(
+    val chapterCount: Int?,
+    val genres: List<String>,
+    val completed: Boolean,
+    val kind: TitleKind? = null
+)

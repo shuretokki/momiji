@@ -32,7 +32,6 @@ import io.github.shuretokki.sonnet.R
 import io.github.shuretokki.sonnet.design.ButtonLook
 import io.github.shuretokki.sonnet.design.ButtonSize
 import io.github.shuretokki.sonnet.design.CoverSize
-import io.github.shuretokki.sonnet.design.Hold
 import io.github.shuretokki.sonnet.design.IconSize
 import io.github.shuretokki.sonnet.design.PageSize
 import io.github.shuretokki.sonnet.design.PlainIconButton
@@ -43,6 +42,7 @@ import io.github.shuretokki.sonnet.design.RowPress
 import io.github.shuretokki.sonnet.design.SonnetButton
 import io.github.shuretokki.sonnet.design.SonnetTheme
 import io.github.shuretokki.sonnet.design.onPage
+import io.github.shuretokki.sonnet.design.options
 import io.github.shuretokki.sonnet.design.pressFeedback
 import io.github.shuretokki.sonnet.design.surface
 import io.github.shuretokki.sonnet.library.CoverOrigin
@@ -57,18 +57,7 @@ import io.github.shuretokki.sonnet.plugin.picture
 import io.github.shuretokki.sonnet.shared.Dimens
 import io.github.shuretokki.sonnet.sourceui.Cover
 
-private const val SHADE_MIDDLE_ALPHA = 0.6f
-private const val SHADE_END_ALPHA = 0.88f
-private val TILE_HEIGHT = 112.dp
 private const val CARD = "continue"
-
-// faces and titles sit in an upper part of most covers.
-private val coverPart = BiasAlignment.Vertical(bias = -0.5f)
-private val tileShade = Brush.verticalGradient(
-    0f to Color.Transparent,
-    0.45f to Color.Black.copy(alpha = SHADE_MIDDLE_ALPHA),
-    1f to Color.Black.copy(alpha = SHADE_END_ALPHA)
-)
 
 /** Offer to go on with a novel that was read last. */
 @Composable
@@ -106,6 +95,14 @@ internal fun ContinueCard(
         }
     }
 }
+
+@Composable
+@ReadOnlyComposable
+private fun novelPress(novel: NovelRecord, callbacks: ShelfCallbacks) =
+    RowPress(
+        stringResource(R.string.resume),
+        hold = options { callbacks.onHold(novel) }
+    )
 
 @Composable
 private fun CardNames(novel: NovelRecord) = Column {
@@ -175,21 +172,24 @@ internal fun LazyListScope.alsoReading(
             val gap = if (i == 0) 0.dp else Dimens.spaceSm
             val mod = Modifier.animateItem().padding(top = gap)
                 .padding(horizontal = Dimens.spaceMd)
-            TilePair(Started(pair), callbacks, mod)
+            TilePair(pair.first(), pair.getOrNull(1), callbacks, mod)
         }
     }
 }
 
 @Composable
 private fun TilePair(
-    pair: Started,
+    first: NovelRecord,
+    second: NovelRecord?,
     callbacks: ShelfCallbacks,
     modifier: Modifier = Modifier
 ) = Row(modifier, Arrangement.spacedBy(Dimens.spaceSm)) {
-    for (novel in pair.novels) {
-        ReadingTile(novel, callbacks, Modifier.weight(1f))
+    ReadingTile(first, callbacks, Modifier.weight(1f))
+    if (second == null) {
+        Spacer(Modifier.weight(1f))
+    } else {
+        ReadingTile(second, callbacks, Modifier.weight(1f))
     }
-    if (pair.novels.size == 1) Spacer(Modifier.weight(1f))
 }
 
 @Composable
@@ -211,6 +211,11 @@ private fun ReadingTile(
     }
 }
 
+private val TILE_HEIGHT = 112.dp
+
+// faces and titles sit in an upper part of most covers.
+private val coverPart = BiasAlignment.Vertical(bias = -0.5f)
+
 @Composable
 private fun TileFace(novel: NovelRecord) =
     Box(Modifier.fillMaxWidth().heightIn(min = TILE_HEIGHT)) {
@@ -226,6 +231,14 @@ private fun TileFace(novel: NovelRecord) =
             pinned = novel.pinned
         )
     }
+
+private const val SHADE_MIDDLE_ALPHA = 0.6f
+private const val SHADE_END_ALPHA = 0.88f
+private val tileShade = Brush.verticalGradient(
+    0f to Color.Transparent,
+    0.45f to Color.Black.copy(alpha = SHADE_MIDDLE_ALPHA),
+    1f to Color.Black.copy(alpha = SHADE_END_ALPHA)
+)
 
 @Composable
 private fun TileText(
@@ -248,13 +261,3 @@ private fun TileText(
     )
     RecordNote(novel)
 }
-
-@Composable
-@ReadOnlyComposable
-private fun novelPress(novel: NovelRecord, callbacks: ShelfCallbacks) =
-    RowPress(
-        stringResource(R.string.resume),
-        hold = Hold(stringResource(R.string.options)) {
-            callbacks.onHold(novel)
-        }
-    )

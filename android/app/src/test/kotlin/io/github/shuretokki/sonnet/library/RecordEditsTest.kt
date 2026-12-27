@@ -32,24 +32,6 @@ class RecordEditsTest {
         saved = true
     )
 
-    private class Memory(
-        first: NovelShelf,
-        var broken: Boolean = false
-    ) : DataStore<NovelShelf> {
-        private val held = MutableStateFlow(first)
-        override val data: Flow<NovelShelf> = held
-        var writes = 0
-
-        override suspend fun updateData(
-            transform: suspend (NovelShelf) -> NovelShelf
-        ): NovelShelf {
-            if (broken) throw IOException("Disk is full")
-            held.value = transform(held.value)
-            writes++
-            return held.value
-        }
-    }
-
     @Test(timeout = 5000)
     fun editAloud_undoesRemoval() = runBlocking {
         val library = NovelLibrary(Memory(NovelShelf(listOf(novel))))
@@ -224,5 +206,23 @@ class RecordEditsTest {
             store.data.first().novels.single().saidKind
         )
         assertEquals(false, isCompletedStatus("not completed"))
+    }
+
+    private class Memory(
+        first: NovelShelf,
+        var broken: Boolean = false
+    ) : DataStore<NovelShelf> {
+        private val held = MutableStateFlow(first)
+        override val data: Flow<NovelShelf> = held
+        var writes = 0
+
+        override suspend fun updateData(
+            transform: suspend (NovelShelf) -> NovelShelf
+        ): NovelShelf {
+            if (broken) throw IOException("Disk is full")
+            held.value = transform(held.value)
+            writes++
+            return held.value
+        }
     }
 }

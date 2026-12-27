@@ -2,18 +2,6 @@ package io.github.shuretokki.sonnet.home
 
 import io.github.shuretokki.sonnet.library.NovelShelf
 
-private const val POPULARITY_BONUS = 0.05
-private const val EXPLORATION_INTERVAL_PICKS = 5
-private const val MAX_SOURCE_STREAK = 2
-
-internal sealed interface PickReason {
-    data class Read(val genre: String) : PickReason
-
-    data object Different : PickReason
-
-    data object Popular : PickReason
-}
-
 internal fun genreWeights(
     shelf: NovelShelf,
     today: Long
@@ -33,6 +21,39 @@ internal fun genreWeights(
 }
 
 private fun genreKey(genre: String) = genre.trim().lowercase()
+
+private const val EXPLORATION_INTERVAL_PICKS = 5
+private const val MAX_SOURCE_STREAK = 2
+
+internal fun rankPicks(
+    rows: List<List<Offer>>,
+    taste: Map<String, Double>,
+    cache: HomeCache,
+    limit: Int
+): List<Offer> {
+    val genres = cache.genres.associate { it.key to it.genres }
+    val ranked = rows.flatten().map { offer ->
+        offer.score(genres[offer.key].orEmpty(), taste)
+    }.sortedByDescending { it.score }.map { it.offer }.toMutableList()
+    return buildList {
+        repeat(limit) { i ->
+            val skip = lastOrNull()?.source?.takeIf { src ->
+                size >= MAX_SOURCE_STREAK &&
+                    takeLast(MAX_SOURCE_STREAK).all { it.source == src }
+            }
+            val open = ranked.filter { it.source != skip }
+                .ifEmpty { ranked }
+            val isDue = (i + 1) % EXPLORATION_INTERVAL_PICKS == 0
+            val next = open.firstOrNull {
+                (it.reason == PickReason.Different) == isDue
+            } ?: open.firstOrNull() ?: return@buildList
+            add(next)
+            val _ = ranked.remove(next)
+        }
+    }
+}
+
+private const val POPULARITY_BONUS = 0.05
 
 private data class ScoredPick(val offer: Offer, val score: Double)
 
@@ -58,29 +79,10 @@ private fun Offer.score(
     )
 }
 
-internal fun rankPicks(
-    rows: List<List<Offer>>,
-    taste: Map<String, Double>,
-    cache: HomeCache,
-    limit: Int
-): List<Offer> {
-    val genres = cache.genres.associate { it.key to it.genres }
-    val ranked = rows.flatten().map { offer ->
-        offer.score(genres[offer.key].orEmpty(), taste)
-    }.sortedByDescending { it.score }.map { it.offer }.toMutableList()
-    return buildList {
-        repeat(limit) { i ->
-            val skip = lastOrNull()?.source?.takeIf { src ->
-                size >= MAX_SOURCE_STREAK &&
-                    takeLast(MAX_SOURCE_STREAK).all { it.source == src }
-            }
-            val open = ranked.filter { it.source != skip }
-            val isDue = (i + 1) % EXPLORATION_INTERVAL_PICKS == 0
-            val next = open.firstOrNull {
-                (it.reason == PickReason.Different) == isDue
-            } ?: open.firstOrNull() ?: return@buildList
-            add(next)
-            val _ = ranked.remove(next)
-        }
-    }
+internal sealed interface PickReason {
+    data class Read(val genre: String) : PickReason
+
+    data object Different : PickReason
+
+    data object Popular : PickReason
 }

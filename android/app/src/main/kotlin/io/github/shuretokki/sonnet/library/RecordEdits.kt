@@ -30,12 +30,11 @@ internal suspend fun NovelLibrary.editAloud(
             old = shelf.find(seed.key)
             shelf.edit(seed) { change(it).also { next -> new = next } }
         }
-        val news = newsBetween(old, new) {
+        newsBetween(old, new) {
             old?.let {
                 restoreAloud(notices, listOf(RecordUndo(it, new)))
             }
-        }
-        if (news != null) notices.show(news)
+        }?.let(notices::show)
     } catch (_: IOException) {
         notices.show(
             saveFailed { editAloud(seed, notices, change) }
@@ -61,6 +60,38 @@ internal suspend fun NovelLibrary.clearHistoryAloud(notices: Notices) {
         )
     } catch (_: IOException) {
         notices.show(saveFailed { clearHistoryAloud(notices) })
+    }
+}
+
+/** Say what changed between two records, or return null. */
+private fun newsBetween(
+    old: NovelRecord?,
+    new: NovelRecord,
+    back: suspend () -> Unit
+): Notice? {
+    val was = old?.saved == true
+    val now = new.saved
+    return when {
+        now && !was -> Notice(
+            R.string.added_saved,
+            R.drawable.ph_bookmark_simple_fill
+        )
+
+        was && !now -> Notice(
+            R.string.removed_saved,
+            R.drawable.ph_bookmark_simple,
+            News.Removed,
+            action = undo(back)
+        )
+
+        old?.place != null && new.place == null -> Notice(
+            R.string.removed_history,
+            R.drawable.ph_clock_counter_clockwise,
+            News.Removed,
+            action = undo(back)
+        )
+
+        else -> null
     }
 }
 
@@ -121,35 +152,3 @@ private fun saveFailed(again: suspend () -> Unit) = Notice(
     News.Failed,
     action = NoticeAction(R.string.retry, run = again)
 )
-
-/** Say what changed between two records, or return null. */
-private fun newsBetween(
-    old: NovelRecord?,
-    new: NovelRecord,
-    back: suspend () -> Unit
-): Notice? {
-    val was = old?.saved == true
-    val now = new.saved
-    return when {
-        now && !was -> Notice(
-            R.string.added_saved,
-            R.drawable.ph_bookmark_simple_fill
-        )
-
-        was && !now -> Notice(
-            R.string.removed_saved,
-            R.drawable.ph_bookmark_simple,
-            News.Removed,
-            action = undo(back)
-        )
-
-        old?.place != null && new.place == null -> Notice(
-            R.string.removed_history,
-            R.drawable.ph_clock_counter_clockwise,
-            News.Removed,
-            action = undo(back)
-        )
-
-        else -> null
-    }
-}
