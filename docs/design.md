@@ -14,6 +14,8 @@ Each gallery sample has a reference picture in dark, in Soft light and at a text
 
 Start below system insets with a 52 dp strip for buttons. Leave 20 dp
 above a bold title and 14 dp below it. Titles can wrap to two lines.
+Home uses `WelcomeTop` instead: our mark in its strip, then a 22 sp
+greeting with 12 dp above and below, and a plain page color behind it.
 Main tabs scroll as one. On pages with a back button, pin its strip and
 fade from a large heading to a compact title as content scrolls. Keep a
 search field beside Back when it serves as a page title. Leave 28 dp

@@ -1,47 +1,63 @@
 package io.github.shuretokki.sonnet.home
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import io.github.shuretokki.sonnet.R
 import io.github.shuretokki.sonnet.design.AnchoredMenu
 import io.github.shuretokki.sonnet.design.CountBadge
 import io.github.shuretokki.sonnet.design.IconCapsule
 import io.github.shuretokki.sonnet.design.LinkRow
-import io.github.shuretokki.sonnet.design.PageTop
 import io.github.shuretokki.sonnet.design.PlainIconButton
 import io.github.shuretokki.sonnet.design.SonnetTheme
+import io.github.shuretokki.sonnet.design.WelcomeTop
 import io.github.shuretokki.sonnet.library.ShelfKind
 import io.github.shuretokki.sonnet.shared.Dimens
+import java.time.LocalTime
 
-private val MARK_SIZE = 40.dp
+private val MORNING = 5..11
+private val AFTERNOON = 12..17
 private val BADGE_START = 18.dp
 private val BADGE_TOP = 7.dp
 private val NEWS_WIDTH = 318.dp
 
 @Composable
 internal fun HomeTop(state: HomeState, callbacks: HomeCallbacks) {
-    PageTop(
-        stringResource(R.string.home),
-        Modifier.padding(horizontal = Dimens.spaceMd),
-        titleMark = {
-            Icon(
-                painterResource(R.drawable.sonnet_mark),
-                null,
-                Modifier.size(MARK_SIZE),
-                SonnetTheme.colors.text
-            )
-        }
+    var hour by remember { mutableIntStateOf(LocalTime.now().hour) }
+    LifecycleResumeEffect(Unit) {
+        hour = LocalTime.now().hour
+        onPauseOrDispose {}
+    }
+    val chapters = state.shelf.fresh.sumOf { it.newCount }
+    val news = pluralStringResource(
+        R.plurals.news_chapters,
+        chapters,
+        chapters
+    )
+    WelcomeTop(
+        stringResource(greeting(hour)),
+        news.takeIf { chapters > 0 },
+        Modifier.padding(horizontal = Dimens.spaceMd)
     ) { HomeNews(state, callbacks) }
+}
+
+@StringRes
+internal fun greeting(hour: Int) = when (hour) {
+    in MORNING -> R.string.good_morning
+    in AFTERNOON -> R.string.good_afternoon
+    else -> R.string.good_evening
 }
 
 @Composable
