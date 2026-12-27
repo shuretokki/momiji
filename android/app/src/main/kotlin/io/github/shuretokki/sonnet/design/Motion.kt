@@ -31,6 +31,22 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 
+internal fun pageSlide(endSign: Int, isPop: Boolean): ContentTransform {
+    val below: (Int) -> Int = {
+        (-endSign * it * UNDERLAY_SHIFT_FRACTION).roundToInt()
+    }
+    val edge: (Int) -> Int = { endSign * it }
+    return if (isPop) {
+        val enter = slideInHorizontally(pageSlideSpring, below) +
+            fadeIn(pageFadeSpring, initialAlpha = UNDERLAY_ALPHA)
+        enter togetherWith slideOutHorizontally(pageSlideSpring, edge)
+    } else {
+        val exit = slideOutHorizontally(pageSlideSpring, below) +
+            fadeOut(pageFadeSpring, targetAlpha = UNDERLAY_ALPHA)
+        slideInHorizontally(pageSlideSpring, edge) togetherWith exit
+    }
+}
+
 private const val SLOW_SPRING_MS = 350
 private const val DEFAULT_SPRING_MS = 220
 private const val FAST_SPRING_MS = 200
@@ -85,22 +101,6 @@ private fun stiffness(durationMs: Int): Float {
     val t = durationMs.milliseconds.toDouble(DurationUnit.SECONDS) // s
     val omega = 2 * PI / t // rad/s
     return (omega * omega).toFloat()
-}
-
-internal fun pageSlide(endSign: Int, isPop: Boolean): ContentTransform {
-    val below: (Int) -> Int = {
-        (-endSign * it * UNDERLAY_SHIFT_FRACTION).roundToInt()
-    }
-    val edge: (Int) -> Int = { endSign * it }
-    return if (isPop) {
-        val enter = slideInHorizontally(pageSlideSpring, below) +
-            fadeIn(pageFadeSpring, initialAlpha = UNDERLAY_ALPHA)
-        enter togetherWith slideOutHorizontally(pageSlideSpring, edge)
-    } else {
-        val exit = slideOutHorizontally(pageSlideSpring, below) +
-            fadeOut(pageFadeSpring, targetAlpha = UNDERLAY_ALPHA)
-        slideInHorizontally(pageSlideSpring, edge) togetherWith exit
-    }
 }
 
 /**

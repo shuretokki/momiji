@@ -44,13 +44,6 @@ import androidx.compose.ui.unit.Dp
 import kotlin.math.roundToInt
 import kotlinx.coroutines.launch
 
-private const val LOW_SHARE = 0.4f
-
-private enum class Stop { Full, Low, Peek }
-
-/** Height that shows a handle and names of groups. */
-internal val sheetPeekHeight = RowSize.touch * 2
-
 /**
  * Keep a sheet open at one of three heights over a page.
  *
@@ -111,6 +104,13 @@ internal fun PersistentSheet(
         }
     }
 }
+
+private enum class Stop { Full, Low, Peek }
+
+/** Height that shows a handle and names of groups. */
+internal val sheetPeekHeight = RowSize.touch * 2
+
+private const val LOW_SHARE = 0.4f
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

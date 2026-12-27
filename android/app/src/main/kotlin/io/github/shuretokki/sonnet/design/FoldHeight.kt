@@ -8,22 +8,6 @@ import androidx.compose.ui.layout.layout
 import androidx.compose.ui.util.lerp
 
 /**
- * Follow a part as it opens and closes.
- *
- * @param open Whether this part shows in full.
- * @returns Progress from 0 when short to 1 when full.
- */
-@Composable
-internal fun foldProgress(open: Boolean): () -> Float {
-    val state = animateFloatAsState(
-        if (open) 1f else 0f,
-        menuSpring,
-        label = "fold"
-    )
-    return { state.value }
-}
-
-/**
  * Cut a part to its short height, and grow it to its full height.
  *
  * @param shortPx Height when closed. A lower full height wins.
@@ -39,4 +23,20 @@ internal fun Modifier.foldHeight(
     val short = minOf(shortPx(), part.height)
     val height = lerp(short, part.height, progress())
     layout(part.width, height) { part.place(0, 0) }
+}
+
+/**
+ * Follow a part as it opens and closes.
+ *
+ * @param open Whether this part shows in full.
+ * @returns Progress from 0 when short to 1 when full.
+ */
+@Composable
+internal fun foldProgress(open: Boolean): () -> Float {
+    val state = animateFloatAsState(
+        if (open) 1f else 0f,
+        menuSpring,
+        label = "fold"
+    )
+    return { state.value }
 }

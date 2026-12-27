@@ -108,6 +108,27 @@ internal fun SettingRow(
 }
 
 @Composable
+@ReadOnlyComposable
+private fun Modifier.lineOnTop(
+    shown: Boolean,
+    afterIcon: Boolean
+): Modifier {
+    if (!shown) return this
+    val line = SonnetTheme.colors.text.copy(alpha = Fade.FAINT)
+    return drawBehind {
+        val inset =
+            (if (afterIcon) LINE_AFTER_ICON else Dimens.spaceMd).toPx()
+        val ltr = layoutDirection == LayoutDirection.Ltr
+        drawLine(
+            line,
+            Offset(if (ltr) inset else 0f, 0f),
+            Offset(if (ltr) size.width else size.width - inset, 0f),
+            LineSize.thin.toPx()
+        )
+    }
+}
+
+@Composable
 private fun SettingRowContent(
     label: String,
     modifier: Modifier = Modifier,
@@ -141,27 +162,6 @@ private fun SettingRowContent(
             horizontalArrangement = Arrangement.spacedBy(gap),
             verticalAlignment = Alignment.CenterVertically,
             content = content
-        )
-    }
-}
-
-@Composable
-@ReadOnlyComposable
-private fun Modifier.lineOnTop(
-    shown: Boolean,
-    afterIcon: Boolean
-): Modifier {
-    if (!shown) return this
-    val line = SonnetTheme.colors.text.copy(alpha = Fade.FAINT)
-    return drawBehind {
-        val inset =
-            (if (afterIcon) LINE_AFTER_ICON else Dimens.spaceMd).toPx()
-        val ltr = layoutDirection == LayoutDirection.Ltr
-        drawLine(
-            line,
-            Offset(if (ltr) inset else 0f, 0f),
-            Offset(if (ltr) size.width else size.width - inset, 0f),
-            LineSize.thin.toPx()
         )
     }
 }

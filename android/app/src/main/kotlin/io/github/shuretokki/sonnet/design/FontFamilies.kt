@@ -17,8 +17,6 @@ import androidx.core.content.withStyledAttributes
 import io.github.shuretokki.sonnet.R
 import io.github.shuretokki.sonnet.appearance.Typeface
 
-private val weights = listOf(400, 500, 600, 700).map(::FontWeight)
-
 @Composable
 internal fun rememberFontFamily(typeface: Typeface): FontFamily {
     val ctx = LocalContext.current
@@ -58,6 +56,22 @@ private fun Typeface.family(context: Context) = when (this) {
     }
 }
 
+// phone makers name their own font only in this device theme.
+private fun phoneFamily(context: Context): FontFamily {
+    var name: String? = null
+    context.withStyledAttributes(
+        TextAppearance_DeviceDefault,
+        intArrayOf(fontFamily)
+    ) { name = getString(0) }
+    val family = name?.takeIf(String::isNotBlank)
+        ?: return FontFamily.Default
+    return FontFamily(
+        weights.map { Font(DeviceFontFamilyName(family), it) }
+    )
+}
+
+private val weights = listOf(400, 500, 600, 700).map(::FontWeight)
+
 private val variableFiles = mapOf(
     Typeface.Literata to (R.font.literata to R.font.literata_italic),
     Typeface.Lora to (R.font.lora to R.font.lora_italic),
@@ -96,17 +110,3 @@ private fun variableFont(
         FontVariation.weight(weight.weight)
     )
 )
-
-// phone makers name their own font only in this device theme.
-private fun phoneFamily(context: Context): FontFamily {
-    var name: String? = null
-    context.withStyledAttributes(
-        TextAppearance_DeviceDefault,
-        intArrayOf(fontFamily)
-    ) { name = getString(0) }
-    val family = name?.takeIf(String::isNotBlank)
-        ?: return FontFamily.Default
-    return FontFamily(
-        weights.map { Font(DeviceFontFamilyName(family), it) }
-    )
-}

@@ -20,12 +20,6 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.Density
 import androidx.navigation3.ui.LocalNavAnimatedContentScope
 
-internal val LocalSharedCover =
-    compositionLocalOf<CoverStage?> { null }
-
-private const val TEXT_FADE_MS = 100
-private const val TRAVEL_MS = 160
-
 @Composable
 internal fun Modifier.sharedCover(
     path: String?,
@@ -50,6 +44,12 @@ internal fun Modifier.sharedCover(
         shape = if (cover.isMatchFound) morph.value else rest
     }
 }
+
+internal val LocalSharedCover =
+    compositionLocalOf<CoverStage?> { null }
+
+private const val TEXT_FADE_MS = 100
+private const val TRAVEL_MS = 160
 
 /**
  * Track how visible page content is while a cover travels.

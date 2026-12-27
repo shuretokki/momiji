@@ -32,26 +32,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.shuretokki.sonnet.R
 
-private val DANGER = Color(color = 0xFFA5332C)
-
-/**
- * Size of a button. Both take touches on 48 dp.
- *
- * @property inset Space above and below that still takes touches.
- */
-internal enum class ButtonSize(
-    val height: Dp,
-    val side: Dp,
-    val inset: Dp
-) {
-    Compact(RowSize.chip, 16.dp, RowSize.chipInset),
-    Regular(RowSize.touch, 20.dp, 0.dp),
-    Large(60.dp, 14.dp, 0.dp)
-}
-
-/** Colors of a button. */
-internal enum class ButtonLook { Accent, Quiet, Light, Danger, Plain }
-
 /**
  * Show a button.
  *
@@ -74,6 +54,34 @@ internal fun SonnetButton(
     modifier.dimUnless(onClick != null),
     content
 )
+
+/** Show a button that holds only text. */
+@Composable
+internal fun SonnetButton(
+    label: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    look: ButtonLook = ButtonLook.Accent,
+    size: ButtonSize = ButtonSize.Regular
+) = SonnetButton(onClick, modifier, look, size) { Text(label) }
+
+/**
+ * Size of a button. Both take touches on 48 dp.
+ *
+ * @property inset Space above and below that still takes touches.
+ */
+internal enum class ButtonSize(
+    val height: Dp,
+    val side: Dp,
+    val inset: Dp
+) {
+    Compact(RowSize.chip, 16.dp, RowSize.chipInset),
+    Regular(RowSize.touch, 20.dp, 0.dp),
+    Large(60.dp, 14.dp, 0.dp)
+}
+
+/** Colors of a button. */
+internal enum class ButtonLook { Accent, Quiet, Light, Danger, Plain }
 
 @Composable
 private fun ButtonBody(
@@ -107,16 +115,6 @@ private fun ButtonBody(
         ) { content() }
     }
 }
-
-/** Show a button that holds only text. */
-@Composable
-internal fun SonnetButton(
-    label: String,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-    look: ButtonLook = ButtonLook.Accent,
-    size: ButtonSize = ButtonSize.Regular
-) = SonnetButton(onClick, modifier, look, size) { Text(label) }
 
 /**
  * Show a button that keeps its width while its work runs.
@@ -155,19 +153,6 @@ private fun BusyLabel(label: String, busy: Boolean) =
 
 @Composable
 @ReadOnlyComposable
-private fun ButtonLook.contentColor() = when (this) {
-    ButtonLook.Accent, ButtonLook.Danger ->
-        SonnetTheme.colors.onHero
-
-    ButtonLook.Quiet -> SonnetTheme.colors.text
-
-    ButtonLook.Light -> Color.Black
-
-    ButtonLook.Plain -> LocalContentColor.current
-}
-
-@Composable
-@ReadOnlyComposable
 private fun Modifier.fill(look: ButtonLook, shape: Shape): Modifier {
     val c = SonnetTheme.colors
     val brush = when (look) {
@@ -188,6 +173,21 @@ private fun Modifier.fill(look: ButtonLook, shape: Shape): Modifier {
             shape
         )
     }
+}
+
+private val DANGER = Color(color = 0xFFA5332C)
+
+@Composable
+@ReadOnlyComposable
+private fun ButtonLook.contentColor() = when (this) {
+    ButtonLook.Accent, ButtonLook.Danger ->
+        SonnetTheme.colors.onHero
+
+    ButtonLook.Quiet -> SonnetTheme.colors.text
+
+    ButtonLook.Light -> Color.Black
+
+    ButtonLook.Plain -> LocalContentColor.current
 }
 
 @Composable

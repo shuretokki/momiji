@@ -23,30 +23,6 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
 
 /**
- * What surrounds a main tab.
- *
- * @property bottomPadding Room for navigation below its content.
- * @property taps Taps on a tab that is already open.
- */
-@Immutable
-internal class TabFrame(
-    val bottomPadding: Dp = 0.dp,
-    val taps: Flow<Unit> = emptyFlow()
-)
-
-/** What a tab page needs to know about its scrolling content. */
-internal class TabScroll(
-    val offset: () -> Float,
-    val toTop: suspend () -> Unit
-)
-
-internal fun ScrollState.tabScroll() =
-    TabScroll({ value.toFloat() }) { animateScrollTo(0) }
-
-internal fun LazyListState.tabScroll() =
-    TabScroll(::headerOffset) { animateScrollToItem(0) }
-
-/**
  * Keep a main tab's buttons in place while its content scrolls below.
  *
  * @param scroll Scrolling content of this page.
@@ -86,3 +62,27 @@ internal fun TabPage(
         }
     }
 }
+
+/**
+ * What surrounds a main tab.
+ *
+ * @property bottomPadding Room for navigation below its content.
+ * @property taps Taps on a tab that is already open.
+ */
+@Immutable
+internal class TabFrame(
+    val bottomPadding: Dp = 0.dp,
+    val taps: Flow<Unit> = emptyFlow()
+)
+
+/** What a tab page needs to know about its scrolling content. */
+internal class TabScroll(
+    val offset: () -> Float,
+    val toTop: suspend () -> Unit
+)
+
+internal fun ScrollState.tabScroll() =
+    TabScroll({ value.toFloat() }) { animateScrollTo(0) }
+
+internal fun LazyListState.tabScroll() =
+    TabScroll(::headerOffset) { animateScrollToItem(0) }

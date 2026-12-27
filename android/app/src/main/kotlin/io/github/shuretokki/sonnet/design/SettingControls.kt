@@ -126,18 +126,6 @@ internal fun Segment(
     }
 }
 
-/**
- * Whole number that moves in steps.
- *
- * @property shown Text for a number.
- */
-internal class Steps(
-    val value: Int,
-    val range: IntRange,
-    val size: Int = 1,
-    val shown: (Int) -> String = Int::toString
-)
-
 /** Change a number with a minus and a plus button. */
 @Composable
 internal fun StepSetting(
@@ -158,6 +146,18 @@ internal fun StepSetting(
         StepButton(label, steps, 1, onChange)
     }
 }
+
+/**
+ * Whole number that moves in steps.
+ *
+ * @property shown Text for a number.
+ */
+internal class Steps(
+    val value: Int,
+    val range: IntRange,
+    val size: Int = 1,
+    val shown: (Int) -> String = Int::toString
+)
 
 @Composable
 private fun StepButton(

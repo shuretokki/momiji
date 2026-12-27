@@ -22,14 +22,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import io.github.shuretokki.sonnet.shared.Dimens
 
-internal val DIALOG_ICON_SIZE = 52.dp
-
-internal class DialogChoices(
-    @get:StringRes val no: Int,
-    @get:StringRes val yes: Int,
-    val destructive: Boolean = false
-)
-
 @Composable
 internal fun SonnetDialog(
     choices: DialogChoices,
@@ -51,6 +43,14 @@ internal fun SonnetDialog(
         Answers(choices, onAnswer)
     }
 }
+
+internal class DialogChoices(
+    @get:StringRes val no: Int,
+    @get:StringRes val yes: Int,
+    val destructive: Boolean = false
+)
+
+internal val DIALOG_ICON_SIZE = 52.dp
 
 @Composable
 internal fun DialogText(

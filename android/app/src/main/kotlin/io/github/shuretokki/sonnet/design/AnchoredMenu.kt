@@ -102,6 +102,10 @@ private data class Room(
     val largestPx get() = maxOf(abovePx, belowPx)
 }
 
+/** Follow a button's end, or its start when no menu fits before it. */
+private fun Rect.alignsRight(ltr: Boolean, menu: Float, window: Int) =
+    if (ltr) right >= menu else left + menu > window
+
 private class BesideAnchor(private val room: Room) :
     PopupPositionProvider {
     override fun calculatePosition(
@@ -124,10 +128,6 @@ private class BesideAnchor(private val room: Room) :
         return IntOffset(x.coerceIn(0, maxOf(0, last)), y)
     }
 }
-
-/** Follow a button's end, or its start when no menu fits before it. */
-private fun Rect.alignsRight(ltr: Boolean, menu: Float, window: Int) =
-    if (ltr) right >= menu else left + menu > window
 
 @Composable
 private fun MenuCard(

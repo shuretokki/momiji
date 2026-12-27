@@ -36,8 +36,6 @@ import kotlin.coroutines.coroutineContext
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 
-private class SheetJump(val index: Int)
-
 @Composable
 internal fun SheetGroups(
     tabs: Array<String>,
@@ -79,6 +77,8 @@ internal fun SheetGroups(
     )
     SheetRows(tabs, scroll, { starts = it }, content)
 }
+
+private class SheetJump(val index: Int)
 
 private suspend fun ScrollState.jumpToGroup(top: Int) {
     val pos = top.coerceAtMost(maxValue)

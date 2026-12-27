@@ -13,11 +13,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.graphics.Color
 
-@OptIn(ExperimentalMaterial3Api::class)
-private val opensFully = setOf(SheetValue.Hidden, SheetValue.Expanded)
-
-internal typealias FinishSheet = (() -> Unit) -> Unit
-
 /**
  * Show a sheet that rises from below.
  *
@@ -68,3 +63,8 @@ internal fun SonnetSheet(
         NoticeAboveSheet { end {} }
     }
 }
+
+internal typealias FinishSheet = (() -> Unit) -> Unit
+
+@OptIn(ExperimentalMaterial3Api::class)
+private val opensFully = setOf(SheetValue.Hidden, SheetValue.Expanded)

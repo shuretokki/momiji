@@ -30,8 +30,20 @@ import androidx.compose.ui.text.style.TextOverflow
 import io.github.shuretokki.sonnet.R
 import io.github.shuretokki.sonnet.shared.Dimens
 
-private const val STILL_RING_SHARE = 0.75f
-private const val SLIDE_DIVISOR = 4
+@Composable
+internal fun StatusPill(
+    status: PillStatus?,
+    modifier: Modifier = Modifier
+) = Box(modifier, contentAlignment = Alignment.Center) {
+    val ctx = rememberCoroutineScope().coroutineContext
+    val moves = ctx[MotionDurationScale]?.scaleFactor != 0f
+    SpokenStatus(status?.announcement.orEmpty())
+    if (moves) {
+        AnimatedPill(status)
+    } else if (status != null) {
+        PillBody(status, moves)
+    }
+}
 
 internal data class PillStatus(
     val text: String,
@@ -51,20 +63,8 @@ internal sealed interface PillMark {
     data object Quiet : PillMark
 }
 
-@Composable
-internal fun StatusPill(
-    status: PillStatus?,
-    modifier: Modifier = Modifier
-) = Box(modifier, contentAlignment = Alignment.Center) {
-    val ctx = rememberCoroutineScope().coroutineContext
-    val moves = ctx[MotionDurationScale]?.scaleFactor != 0f
-    SpokenStatus(status?.announcement.orEmpty())
-    if (moves) {
-        AnimatedPill(status)
-    } else if (status != null) {
-        PillBody(status, moves)
-    }
-}
+private const val STILL_RING_SHARE = 0.75f
+private const val SLIDE_DIVISOR = 4
 
 @Composable
 private fun AnimatedPill(status: PillStatus?) {

@@ -7,6 +7,16 @@ import io.github.shuretokki.sonnet.R
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.receiveAsFlow
 
+/** Messages from any page. A new one replaces an older one. */
+internal class Notices {
+    private val queue = Channel<Notice>(Channel.CONFLATED)
+    val all = queue.receiveAsFlow()
+
+    fun show(notice: Notice) {
+        val _ = queue.trySend(notice)
+    }
+}
+
 /** Kind of news, which picks a color. */
 internal enum class News { Done, Removed, Failed }
 
@@ -38,13 +48,3 @@ internal class Notice(
 /** Offer to take a change back. */
 internal fun undo(run: suspend () -> Unit) =
     NoticeAction(R.string.undo, run = run)
-
-/** Messages from any page. A new one replaces an older one. */
-internal class Notices {
-    private val queue = Channel<Notice>(Channel.CONFLATED)
-    val all = queue.receiveAsFlow()
-
-    fun show(notice: Notice) {
-        val _ = queue.trySend(notice)
-    }
-}
