@@ -232,13 +232,13 @@ typecheck:
 # Check formatting and run the type-aware TypeScript linter.
 [group("checks")]
 lint-ts: (format "--check")
-    bunx --no-install oxlint --config .config/lint/oxlint.config.ts --ignore-pattern "src/generated/**" --type-aware --deny-warnings
+    bunx --no-install oxlint --config .config/lint/oxlint.config.ts --type-aware --deny-warnings
 
 # Format JavaScript, TypeScript, and their tool configuration.
 [arg("mode", pattern="--write|--check")]
 [group("fixes")]
 format mode="--write":
-    bunx --no-install oxfmt {{ mode }} src test tools shared package.json tsconfig.json .config/text/commitlint.config.ts .config/lint/oxlint.config.ts .config/lint/oxlint-plugin.mjs .config/lint/.dependency-cruiser.cjs .config/lint/.dependency-cruiser-reporter.mjs .config/lint/knip.json
+    bunx --no-install oxfmt {{ mode }} host test tools shared package.json tsconfig.json .config/text/commitlint.config.ts .config/lint/oxlint.config.ts .config/lint/oxlint-plugin.mjs .config/lint/.dependency-cruiser.cjs .config/lint/.dependency-cruiser-reporter.mjs .config/lint/knip.json
 
 # Run the Bun unit tests.
 [group("checks")]
@@ -258,18 +258,18 @@ knip:
 # Check the source and test dependency graph.
 [group("checks")]
 depcruise:
-    bunx --bun --no-install depcruise --config .config/lint/.dependency-cruiser.cjs --output-type 'plugin:file:///{{ replace(root, "\\", "/") }}/.config/lint/.dependency-cruiser-reporter.mjs' src test
+    bunx --bun --no-install depcruise --config .config/lint/.dependency-cruiser.cjs --output-type 'plugin:file:///{{ replace(root, "\\", "/") }}/.config/lint/.dependency-cruiser-reporter.mjs' host test
 
-# Scan the source tree and test the ast-grep rules.
+# Scan plugin host code and test the ast-grep rules.
 [group("checks")]
 ast-grep:
-    bunx --no-install ast-grep scan --config .config/rules/ast-grep/sgconfig.yml src
+    bunx --no-install ast-grep scan --config .config/rules/ast-grep/sgconfig.yml host
     bunx --no-install ast-grep test --config .config/rules/ast-grep/sgconfig.yml --skip-snapshot-tests
 
-# Scan source and tests with the Semgrep rules.
+# Scan plugin host code and tests with the Semgrep rules.
 [group("checks")]
 semgrep:
-    {{ require("semgrep") }} scan --config .config/rules/.semgrep.yml --metrics=off --disable-version-check --disable-nosem --strict --error src test
+    {{ require("semgrep") }} scan --config .config/rules/.semgrep.yml --metrics=off --disable-version-check --disable-nosem --strict --error host test
 
 avd := env("SONNET_AVD", "sonnet")
 sdk := env("ANDROID_HOME", "")
@@ -281,7 +281,7 @@ gradle := if os_family() == "windows" { "./gradlew.bat" } else { "./gradlew" }
 # Bundle JavaScript that runs plugins inside Android.
 [group("shared")]
 plugin-host:
-    bun build src/boundary/plugin-host/host.ts --target browser --format iife --minify --ignore-dce-annotations --outfile android/app/src/generated/assets/plugin-host.js
+    bun build host/host.ts --target browser --format iife --minify --ignore-dce-annotations --outfile android/app/src/generated/assets/plugin-host.js
 
 # Check Kotlin style and run unit tests, for use after each edit.
 [group("checks")]

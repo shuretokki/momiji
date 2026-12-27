@@ -47,7 +47,7 @@ import io.github.shuretokki.sonnet.plugin.source
 import io.github.shuretokki.sonnet.routes.NovelPage
 import io.github.shuretokki.sonnet.routes.page
 import io.github.shuretokki.sonnet.shared.Dimens
-import io.github.shuretokki.sonnet.sourceui.NovelTile
+import io.github.shuretokki.sonnet.source.NovelTile
 
 private const val SOURCE_ORIGIN = "sources"
 

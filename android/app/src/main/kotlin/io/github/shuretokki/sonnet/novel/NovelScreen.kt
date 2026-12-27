@@ -37,8 +37,8 @@ import io.github.shuretokki.sonnet.library.ReadingPlace
 import io.github.shuretokki.sonnet.plugin.ChapterLink
 import io.github.shuretokki.sonnet.plugin.SourcePicture
 import io.github.shuretokki.sonnet.plugin.picture
-import io.github.shuretokki.sonnet.sourceui.LoadState
-import io.github.shuretokki.sonnet.sourceui.ProblemNotice
+import io.github.shuretokki.sonnet.source.LoadState
+import io.github.shuretokki.sonnet.source.ProblemNotice
 
 @Composable
 internal fun NovelScreen(

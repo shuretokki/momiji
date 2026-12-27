@@ -2,7 +2,7 @@ id: export-result-async
 language: Tsx
 severity: error
 ignores:
-  - src/boundary/plugin-host/**
+  - host/**
 message: Export this function with a neverthrow ResultAsync return value.
 rule:
   all:

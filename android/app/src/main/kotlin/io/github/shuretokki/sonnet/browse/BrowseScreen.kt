@@ -29,8 +29,8 @@ import io.github.shuretokki.sonnet.plugin.HealthState
 import io.github.shuretokki.sonnet.plugin.InstalledPlugin
 import io.github.shuretokki.sonnet.plugin.PluginStore
 import io.github.shuretokki.sonnet.shared.Dimens
-import io.github.shuretokki.sonnet.sourceui.FirstStep
-import io.github.shuretokki.sonnet.sourceui.firstStep
+import io.github.shuretokki.sonnet.source.FirstStep
+import io.github.shuretokki.sonnet.source.firstStep
 
 @Composable
 internal fun BrowseScreen(

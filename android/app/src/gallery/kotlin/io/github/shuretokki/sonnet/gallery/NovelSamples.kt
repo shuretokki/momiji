@@ -23,8 +23,8 @@ import io.github.shuretokki.sonnet.plugin.SourceBroken
 import io.github.shuretokki.sonnet.plugin.SourceKey
 import io.github.shuretokki.sonnet.routes.NovelPage
 import io.github.shuretokki.sonnet.shared.Dimens
-import io.github.shuretokki.sonnet.sourceui.NovelTile
-import io.github.shuretokki.sonnet.sourceui.ProblemNotice
+import io.github.shuretokki.sonnet.source.NovelTile
+import io.github.shuretokki.sonnet.source.ProblemNotice
 
 private val novels = listOf("Paper Lanterns", "A Map of Winter Reeds")
     .map {

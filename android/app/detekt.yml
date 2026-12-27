@@ -149,7 +149,7 @@ style:
     active: true
     includes:
       - '**/main/**/sonnet/chapters/**'
-      - '**/main/**/sonnet/sourceui/**'
+      - '**/main/**/sonnet/source/**'
     forbiddenImports:
       - value: 'io.github.shuretokki.sonnet.*'
         reason: 'Shared parts know no pages.'
@@ -172,7 +172,7 @@ style:
       - 'io.github.shuretokki.sonnet.plugin.*'
       - 'io.github.shuretokki.sonnet.routes.*'
       - 'io.github.shuretokki.sonnet.shared.*'
-      - 'io.github.shuretokki.sonnet.sourceui.*'
+      - 'io.github.shuretokki.sonnet.source.*'
       - 'io.github.shuretokki.sonnet.storage.*'
   ForbiddenImport/pages:
     active: true

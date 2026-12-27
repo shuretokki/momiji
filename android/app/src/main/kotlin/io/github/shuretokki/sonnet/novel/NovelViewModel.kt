@@ -15,8 +15,8 @@ import io.github.shuretokki.sonnet.plugin.SourceBroken
 import io.github.shuretokki.sonnet.plugin.SourceGateway
 import io.github.shuretokki.sonnet.plugin.SourceNovel
 import io.github.shuretokki.sonnet.routes.NovelPage
-import io.github.shuretokki.sonnet.sourceui.LoadState
-import io.github.shuretokki.sonnet.sourceui.screenScope
+import io.github.shuretokki.sonnet.source.LoadState
+import io.github.shuretokki.sonnet.source.screenScope
 import java.io.IOException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope

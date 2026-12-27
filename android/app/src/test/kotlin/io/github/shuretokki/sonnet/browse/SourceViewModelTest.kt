@@ -8,7 +8,7 @@ import io.github.shuretokki.sonnet.plugin.SiteFailed
 import io.github.shuretokki.sonnet.plugin.SourceFilter
 import io.github.shuretokki.sonnet.plugin.SourceGateway
 import io.github.shuretokki.sonnet.plugin.SourceKey
-import io.github.shuretokki.sonnet.sourceui.LoadState
+import io.github.shuretokki.sonnet.source.LoadState
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.NonCancellable

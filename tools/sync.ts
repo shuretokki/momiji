@@ -6,16 +6,13 @@ import type { TransformedToken } from "style-dictionary/types";
 
 const kotlinPackage = "io.github.shuretokki.sonnet.shared";
 const kotlinDir = "android/app/src/generated/kotlin";
-const webDir = "src/generated";
-const schemaPath = "shared/schema/novel.schema.json";
+const webDir = "web/generated";
 const generatedPaths = [
   `${webDir}/light.css`,
   `${webDir}/dark.css`,
-  `${webDir}/novel.ts`,
   `${kotlinDir}/LightColors.kt`,
   `${kotlinDir}/DarkColors.kt`,
   `${kotlinDir}/Dimens.kt`,
-  `${kotlinDir}/Novel.kt`,
 ];
 
 const isColor = (token: TransformedToken) => token.$type === "color";
@@ -66,42 +63,9 @@ async function writeTokens(root: string, theme: "light" | "dark") {
   await dictionary.buildAllPlatforms();
 }
 
-async function writeTypes(out: string, options: Array<string>) {
-  const run = Bun.spawn(
-    [
-      process.execPath,
-      "node_modules/quicktype/dist/index.js",
-      "--src-lang",
-      "schema",
-      "--out",
-      out,
-      ...options,
-      schemaPath,
-    ],
-    { stderr: "inherit" },
-  );
-  if ((await run.exited) !== 0) {
-    throw new Error(`quicktype failed for ${out}`);
-  }
-}
-
 async function generate(root: string) {
   await writeTokens(root, "light");
   await writeTokens(root, "dark");
-  await Promise.all([
-    writeTypes(`${root}/${webDir}/novel.ts`, [
-      "--lang",
-      "typescript-zod",
-    ]),
-    writeTypes(`${root}/${kotlinDir}/Novel.kt`, [
-      "--lang",
-      "kotlin",
-      "--framework",
-      "kotlinx",
-      "--package",
-      kotlinPackage,
-    ]),
-  ]);
 }
 
 async function findStale() {

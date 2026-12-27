@@ -26,7 +26,7 @@ import io.github.shuretokki.sonnet.design.pressFeedback
 import io.github.shuretokki.sonnet.design.pressQuiet
 import io.github.shuretokki.sonnet.plugin.picture
 import io.github.shuretokki.sonnet.shared.Dimens
-import io.github.shuretokki.sonnet.sourceui.Cover
+import io.github.shuretokki.sonnet.source.Cover
 
 /**
  * Show what a novel is about without leaving a page.

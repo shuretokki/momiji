@@ -10,16 +10,16 @@ module.exports = {
       name: "no-orphan-source",
       severity: "error",
       module: {
-        path: "^src/",
-        pathNot: String.raw`^src/index\.ts$|\.d\.ts$`,
+        path: "^host/",
+        pathNot: String.raw`\.d\.ts$`,
         numberOfDependentsLessThan: 1,
       },
-      from: { path: "^(?:src|test)/" },
+      from: { path: "^(?:host|test)/" },
     },
     {
       name: "no-source-to-test",
       severity: "error",
-      from: { path: "^src/" },
+      from: { path: "^host/" },
       to: { path: "^test/" },
     },
     {

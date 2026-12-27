@@ -55,10 +55,10 @@ import io.github.shuretokki.sonnet.plugin.HostApprovalNeeded
 import io.github.shuretokki.sonnet.plugin.NovelLink
 import io.github.shuretokki.sonnet.plugin.picture
 import io.github.shuretokki.sonnet.shared.Dimens
-import io.github.shuretokki.sonnet.sourceui.LoadState
-import io.github.shuretokki.sonnet.sourceui.LocalSourceIcon
-import io.github.shuretokki.sonnet.sourceui.NovelTile
-import io.github.shuretokki.sonnet.sourceui.ProblemNotice
+import io.github.shuretokki.sonnet.source.LoadState
+import io.github.shuretokki.sonnet.source.LocalSourceIcon
+import io.github.shuretokki.sonnet.source.NovelTile
+import io.github.shuretokki.sonnet.source.ProblemNotice
 
 @Composable
 internal fun SourceScreen(

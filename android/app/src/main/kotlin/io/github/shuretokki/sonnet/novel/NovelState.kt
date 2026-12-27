@@ -5,7 +5,7 @@ import io.github.shuretokki.sonnet.library.NovelRecord
 import io.github.shuretokki.sonnet.plugin.ChapterLink
 import io.github.shuretokki.sonnet.plugin.SourceNovel
 import io.github.shuretokki.sonnet.routes.NovelPage
-import io.github.shuretokki.sonnet.sourceui.LoadState
+import io.github.shuretokki.sonnet.source.LoadState
 
 /** @property record What this phone keeps of this novel, or null. */
 internal data class NovelState(

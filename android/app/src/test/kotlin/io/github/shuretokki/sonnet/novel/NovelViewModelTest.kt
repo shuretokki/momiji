@@ -8,7 +8,7 @@ import io.github.shuretokki.sonnet.plugin.NovelPath
 import io.github.shuretokki.sonnet.plugin.SourceKey
 import io.github.shuretokki.sonnet.plugin.SourceNovel
 import io.github.shuretokki.sonnet.routes.NovelPage
-import io.github.shuretokki.sonnet.sourceui.LoadState
+import io.github.shuretokki.sonnet.source.LoadState
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals

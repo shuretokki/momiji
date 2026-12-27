@@ -1,6 +1,6 @@
 import { fetchApi } from "@libs/fetch";
 import { load } from "cheerio";
-import type { Plugin } from "#src/boundary/plugin-host/host.ts";
+import type { Plugin } from "#host/host.ts";
 
 const site = "https://www.peppercarrot.com";
 const novelPath = "/en/webcomics/peppercarrot.html";

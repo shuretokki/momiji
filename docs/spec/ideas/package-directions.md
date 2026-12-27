@@ -29,8 +29,8 @@ Give each layer one named instance of detekt ForbiddenImport. Lower layers forbi
 | Base | shared, storage, verify | nothing of ours |
 | Data | appearance, content, plugin, routes | plugin, storage, verify |
 | Design | design | appearance, shared |
-| Parts | chapters, sourceui | design, plugin, shared, verify |
-| Library | library | design, plugin, routes, shared, sourceui, storage |
+| Parts | chapters, source | design, plugin, shared, verify |
+| Library | library | design, plugin, routes, shared, source, storage |
 | Pages | browse, home, novel, reader, settings | every layer above; home, novel and settings may also use reader |
 | Runtime | runtime | everything except navigation |
 | Navigation | navigation | everything except `MainActivity` |

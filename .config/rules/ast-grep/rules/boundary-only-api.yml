@@ -1,9 +1,9 @@
 id: boundary-only-api
 language: Tsx
 severity: error
-message: Access this API only inside src/boundary/.
+message: Access this API only inside host/.
 ignores:
-  - src/boundary/**
+  - host/**
 rule:
   any:
     - pattern: JSON.parse

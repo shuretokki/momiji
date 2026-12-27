@@ -4,6 +4,7 @@ import androidx.compose.ui.text.AnnotatedString
 import io.github.shuretokki.sonnet.plugin.ChapterPath
 import io.github.shuretokki.sonnet.plugin.SourceKey
 import io.github.shuretokki.sonnet.plugin.SourcePicture
+import io.github.shuretokki.sonnet.reader.comic.comicEntries
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull

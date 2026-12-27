@@ -40,7 +40,7 @@ import io.github.shuretokki.sonnet.library.NovelRow
 import io.github.shuretokki.sonnet.library.page
 import io.github.shuretokki.sonnet.library.rememberCoverOrigin
 import io.github.shuretokki.sonnet.shared.Dimens
-import io.github.shuretokki.sonnet.sourceui.FirstStep
+import io.github.shuretokki.sonnet.source.FirstStep
 
 @Composable
 internal fun SearchScreen(
