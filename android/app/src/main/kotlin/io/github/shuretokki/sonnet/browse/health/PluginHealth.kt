@@ -21,8 +21,6 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import org.jsoup.Jsoup
 
-private const val MIN_CHAPTER_CHARS = 200
-
 internal class PluginHealth(
     private val store: DataStore<PluginStore>,
     private val isConnected: () -> Boolean,
@@ -35,29 +33,23 @@ internal class PluginHealth(
         onStep: (HealthStep) -> Unit
     ): Boolean = lock.withLock {
         val key = plugin.source
-        if (!isConnected()) {
-            false
-        } else {
-            if (installed(key)?.current == plugin.current) {
-                val run = HealthRun(
-                    canProbeChapter = {
-                        installed(key)?.takeIf {
-                            it.current == plugin.current
-                        }?.allowsChapterPrefetch == true
-                    },
-                    saveDetails = { saveDetails(plugin, it) },
-                    onStep = onStep
-                )
-                probe(key, run)
-                if (isConnected()) {
-                    store.recordCheck(
-                        plugin,
-                        run.results
-                    )
-                }
+        if (!isConnected()) return@withLock false
+        if (installed(key)?.current == plugin.current) {
+            val run = HealthRun(
+                canProbeChapter = {
+                    installed(key)?.takeIf {
+                        it.current == plugin.current
+                    }?.allowsChapterPrefetch == true
+                },
+                saveDetails = { saveDetails(plugin, it) },
+                onStep = onStep
+            )
+            probe(key, run)
+            if (isConnected()) {
+                store.recordCheck(plugin, run.results)
             }
-            isConnected()
         }
+        isConnected()
     }
 
     suspend fun <T> observeLoad(
@@ -92,6 +84,8 @@ internal class PluginHealth(
         }
     }
 }
+
+private const val MIN_CHAPTER_CHARS = 200
 
 internal fun ChapterContent.hasSample() = when (this) {
     is ChapterContent.Pictures -> urls.any(String::isNotBlank)

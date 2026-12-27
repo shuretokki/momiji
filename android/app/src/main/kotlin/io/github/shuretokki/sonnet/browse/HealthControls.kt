@@ -27,72 +27,6 @@ import java.text.DateFormat
 import java.util.Date
 
 @Composable
-internal fun LastCheck(check: PluginCheck?) {
-    if (check == null) return
-    val time =
-        DateFormat.getDateTimeInstance().format(Date(check.checkedAtMs))
-    Text(
-        stringResource(
-            R.string.health_last_check,
-            check.state.label(),
-            time
-        )
-    )
-}
-
-@Composable
-@ReadOnlyComposable
-internal fun HealthState.label() = stringResource(
-    when (this) {
-        HealthState.Working -> R.string.health_working
-        HealthState.Warning -> R.string.health_warnings
-        HealthState.Failed -> R.string.health_failed
-    }
-)
-
-@Composable
-@ReadOnlyComposable
-internal fun HealthState.tint(): Color {
-    val c = SonnetTheme.colors
-    return when (this) {
-        HealthState.Working -> c.action
-        HealthState.Warning -> c.warning
-        HealthState.Failed -> SonnetTheme.colors.error
-    }
-}
-
-@Composable
-@ReadOnlyComposable
-internal fun HealthOutcome.label() = stringResource(
-    when (this) {
-        HealthOutcome.Working -> R.string.health_working
-        HealthOutcome.Verification -> R.string.health_verification
-        HealthOutcome.Blocked -> R.string.health_blocked
-        HealthOutcome.Permission -> R.string.health_permission
-        HealthOutcome.Unavailable -> R.string.site_error
-        HealthOutcome.Broken -> R.string.source_error
-        HealthOutcome.Skipped -> R.string.health_skipped
-    }
-)
-
-@Composable
-internal fun HealthNote(check: PluginCheck?, language: String) {
-    val label = check?.state?.label()
-    val tint = check?.state?.tint() ?: Color.Unspecified
-    Text(
-        buildAnnotatedString {
-            if (label != null) {
-                withStyle(SpanStyle(tint)) { append(label) }
-                append(" · ")
-            }
-            append(language)
-        },
-        color = SonnetTheme.colors.textSoft,
-        style = SonnetTheme.text.note
-    )
-}
-
-@Composable
 internal fun CheckControls(
     status: PluginStatus,
     @StringRes startLabel: Int,
@@ -101,27 +35,6 @@ internal fun CheckControls(
 ) {
     CheckProgress(status)
     CheckButton(status, startLabel, onStart, onCancel)
-}
-
-@Composable
-internal fun CheckButton(
-    status: PluginStatus,
-    @StringRes startLabel: Int,
-    onStart: () -> Unit,
-    onCancel: () -> Unit
-) {
-    val idle = status.checking == null
-    SonnetButton(
-        if (idle) onStart else onCancel,
-        look = ButtonLook.Quiet,
-        size = ButtonSize.Compact
-    ) {
-        Text(
-            stringResource(
-                if (idle) startLabel else R.string.plugins_cancel
-            )
-        )
-    }
 }
 
 @Composable
@@ -157,3 +70,90 @@ internal val HealthStep.label get() = when (this) {
     HealthStep.Chapter -> R.string.health_chapter
     HealthStep.Cover -> R.string.health_cover
 }
+
+@Composable
+internal fun CheckButton(
+    status: PluginStatus,
+    @StringRes startLabel: Int,
+    onStart: () -> Unit,
+    onCancel: () -> Unit
+) {
+    val idle = status.checking == null
+    SonnetButton(
+        if (idle) onStart else onCancel,
+        look = ButtonLook.Quiet,
+        size = ButtonSize.Compact
+    ) {
+        Text(
+            stringResource(
+                if (idle) startLabel else R.string.plugins_cancel
+            )
+        )
+    }
+}
+
+@Composable
+internal fun HealthNote(check: PluginCheck?, language: String) {
+    val label = check?.state?.label()
+    val tint = check?.state?.tint() ?: Color.Unspecified
+    Text(
+        buildAnnotatedString {
+            if (label != null) {
+                withStyle(SpanStyle(tint)) { append(label) }
+                append(" · ")
+            }
+            append(language)
+        },
+        color = SonnetTheme.colors.textSoft,
+        style = SonnetTheme.text.note
+    )
+}
+
+@Composable
+internal fun LastCheck(check: PluginCheck?) {
+    if (check == null) return
+    val time =
+        DateFormat.getDateTimeInstance().format(Date(check.checkedAtMs))
+    Text(
+        stringResource(
+            R.string.health_last_check,
+            check.state.label(),
+            time
+        )
+    )
+}
+
+@Composable
+@ReadOnlyComposable
+internal fun HealthState.label() = stringResource(
+    when (this) {
+        HealthState.Working -> R.string.health_working
+        HealthState.Warning -> R.string.health_warnings
+        HealthState.Failed -> R.string.health_failed
+    }
+)
+
+@Composable
+@ReadOnlyComposable
+internal fun HealthState.tint(): Color {
+    val c = SonnetTheme.colors
+    return when (this) {
+        HealthState.Working -> c.action
+        HealthState.Warning -> c.warning
+        HealthState.Failed -> c.error
+    }
+}
+
+@Composable
+@ReadOnlyComposable
+internal fun HealthOutcome.label() = stringResource(
+    when (this) {
+        HealthOutcome.Working -> R.string.health_working
+        HealthOutcome.Verification -> R.string.health_verification
+        HealthOutcome.Blocked -> R.string.health_blocked
+        HealthOutcome.Permission -> R.string.health_permission
+        HealthOutcome.Unavailable -> R.string.site_error
+        HealthOutcome.Broken -> R.string.source_error
+        HealthOutcome.Skipped -> R.string.health_skipped
+    }
+)

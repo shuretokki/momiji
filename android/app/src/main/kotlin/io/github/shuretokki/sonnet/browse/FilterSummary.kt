@@ -14,35 +14,6 @@ import io.github.shuretokki.sonnet.design.SonnetTheme
 import io.github.shuretokki.sonnet.plugin.FilterOption
 import io.github.shuretokki.sonnet.plugin.SourceFilter
 
-internal data class FilterSummary(
-    val wanted: String = "",
-    val avoided: List<String> = emptyList()
-)
-
-internal fun SourceFilter.summary(): FilterSummary = when (this) {
-    is SourceFilter.Picker -> FilterSummary(
-        options.firstOrNull { it.value == value }?.label.orEmpty()
-    )
-
-    is SourceFilter.Checkbox -> FilterSummary(
-        labels(options, value).joinToString()
-    )
-
-    is SourceFilter.XCheckbox -> FilterSummary(
-        labels(options, value.include).joinToString(),
-        labels(options, value.exclude)
-    )
-
-    is SourceFilter.Text -> FilterSummary(value)
-
-    is SourceFilter.MultiText -> FilterSummary(value.joinToString())
-
-    is SourceFilter.Switch -> FilterSummary()
-}
-
-private fun labels(options: List<FilterOption>, picked: List<String>) =
-    options.filter { it.value in picked }.map(FilterOption::label)
-
 @Composable
 internal fun FilterSummaryText(filter: SourceFilter, changed: Boolean) {
     val summary = remember(filter) { filter.summary() }
@@ -76,3 +47,32 @@ internal fun FilterSummaryText(filter: SourceFilter, changed: Boolean) {
         overflow = TextOverflow.Ellipsis
     )
 }
+
+internal fun SourceFilter.summary(): FilterSummary = when (this) {
+    is SourceFilter.Picker -> FilterSummary(
+        options.firstOrNull { it.value == value }?.label.orEmpty()
+    )
+
+    is SourceFilter.Checkbox -> FilterSummary(
+        labels(options, value).joinToString()
+    )
+
+    is SourceFilter.XCheckbox -> FilterSummary(
+        labels(options, value.include).joinToString(),
+        labels(options, value.exclude)
+    )
+
+    is SourceFilter.Text -> FilterSummary(value)
+
+    is SourceFilter.MultiText -> FilterSummary(value.joinToString())
+
+    is SourceFilter.Switch -> FilterSummary()
+}
+
+private fun labels(options: List<FilterOption>, picked: List<String>) =
+    options.filter { it.value in picked }.map(FilterOption::label)
+
+internal data class FilterSummary(
+    val wanted: String = "",
+    val avoided: List<String> = emptyList()
+)

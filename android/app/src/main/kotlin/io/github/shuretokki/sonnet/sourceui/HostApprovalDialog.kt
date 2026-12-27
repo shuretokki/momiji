@@ -24,11 +24,6 @@ import io.github.shuretokki.sonnet.design.surface
 import io.github.shuretokki.sonnet.plugin.HostApprovalNeeded
 import io.github.shuretokki.sonnet.shared.Dimens
 
-/** Icon address of a plugin whose page shows now. */
-internal val LocalSourceIcon = compositionLocalOf<String?> { null }
-
-private val choices = DialogChoices(R.string.deny, R.string.allow)
-
 @Composable
 fun HostApprovalDialog(
     sourceName: String,
@@ -49,6 +44,11 @@ fun HostApprovalDialog(
         )
     }
 }
+
+/** Icon address of a plugin whose page shows now. */
+internal val LocalSourceIcon = compositionLocalOf<String?> { null }
+
+private val choices = DialogChoices(R.string.deny, R.string.allow)
 
 @Composable
 private fun PluginToSite(sourceName: String) = Row(

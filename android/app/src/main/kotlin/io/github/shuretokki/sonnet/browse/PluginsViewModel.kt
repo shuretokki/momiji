@@ -11,6 +11,7 @@ import io.github.shuretokki.sonnet.plugin.ListedPlugin
 import io.github.shuretokki.sonnet.plugin.PluginLibrary
 import io.github.shuretokki.sonnet.plugin.PluginStore
 import io.github.shuretokki.sonnet.plugin.SourceKey
+import io.github.shuretokki.sonnet.plugin.source
 import java.io.IOException
 import java.io.InputStream
 import java.util.Locale
@@ -25,44 +26,6 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-
-private const val KEEP_STATE_MS = 5_000L
-private const val INSTALL_MARK_MS = 1_200L
-
-internal data class PluginEntry(
-    val key: SourceKey,
-    val plugin: ListedPlugin
-)
-
-internal interface PluginActions {
-    val preferences: PluginPreferences
-
-    fun addList(url: String)
-
-    fun removeList(url: String)
-
-    /** Add a plugin from a person's own file. */
-    fun addFile(open: () -> InputStream)
-
-    fun install(entry: PluginEntry)
-
-    fun update(entry: PluginEntry)
-
-    fun goBack(plugin: InstalledPlugin)
-
-    fun uninstall(plugin: InstalledPlugin)
-
-    fun search(search: PluginSearch)
-
-    fun check(plugins: List<InstalledPlugin>)
-
-    fun cancelCheck()
-}
-
-internal data class HealthProgress(
-    val pluginName: String,
-    val step: HealthStep
-)
 
 internal class PluginsViewModel(
     private val library: PluginLibrary,
@@ -162,8 +125,12 @@ internal class PluginsViewModel(
             entry.plugin,
             updating = true
         )
-        if (!res.sameVersion) notices.show(res.notice())
-        PluginNotice.CodeChanged.takeIf { res.sameVersion }
+        if (res.sameVersion) {
+            PluginNotice.CodeChanged
+        } else {
+            notices.show(res.notice())
+            null
+        }
     }
 
     override fun goBack(plugin: InstalledPlugin) = run {
@@ -253,6 +220,9 @@ internal class PluginsViewModel(
     }
 }
 
+private const val KEEP_STATE_MS = 5_000L
+private const val INSTALL_MARK_MS = 1_200L
+
 internal fun pluginsState(
     store: PluginStore,
     listed: Map<String, List<ListedPlugin>>,
@@ -267,15 +237,14 @@ internal fun pluginsState(
     }.associateBy { it.key }
     // keep a new plugin in place until its check mark has shown.
     val settled = store.installed.filterNot {
-        SourceKey(it.listUrl, it.id) in status.justInstalled
+        it.source in status.justInstalled
     }
-    val installed = settled.sortedBy { it.name.lowercase() }
-        .map {
-            PluginRow(it, entries[SourceKey(it.listUrl, it.id)], status)
-        }
-    val taken = settled.map { SourceKey(it.listUrl, it.id) }
+    val installed = settled.sortedBy { it.name.lowercase() }.map {
+        PluginRow(it, entries[it.source], status)
+    }
     val term = search.term.trim()
-    val found = (entries - taken.toSet()).values.filter {
+    val taken = settled.mapTo(mutableSetOf(), InstalledPlugin::source)
+    val found = (entries - taken).values.filter {
         it.plugin.name.contains(term, ignoreCase = true)
     }.sortedBy { it.plugin.name.lowercase() }
     val sizes = entries.values.groupingBy { it.plugin.lang }.eachCount()
@@ -312,3 +281,38 @@ private fun Locale.matchLanguage(labels: List<String>): String? {
         it.value.equals(tag, true) || it.value.equals(language, true)
     }?.key
 }
+
+internal interface PluginActions {
+    val preferences: PluginPreferences
+
+    fun addList(url: String)
+
+    fun removeList(url: String)
+
+    /** Add a plugin from a person's own file. */
+    fun addFile(open: () -> InputStream)
+
+    fun install(entry: PluginEntry)
+
+    fun update(entry: PluginEntry)
+
+    fun goBack(plugin: InstalledPlugin)
+
+    fun uninstall(plugin: InstalledPlugin)
+
+    fun search(search: PluginSearch)
+
+    fun check(plugins: List<InstalledPlugin>)
+
+    fun cancelCheck()
+}
+
+internal data class PluginEntry(
+    val key: SourceKey,
+    val plugin: ListedPlugin
+)
+
+internal data class HealthProgress(
+    val pluginName: String,
+    val step: HealthStep
+)

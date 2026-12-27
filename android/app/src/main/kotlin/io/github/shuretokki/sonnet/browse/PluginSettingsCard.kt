@@ -40,8 +40,6 @@ import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.JsonPrimitive
 
-private const val TYPING_PAUSE_MS = 600L
-
 /** Show a plugin's settings, or nothing when it has none. */
 @Composable
 internal fun PluginSettingsCard(
@@ -166,6 +164,8 @@ private fun SelectLine(
         )
     }
 }
+
+private const val TYPING_PAUSE_MS = 600L
 
 @OptIn(FlowPreview::class)
 @Composable

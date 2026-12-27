@@ -39,9 +39,8 @@ fun ProblemNotice(
     }
     val (title, note) = error.texts()
     var open by remember(error) { mutableStateOf(false) }
-    val icon = R.drawable.ph_compass
     EmptyNotice(
-        icon,
+        R.drawable.ph_compass,
         title,
         note,
         modifier.semantics { liveRegion = LiveRegionMode.Polite }
@@ -59,25 +58,6 @@ fun ProblemNotice(
         VerificationSheet(error.url, error.profile, leave, leave)
     }
 }
-
-@Composable
-private fun NextSteps(onRetry: () -> Unit, onCheck: (() -> Unit)?) =
-    FlowRow(
-        horizontalArrangement = Arrangement.spacedBy(Dimens.spaceSm)
-    ) {
-        SonnetButton(
-            stringResource(R.string.retry),
-            onRetry,
-            look = if (onCheck == null) {
-                ButtonLook.Accent
-            } else {
-                ButtonLook.Quiet
-            }
-        )
-        if (onCheck != null) {
-            SonnetButton(stringResource(R.string.verify_open), onCheck)
-        }
-    }
 
 @Composable
 @ReadOnlyComposable
@@ -99,3 +79,22 @@ private fun PluginException.texts(): Pair<String, String> {
     val own = (this as? SourceBroken)?.note
     return stringResource(title) to (own ?: stringResource(note))
 }
+
+@Composable
+private fun NextSteps(onRetry: () -> Unit, onCheck: (() -> Unit)?) =
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(Dimens.spaceSm)
+    ) {
+        SonnetButton(
+            stringResource(R.string.retry),
+            onRetry,
+            look = if (onCheck == null) {
+                ButtonLook.Accent
+            } else {
+                ButtonLook.Quiet
+            }
+        )
+        if (onCheck != null) {
+            SonnetButton(stringResource(R.string.verify_open), onCheck)
+        }
+    }

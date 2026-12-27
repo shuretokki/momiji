@@ -21,24 +21,6 @@ import kotlinx.coroutines.sync.withPermit
 
 private const val SOURCES_AT_ONCE = 4
 
-internal data class SearchHit(
-    val plugin: InstalledPlugin,
-    val novels: List<NovelLink>
-)
-
-/** Source without results. [error] is null when it found nothing. */
-internal data class SearchMiss(
-    val plugin: InstalledPlugin,
-    val error: PluginException? = null
-)
-
-internal data class SearchState(
-    val term: String = "",
-    val hits: List<SearchHit> = emptyList(),
-    val misses: List<SearchMiss> = emptyList(),
-    val waiting: Int = 0
-)
-
 internal class SearchViewModel(
     term: String,
     private val plugins: suspend () -> List<InstalledPlugin>,
@@ -97,3 +79,21 @@ private fun SearchState.withLoad(
         left.copy(hits = hits + SearchHit(plugin, novels))
     }
 }
+
+internal data class SearchState(
+    val term: String = "",
+    val hits: List<SearchHit> = emptyList(),
+    val misses: List<SearchMiss> = emptyList(),
+    val waiting: Int = 0
+)
+
+internal data class SearchHit(
+    val plugin: InstalledPlugin,
+    val novels: List<NovelLink>
+)
+
+/** Source without results. [error] is null when it found nothing. */
+internal data class SearchMiss(
+    val plugin: InstalledPlugin,
+    val error: PluginException? = null
+)

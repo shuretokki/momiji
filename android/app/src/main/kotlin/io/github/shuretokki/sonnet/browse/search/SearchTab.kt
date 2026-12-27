@@ -42,8 +42,6 @@ import io.github.shuretokki.sonnet.library.rememberCoverOrigin
 import io.github.shuretokki.sonnet.shared.Dimens
 import io.github.shuretokki.sonnet.sourceui.FirstStep
 
-private const val LIBRARY_ORIGIN = "library"
-
 @Composable
 internal fun SearchScreen(
     state: SearchTabState,
@@ -58,8 +56,7 @@ internal fun SearchScreen(
     }
     actions.onBack?.let { back ->
         BackHandler {
-            if (field.text.isEmpty()) return@BackHandler back()
-            field.clearText()
+            if (field.text.isEmpty()) back() else field.clearText()
         }
     }
     val term = field.text.toString().trim()
@@ -127,6 +124,8 @@ private fun SearchList(
         }
     }
 }
+
+private const val LIBRARY_ORIGIN = "library"
 
 private fun LazyListScope.searchRows(
     term: String,

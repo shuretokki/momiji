@@ -4,20 +4,6 @@ import io.github.shuretokki.sonnet.plugin.CheckboxSelection
 import io.github.shuretokki.sonnet.plugin.FilterOption
 import io.github.shuretokki.sonnet.plugin.SourceFilter
 
-internal enum class Pick { None, Wanted, Avoided }
-
-internal class Choice(val pick: Pick, val next: () -> SourceFilter)
-
-internal fun SourceFilter.options(): List<FilterOption> = when (this) {
-    is SourceFilter.Picker -> options
-    is SourceFilter.Checkbox -> options
-    is SourceFilter.XCheckbox -> options
-    else -> emptyList()
-}
-
-private fun wantedIf(picked: Boolean) =
-    if (picked) Pick.Wanted else Pick.None
-
 internal fun SourceFilter.choice(opt: FilterOption): Choice =
     when (this) {
         is SourceFilter.Picker -> Choice(
@@ -43,6 +29,9 @@ internal fun SourceFilter.choice(opt: FilterOption): Choice =
         else -> error("Filter has no options")
     }
 
+private fun wantedIf(picked: Boolean) =
+    if (picked) Pick.Wanted else Pick.None
+
 private fun List<String>.toggle(entry: String) =
     if (entry in this) this - entry else this + entry
 
@@ -50,4 +39,15 @@ internal fun CheckboxSelection.next(entry: String) = when (entry) {
     in include -> CheckboxSelection(include - entry, exclude + entry)
     in exclude -> copy(exclude = exclude - entry)
     else -> copy(include = include + entry)
+}
+
+internal enum class Pick { None, Wanted, Avoided }
+
+internal class Choice(val pick: Pick, val next: () -> SourceFilter)
+
+internal fun SourceFilter.options(): List<FilterOption> = when (this) {
+    is SourceFilter.Picker -> options
+    is SourceFilter.Checkbox -> options
+    is SourceFilter.XCheckbox -> options
+    else -> emptyList()
 }

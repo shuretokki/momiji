@@ -32,61 +32,6 @@ import io.github.shuretokki.sonnet.plugin.SourceKey
 import io.github.shuretokki.sonnet.plugin.hasUpdate
 import io.github.shuretokki.sonnet.shared.Dimens
 
-internal enum class PluginNotice(@StringRes val text: Int) {
-    Unreachable(R.string.plugins_unreachable),
-    InvalidList(R.string.plugins_invalid_list),
-    CodeChanged(R.string.plugins_code_changed),
-    InvalidFile(R.string.plugins_invalid_file)
-}
-
-internal data class PluginRow(
-    val plugin: InstalledPlugin,
-    val latest: PluginEntry?,
-    val status: PluginStatus = PluginStatus()
-) {
-    val hasUpdate get() = plugin.hasUpdate(latest?.plugin)
-}
-
-internal data class PluginSearch(
-    val term: String = "",
-    val language: String? = null,
-    val usePhoneLanguage: Boolean = true
-)
-
-internal data class PluginStatus(
-    val pendingOperations: Int = 0,
-    val notice: PluginNotice? = null,
-    val installing: Set<SourceKey> = emptySet(),
-    val justInstalled: Set<SourceKey> = emptySet(),
-    val adding: String? = null,
-    val checking: HealthProgress? = null,
-    val offline: Boolean = false
-) {
-    val busy get() = pendingOperations > 0
-}
-
-internal data class PluginList(
-    val url: String,
-    val count: Int? = null
-) {
-    private val path = url.substringAfter("://").split('/')
-    private val onGitHub = path.size > 3 &&
-        path[0] in setOf("raw.githubusercontent.com", "github.com")
-    val name = if (onGitHub) path[2] else path[0]
-    val owner = path.getOrNull(1)?.takeIf { onGitHub }
-    val repository = owner?.let { "https://github.com/$it/$name" }
-}
-
-internal data class PluginsState(
-    val lists: List<PluginList> = emptyList(),
-    val installed: List<PluginRow> = emptyList(),
-    val available: List<PluginEntry> = emptyList(),
-    val languageCounts: Map<String, Int> = emptyMap(),
-    val selectedLanguage: String? = null,
-    val search: PluginSearch = PluginSearch(),
-    val status: PluginStatus = PluginStatus()
-)
-
 @Composable
 internal fun InstalledPluginRow(
     row: PluginRow,
@@ -101,10 +46,11 @@ internal fun InstalledPluginRow(
 private fun InstalledLine(row: PluginRow, actions: PluginActions) {
     val p = row.plugin
     PluginLine(p.name, { HealthNote(p.health, p.lang) }, p.iconUrl) {
-        if (row.hasUpdate && row.latest != null) {
+        val entry = row.latest.takeIf { row.hasUpdate }
+        if (entry != null) {
             SonnetButton(
                 stringResource(R.string.update),
-                { actions.update(row.latest) },
+                { actions.update(entry) },
                 size = ButtonSize.Compact
             )
         } else {
@@ -152,3 +98,58 @@ internal fun PluginLanguage(language: String) = Text(
 internal fun PluginSite.siteName() =
     text.substringAfter("://").substringBefore('/')
         .removePrefix("www.")
+
+internal data class PluginRow(
+    val plugin: InstalledPlugin,
+    val latest: PluginEntry?,
+    val status: PluginStatus = PluginStatus()
+) {
+    val hasUpdate get() = plugin.hasUpdate(latest?.plugin)
+}
+
+internal data class PluginsState(
+    val lists: List<PluginList> = emptyList(),
+    val installed: List<PluginRow> = emptyList(),
+    val available: List<PluginEntry> = emptyList(),
+    val languageCounts: Map<String, Int> = emptyMap(),
+    val selectedLanguage: String? = null,
+    val search: PluginSearch = PluginSearch(),
+    val status: PluginStatus = PluginStatus()
+)
+
+internal data class PluginList(
+    val url: String,
+    val count: Int? = null
+) {
+    private val path = url.substringAfter("://").split('/')
+    private val onGitHub = path.size > 3 &&
+        path[0] in setOf("raw.githubusercontent.com", "github.com")
+    val name = if (onGitHub) path[2] else path[0]
+    val owner = path.getOrNull(1)?.takeIf { onGitHub }
+    val repository = owner?.let { "https://github.com/$it/$name" }
+}
+
+internal data class PluginSearch(
+    val term: String = "",
+    val language: String? = null,
+    val usePhoneLanguage: Boolean = true
+)
+
+internal data class PluginStatus(
+    val pendingOperations: Int = 0,
+    val notice: PluginNotice? = null,
+    val installing: Set<SourceKey> = emptySet(),
+    val justInstalled: Set<SourceKey> = emptySet(),
+    val adding: String? = null,
+    val checking: HealthProgress? = null,
+    val offline: Boolean = false
+) {
+    val busy get() = pendingOperations > 0
+}
+
+internal enum class PluginNotice(@StringRes val text: Int) {
+    Unreachable(R.string.plugins_unreachable),
+    InvalidList(R.string.plugins_invalid_list),
+    CodeChanged(R.string.plugins_code_changed),
+    InvalidFile(R.string.plugins_invalid_file)
+}

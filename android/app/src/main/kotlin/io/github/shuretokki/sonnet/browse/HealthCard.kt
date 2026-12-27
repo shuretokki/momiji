@@ -130,7 +130,6 @@ private fun StepRow(step: HealthStep, outcome: HealthOutcome?) = Row(
         style = SonnetTheme.text.note
     )
     val note = when (outcome) {
-        HealthOutcome.Working -> stringResource(R.string.health_working)
         HealthOutcome.Broken -> stringResource(R.string.health_unusable)
         null -> stringResource(R.string.health_skipped)
         else -> outcome.label()

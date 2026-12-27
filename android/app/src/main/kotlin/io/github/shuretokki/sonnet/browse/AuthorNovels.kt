@@ -4,37 +4,6 @@ import io.github.shuretokki.sonnet.plugin.NovelLink
 import io.github.shuretokki.sonnet.plugin.PluginSource
 import io.github.shuretokki.sonnet.plugin.SourceFilter
 
-private const val AUTHOR_WORD = "author"
-private val separators = Regex("[,;/&、，]")
-
-/**
- * List names to look for, because sources join several into one text.
- *
- * @param author Author text of a novel.
- * @return That whole text, then each name in it.
- */
-internal fun authorNames(author: String): List<String> =
-    (listOf(author) + author.split(separators))
-        .map(String::trim).filter(String::isNotEmpty).distinct()
-
-/**
- * Fill in a filter that asks for an author.
- *
- * @param name Author to ask for.
- * @return Every filter with that name set, or null when a source has
- *   no such text filter.
- */
-internal fun Map<String, SourceFilter>.askingFor(
-    name: String
-): Map<String, SourceFilter>? {
-    val (id, filter) = entries.find { (id, filter) ->
-        filter is SourceFilter.Text &&
-            "$id ${filter.label}".contains(AUTHOR_WORD, true)
-    } ?: return null
-    return this +
-        (id to (filter as SourceFilter.Text).copy(value = name))
-}
-
 /** Novels by one author, listed under whichever name a source knows. */
 internal class AuthorNovels(author: String) {
     private val names = authorNames(author)
@@ -64,6 +33,18 @@ internal class AuthorNovels(author: String) {
     }
 }
 
+private val separators = Regex("[,;/&、，]")
+
+/**
+ * List names to look for, because sources join several into one text.
+ *
+ * @param author Author text of a novel.
+ * @return That whole text, then each name in it.
+ */
+internal fun authorNames(author: String): List<String> =
+    (listOf(author) + author.split(separators))
+        .map(String::trim).filter(String::isNotEmpty).distinct()
+
 private suspend fun PluginSource.byAuthor(
     name: String,
     page: Int
@@ -74,4 +55,24 @@ private suspend fun PluginSource.byAuthor(
     } else {
         popular(page, latest = false, filters)
     }
+}
+
+private const val AUTHOR_WORD = "author"
+
+/**
+ * Fill in a filter that asks for an author.
+ *
+ * @param name Author to ask for.
+ * @return Every filter with that name set, or null when a source has
+ *   no such text filter.
+ */
+internal fun Map<String, SourceFilter>.askingFor(
+    name: String
+): Map<String, SourceFilter>? {
+    val (id, filter) = entries.find { (id, filter) ->
+        filter is SourceFilter.Text &&
+            "$id ${filter.label}".contains(AUTHOR_WORD, true)
+    } ?: return null
+    return this +
+        (id to (filter as SourceFilter.Text).copy(value = name))
 }

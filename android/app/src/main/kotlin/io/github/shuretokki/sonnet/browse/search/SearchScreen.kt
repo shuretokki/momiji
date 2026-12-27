@@ -42,8 +42,8 @@ import io.github.shuretokki.sonnet.design.mirrorInRtl
 import io.github.shuretokki.sonnet.design.searchResultText
 import io.github.shuretokki.sonnet.library.CoverOrigin
 import io.github.shuretokki.sonnet.plugin.InstalledPlugin
-import io.github.shuretokki.sonnet.plugin.SourceKey
 import io.github.shuretokki.sonnet.plugin.picture
+import io.github.shuretokki.sonnet.plugin.source
 import io.github.shuretokki.sonnet.routes.NovelPage
 import io.github.shuretokki.sonnet.routes.page
 import io.github.shuretokki.sonnet.shared.Dimens
@@ -72,13 +72,7 @@ internal fun LazyListScope.sourceResults(
     misses(state, callbacks.onSource)
 }
 
-@Composable
-internal fun SearchStatus(state: SearchState) {
-    val done = state.waiting == 0 &&
-        (state.hits.isNotEmpty() || state.misses.isNotEmpty())
-    val count = state.hits.sumOf { it.novels.size }
-    SpokenStatus(if (done) searchResultText(count) else "")
-}
+private fun InstalledPlugin.rowKey() = "$listUrl $id"
 
 @Composable
 private fun HitRow(
@@ -89,7 +83,7 @@ private fun HitRow(
     modifier: Modifier = Modifier
 ) = Column(modifier.padding(top = Dimens.spaceSm)) {
     val p = hit.plugin
-    val key = SourceKey(p.listUrl, p.id)
+    val key = p.source
     HitHeading(p) { callbacks.onSource(p) }
     LazyRow(
         contentPadding = PaddingValues(horizontal = Dimens.spaceMd),
@@ -129,6 +123,14 @@ private fun HitHeading(plugin: InstalledPlugin, onClick: () -> Unit) =
         )
         Caret()
     }
+
+@Composable
+private fun Caret() = Icon(
+    painterResource(R.drawable.ph_caret_right),
+    null,
+    Modifier.size(IconSize.medium).mirrorInRtl(),
+    SonnetTheme.colors.textSoft
+)
 
 @Composable
 private fun Waiting(count: Int) = Row(
@@ -188,11 +190,9 @@ private fun MissNote(miss: SearchMiss) = Text(
 )
 
 @Composable
-private fun Caret() = Icon(
-    painterResource(R.drawable.ph_caret_right),
-    null,
-    Modifier.size(IconSize.medium).mirrorInRtl(),
-    SonnetTheme.colors.textSoft
-)
-
-private fun InstalledPlugin.rowKey() = "$listUrl $id"
+internal fun SearchStatus(state: SearchState) {
+    val done = state.waiting == 0 &&
+        (state.hits.isNotEmpty() || state.misses.isNotEmpty())
+    val count = state.hits.sumOf { it.novels.size }
+    SpokenStatus(if (done) searchResultText(count) else "")
+}
