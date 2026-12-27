@@ -107,11 +107,11 @@ test("Pepper&Carrot search finds its comic by title", async () => {
   expect(await receive()).toEqual({ type: "done", value: [] });
 });
 
-test("Pepper&Carrot declares that it has no accounts", async () => {
+test("Pepper&Carrot declares a comic without accounts", async () => {
   start({ name: "details" });
   expect(await receive()).toEqual({
     type: "done",
-    value: { hasAccounts: false },
+    value: { hasAccounts: false, kind: "comic" },
   });
 });
 

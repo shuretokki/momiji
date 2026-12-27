@@ -155,7 +155,8 @@ private fun novelCallbacks(
                 app.novels.editAloud(seed, app.notices) {
                     it.copy(
                         saved = !it.saved,
-                        seenCount = count ?: it.seenCount
+                        seenCount = count ?: it.seenCount,
+                        saidKind = state.novel?.kind ?: it.saidKind
                     )
                 }
             }

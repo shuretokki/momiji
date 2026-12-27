@@ -90,7 +90,7 @@ const plugin = {
   site: SITE,
   lang: "en",
   version: "1.0.0",
-  sonnet: { hasAccounts: false },
+  sonnet: { hasAccounts: false, kind: "comic" },
   popularNovels: (page: number) =>
     Promise.resolve(page === 1 ? [COMIC] : []),
   searchNovels: (term: string, page: number) => {

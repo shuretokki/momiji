@@ -1,6 +1,7 @@
 package io.github.shuretokki.sonnet.library
 
 import io.github.shuretokki.sonnet.plugin.SourceNovel
+import io.github.shuretokki.sonnet.plugin.TitleKind
 
 private const val RECENT_READ_MS = 14 * DAY_MS
 private const val COMPLETED_WAIT_MS = 7 * DAY_MS
@@ -10,7 +11,8 @@ private const val MAX_GENRES = 12
 internal data class NovelDetails(
     val chapterCount: Int?,
     val genres: List<String>,
-    val completed: Boolean
+    val completed: Boolean,
+    val kind: TitleKind? = null
 )
 
 internal fun SourceNovel.details() = NovelDetails(
@@ -20,7 +22,8 @@ internal fun SourceNovel.details() = NovelDetails(
     genres.orEmpty().split(',').map(String::trim)
         .filter(String::isNotEmpty).distinctBy { it.lowercase() }
         .take(MAX_GENRES),
-    isCompletedStatus(status)
+    isCompletedStatus(status),
+    kind
 )
 
 internal fun isCompletedStatus(status: String?): Boolean = when (

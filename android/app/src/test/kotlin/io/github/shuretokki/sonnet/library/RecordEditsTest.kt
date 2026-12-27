@@ -7,6 +7,7 @@ import io.github.shuretokki.sonnet.plugin.ChapterPath
 import io.github.shuretokki.sonnet.plugin.NovelPath
 import io.github.shuretokki.sonnet.plugin.SourceKey
 import io.github.shuretokki.sonnet.plugin.SourceNovel
+import io.github.shuretokki.sonnet.plugin.TitleKind
 import java.io.IOException
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.awaitCancellation
@@ -151,7 +152,7 @@ class RecordEditsTest {
         val job = launch(start = CoroutineStart.UNDISPATCHED) {
             lib.check {
                 if (it == novel.key) {
-                    NovelDetails(2, emptyList(), false)
+                    NovelDetails(2, emptyList(), false, TitleKind.Comic)
                 } else {
                     awaitCancellation()
                 }
@@ -161,6 +162,7 @@ class RecordEditsTest {
         job.cancelAndJoin()
         val saved = store.data.first()
         assertEquals(2, saved.find(novel.key)?.seenCount)
+        assertEquals(TitleKind.Comic, saved.find(novel.key)?.saidKind)
         assertEquals(other, saved.find(other.key))
         lib.check {
             assertEquals(other.key, it)
@@ -168,6 +170,24 @@ class RecordEditsTest {
         }
         lib.check { error("A failed answer was checked again") }
         assertEquals(2, store.writes)
+    }
+
+    @Test
+    fun read_savesKindWithReadingPlace() = runBlocking {
+        val store = Memory(NovelShelf(listOf(novel)))
+        val lib = NovelLibrary(store)
+        val at = ReadingPlace(ChapterPath("/1"), "One", 1)
+        lib.read(
+            novel,
+            at,
+            emptySet(),
+            TitleKind.Comic
+        )
+        val saved = store.data.first().novels.single()
+        assertEquals(at, saved.place)
+        assertEquals(TitleKind.Comic, saved.kind)
+        assertEquals(TitleKind.Comic, saved.learnedKind)
+        assertEquals(1, store.writes)
     }
 
     @Test
@@ -180,7 +200,8 @@ class RecordEditsTest {
             novel.key.path,
             genres = " , Genre 1 , genre 1, $genres, Extra",
             status = "FiNiShEd",
-            totalPages = 2
+            totalPages = 2,
+            kind = TitleKind.Comic
         )
         val other = novel.copy(
             key = novel.key.copy(path = NovelPath("/other")),
@@ -189,9 +210,19 @@ class RecordEditsTest {
         lib.look(other, info)
         lib.look(novel, info)
         val saved = store.data.first().novels.single()
-        val want =
-            novel.copy(genres = genres.split(','), completed = true)
+        val want = novel.copy(
+            genres = genres.split(','),
+            completed = true,
+            saidKind = TitleKind.Comic
+        )
         assertEquals(want, saved)
+        lib.look(novel, info.copy(kind = null))
+        assertEquals(want, store.data.first().novels.single())
+        lib.look(novel, info.copy(kind = TitleKind.Novel))
+        assertEquals(
+            TitleKind.Novel,
+            store.data.first().novels.single().saidKind
+        )
         assertEquals(false, isCompletedStatus("not completed"))
     }
 }

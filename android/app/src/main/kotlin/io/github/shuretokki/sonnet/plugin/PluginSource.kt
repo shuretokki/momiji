@@ -19,6 +19,8 @@ class PluginSource internal constructor(
 ) : AutoCloseable {
     internal val cookies get() = runner.cookies
     private val pictureLock = Mutex()
+    private val detailsLock = Mutex()
+    private var cachedDetails: PluginDetails? = null
 
     @Volatile
     private var cachedPictureHeaders: Map<String, String>? = null
@@ -43,10 +45,13 @@ class PluginSource internal constructor(
         }
 
     internal suspend fun details(): PluginDetails? =
-        runner.run(PluginCall.Details) { json, _ ->
-            decode<PluginDetails>(json).takeUnless {
-                it.hasAccounts == null && it.openingMarksRead == null
-            }
+        detailsLock.withLock {
+            val meta = cachedDetails ?: runner.run(
+                PluginCall.Details
+            ) { json, _ ->
+                decode<PluginDetails>(json)
+            }.also { cachedDetails = it }
+            meta.takeUnless { it == PluginDetails() }
         }
 
     suspend fun popular(
@@ -64,11 +69,20 @@ class PluginSource internal constructor(
     suspend fun search(term: String, page: Int): List<NovelLink> =
         links(PluginCall.Search(term, page))
 
-    suspend fun novel(path: NovelPath): SourceNovel =
-        runner.run(PluginCall.Novel(path.text)) { json, hosts ->
+    suspend fun novel(path: NovelPath): SourceNovel {
+        val page = runner.run(
+            PluginCall.Novel(path.text)
+        ) { json, hosts ->
             val novel = decode<SourceNovel>(json)
             novel.copy(cover = hosts.image(novel.cover))
         }
+        val kind = try {
+            page.kind ?: details()?.kind
+        } catch (_: PluginException) {
+            null
+        }
+        return page.copy(kind = kind)
+    }
 
     suspend fun chapters(
         path: NovelPath,

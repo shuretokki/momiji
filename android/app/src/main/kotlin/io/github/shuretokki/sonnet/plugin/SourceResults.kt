@@ -73,7 +73,8 @@ data class SourceNovel(
     val genres: String? = null,
     val chapters: List<ChapterLink> = emptyList(),
     val totalPages: Int? = null,
-    val rating: Double? = null
+    val rating: Double? = null,
+    val kind: TitleKind? = null
 )
 
 @Serializable

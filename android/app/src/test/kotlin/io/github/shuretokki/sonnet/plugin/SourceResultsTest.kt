@@ -1,12 +1,40 @@
 package io.github.shuretokki.sonnet.plugin
 
 import kotlinx.serialization.SerializationException
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.decodeFromJsonElement
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertThrows
 import org.junit.Test
 
 class SourceResultsTest {
+    @Test
+    fun decodeFromString_optionalTitleKind() {
+        for (kind in listOf("\"movie\"", "null")) {
+            val meta = sourceResultJson.decodeFromString<PluginDetails>(
+                """{"hasAccounts":true,"kind":$kind}"""
+            )
+            val tree = Json.parseToJsonElement(
+                """{"name":"One","path":"/one","kind":$kind}"""
+            )
+            val novel: SourceNovel =
+                sourceResultJson.decodeFromJsonElement(tree)
+            assertEquals(true, meta.hasAccounts)
+            assertNull(meta.kind)
+            assertNull(novel.kind)
+        }
+        val meta = sourceResultJson.decodeFromString<PluginDetails>(
+            """{"kind":"comic"}"""
+        )
+        val novel = sourceResultJson.decodeFromString<SourceNovel>(
+            """{"name":"One","path":"/one","kind":"novel"}"""
+        )
+        assertEquals(TitleKind.Comic, meta.kind)
+        assertEquals(TitleKind.Novel, novel.kind)
+        assertEquals("""{"kind":"comic"}""", Json.encodeToString(meta))
+    }
+
     @Test
     fun decodeFromString_looseNovelFields() {
         val novel = sourceResultJson.decodeFromString<SourceNovel>(

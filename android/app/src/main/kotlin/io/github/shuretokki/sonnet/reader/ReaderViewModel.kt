@@ -6,6 +6,7 @@ import io.github.shuretokki.sonnet.library.ReadingPlace
 import io.github.shuretokki.sonnet.plugin.ChapterPath
 import io.github.shuretokki.sonnet.plugin.HostApprovalNeeded
 import io.github.shuretokki.sonnet.plugin.SourcePicture
+import io.github.shuretokki.sonnet.plugin.TitleKind
 import io.github.shuretokki.sonnet.sourceui.LoadState
 import io.github.shuretokki.sonnet.sourceui.loadState
 import io.github.shuretokki.sonnet.sourceui.screenScope
@@ -61,7 +62,11 @@ internal interface ReaderStore {
 
     suspend fun progress(): ReaderProgress
 
-    suspend fun keep(place: ReadingPlace, finished: Set<ChapterPath>)
+    suspend fun keep(
+        place: ReadingPlace,
+        finished: Set<ChapterPath>,
+        learned: TitleKind?
+    )
 }
 
 internal class ReaderViewModel(
@@ -236,7 +241,12 @@ internal class ReaderViewModel(
                 finished = it.finished + paths
             )
         }
-        val _ = viewModelScope.launch { store.keep(place, paths) }
+        val kind = when {
+            place.path != path -> null
+            spot.chapter.isComic -> TitleKind.Comic
+            else -> TitleKind.Novel
+        }
+        val _ = viewModelScope.launch { store.keep(place, paths, kind) }
     }
 
     private fun loadList(page: Int, then: (ChapterList) -> Unit = {}) {

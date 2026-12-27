@@ -3,10 +3,13 @@ package io.github.shuretokki.sonnet.reader
 import io.github.shuretokki.sonnet.library.ReadingPlace
 import io.github.shuretokki.sonnet.navigation.ReadPage
 import io.github.shuretokki.sonnet.navigation.readerState
+import io.github.shuretokki.sonnet.plugin.ChapterContent
 import io.github.shuretokki.sonnet.plugin.ChapterLink
 import io.github.shuretokki.sonnet.plugin.ChapterPath
 import io.github.shuretokki.sonnet.plugin.NovelPath
 import io.github.shuretokki.sonnet.plugin.PluginDetails
+import io.github.shuretokki.sonnet.plugin.SourceKey
+import io.github.shuretokki.sonnet.plugin.TitleKind
 import io.github.shuretokki.sonnet.plugin.healthTestPlugin
 import io.github.shuretokki.sonnet.plugin.source
 import io.github.shuretokki.sonnet.routes.NovelPage
@@ -30,6 +33,7 @@ class ReaderOpeningTest {
     private var blocks: List<ChapterBlock> =
         listOf(ChapterBlock.Separator)
     private val kept = mutableListOf<ReadingPlace>()
+    private val observations = mutableListOf<TitleKind?>()
     private var finished = emptySet<ChapterPath>()
     private val store = object : ReaderStore {
         override val settings = flowOf(ReaderSettings())
@@ -42,9 +46,11 @@ class ReaderOpeningTest {
 
         override suspend fun keep(
             place: ReadingPlace,
-            finished: Set<ChapterPath>
+            finished: Set<ChapterPath>,
+            learned: TitleKind?
         ) {
             val _ = kept.add(place)
+            val _ = observations.add(learned)
             this@ReaderOpeningTest.finished += finished
         }
     }
@@ -110,6 +116,42 @@ class ReaderOpeningTest {
         assertTrue(kept.isEmpty())
         assertTrue(finished.isEmpty())
         assertEquals(null, vm.state.value.from)
+    }
+
+    @Test(timeout = TEST_TIMEOUT_MS)
+    fun prefetch_learnsOnlyWhenAnOpenedChapterIsSaved() = readerTest {
+        val vm = reader(state("/1"))
+        val _ = vm.ready("/1")
+        val key = SourceKey("https://list.example", "src")
+        blocks = ChapterContent.Pictures(listOf("https://img.test/1"))
+            .blocks(key, ChapterPath("/2"), null)
+
+        vm.loadAhead()
+        while ("/2" !in opened) yield()
+        assertTrue(observations.isEmpty())
+
+        vm.open(ChapterPath("/2"))
+        val s = vm.ready("/2")
+        assertTrue(observations.isEmpty())
+        val part = checkNotNull(s.strip).chapters.single()
+        vm.keepPlace(Spot(part, 0, 0), 0, finished = false)
+        while (observations.isEmpty()) yield()
+        assertEquals(listOf(TitleKind.Comic), observations)
+        assertEquals(ChapterPath("/2"), kept.single().path)
+    }
+
+    @Test(timeout = TEST_TIMEOUT_MS)
+    fun illustratedHtml_teachesNovel() = readerTest {
+        val key = SourceKey("https://list.example", "src")
+        val path = ChapterPath("/1")
+        blocks = ChapterContent.Text("<img src='https://img.test/a'>")
+            .blocks(key, path, null)
+        val vm = reader(state(path.text))
+        val part = checkNotNull(vm.ready(path.text).strip)
+            .chapters.single()
+        vm.keepPlace(Spot(part, 0, 0), 0, finished = false)
+        while (observations.isEmpty()) yield()
+        assertEquals(listOf(TitleKind.Novel), observations)
     }
 
     private fun state(path: String) =

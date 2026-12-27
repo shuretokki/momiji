@@ -4,6 +4,7 @@ import io.github.shuretokki.sonnet.plugin.ChapterLink
 import io.github.shuretokki.sonnet.plugin.ChapterPath
 import io.github.shuretokki.sonnet.plugin.NovelPath
 import io.github.shuretokki.sonnet.plugin.SourceKey
+import io.github.shuretokki.sonnet.plugin.TitleKind
 import kotlin.math.pow
 import kotlinx.serialization.Serializable
 
@@ -61,9 +62,13 @@ internal data class NovelRecord(
     val tracksFinished: Boolean = false,
     val checkedAtMs: Long = 0,
     val genres: List<String> = emptyList(),
-    val completed: Boolean = false
+    val completed: Boolean = false,
+    val saidKind: TitleKind? = null,
+    val learnedKind: TitleKind? = null
 ) {
     val kept get() = saved || place != null
+    val kind get() = saidKind ?: learnedKind
+    val isComic get() = kind == TitleKind.Comic
 
     /** Weigh reading days, where a day loses half its weight weekly. */
     fun habit(today: Long): Double = readDays.sumOf {
@@ -74,13 +79,19 @@ internal data class NovelRecord(
         at: ReadingPlace,
         nowMs: Long,
         today: Long,
-        finished: Set<ChapterPath> = emptySet()
+        finished: Set<ChapterPath> = emptySet(),
+        learned: TitleKind? = null
     ) = copy(
         place = at,
         readAtMs = nowMs,
         readDays = (readDays - today + today).takeLast(MAX_READ_DAYS),
         finished = this.finished + finished,
-        tracksFinished = tracksFinished || place?.sample != false
+        tracksFinished = tracksFinished || place?.sample != false,
+        learnedKind = when (learned) {
+            TitleKind.Comic -> learned
+            TitleKind.Novel -> learnedKind ?: learned
+            null -> learnedKind
+        }
     )
 
     /** Leave out where and when this novel was read. */

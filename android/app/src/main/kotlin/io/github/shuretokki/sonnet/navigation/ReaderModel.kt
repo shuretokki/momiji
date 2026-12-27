@@ -12,6 +12,7 @@ import io.github.shuretokki.sonnet.plugin.HealthStep
 import io.github.shuretokki.sonnet.plugin.InstalledPlugin
 import io.github.shuretokki.sonnet.plugin.NovelPath
 import io.github.shuretokki.sonnet.plugin.SourceGateway
+import io.github.shuretokki.sonnet.plugin.TitleKind
 import io.github.shuretokki.sonnet.reader.ChapterList
 import io.github.shuretokki.sonnet.reader.ReaderProgress
 import io.github.shuretokki.sonnet.reader.ReaderSettings
@@ -89,8 +90,9 @@ private class NovelReaderStore(
 
     override suspend fun keep(
         place: ReadingPlace,
-        finished: Set<ChapterPath>
-    ) = app.novels.read(seed, place, finished)
+        finished: Set<ChapterPath>,
+        learned: TitleKind?
+    ) = app.novels.read(seed, place, finished, learned)
 }
 
 private suspend fun SourceGateway.chapterList(
