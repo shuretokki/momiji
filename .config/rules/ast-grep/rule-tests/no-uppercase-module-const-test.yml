@@ -1,0 +1,16 @@
+id: no-uppercase-module-const
+valid:
+  - 'const timeoutMs = 100;'
+  - 'export const NovelSchema = z.object({});'
+  - 'const NovelStatus = { STUB: "STUB" };'
+  - 'let RETRIES = 0;'
+  - |
+    function load() {
+      const MAX_RETRIES = 3;
+      return MAX_RETRIES;
+    }
+  - 'const retryLimit = MAX_RETRIES;'
+invalid:
+  - 'const MAX_RETRIES: number = 3;'
+  - 'export const TIMEOUT_MS = 100;'
+  - 'const timeoutMs = 100, MAX_RETRIES = 3;'

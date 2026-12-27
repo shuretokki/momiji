@@ -7,23 +7,23 @@ import type {
   PluginCall,
 } from "#src/boundary/plugin-host/host.ts";
 
-const SITE = "https://www.peppercarrot.com";
-const INDEX = "/en/webcomics/peppercarrot.html";
-const EPISODE_2 = "/en/webcomic/ep02_Sample.html";
-const EPISODE_11 = "/en/webcomic/ep11_Another.html";
-const IMAGE_DIR = "/0_sources/ep02_Sample/low-res/";
+const site = "https://www.peppercarrot.com";
+const indexPath = "/en/webcomics/peppercarrot.html";
+const episode2Path = "/en/webcomic/ep02_Sample.html";
+const episode11Path = "/en/webcomic/ep11_Another.html";
+const imageDir = "/0_sources/ep02_Sample/low-res/";
 const episodeList = `
 <figure class="thumbnail translated">
-  <figcaption><a href="${SITE}${EPISODE_11}">Episode 11: Another</a></figcaption>
+  <figcaption><a href="${site}${episode11Path}">Episode 11: Another</a></figcaption>
 </figure>
 <figure class="thumbnail translated">
-  <figcaption><a href="${EPISODE_2}">Episode 2: Sample</a></figcaption>
+  <figcaption><a href="${episode2Path}">Episode 2: Sample</a></figcaption>
 </figure>`;
 const imageNames = ["en_Test_P00.jpg", "en_Test_P01.jpg"] as const;
 const episodePage = `
 <img src="/cover.jpg" alt="Unrelated picture">
-<div class="webcomic-page"><img src="${IMAGE_DIR}${imageNames[0]}"></div>
-<div class="webcomic-page"><img src="${SITE}${IMAGE_DIR}${imageNames[1]}"></div>`;
+<div class="webcomic-page"><img src="${imageDir}${imageNames[0]}"></div>
+<div class="webcomic-page"><img src="${site}${imageDir}${imageNames[1]}"></div>`;
 
 const savedGlobals = {
   clearTimeout: globalThis.clearTimeout,
@@ -83,7 +83,7 @@ function start(call: PluginCall): void {
 
 async function answerPage(path: string, body: string): Promise<void> {
   const { id, url } = requestSchema.parse(await receive());
-  expect(url).toBe(`${SITE}${path}`);
+  expect(url).toBe(`${site}${path}`);
   reply(id, JSON.stringify({ status: 200, url, headers: {}, body }));
 }
 
@@ -91,7 +91,7 @@ test("Pepper&Carrot lists a single comic on page one", async () => {
   start({ name: "popularNovels", page: 1, latest: false });
   expect(await receive()).toMatchObject({
     type: "done",
-    value: [{ name: "Pepper&Carrot", path: INDEX }],
+    value: [{ name: "Pepper&Carrot", path: indexPath }],
   });
   start({ name: "popularNovels", page: 2, latest: false });
   expect(await receive()).toEqual({ type: "done", value: [] });
@@ -101,7 +101,7 @@ test("Pepper&Carrot search finds its comic by title", async () => {
   start({ name: "searchNovels", term: "Pepper & Carrot", page: 1 });
   expect(await receive()).toMatchObject({
     type: "done",
-    value: [{ name: "Pepper&Carrot", path: INDEX }],
+    value: [{ name: "Pepper&Carrot", path: indexPath }],
   });
   start({ name: "searchNovels", term: "unrelated", page: 1 });
   expect(await receive()).toEqual({ type: "done", value: [] });
@@ -116,13 +116,13 @@ test("Pepper&Carrot declares a comic without accounts", async () => {
 });
 
 test("Pepper&Carrot credits its creator and orders episodes", async () => {
-  start({ name: "parseNovel", path: INDEX });
-  await answerPage(INDEX, episodeList);
+  start({ name: "parseNovel", path: indexPath });
+  await answerPage(indexPath, episodeList);
   expect(await receive()).toMatchObject({
     type: "done",
     value: {
       name: "Pepper&Carrot",
-      path: INDEX,
+      path: indexPath,
       author: "David Revoy",
       summary: expect.stringMatching(
         /David Revoy.*CC BY 4\.0.*https:\/\/www\.peppercarrot\.com/su,
@@ -130,12 +130,12 @@ test("Pepper&Carrot credits its creator and orders episodes", async () => {
       chapters: [
         {
           name: "Episode 2: Sample",
-          path: EPISODE_2,
+          path: episode2Path,
           chapterNumber: 2,
         },
         {
           name: "Episode 11: Another",
-          path: EPISODE_11,
+          path: episode11Path,
           chapterNumber: 11,
         },
       ],
@@ -144,13 +144,13 @@ test("Pepper&Carrot credits its creator and orders episodes", async () => {
 });
 
 test("Pepper&Carrot serves English pictures in site order", async () => {
-  start({ name: "parseChapter", path: EPISODE_2 });
-  await answerPage(EPISODE_2, episodePage);
+  start({ name: "parseChapter", path: episode2Path });
+  await answerPage(episode2Path, episodePage);
   expect(await receive()).toEqual({
     type: "done",
     value: {
       type: "pictures",
-      urls: imageNames.map((name) => `${SITE}${IMAGE_DIR}${name}`),
+      urls: imageNames.map((name) => `${site}${imageDir}${name}`),
     },
   });
 });
@@ -159,8 +159,8 @@ test.each([
   "<main>New layout</main>",
   `${episodeList}<figure class="thumbnail"><figcaption>Moved</figcaption></figure>`,
 ])("Pepper&Carrot reports episode list drift (%s)", async (body) => {
-  start({ name: "parseNovel", path: INDEX });
-  await answerPage(INDEX, body);
+  start({ name: "parseNovel", path: indexPath });
+  await answerPage(indexPath, body);
   expect(await receive()).toEqual({
     type: "error",
     code: "stated",

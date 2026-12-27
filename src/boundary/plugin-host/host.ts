@@ -112,12 +112,12 @@ const callSchema = z.discriminatedUnion("name", [
 export type PluginCall = z.infer<typeof callSchema>;
 
 const chaptersSchema = z.object({ chapters: z.array(z.json()) });
-const MAX_PICTURE_HEADERS = 20;
+const maxPictureHeaders = 20;
 const pictureHeadersSchema = z.object({
   headers: z
     .record(z.string(), z.string())
     .refine(
-      (headers) => Object.keys(headers).length <= MAX_PICTURE_HEADERS,
+      (headers) => Object.keys(headers).length <= maxPictureHeaders,
     ),
 });
 const chapterSchema = z

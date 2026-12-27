@@ -2,18 +2,6 @@ import { err, ok, Result } from "neverthrow";
 import type { z } from "zod";
 import { PluginError } from "./errors.ts";
 
-function firstPath(issue: z.core.$ZodIssue): Array<PropertyKey> {
-  if (issue.code === "invalid_union") {
-    for (const child of issue.errors.flat()) {
-      const path = firstPath(child);
-      if (path.length > 0) {
-        return [...issue.path, ...path];
-      }
-    }
-  }
-  return issue.path;
-}
-
 /**
  * Decode JSON and check its fields against a schema.
  *
@@ -57,4 +45,16 @@ export function validate<T>(
   const field =
     path.length === 0 ? "value" : path.map(String).join(".");
   return err(new PluginError("broken", `${call}: invalid ${field}`));
+}
+
+function firstPath(issue: z.core.$ZodIssue): Array<PropertyKey> {
+  if (issue.code === "invalid_union") {
+    for (const child of issue.errors.flat()) {
+      const path = firstPath(child);
+      if (path.length > 0) {
+        return [...issue.path, ...path];
+      }
+    }
+  }
+  return issue.path;
 }

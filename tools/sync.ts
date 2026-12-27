@@ -4,18 +4,18 @@ import path from "node:path";
 import StyleDictionary from "style-dictionary";
 import type { TransformedToken } from "style-dictionary/types";
 
-const KOTLIN_PACKAGE = "io.github.shuretokki.sonnet.shared";
-const KOTLIN_DIR = "android/app/src/generated/kotlin";
-const WEB_DIR = "src/generated";
-const SCHEMA = "shared/schema/novel.schema.json";
-const FILES = [
-  `${WEB_DIR}/light.css`,
-  `${WEB_DIR}/dark.css`,
-  `${WEB_DIR}/novel.ts`,
-  `${KOTLIN_DIR}/LightColors.kt`,
-  `${KOTLIN_DIR}/DarkColors.kt`,
-  `${KOTLIN_DIR}/Dimens.kt`,
-  `${KOTLIN_DIR}/Novel.kt`,
+const kotlinPackage = "io.github.shuretokki.sonnet.shared";
+const kotlinDir = "android/app/src/generated/kotlin";
+const webDir = "src/generated";
+const schemaPath = "shared/schema/novel.schema.json";
+const generatedPaths = [
+  `${webDir}/light.css`,
+  `${webDir}/dark.css`,
+  `${webDir}/novel.ts`,
+  `${kotlinDir}/LightColors.kt`,
+  `${kotlinDir}/DarkColors.kt`,
+  `${kotlinDir}/Dimens.kt`,
+  `${kotlinDir}/Novel.kt`,
 ];
 
 const isColor = (token: TransformedToken) => token.$type === "color";
@@ -27,7 +27,7 @@ async function writeTokens(root: string, theme: "light" | "dark") {
     destination: `${name}.kt`,
     format: "compose/object",
     filter,
-    options: { className: name, packageName: KOTLIN_PACKAGE },
+    options: { className: name, packageName: kotlinPackage },
   });
   const dictionary = new StyleDictionary({
     source: ["shared/tokens/base.json", `shared/tokens/${theme}.json`],
@@ -36,7 +36,7 @@ async function writeTokens(root: string, theme: "light" | "dark") {
     platforms: {
       css: {
         transformGroup: "css",
-        buildPath: `${root}/${WEB_DIR}/`,
+        buildPath: `${root}/${webDir}/`,
         files: [
           {
             destination: `${theme}.css`,
@@ -56,7 +56,7 @@ async function writeTokens(root: string, theme: "light" | "dark") {
           "color/composeColor",
           "size/compose/dp",
         ],
-        buildPath: `${root}/${KOTLIN_DIR}/`,
+        buildPath: `${root}/${kotlinDir}/`,
         files: light
           ? [kotlin("LightColors", isColor), kotlin("Dimens", isSize)]
           : [kotlin("DarkColors", isColor)],
@@ -76,7 +76,7 @@ async function writeTypes(out: string, options: Array<string>) {
       "--out",
       out,
       ...options,
-      SCHEMA,
+      schemaPath,
     ],
     { stderr: "inherit" },
   );
@@ -89,17 +89,17 @@ async function generate(root: string) {
   await writeTokens(root, "light");
   await writeTokens(root, "dark");
   await Promise.all([
-    writeTypes(`${root}/${WEB_DIR}/novel.ts`, [
+    writeTypes(`${root}/${webDir}/novel.ts`, [
       "--lang",
       "typescript-zod",
     ]),
-    writeTypes(`${root}/${KOTLIN_DIR}/Novel.kt`, [
+    writeTypes(`${root}/${kotlinDir}/Novel.kt`, [
       "--lang",
       "kotlin",
       "--framework",
       "kotlinx",
       "--package",
-      KOTLIN_PACKAGE,
+      kotlinPackage,
     ]),
   ]);
 }
@@ -109,13 +109,13 @@ async function findStale() {
   try {
     await generate(root.replaceAll("\\", "/"));
     const same = await Promise.all(
-      FILES.map(async (file) => {
+      generatedPaths.map(async (file) => {
         const fresh = await readFile(path.join(root, file), "utf8");
         const saved = await readFile(file, "utf8").catch(() => "");
         return fresh === saved.replaceAll("\r\n", "\n");
       }),
     );
-    return FILES.filter((_, i) => same[i] !== true);
+    return generatedPaths.filter((_, i) => same[i] !== true);
   } finally {
     await rm(root, { recursive: true });
   }

@@ -1,0 +1,20 @@
+id: no-uppercase-module-const
+language: Tsx
+severity: error
+message: Use camelCase for module constants.
+rule:
+  kind: identifier
+  regex: '^[A-Z][A-Z0-9_]*$'
+  inside:
+    kind: variable_declarator
+    field: name
+    inside:
+      kind: lexical_declaration
+      regex: '^const\b'
+      any:
+        - inside:
+            kind: program
+        - inside:
+            kind: export_statement
+            inside:
+              kind: program
