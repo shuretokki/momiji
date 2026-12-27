@@ -72,8 +72,7 @@ private class ComicQueue(
             val job = scope.launch { load(req) }
             running[pic] = job
             val _ = job.invokeOnCompletion {
-                val done = ComicQueueEvent.Finished(pic)
-                val _ = events.trySend(done)
+                val _ = events.trySend(ComicQueueEvent.Finished(pic))
             }
         }
     }

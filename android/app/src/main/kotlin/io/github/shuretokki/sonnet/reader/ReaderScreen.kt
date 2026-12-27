@@ -243,12 +243,7 @@ private fun ChapterBody(
     controls: ChapterControls
 ) {
     val state = frame.state
-    val (active, _, onList) = controls
-    val end = if (active) {
-        EndCallbacks(actions::move, onList)
-    } else {
-        EndCallbacks({}, {})
-    }
+    val active = controls.active
     when (val load = state.blocks) {
         LoadState.Loading -> Spinner(size = SpinnerSize.Page)
 
@@ -260,7 +255,7 @@ private fun ChapterBody(
         )
 
         is LoadState.Ready -> {
-            ReadyChapterView(frame, settings, actions, controls, end)
+            ReadyChapterView(frame, settings, actions, controls)
         }
     }
 }
@@ -270,33 +265,37 @@ private fun ReadyChapterView(
     frame: ChapterFrame,
     settings: ReaderSettings,
     actions: ReaderActions,
-    controls: ChapterControls,
-    end: EndCallbacks
+    controls: ChapterControls
 ) {
     val state = frame.state
     val strip = state.strip ?: return
     val place = frame.place
-    val gestures = controls.gestures
+    val (active, gestures, onList) = controls
     val layout = remember(place) { { place.layoutInfo } }
     val pages = rememberComicPages(
         strip,
-        controls.active,
+        active,
         layout,
         gestures
     ) ?: return
     val readSizes = pages.readPictureSizes
     if (rememberComicRestoreReady(strip, place, readSizes)) {
-        if (controls.active) {
+        if (active) {
             val scale = gestures.zoom.scale
             KeepPlace(state, place, actions, scale, readSizes)
         }
         val text = ReadingText(
             state,
             strip,
-            controls.active,
+            active,
             frame.canZoomPictures,
             pages
         )
+        val end = if (active) {
+            EndCallbacks(actions::move, onList)
+        } else {
+            EndCallbacks({}, {})
+        }
         ChapterView(text, settings, place, end, gestures)
     }
 }

@@ -84,7 +84,7 @@ private fun PullContent(
             ink.action
         )
     }
-    val ready = pull.share == 1f
+    val ready = pull.isFull
     val label = if (ready) R.string.release_for else R.string.pull_for
     EndNote(stringResource(label), ink.note)
     Text(

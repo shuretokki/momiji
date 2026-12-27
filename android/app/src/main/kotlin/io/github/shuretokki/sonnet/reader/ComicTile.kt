@@ -44,22 +44,18 @@ private fun tileRequest(
     glide: ComicGlide?,
     viewportTop: Int
 ): ComicTileRequest {
-    val preserve = if (glide == null) {
-        emptySet()
-    } else {
-        comicTilesAtZoom(size, startView, start.scale)
-    }
-    val end = glide?.zoomAt(glide.endScale) ?: start
-    val view = if (glide == null) {
-        startView
-    } else {
-        val pivot = glide.tap.y - viewportTop
-        startView.zoomedViewport(
-            pivot,
-            end.scale / start.scale,
-            end.leftOffset
+    if (glide == null) {
+        return ComicTileRequest(
+            comicTilesAtZoom(size, startView, start.scale)
         )
     }
+    val preserve = comicTilesAtZoom(size, startView, start.scale)
+    val end = glide.zoomAt(glide.endScale)
+    val view = startView.zoomedViewport(
+        glide.tap.y - viewportTop,
+        end.scale / start.scale,
+        end.leftOffset
+    )
     val wanted = comicTilesAtZoom(size, view, end.scale)
     return ComicTileRequest(wanted, preserve)
 }
