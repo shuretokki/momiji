@@ -10,6 +10,7 @@ import java.io.ByteArrayOutputStream
 private const val PICTURE_WIDTH_PX = 512
 private const val PICTURE_HEIGHT_PX = 2048
 private const val BAND_HEIGHT_PX = 128
+private const val PNG_QUALITY = 100
 
 private const val COMIC_PAGES = 12
 private const val TEXT_PARAGRAPHS = 400
@@ -68,9 +69,8 @@ private fun comicPage(i: Int): String {
     val canvas = Canvas(bitmap)
     val paint = Paint()
     for (y in 0 until PICTURE_HEIGHT_PX step BAND_HEIGHT_PX) {
-        paint.color = Color.HSVToColor(
-            floatArrayOf((i * 30f + y) % 360f, 0.6f, 0.8f)
-        )
+        val even = (y / BAND_HEIGHT_PX + i) % 2 == 0
+        paint.color = if (even) Color.BLUE else Color.GREEN
         canvas.drawRect(
             0f,
             y.toFloat(),
@@ -80,7 +80,7 @@ private fun comicPage(i: Int): String {
         )
     }
     val buf = ByteArrayOutputStream()
-    check(bitmap.compress(Bitmap.CompressFormat.PNG, 100, buf))
+    check(bitmap.compress(Bitmap.CompressFormat.PNG, PNG_QUALITY, buf))
     bitmap.recycle()
     val b64 = Base64.encodeToString(buf.toByteArray(), Base64.NO_WRAP)
     check(b64.length < INLINE_PICTURE_LIMIT_BYTES)

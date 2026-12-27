@@ -10,6 +10,8 @@ import java.util.regex.Pattern
 
 private const val ELEMENT_TIMEOUT_MS = 10_000L
 private const val SWIPE_STEPS = 30
+private const val SWIPE_START = 0.75f
+private const val SWIPE_END = 0.33f
 private const val REVEAL_SWIPES = 6
 private const val MEASURED_SWIPES = 3
 
@@ -49,7 +51,7 @@ internal fun MacrobenchmarkScope.revealElement(
     selector: BySelector
 ): UiObject2 {
     repeat(REVEAL_SWIPES) {
-        device.findObject(selector)?.let { return it }
+        device.findObject(selector)?.let { el -> return el }
         swipeUp()
         device.waitForIdle()
     }
@@ -64,5 +66,7 @@ internal fun MacrobenchmarkScope.scrollContent() {
 private fun MacrobenchmarkScope.swipeUp() {
     val x = device.displayWidth / 2
     val h = device.displayHeight
-    check(device.swipe(x, h * 3 / 4, x, h / 3, SWIPE_STEPS))
+    val from = (h * SWIPE_START).toInt()
+    val to = (h * SWIPE_END).toInt()
+    check(device.swipe(x, from, x, to, SWIPE_STEPS))
 }
