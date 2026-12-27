@@ -63,16 +63,16 @@ class PageLoader(
         check: HostCheck
     ): Result<Page> = try {
         val host = request.url.toHttpUrlOrNull()?.host.orEmpty()
-        sites.run(host) {
+        val page = sites.run(host) {
             runInterruptible(io) {
-                runCatching {
-                    client.newCall(build(request, check)).execute().use(
-                        ::read
-                    )
-                }
+                client.newCall(build(request, check)).execute()
+                    .use(::read)
             }
         }
-    } catch (e: SiteWaiting) {
+        Result.success(page)
+    } catch (e: IOException) {
+        Result.failure(e)
+    } catch (e: IllegalArgumentException) {
         Result.failure(e)
     }
 

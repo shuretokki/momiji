@@ -20,6 +20,12 @@ naming:
     ignoreAnnotated:
       - Composable
 style:
+  ForbiddenMethodCall:
+    active: true
+    excludes: ['**/test/**', '**/androidTest/**']
+    methods:
+      - value: 'kotlin.runCatching'
+        reason: 'Catch expected exceptions by type.'
   ForbiddenImport:
     active: true
     # design/ holds one tested version of each part.
