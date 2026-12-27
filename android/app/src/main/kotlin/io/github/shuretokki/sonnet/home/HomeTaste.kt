@@ -42,6 +42,7 @@ internal fun rankPicks(
                     takeLast(MAX_SOURCE_STREAK).all { it.source == src }
             }
             val open = ranked.filter { it.source != skip }
+                .ifEmpty { ranked }
             val isDue = (i + 1) % EXPLORATION_INTERVAL_PICKS == 0
             val next = open.firstOrNull {
                 (it.reason == PickReason.Different) == isDue

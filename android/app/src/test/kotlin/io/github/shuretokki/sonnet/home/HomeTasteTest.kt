@@ -56,6 +56,19 @@ class HomeTasteTest {
     }
 
     @Test
+    fun suggest_fillsPicksWhenOneSourceIsLeft() {
+        val one = suggest(
+            listOf(homePopular("a", 15)),
+            homeHistory(),
+            0
+        )
+        assertEquals(8, one.mixed.size)
+
+        val uneven = listOf(homePopular("a", 15), homePopular("b", 1))
+        assertEquals(8, suggest(uneven, homeHistory(), 0).mixed.size)
+    }
+
+    @Test
     fun rankPicks_usesTwoBestMatchesAndExplainsActualGenres() {
         val a = homePopular("a", 3)
         val b = homePopular("b", 3)
