@@ -231,26 +231,59 @@ private class Ahead(
 )
 
 internal interface ReaderActions {
+    /**
+     * Open a chapter as a fresh strip, restoring its saved place
+     * when available.
+     *
+     * @param path Chapter to open.
+     */
     fun open(path: ChapterPath)
 
+    /**
+     * Load another page for chapter choices without opening a chapter.
+     *
+     * @param page One-based page number. This action skips selected
+     *     or out-of-range pages.
+     */
     fun showListPage(page: Int)
 
+    /**
+     * Open an adjacent chapter, crossing a chapter-list page if needed.
+     *
+     * @param step Direction, -1 for previous or 1 for next.
+     */
     fun move(step: Int)
 
+    /** Fetch a next chapter on this list page for a later open. */
     fun loadAhead()
 
+    /** Retry failed chapter content or chapter-list loads. */
     fun retry()
 
+    /**
+     * Save a pending host decision and retry failed loads.
+     *
+     * Has no effect when no approval request is pending.
+     *
+     * @param allowed True to allow each requested host, false to deny.
+     */
     fun answerHosts(allowed: Boolean)
 
+    /**
+     * Save a reader settings change without reopening a chapter.
+     *
+     * @param change Transformation from stored to desired settings.
+     */
     fun edit(change: (ReaderSettings) -> ReaderSettings)
 
     /**
      * Save a reading place unless a distant saved place takes priority.
      *
+     * Ignore positions from chapters without loaded content.
+     *
      * @param spot Identifies a first visible item.
      * @param offsetPx Measures pixels into a first visible item.
-     * @param finished Indicates a visible end and known comic sizes.
+     * @param finished Whether this chapter's end is visible.
      * @param sizes Maps each measured picture to its dimensions.
      */
     fun keepPlace(
@@ -260,18 +293,42 @@ internal interface ReaderActions {
         sizes: Map<SourcePicture, ComicSize> = emptyMap()
     )
 
-    /** Load one more chapter below those on screen. */
+    /**
+     * Load one more chapter below those on screen.
+     *
+     * Skip when prefetch is disabled, an extension is in progress, or
+     * this list page has no next chapter to append.
+     */
     fun extend()
 }
 
-/** Where reading settings and places are kept. */
+/** Persist reading settings and progress across reader sessions. */
 internal interface ReaderStore {
     val settings: Flow<ReaderSettings>
 
+    /**
+     * Apply a change to saved reading preferences.
+     *
+     * @param change Transformation from saved to desired settings.
+     */
     suspend fun edit(change: (ReaderSettings) -> ReaderSettings)
 
+    /**
+     * Read saved progress for this title.
+     *
+     * @return Saved place and finished chapters, with a null place and
+     *     empty set when no progress has been kept.
+     */
     suspend fun progress(): ReaderProgress
 
+    /**
+     * Keep a resume position and newly finished chapters for a title.
+     *
+     * @param place Position to offer on a later visit.
+     * @param finished Chapters newly confirmed as read, possibly empty.
+     * @param learned Observed title kind, or null to keep its prior
+     *     value.
+     */
     suspend fun keep(
         place: ReadingPlace,
         finished: Set<ChapterPath>,

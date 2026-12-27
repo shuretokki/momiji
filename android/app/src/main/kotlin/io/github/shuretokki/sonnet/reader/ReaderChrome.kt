@@ -31,6 +31,7 @@ internal data class ReaderChrome(
     val isComic get() = chapter?.isComic == true
     val canZoom get() = chapter?.hasComicPictures == true
 
+    /** Switch reader control visibility using this chapter's state. */
     fun toggleControls() = showControls(!controlsVisible)
 }
 
@@ -39,6 +40,18 @@ internal data class ComicHint(
     val dismiss: () -> Unit
 )
 
+/**
+ * Track reader controls and system bars for visible chapter content.
+ *
+ * Keep separate visibility choices for text and comics. Record a
+ * first hint when comic controls are hidden.
+ *
+ * @param state Loaded chapters and identity of an opened chapter.
+ * @param place List state that identifies a first visible chapter.
+ * @param settings Full-screen preference and saved hint status.
+ * @param actions Saves whether a person saw this hint.
+ * @return Visible chapter, control state, and actions to change it.
+ */
 @Composable
 internal fun rememberReaderChrome(
     state: ReaderState,
@@ -95,7 +108,14 @@ private fun rememberComicHint(
     return ComicHint(visible) { showing = false }
 }
 
-/** Scroll almost one screen per volume key, and hide controls while reading down. */
+/**
+ * Hide controls during downward input and apply volume key scrolling.
+ *
+ * @param settings Enables volume key scrolling for this reader.
+ * @param place List to scroll almost one viewport per volume step.
+ * @param chrome Controls to hide when a finger or key moves down.
+ * @return Modifier that observes scrolling and handles enabled keys.
+ */
 @Composable
 internal fun Modifier.readingInput(
     settings: ReaderSettings,

@@ -28,6 +28,19 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
+/**
+ * Manage comic picture sizes, loaded pages, and tiles for a strip.
+ *
+ * Load pictures and tiles only while active and resumed. Release
+ * open pictures when this composition leaves.
+ *
+ * @param strip Loaded chapters with positions of comic pictures.
+ * @param active Whether this reader can start picture loads.
+ * @param layout Supplies visible item positions and viewport size.
+ * @param gestures Supplies active zoom and transitions for tile loads.
+ * @return Page access and retry actions, or null while a strip with
+ *     comic pictures still waits for its initial cached size lookup.
+ */
 @Composable
 internal fun rememberComicPages(
     strip: Strip,
@@ -74,6 +87,14 @@ internal fun rememberComicPages(
     }
 }
 
+/**
+ * Provide live access to comic picture loading and retry actions.
+ *
+ * @property readPictureSizes Supplies known source dimensions.
+ * @property pageAt Finds a completed load at a zero-based list index,
+ *     or null if no completed load is retained there.
+ * @property retry Requests another load for a zero-based list index.
+ */
 internal data class ComicPages(
     val readPictureSizes: () -> Map<SourcePicture, ComicSize>,
     val pageAt: (Int) -> ComicPage?,
@@ -85,6 +106,7 @@ internal data class ComicPage(
     val image: Image?,
     val attempt: Int
 ) {
+    /** Expose an image only after usable pixels are ready to draw. */
     val shownImage: Image?
         get() = image.takeUnless {
             it is ComicImage &&

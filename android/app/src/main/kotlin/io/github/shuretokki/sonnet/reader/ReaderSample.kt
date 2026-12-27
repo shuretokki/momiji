@@ -26,6 +26,14 @@ import io.github.shuretokki.sonnet.design.SonnetTheme
 import io.github.shuretokki.sonnet.plugin.ChapterPath
 import io.github.shuretokki.sonnet.shared.Dimens
 
+/**
+ * Preview reader styling on a scrollable sample chapter.
+ *
+ * @param settings Style and page colors to preview.
+ * @param topInset Space in dp above this sample for navigation.
+ * @param peekHeight Space in dp for a collapsed settings sheet.
+ * @param onBack Leaves this preview when Back is pressed.
+ */
 @Composable
 internal fun ReaderSample(
     settings: ReaderSettings,

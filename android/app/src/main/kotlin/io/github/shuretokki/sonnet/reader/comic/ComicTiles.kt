@@ -15,6 +15,13 @@ import androidx.compose.ui.unit.IntSize
 import coil3.Image
 import kotlin.math.roundToInt
 
+/**
+ * Draw a comic's tiles or a whole image at its current zoom and pan.
+ *
+ * @param image Loaded tiled image or whole-image fallback.
+ * @param zoom Scale and horizontal offset in display pixels.
+ * @param modifier Canvas layout, normally sized to a picture slot.
+ */
 @Composable
 internal fun ComicPixels(
     image: Image,

@@ -17,7 +17,12 @@ import kotlinx.coroutines.delay
 
 private const val HINT_MS = 4000L
 
-/** Say once how reading controls come back. */
+/**
+ * Explain how to bring back hidden reader controls.
+ *
+ * @param onTimeout Action after this hint has stayed visible for
+ *     [HINT_MS] milliseconds.
+ */
 @Composable
 internal fun ControlsHint(onTimeout: () -> Unit) {
     val done by rememberUpdatedState(onTimeout)

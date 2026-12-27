@@ -11,6 +11,14 @@ import io.github.shuretokki.sonnet.design.surface
 import io.github.shuretokki.sonnet.reader.comic.comicEndSurface
 import io.github.shuretokki.sonnet.shared.Dimens
 
+/**
+ * Pair a next chapter preview with other links at a chapter ending.
+ *
+ * @param next Next chapter's name and optional number.
+ * @param onClick Opens a next chapter when a reader presses its row.
+ * @param comic Whether to use a translucent comic surface.
+ * @param links Additional navigation to show below this preview.
+ */
 @Composable
 internal fun NextCard(
     next: ChapterName,

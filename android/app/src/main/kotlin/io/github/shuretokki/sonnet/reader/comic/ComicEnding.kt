@@ -25,6 +25,13 @@ internal val comicEndSurface = Color.Black.copy(
     alpha = COMIC_SURFACE_ALPHA
 )
 
+/**
+ * Draw chapter end controls over a fade from a final comic picture.
+ *
+ * @param edge Reflected image edge, or null to omit its fade.
+ * @param zoomed Whether enlarged pictures suppress this fade.
+ * @param content Chapter ending controls to show above this surface.
+ */
 @Composable
 internal fun ComicEnding(
     edge: ImageBitmap?,
@@ -39,6 +46,16 @@ internal fun ComicEnding(
     content()
 }
 
+/**
+ * Sample a displayed comic picture once per completed load attempt.
+ *
+ * @param pages Supplies a picture and its load attempt by list index.
+ * @param pictureIndex Zero-based index of a final picture, or null
+ *     when this ending has no comic picture.
+ * @param io Dispatcher for off-screen image sampling work.
+ * @return Reflected edge, or null while a picture or sample is missing
+ *     or sampling produces no bitmap.
+ */
 @Composable
 internal fun rememberComicEdge(
     pages: ComicPages,

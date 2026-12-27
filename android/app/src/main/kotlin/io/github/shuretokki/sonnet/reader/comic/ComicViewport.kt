@@ -9,6 +9,17 @@ internal data class ComicViewport(
     val bottom: Int,
     val itemSpans: Map<Int, IntRange>
 ) {
+    /**
+     * Locate a viewport relative to a scaled comic picture.
+     *
+     * Estimate a missing item's position against visible list edges.
+     *
+     * @param listIndex Zero-based index of this picture in its list.
+     * @param pictureHeight Scaled picture height in pixels.
+     * @param left Horizontal offset into this picture in pixels.
+     * @return View rectangle in scaled picture pixels, or null when no
+     *     list item is visible.
+     */
     fun pictureBounds(
         listIndex: Int,
         pictureHeight: Float,
@@ -25,6 +36,12 @@ internal data class ComicViewport(
     }
 }
 
+/**
+ * Capture geometry for locating comic tiles against a list viewport.
+ *
+ * @return Viewport size and visible item spans in pixels, with empty
+ *     spans when no items are visible.
+ */
 internal fun LazyListLayoutInfo.comicViewport() = ComicViewport(
     viewportSize.width,
     viewportStartOffset,
@@ -34,6 +51,14 @@ internal fun LazyListLayoutInfo.comicViewport() = ComicViewport(
     }
 )
 
+/**
+ * Move a viewport across a picture as its scale changes.
+ *
+ * @param pivotY Vertical zoom anchor in pixels relative to this view.
+ * @param ratio New scale divided by previous scale.
+ * @param left New horizontal offset in display pixels.
+ * @return Viewport of unchanged width and height at its new position.
+ */
 internal fun Rect.zoomedViewport(
     pivotY: Float,
     ratio: Float,

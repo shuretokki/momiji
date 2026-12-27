@@ -20,7 +20,13 @@ import kotlinx.coroutines.flow.debounce
 
 private const val KEEP_DELAY_MS = 300L
 
-/** Start a chapter at its top, or where reading stopped. */
+/**
+ * Start a chapter at its top, or where reading stopped.
+ *
+ * @param state Opened chapter and any saved starting place.
+ * @return Saveable list position for this chapter, including its
+ *     restored scroll offset.
+ */
 @Composable
 internal fun rememberPlace(state: ReaderState) =
     rememberSaveable(state.opened.text, saver = LazyListState.Saver) {
@@ -28,6 +34,15 @@ internal fun rememberPlace(state: ReaderState) =
         LazyListState(at?.item ?: 0, at?.offsetPx ?: 0)
     }
 
+/**
+ * Request a safe starting offset when restoring a comic position.
+ *
+ * @param strip Loaded chapters that contain this list position.
+ * @param place List state whose first visible item is being restored.
+ * @param readPictureSizes Supplies known picture dimensions.
+ * @return True once no correction is needed or a corrected scroll has
+ *     been requested.
+ */
 @Composable
 internal fun rememberComicRestoreReady(
     strip: Strip,
@@ -55,6 +70,15 @@ private fun LazyListState.correctedOffset(
     return restoreComicOffset(spot, pos, sizes).takeIf { it != pos }
 }
 
+/**
+ * Keep a saved offset only where a list item can support it.
+ *
+ * @param spot Item that opens at a saved position.
+ * @param offsetPx Saved offset into that item in pixels.
+ * @param sizes Known comic picture dimensions.
+ * @return Zero for a comic title or picture with unknown dimensions,
+ *     or an unchanged offset elsewhere.
+ */
 internal fun restoreComicOffset(
     spot: Spot,
     offsetPx: Int,
@@ -66,6 +90,18 @@ internal fun restoreComicOffset(
     return if (title || (pic != null && pic !in sizes)) 0 else offsetPx
 }
 
+/**
+ * Save a visible reading position after scrolling settles or on pause.
+ *
+ * Wait for chapter content and any initial chapter list. Save
+ * comic offsets at base scale for later restoration.
+ *
+ * @param state Loaded chapters and chapter-list status.
+ * @param place List state that reports visible items and offsets.
+ * @param actions Saves a position and marks eligible chapters read.
+ * @param zoomScale Comic scale factor, with 1 at base size.
+ * @param readPictureSizes Supplies known picture dimensions.
+ */
 @OptIn(FlowPreview::class)
 @Composable
 internal fun KeepPlace(

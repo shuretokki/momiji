@@ -17,10 +17,24 @@ private const val PLACEHOLDER_HEIGHT_RATIO = 1.4f
 private const val DIMENSIONS_BYTES = Int.SIZE_BYTES * 2
 
 internal data class ComicSize(val width: Int, val height: Int) {
+    /**
+     * Preserve an image's aspect ratio at a different display width.
+     *
+     * @param displayWidth Width in display units such as dp or pixels.
+     * @return Proportional height in those same display units.
+     */
     fun heightAt(displayWidth: Float) =
         displayWidth * (height.toFloat() / width)
 }
 
+/**
+ * Reserve vertical space for a comic picture before drawing it.
+ *
+ * @param displayWidth Zoomed display width in dp or pixels.
+ * @param size Source dimensions, or null before measurements exist.
+ * @return Height in units of display width, estimated from a
+ *     placeholder ratio when dimensions are unknown.
+ */
 internal fun reservedComicHeight(
     displayWidth: Float,
     size: ComicSize?
@@ -28,6 +42,13 @@ internal fun reservedComicHeight(
     ?: displayWidth * PLACEHOLDER_HEIGHT_RATIO
 
 internal class ComicSizeStore(private val dir: File) {
+    /**
+     * Restore cached dimensions before opening a comic picture.
+     *
+     * @param picture Source image whose dimensions to look up.
+     * @return Positive dimensions in pixels, or null for a missing,
+     *     unreadable, or invalid cache entry.
+     */
     fun read(picture: SourcePicture): ComicSize? = try {
         DataInputStream(file(picture).inputStream()).use { src ->
             val bytes = ByteArray(DIMENSIONS_BYTES)
@@ -44,6 +65,14 @@ internal class ComicSizeStore(private val dir: File) {
         null
     }
 
+    /**
+     * Cache dimensions for reserving space on a later visit.
+     *
+     * Replace an older entry atomically. Ignore storage errors.
+     *
+     * @param picture Source image these dimensions describe.
+     * @param size Positive source width and height in pixels.
+     */
     fun keep(picture: SourcePicture, size: ComicSize) {
         try {
             val path = Files.createDirectories(dir.toPath())

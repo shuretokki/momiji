@@ -49,10 +49,11 @@ private val COMIC_END_GAP_DP = 32.dp
 private val JOIN_GAP = 104.dp
 
 /**
- * Ways on from a chapter.
+ * Describe navigation available from a chapter ending.
  *
  * @property next Name of a next chapter. Empty when it sits on another
- *   list page, null after a last chapter.
+ *     list page, null after a last chapter.
+ * @property hasPrevious Whether a previous chapter is reachable.
  */
 internal data class Ways(val next: String?, val hasPrevious: Boolean)
 
@@ -61,7 +62,16 @@ internal class EndCallbacks(
     val onChapters: () -> Unit
 )
 
-/** Close a chapter and offer what comes next. */
+/**
+ * Close a chapter and offer what comes next.
+ *
+ * @param chapter Chapter whose ending is visible.
+ * @param ways Available next and previous chapter destinations.
+ * @param pull Pull progress, or null to offer a next chapter card
+ *     when another chapter exists.
+ * @param callbacks Actions to move between chapters or open a list.
+ * @param modifier Layout for this ending and its navigation links.
+ */
 @Composable
 internal fun ChapterEnd(
     chapter: ReadyChapter,
@@ -154,6 +164,12 @@ private fun ReadyChapter.endLabel() = heading.number?.let {
     stringResource(R.string.end_of_numbered, it)
 } ?: stringResource(R.string.end_of_chapter)
 
+/**
+ * Draw a short cue alongside navigation at a chapter boundary.
+ *
+ * @param text Localized note or pull instruction to display.
+ * @param color Text color suited to its surrounding surface.
+ */
 @Composable
 internal fun EndNote(
     text: String,
@@ -164,6 +180,12 @@ internal fun EndNote(
     style = SonnetTheme.text.label
 )
 
+/**
+ * Offer a tappable next chapter preview with a generic title fallback.
+ *
+ * @param next Next chapter's name and optional number.
+ * @param onClick Opens that chapter when selected.
+ */
 @Composable
 internal fun NextRow(next: ChapterName, onClick: () -> Unit) = Row(
     Modifier.fillMaxWidth()
@@ -212,7 +234,12 @@ private fun ChapterName.label() = number?.let {
     stringResource(R.string.chapter_number, it)
 }
 
-/** Mark where one chapter runs into a next one. */
+/**
+ * Mark where one chapter runs into a next one.
+ *
+ * @param next Appended chapter whose number labels this boundary,
+ *     when available.
+ */
 @Composable
 internal fun ChapterJoin(next: ReadyChapter) = Row(
     Modifier.fillMaxWidth().padding(

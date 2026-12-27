@@ -64,6 +64,15 @@ internal data class ReadingText(
     val pages: ComicPages
 )
 
+/**
+ * Display loaded chapters in one scrolling list with an ending.
+ *
+ * @param text Loaded strip, reader state, and comic page availability.
+ * @param settings Text styling and how to open another chapter.
+ * @param place Scroll state shared with reader controls.
+ * @param callbacks Actions for chapter navigation at an ending.
+ * @param gestures Comic zoom and touch state for active content.
+ */
 @Composable
 internal fun ChapterView(
     text: ReadingText,
@@ -132,7 +141,7 @@ private fun Modifier.chapterScroll(
 private fun Modifier.pulls(pull: PullState?) =
     if (pull == null) this else nestedScroll(pull)
 
-/** Space that lets an ending rest where reading controls sit. */
+/** Leave space for an ending above system navigation and controls. */
 @OptIn(ExperimentalLayoutApi::class)
 private val endInset
     @Composable get() = Dimens.spaceMd +
@@ -204,6 +213,15 @@ private fun AfterChapter(
     else -> ChapterJoin(next)
 }
 
+/**
+ * Add chapter body items with stable keys to a scrolling list.
+ *
+ * @param chapter Loaded chapter whose text and pictures to add.
+ * @param settings Margins, spacing, and word emphasis for body text.
+ * @param style Base typography for paragraphs, quotes, and headings.
+ * @param comicLayout Comic page state and indices, or null to draw
+ *     pictures without comic tiling.
+ */
 internal fun LazyListScope.blocks(
     chapter: ReadyChapter,
     settings: ReaderSettings,
@@ -300,6 +318,12 @@ private fun AnnotatedString.withBoldStarts() = buildAnnotatedString {
     }
 }
 
+/**
+ * Build body typography from reader settings and active theme color.
+ *
+ * @param settings Font, size, spacing, and alignment for body text.
+ * @return Style that wraps and hyphenates text as paragraphs.
+ */
 @Composable
 internal fun readingStyle(settings: ReaderSettings) = TextStyle(
     color = SonnetTheme.colors.text,

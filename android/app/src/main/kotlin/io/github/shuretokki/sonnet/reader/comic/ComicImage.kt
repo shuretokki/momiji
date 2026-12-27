@@ -58,6 +58,14 @@ internal class ComicImage(
 
     override fun draw(canvas: Canvas) = Unit
 
+    /**
+     * Decode a portion of this picture without reading all its pixels.
+     *
+     * @param rect Region in source image pixels.
+     * @param sampleSize Downsampling factor, with 1 at source size.
+     * @return Decoded bitmap, or null for a closed image or unavailable
+     *     region.
+     */
     fun decodeRegion(rect: Rect, sampleSize: Int): Bitmap? =
         synchronized(decoder) {
             if (closing) return@synchronized null
@@ -71,6 +79,14 @@ internal class ComicImage(
             }
         }
 
+    /**
+     * Replace unwanted tiles while preserving coverage during zoom.
+     *
+     * A failed decode clears all tiles and stops further tile reads
+     * from this image.
+     *
+     * @param request Wanted tiles and those to retain during a glide.
+     */
     suspend fun keepTiles(request: ComicTileRequest) {
         pruneTiles(request)
         for (tile in request.wanted) {
@@ -103,6 +119,7 @@ internal class ComicImage(
             }
         }
 
+    /** Block new reads and release this image's tiles and decoder. */
     fun close() {
         closing = true
         decoded.clear()
@@ -112,6 +129,17 @@ internal class ComicImage(
     }
 }
 
+/**
+ * Fetch a comic picture for display or warm its disk cache.
+ *
+ * @param picture Address and source identity of an image to load.
+ * @param retry Whether to bypass disk cache reads for this attempt.
+ * @param prefetch Whether to fetch without decoding display pixels.
+ * @param allowHardware Whether a fallback bitmap can use hardware
+ *     storage.
+ * @return Successful load, including a cache-only result for prefetch,
+ *     or null if loading fails.
+ */
 @OptIn(ExperimentalCoilApi::class)
 internal suspend fun Context.loadComicPicture(
     picture: SourcePicture,

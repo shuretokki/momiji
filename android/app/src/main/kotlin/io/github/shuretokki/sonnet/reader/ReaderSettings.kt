@@ -12,12 +12,7 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 /**
- * How chapters look and behave.
- *
- * @property paragraphSpacing Gap after a paragraph, in text heights.
- * @property letterSpacing Extra room between letters, in hundredths of
- *   a letter's height.
- * @property knowsControls Whether a person saw how to show controls.
+ * Configure chapter appearance, navigation, and display behavior.
  */
 @Serializable
 internal data class ReaderSettings(
@@ -31,11 +26,14 @@ internal data class ReaderSettings(
     val boldWordStarts: Boolean = false,
     val layout: ReaderLayout = ReaderLayout.Book,
     val ending: ChapterEnding = ChapterEnding.Card,
+    /** Set a gap after each paragraph in text heights. */
     val paragraphSpacing: Float = 1f,
+    /** Add space between letters in hundredths of an em. */
     val letterSpacing: Int = 0,
     val footer: Boolean = true,
     val keepScreenOn: Boolean = true,
     val volumeKeys: Boolean = false,
+    /** Record whether a person saw how to show controls. */
     val knowsControls: Boolean = false,
     val custom: CustomPage = CustomPage()
 ) {
@@ -45,6 +43,12 @@ internal data class ReaderSettings(
         ReaderLayout.Web -> ReaderAlignment.Start
     }
 
+    /**
+     * Bring numeric preferences within supported reading ranges.
+     *
+     * @return Settings with bounded values and default spacing where
+     *     line or paragraph spacing is NaN.
+     */
     fun clamped() = copy(
         textSizeSp = textSizeSp.coerceIn(readerTextSizeSp),
         lineSpacing = lineSpacing.takeUnless { it.isNaN() }
@@ -97,6 +101,11 @@ internal object ReaderSettingsSerializer : Serializer<ReaderSettings> {
 
 internal val Context.readerSettings get() = readerPreferences.data
 
+/**
+ * Save a change to reader preferences with supported numeric values.
+ *
+ * @param edit Transformation from stored to desired settings.
+ */
 internal suspend fun Context.updateReaderSettings(
     edit: (ReaderSettings) -> ReaderSettings
 ) {

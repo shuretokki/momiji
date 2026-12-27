@@ -10,6 +10,15 @@ import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flowOf
 
+/**
+ * Observe whether comic loading should use a smaller prefetch window.
+ *
+ * Collection registers a default network callback and removes that
+ * callback when collection ends.
+ *
+ * @return Flow of metering changes, with true for a metered or lost
+ *     network, or a single true if no manager is available.
+ */
 internal fun ConnectivityManager?.observeMetering(): Flow<Boolean> {
     val net = this ?: return flowOf(true)
     return callbackFlow<Boolean> {

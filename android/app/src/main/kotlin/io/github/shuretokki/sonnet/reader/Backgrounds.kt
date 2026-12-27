@@ -51,7 +51,10 @@ private val rainbow = Brush.horizontalGradient(
 /**
  * Pick a page color, or mix one.
  *
- * @param app Colors behind the choice that follows this app.
+ * @param settings Selected background and saved custom color.
+ * @param app Theme colors to preview under App background.
+ * @param onEdit Applies a change to background or mixing preferences.
+ * @param modifier Layout for a swatch row and its optional mixer.
  */
 @Composable
 internal fun Backgrounds(
@@ -160,7 +163,15 @@ private fun Mixer(
     ) { onChange(page.copy(brightnessPercent = it)) }
 }
 
-/** Slide through one part of a color, below a strip of its results. */
+/**
+ * Slide through one part of a color, below a strip of its results.
+ *
+ * @param label String resource for this color component.
+ * @param value Selected amount in this component's units.
+ * @param range Inclusive slider limits in those same units.
+ * @param strip Gradient showing possible colors across this range.
+ * @param onChange Receives a selected amount rounded to an integer.
+ */
 @Composable
 private fun Mix(
     @StringRes label: Int,

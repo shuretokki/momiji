@@ -46,5 +46,12 @@ internal fun Modifier.volumeKeys(
     }.focusTarget()
 }
 
+/**
+ * Keep a display awake while a reader surface requests it.
+ *
+ * @param on True to prevent screen timeout on this surface.
+ * @return Modifier with a screen-on request when enabled, or this
+ *     modifier unchanged when disabled.
+ */
 internal fun Modifier.awake(on: Boolean) =
     if (on) keepScreenOn() else this

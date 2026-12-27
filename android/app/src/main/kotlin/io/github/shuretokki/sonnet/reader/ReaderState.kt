@@ -14,15 +14,11 @@ import io.github.shuretokki.sonnet.source.LoadState
 import kotlin.math.abs
 
 /**
- * What a reading page shows.
- *
- * @property path Chapter that a person reads now.
- * @property opened First chapter of a scrolling strip.
- * @property later Chapters loaded below it.
- * @property from Place that was kept last, or null for a new novel.
+ * Track visible content, navigation, and saved reading progress.
  */
 internal data class ReaderState(
     val sourceName: String,
+    /** Identify a chapter at a reader's current position. */
     val path: ChapterPath,
     val list: ChapterList,
     val listLoad: LoadState<ChapterList> = LoadState.Loading,
@@ -31,8 +27,11 @@ internal data class ReaderState(
     val openPage: ChapterList = list,
     val start: ReadingPlace? = null,
     val novelName: String = "",
+    /** Identify a first chapter of this scrolling strip. */
     val opened: ChapterPath = path,
+    /** List chapters loaded below a first chapter. */
     val later: List<ReadyChapter> = emptyList(),
+    /** Keep a last saved place, or null when no place is available. */
     val from: ReadingPlace? = null,
     val finished: Set<ChapterPath> = emptySet(),
     val allowsChapterPrefetch: Boolean = true
@@ -43,7 +42,9 @@ internal data class ReaderState(
     val waitingForChapterList =
         listLoad is LoadState.Loading && openPage.chapters.isEmpty()
 
-    /** Place of this chapter in a full list, or null on paged lists. */
+    /**
+     * Give a one-based position, or null if absent or on a paged list.
+     */
     val position =
         (idx + 1).takeIf { idx >= 0 && openPage.totalPages == 1 }
 
@@ -55,7 +56,7 @@ internal data class ReaderState(
         !it.sample && it.path != path && idx >= 0 && !isBeside(it)
     }
 
-    /** Opened chapter and those that scrolled in after it. */
+    /** Group loaded chapters, or give null until content is ready. */
     val strip = (blocks as? LoadState.Ready)?.let {
         Strip(
             listOf(ReadyChapter(opened, titleOf(opened), it.value)) +
@@ -95,6 +96,15 @@ internal data class ReaderState(
         }
     }
 
+    /**
+     * Describe a position for reopening this chapter later.
+     *
+     * @param item Zero-based index within this chapter.
+     * @param offsetPx Scroll offset into that item in pixels.
+     * @param finished Whether reading reached this chapter's end.
+     * @return Reading place marked as a sample if unfinished, without
+     *     prior non-sample progress, and outside a known first chapter.
+     */
     fun placeAt(item: Int, offsetPx: Int, finished: Boolean) =
         ReadingPlace(
             path,
@@ -107,6 +117,12 @@ internal data class ReaderState(
                 !(openPage.page == FIRST_CHAPTER_PAGE && idx == 0)
         )
 
+    /**
+     * Look up a chapter title from its open list page or saved places.
+     *
+     * @param path Chapter whose title to find.
+     * @return First nonempty title found, or empty text if none exists.
+     */
     fun titleOf(path: ChapterPath) =
         openPage.chapters.find { it.path == path }?.name.orEmpty()
             .ifEmpty {
@@ -116,6 +132,15 @@ internal data class ReaderState(
                 from?.takeIf { it.path == path }?.name.orEmpty()
             }
 
+    /**
+     * Find loaded chapters that qualify as read above a reading place.
+     *
+     * @param path Chapter that ends this search. If absent from this
+     *     strip, all loaded chapters qualify for consideration.
+     * @param sizes Known dimensions by source picture.
+     * @return Paths with content and known sizes for every comic
+     *     picture, or an empty set if no chapter qualifies.
+     */
     fun chaptersToFinishAbove(
         path: ChapterPath,
         sizes: Map<SourcePicture, ComicSize>
@@ -126,20 +151,45 @@ internal data class ReaderState(
         }
         .map { it.path }.toSet()
 
+    /**
+     * Check whether a chapter contributes content to this strip.
+     *
+     * @param path Chapter to find among loaded chapters.
+     * @return True if this chapter has at least one loaded block.
+     */
     fun hasContent(path: ChapterPath) = strip?.chapters?.any {
         it.path == path && it.blocks.isNotEmpty()
     } == true
 
-    /** Chapter to load below a last loaded one, on this list page. */
+    /**
+     * Find a chapter to append below a final loaded chapter.
+     *
+     * @return Next link on this open list page, or null if either link
+     *     is absent from this page.
+     */
     fun following(): ChapterLink? {
         val end = later.lastOrNull()?.path ?: opened
         val at = openPage.chapters.indexOfFirst { it.path == end }
         return if (at < 0) null else openPage.chapters.getOrNull(at + 1)
     }
 
+    /**
+     * Find a chapter relative to this chapter on its open list page.
+     *
+     * @param step Index offset, negative toward earlier chapters.
+     * @return Link at that offset, or null if either index is absent
+     *     from this page.
+     */
     fun neighbour(step: Int): ChapterLink? =
         if (idx < 0) null else openPage.chapters.getOrNull(idx + step)
 
+    /**
+     * Check whether navigation can stay on this page or load another.
+     *
+     * @param step Signed chapter offset, also used as a page offset
+     *     when no chapter exists at that offset on this page.
+     * @return True if either destination exists in this chapter list.
+     */
     fun canMove(step: Int): Boolean = neighbour(step) != null ||
         (idx >= 0 && openPage.page + step in 1..openPage.totalPages)
 }
@@ -155,6 +205,15 @@ internal data class ReaderProgress(
     val finished: Set<ChapterPath> = emptySet()
 )
 
+/**
+ * Prepare reader blocks from chapter HTML or a list of comic pictures.
+ *
+ * @param key Source identity to attach to pictures.
+ * @param path Chapter address used to resolve relative picture links.
+ * @param site Plugin site used to resolve links, or null if unknown.
+ * @return Blocks in reading order, possibly empty when no content
+ *     survives parsing or no pictures are supplied.
+ */
 internal fun ChapterContent.blocks(
     key: SourceKey,
     path: ChapterPath,
@@ -172,10 +231,11 @@ internal fun ChapterContent.blocks(
 private val word = Regex("""[\p{L}\p{M}'’]+""")
 
 /**
- * Find word starts that bold reading marks.
+ * Find ranges to bold at word starts in a paragraph.
  *
  * @param text Paragraph to search.
- * @return First half of each word, rounded up.
+ * @return Zero-based character ranges for each first half, rounded
+ *     up, or an empty list when no word matches.
  */
 internal fun wordStarts(text: String): List<IntRange> =
     word.findAll(text).map {

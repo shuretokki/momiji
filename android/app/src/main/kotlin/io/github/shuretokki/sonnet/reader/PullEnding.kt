@@ -31,6 +31,14 @@ import io.github.shuretokki.sonnet.shared.Dimens
 private val RING_SIZE_DP = 64.dp
 private const val COMIC_TRACK_ALPHA = 0.4f
 
+/**
+ * Show pull progress and offer a tap to open a next chapter.
+ *
+ * @param next Next chapter's name, empty for a generic label.
+ * @param pull Progress toward opening that chapter on release.
+ * @param comic Whether colors must suit a comic ending surface.
+ * @param onClick Opens a next chapter when a reader presses this row.
+ */
 @Composable
 internal fun PullRing(
     next: ChapterName,
