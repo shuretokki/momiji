@@ -76,9 +76,10 @@ fun SonnetTheme(
         LocalHapticFeedback provides touch
     ) {
         MaterialTheme(
-            colors.colorScheme(dark),
-            corners.shapes(),
-            text.typography
+            colorScheme = colors.colorScheme(dark),
+            shapes = corners.shapes(),
+            typography = text.typography,
+            motionScheme = sonnetMotion
         ) { PlainWeight(keepBoldText = true, content) }
     }
 }
@@ -118,10 +119,8 @@ internal fun RecoloredTheme(
     LocalContentColor provides colors.text
 ) {
     MaterialTheme(
-        colors.colorScheme(colors.dark),
-        MaterialTheme.shapes,
-        MaterialTheme.typography,
-        content
+        colorScheme = colors.colorScheme(colors.dark),
+        content = content
     )
 }
 

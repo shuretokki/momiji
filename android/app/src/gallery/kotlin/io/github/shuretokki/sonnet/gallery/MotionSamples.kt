@@ -22,13 +22,12 @@ import androidx.compose.ui.Modifier
 import io.github.shuretokki.sonnet.design.SonnetButton
 import io.github.shuretokki.sonnet.design.SonnetTheme
 import io.github.shuretokki.sonnet.design.Timing
-import io.github.shuretokki.sonnet.design.dockSpring
+import io.github.shuretokki.sonnet.design.dockFadeSpring
 import io.github.shuretokki.sonnet.design.foldSpring
-import io.github.shuretokki.sonnet.design.menuSpring
+import io.github.shuretokki.sonnet.design.menuFadeSpring
 import io.github.shuretokki.sonnet.design.pageFadeSpring
 import io.github.shuretokki.sonnet.design.pageSlideSpring
 import io.github.shuretokki.sonnet.design.pulse
-import io.github.shuretokki.sonnet.design.riseIn
 import io.github.shuretokki.sonnet.design.timedFade
 import io.github.shuretokki.sonnet.shared.Dimens
 
@@ -38,8 +37,8 @@ internal val motionSamples = listOf(
         "Anything that moves or changes size. Each name says where."
     ) {
         MotionToggle { shown ->
-            MotionBox("menuSpring", shown, fadeIn(menuSpring))
-            MotionBox("dockSpring", shown, fadeIn(dockSpring))
+            MotionBox("menuFadeSpring", shown, fadeIn(menuFadeSpring))
+            MotionBox("dockFadeSpring", shown, fadeIn(dockFadeSpring))
             MotionBox("pageFadeSpring", shown, fadeIn(pageFadeSpring))
             MotionBox(
                 "pageSlideSpring",
@@ -61,14 +60,6 @@ internal val motionSamples = listOf(
             for ((name, len) in fades) {
                 MotionBox(name, shown, fadeIn(timedFade(len)))
             }
-        }
-    },
-    Sample("riseIn", "Content that arrives after a page has opened.") {
-        var plays by remember { mutableIntStateOf(0) }
-        val gap = Arrangement.spacedBy(Dimens.spaceSm)
-        Column(verticalArrangement = gap) {
-            SonnetButton("Replay rise", { plays++ })
-            MotionSwatch(Modifier.riseIn(plays.toString()))
         }
     },
     Sample(

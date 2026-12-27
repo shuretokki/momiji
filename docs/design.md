@@ -54,3 +54,16 @@ Use `PressRow` when a row needs its own content.
 - Mark page and section titles with `heading()`. Announce results that appear by themselves with `SpokenStatus`.
 - Mirror arrows that point forward or back with `mirrorInRtl`. Letters and up or down arrows stay as they are.
 - Movement follows our Less motion setting through shared springs and `Timing`.
+
+## Motion
+
+- Use motion to confirm a tap, show where something went, or show what
+  changed.
+- Use less motion for frequent actions. Keep page turns, typing and
+  scrolling instant.
+- Springs from our shared motion scheme move things, with Apple's
+  `smooth` values and no bounce.
+  Use effects specs for fades and color. Keep fades under 300 ms.
+  Allow slightly longer fades for pages and sheets.
+- Start work immediately. Let a new tap interrupt or reverse motion.
+- Give each animation a calm version when Less motion is on.

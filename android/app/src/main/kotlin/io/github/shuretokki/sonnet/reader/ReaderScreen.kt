@@ -1,11 +1,14 @@
 package io.github.shuretokki.sonnet.reader
 
 import androidx.activity.compose.LocalActivity
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.EnterExitState
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
@@ -14,6 +17,7 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -26,6 +30,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.hideFromAccessibility
+import androidx.compose.ui.semantics.semantics
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import io.github.shuretokki.sonnet.R
@@ -34,10 +40,10 @@ import io.github.shuretokki.sonnet.design.RecoloredTheme
 import io.github.shuretokki.sonnet.design.SonnetTheme
 import io.github.shuretokki.sonnet.design.Spinner
 import io.github.shuretokki.sonnet.design.SpinnerSize
+import io.github.shuretokki.sonnet.design.menuFadeSpring
 import io.github.shuretokki.sonnet.design.pageFadeSpring
 import io.github.shuretokki.sonnet.design.pageSlideSpring
 import io.github.shuretokki.sonnet.design.pressPage
-import io.github.shuretokki.sonnet.design.riseIn
 import io.github.shuretokki.sonnet.sourceui.LoadState
 import io.github.shuretokki.sonnet.sourceui.ProblemNotice
 import kotlinx.coroutines.delay
@@ -150,41 +156,92 @@ private fun Chapter(
     settings: ReaderSettings,
     place: LazyListState,
     actions: ReaderActions
-) = when (val load = state.blocks) {
-    LoadState.Loading -> LateSpinner()
-
-    is LoadState.Failed -> ProblemNotice(
-        load.error,
-        state.sourceName,
-        actions::retry,
-        actions::answerHosts
-    )
-
-    is LoadState.Ready -> Box(Modifier.riseIn(state.opened)) {
-        var list by rememberSaveable { mutableStateOf(false) }
-        state.strip?.let {
-            ChapterView(
-                ReadingText(it, state.ways, state.novelName),
-                settings,
-                place,
-                EndCallbacks(actions::move) {
-                    actions.showListPage(state.openPage.page)
-                    list = true
-                }
-            )
+) {
+    var list by rememberSaveable { mutableStateOf(false) }
+    AnimatedContent(
+        shownChapter(ChapterFrame(state, place)),
+        Modifier.fillMaxSize(),
+        transitionSpec = {
+            fadeIn(menuFadeSpring) togetherWith fadeOut(menuFadeSpring)
+        },
+        contentAlignment = Alignment.Center,
+        contentKey = { it?.key }
+    ) { frame ->
+        if (frame == null) return@AnimatedContent
+        val shown = transition.targetState == EnterExitState.Visible
+        val live = shown && state.blocks !is LoadState.Loading
+        val mod = Modifier.semantics {
+            if (!shown) hideFromAccessibility()
         }
-        if (list) ChapterSheet(state, actions) { list = false }
+        Box(mod, Alignment.Center) {
+            ChapterBody(frame, settings, actions, live) {
+                actions.showListPage(state.openPage.page)
+                list = true
+            }
+        }
+    }
+    if (list) ChapterSheet(state, actions) { list = false }
+}
+
+private data class ChapterFrame(
+    val state: ReaderState,
+    val place: LazyListState
+) {
+    val key: Any get() = when (state.blocks) {
+        LoadState.Loading -> LoadState.Loading
+        is LoadState.Failed -> LoadState.Failed::class
+        is LoadState.Ready -> state.opened
     }
 }
 
 @Composable
-private fun LateSpinner() {
-    var late by remember { mutableStateOf(false) }
-    LaunchedEffect(Unit) {
+private fun shownChapter(frame: ChapterFrame): ChapterFrame? {
+    var prior by remember { mutableStateOf<ChapterFrame?>(null) }
+    val wait = frame.state.blocks is LoadState.Loading
+    var late by remember(wait) { mutableStateOf(false) }
+    LaunchedEffect(wait, frame.state.opened) {
+        if (!wait || late) return@LaunchedEffect
         delay(SPINNER_DELAY_MS)
         late = true
+        prior = null
     }
-    if (late) Spinner(size = SpinnerSize.Page)
+    if (!wait) SideEffect { prior = frame }
+    return if (wait && !late) prior else frame
+}
+
+@Composable
+private fun ChapterBody(
+    frame: ChapterFrame,
+    settings: ReaderSettings,
+    actions: ReaderActions,
+    active: Boolean,
+    onList: () -> Unit
+) {
+    val state = frame.state
+    val end = if (active) {
+        EndCallbacks(actions::move, onList)
+    } else {
+        EndCallbacks({}, {})
+    }
+    when (val load = state.blocks) {
+        LoadState.Loading -> Spinner(size = SpinnerSize.Page)
+
+        is LoadState.Failed -> ProblemNotice(
+            load.error,
+            state.sourceName,
+            { if (active) actions.retry() },
+            { if (active) actions.answerHosts(it) }
+        )
+
+        is LoadState.Ready -> state.strip?.let {
+            ChapterView(
+                ReadingText(it, state.ways, state.novelName),
+                settings,
+                frame.place,
+                end
+            )
+        }
+    }
 }
 
 @Composable

@@ -2,9 +2,7 @@ package io.github.shuretokki.sonnet.design
 
 import androidx.compose.animation.BoundsTransform
 import androidx.compose.animation.EnterExitState
-import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.shape.CornerBasedShape
 import androidx.compose.foundation.shape.CornerSize
@@ -25,7 +23,6 @@ import androidx.navigation3.ui.LocalNavAnimatedContentScope
 internal val LocalSharedCover =
     compositionLocalOf<CoverStage?> { null }
 
-private const val COVER_SPRING_PERIOD_MS = 230
 private const val TEXT_FADE_MS = 100
 private const val TRAVEL_MS = 160
 
@@ -39,7 +36,7 @@ internal fun Modifier.sharedCover(
     if (scope == null || path == null) return clip(rest)
     val nav = LocalNavAnimatedContentScope.current
     val frac = nav.transition.animateFloat(
-        transitionSpec = { coverSpring() },
+        transitionSpec = { dockSpring },
         label = "Cover corners"
     ) { if ((it == EnterExitState.Visible) == tile) 1f else 0f }
     val morph = rememberCoverShape(SonnetTheme.shapes.medium, frac)
@@ -87,7 +84,8 @@ private fun rememberCoverShape(
     fraction: State<Float>
 ): State<CornerBasedShape> = remember(round, fraction) {
     derivedStateOf {
-        val scale = fraction.value
+        // a spring can pass zero. Negative corners crash an outline.
+        val scale = fraction.value.coerceAtLeast(0f)
         round.copy(object : CornerSize {
             override fun toPx(
                 shapeSize: Size,
@@ -98,10 +96,5 @@ private fun rememberCoverShape(
 }
 
 private val coverBounds = BoundsTransform { _, _ ->
-    coverSpring<Rect>()
+    sonnetMotion.defaultSpatialSpec<Rect>()
 }
-
-private fun <T> coverSpring() = spring<T>(
-    dampingRatio = Spring.DampingRatioNoBouncy,
-    stiffness = stiffness(COVER_SPRING_PERIOD_MS)
-)

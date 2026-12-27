@@ -1,5 +1,6 @@
 package io.github.shuretokki.sonnet.browse
 
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -18,7 +19,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -27,6 +30,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.stringResource
 import io.github.shuretokki.sonnet.R
 import io.github.shuretokki.sonnet.design.CoverBone
@@ -44,6 +48,7 @@ import io.github.shuretokki.sonnet.design.SpokenStatus
 import io.github.shuretokki.sonnet.design.TextBone
 import io.github.shuretokki.sonnet.design.headerOffset
 import io.github.shuretokki.sonnet.design.keyedItems
+import io.github.shuretokki.sonnet.design.menuFadeSpring
 import io.github.shuretokki.sonnet.design.pulse
 import io.github.shuretokki.sonnet.design.searchResultText
 import io.github.shuretokki.sonnet.plugin.HostApprovalNeeded
@@ -75,6 +80,12 @@ internal fun SourceScreen(
 ) = Box(modifier.fillMaxSize()) {
     val grid = rememberLazyGridState()
     var filtering by rememberSaveable { mutableStateOf(false) }
+    val seen = key(state.query) {
+        animateFloatAsState(
+            if (state.novels.isEmpty()) 0f else 1f,
+            menuFadeSpring
+        )
+    }
     LoadAhead(grid, state, actions::loadMore)
     PinnedPage(state.title, callbacks.onBack, {
         grid.headerOffset()
@@ -98,7 +109,7 @@ internal fun SourceScreen(
                     filtering = true
                 }
             }
-            novels(state, actions, callbacks)
+            novels(state, actions, callbacks, seen)
         }
         SourceStatus(state)
     }
@@ -163,19 +174,22 @@ private fun SourceFilters(
 private fun LazyGridScope.novels(
     state: SourceState,
     actions: SourceActions,
-    callbacks: SourceCallbacks
+    callbacks: SourceCallbacks,
+    seen: State<Float>
 ) {
     if (state.novels.isEmpty() && state.load is LoadState.Loading) {
         bones()
         return
     }
     keyedItems(state.novels, { it.path }) { link ->
-        NovelTile(
-            link.cover.picture(state.sourceKey),
-            link.name,
-            { callbacks.onOpen(link) },
-            state.sourceKey.coverKey(link.path)
-        ) { callbacks.onPeek(link) }
+        Box(Modifier.graphicsLayer { alpha = seen.value }) {
+            NovelTile(
+                link.cover.picture(state.sourceKey),
+                link.name,
+                { callbacks.onOpen(link) },
+                state.sourceKey.coverKey(link.path)
+            ) { callbacks.onPeek(link) }
+        }
     }
     wide { Footer(state, actions, callbacks.recovery) }
 }

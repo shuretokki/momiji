@@ -31,7 +31,6 @@ private val unseen = mapOf(
     "sonnetColors" to "feeds colors",
     "wallpaperAccent" to "feeds colors",
     "rememberFontFamily" to "feeds text styles",
-    "stiffness" to "feeds springs",
     "dimUnless" to "parts that are off use it",
     "pressWhen" to "parts that can be off use it",
     "fieldDecorator" to "SearchField and EntryField hold it",

@@ -49,6 +49,7 @@ import io.github.shuretokki.sonnet.R
 import io.github.shuretokki.sonnet.appearance.NavigationStyle
 import io.github.shuretokki.sonnet.design.IconSize
 import io.github.shuretokki.sonnet.design.SonnetTheme
+import io.github.shuretokki.sonnet.design.dockFadeSpring
 import io.github.shuretokki.sonnet.design.dockSpring
 import io.github.shuretokki.sonnet.design.pickQuiet
 import io.github.shuretokki.sonnet.design.pickRow
@@ -205,9 +206,9 @@ private fun DockTab(
         TabIcon(tab, selected, showLabel, tint)
         AnimatedVisibility(
             showLabel,
-            enter = fadeIn(dockSpring) +
+            enter = fadeIn(dockFadeSpring) +
                 expandHorizontally(tabSizeSpring),
-            exit = fadeOut(dockSpring) +
+            exit = fadeOut(dockFadeSpring) +
                 shrinkHorizontally(tabSizeSpring)
         ) {
             TabLabel(

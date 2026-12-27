@@ -5,9 +5,7 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.SizeTransform
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.MutableTransitionState
-import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.VectorConverter
-import androidx.compose.animation.core.spring
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
@@ -161,9 +159,9 @@ private fun MovingCapsule(
     // a fade cuts off what moves outside its own bounds
     Modifier.swipeAway(bar),
     enter = slideInVertically(pageSlideSpring) { it } +
-        fadeIn(menuSpring) + scaleIn(dockSpring, SMALL_SCALE),
+        fadeIn(dockFadeSpring) + scaleIn(dockSpring, SMALL_SCALE),
     exit = slideOutVertically(pageSlideSpring) { it } +
-        fadeOut(menuSpring) + scaleOut(dockSpring, SMALL_SCALE)
+        fadeOut(dockFadeSpring) + scaleOut(dockSpring, SMALL_SCALE)
 ) {
     Capsule(bar) { action ->
         bar.close()
@@ -239,13 +237,10 @@ private fun Capsule(bar: NoticeBar, onAct: (NoticeAction) -> Unit) {
         AnimatedContent(
             bar.notice,
             transitionSpec = {
-                val swap = fadeIn(dockSpring) togetherWith
-                    fadeOut(menuSpring)
+                val swap = fadeIn(dockFadeSpring) togetherWith
+                    fadeOut(dockFadeSpring)
                 swap using SizeTransform(clip = false) { _, _ ->
-                    spring(
-                        Spring.DampingRatioNoBouncy,
-                        dockSpring.stiffness
-                    )
+                    sonnetMotion.defaultSpatialSpec()
                 }
             },
             contentAlignment = Alignment.CenterStart

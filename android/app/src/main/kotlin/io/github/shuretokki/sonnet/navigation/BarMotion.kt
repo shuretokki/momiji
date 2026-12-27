@@ -16,7 +16,9 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
 import androidx.navigation3.ui.LocalNavAnimatedContentScope
 import io.github.shuretokki.sonnet.design.SonnetTheme
-import io.github.shuretokki.sonnet.design.pageFadeSpring
+import io.github.shuretokki.sonnet.design.dockFadeSpring
+import io.github.shuretokki.sonnet.design.dockSpring
+import io.github.shuretokki.sonnet.design.pageMoveSpring
 
 private val TAB_RISE = 12.dp
 
@@ -46,7 +48,7 @@ internal fun PageContent(
     content: @Composable () -> Unit
 ) {
     val nav = LocalNavAnimatedContentScope.current.transition
-    val seen = nav.animateFloat({ pageFadeSpring }, "Page") {
+    val seen = nav.animateFloat({ pageMoveSpring }, "Page") {
         if (it == EnterExitState.Visible) 1f else 0f
     }
     DisposableEffect(bar, seen, isTab) {
@@ -65,8 +67,11 @@ private fun Modifier.tabSwitch(
     nav: Transition<EnterExitState>,
     active: () -> Boolean
 ): Modifier {
-    val rise by nav.animateFloat({ pageFadeSpring }, "Tab rise") {
-        if (it == EnterExitState.PreEnter) 1f else 0f
+    val move by nav.animateFloat({ dockSpring }, "Tab rise") {
+        tabProgress(it)
+    }
+    val seen by nav.animateFloat({ dockFadeSpring }, "Tab fade") {
+        tabProgress(it)
     }
     val leaving = nav.targetState == EnterExitState.PostExit
     return graphicsLayer {
@@ -74,8 +79,11 @@ private fun Modifier.tabSwitch(
         alpha = if (leaving && active()) 0f else 1f
     }.background(SonnetTheme.colors.page).graphicsLayer {
         if (active()) {
-            alpha = 1f - rise
-            translationY = TAB_RISE.toPx() * rise
+            alpha = seen
+            translationY = TAB_RISE.toPx() * (1f - move)
         }
     }
 }
+
+private fun tabProgress(state: EnterExitState) =
+    if (state == EnterExitState.PreEnter) 0f else 1f

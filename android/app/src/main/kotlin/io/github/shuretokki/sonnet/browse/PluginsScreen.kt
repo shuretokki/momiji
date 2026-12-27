@@ -53,6 +53,7 @@ import io.github.shuretokki.sonnet.design.Spinner
 import io.github.shuretokki.sonnet.design.cardRow
 import io.github.shuretokki.sonnet.design.headerOffset
 import io.github.shuretokki.sonnet.design.keyedItemsIndexed
+import io.github.shuretokki.sonnet.design.menuFadeSpring
 import io.github.shuretokki.sonnet.design.menuSpring
 import io.github.shuretokki.sonnet.plugin.InstalledPlugin
 import io.github.shuretokki.sonnet.shared.Dimens
@@ -222,7 +223,7 @@ private fun InstalledMark() {
     }
     AnimatedVisibility(
         shown,
-        enter = fadeIn(menuSpring) + scaleIn(menuSpring)
+        enter = fadeIn(menuFadeSpring) + scaleIn(menuSpring)
     ) {
         Icon(
             painterResource(R.drawable.ph_check_circle),

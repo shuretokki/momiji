@@ -143,9 +143,9 @@ private fun MenuCard(
     val space = with(LocalDensity.current) { room.largestPx.toDp() }
     AnimatedVisibility(
         shown,
-        enter = fadeIn(menuSpring) +
+        enter = fadeIn(menuFadeSpring) +
             scaleIn(menuSpring, CLOSED_SCALE, origin),
-        exit = fadeOut(menuSpring) +
+        exit = fadeOut(menuFadeSpring) +
             scaleOut(menuSpring, CLOSED_SCALE, origin)
     ) {
         val shape = SonnetTheme.shapes.large
