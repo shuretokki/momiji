@@ -53,12 +53,6 @@ import kotlinx.coroutines.delay
 private const val SPINNER_DELAY_MS = 300L
 private const val LOAD_AHEAD_SHARE = 0.8f
 
-internal class ReaderLinks(
-    val onBack: () -> Unit,
-    val onSettings: () -> Unit,
-    val onNovel: () -> Unit
-)
-
 @Composable
 internal fun ReaderScreen(
     state: ReaderState,
@@ -105,6 +99,23 @@ internal fun ReaderScreen(
     }
 }
 
+internal class ReaderLinks(
+    val onBack: () -> Unit,
+    val onSettings: () -> Unit,
+    val onNovel: () -> Unit
+)
+
+@Composable
+private fun ChapterChangeFeedback(path: ChapterPath) {
+    val touch = LocalHapticFeedback.current
+    var prior by remember { mutableStateOf(path) }
+    SideEffect(path) {
+        if (path == prior) return@SideEffect
+        prior = path
+        touch.performHapticFeedback(HapticFeedbackType.Confirm)
+    }
+}
+
 @Composable
 private fun BoxScope.Footer(
     chrome: ReaderChrome,
@@ -138,17 +149,6 @@ private fun BoxScope.Footer(
 
 private fun LazyListState.showsLast() = layoutInfo.run {
     visibleItemsInfo.lastOrNull()?.index == totalItemsCount - 1
-}
-
-@Composable
-private fun ChapterChangeFeedback(path: ChapterPath) {
-    val touch = LocalHapticFeedback.current
-    var prior by remember { mutableStateOf(path) }
-    SideEffect(path) {
-        if (path == prior) return@SideEffect
-        prior = path
-        touch.performHapticFeedback(HapticFeedbackType.Confirm)
-    }
 }
 
 @Composable
@@ -202,12 +202,6 @@ private fun Chapter(
     if (list) ChapterSheet(state, actions) { list = false }
 }
 
-private data class ChapterControls(
-    val active: Boolean,
-    val gestures: ComicGestures,
-    val onList: () -> Unit
-)
-
 private data class ChapterFrame(
     val state: ReaderState,
     val place: LazyListState,
@@ -235,6 +229,12 @@ private fun shownChapter(frame: ChapterFrame): ChapterFrame? {
     return if (wait && !late) prior else frame
 }
 
+private data class ChapterControls(
+    val active: Boolean,
+    val gestures: ComicGestures,
+    val onList: () -> Unit
+)
+
 @Composable
 private fun ChapterBody(
     frame: ChapterFrame,
@@ -243,12 +243,7 @@ private fun ChapterBody(
     controls: ChapterControls
 ) {
     val state = frame.state
-    val (active, _, onList) = controls
-    val end = if (active) {
-        EndCallbacks(actions::move, onList)
-    } else {
-        EndCallbacks({}, {})
-    }
+    val active = controls.active
     when (val load = state.blocks) {
         LoadState.Loading -> Spinner(size = SpinnerSize.Page)
 
@@ -260,7 +255,7 @@ private fun ChapterBody(
         )
 
         is LoadState.Ready -> {
-            ReadyChapterView(frame, settings, actions, controls, end)
+            ReadyChapterView(frame, settings, actions, controls)
         }
     }
 }
@@ -270,33 +265,37 @@ private fun ReadyChapterView(
     frame: ChapterFrame,
     settings: ReaderSettings,
     actions: ReaderActions,
-    controls: ChapterControls,
-    end: EndCallbacks
+    controls: ChapterControls
 ) {
     val state = frame.state
     val strip = state.strip ?: return
     val place = frame.place
-    val gestures = controls.gestures
+    val (active, gestures, onList) = controls
     val layout = remember(place) { { place.layoutInfo } }
     val pages = rememberComicPages(
         strip,
-        controls.active,
+        active,
         layout,
         gestures
     ) ?: return
     val readSizes = pages.readPictureSizes
     if (rememberComicRestoreReady(strip, place, readSizes)) {
-        if (controls.active) {
+        if (active) {
             val scale = gestures.zoom.scale
             KeepPlace(state, place, actions, scale, readSizes)
         }
         val text = ReadingText(
             state,
             strip,
-            controls.active,
+            active,
             frame.canZoomPictures,
             pages
         )
+        val end = if (active) {
+            EndCallbacks(actions::move, onList)
+        } else {
+            EndCallbacks({}, {})
+        }
         ChapterView(text, settings, place, end, gestures)
     }
 }

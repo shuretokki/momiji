@@ -120,6 +120,34 @@ private fun Modifier.chapterScroll(
     )
 }
 
+private fun Modifier.pulls(pull: PullState?) =
+    if (pull == null) this else nestedScroll(pull)
+
+/** Space that lets an ending rest where reading controls sit. */
+@OptIn(ExperimentalLayoutApi::class)
+private val endInset
+    @Composable get() = Dimens.spaceMd +
+        WindowInsets.navigationBarsIgnoringVisibility.asPaddingValues()
+            .calculateBottomPadding()
+
+/** Keep an ending at its place below a chapter shorter than a page. */
+private object EndAtBottom : Arrangement.Vertical {
+    override fun Density.arrange(
+        totalSize: Int,
+        sizes: IntArray,
+        outPositions: IntArray
+    ) {
+        var top = 0
+        for ((i, height) in sizes.withIndex()) {
+            outPositions[i] = top
+            top += height
+        }
+        if (sizes.isNotEmpty()) {
+            outPositions[sizes.lastIndex] = totalSize - sizes.last()
+        }
+    }
+}
+
 private fun LazyListScope.chapterItems(
     text: ReadingText,
     settings: ReaderSettings,
@@ -147,6 +175,13 @@ private fun LazyListScope.chapterItems(
 }
 
 @Composable
+private fun EmptyChapter() = EmptyNotice(
+    R.drawable.ph_books,
+    stringResource(R.string.empty_chapter),
+    stringResource(R.string.empty_chapter_note)
+)
+
+@Composable
 private fun AfterChapter(
     chapter: ReadyChapter,
     next: ReadyChapter?,
@@ -159,41 +194,6 @@ private fun AfterChapter(
 
     else -> ChapterJoin(next)
 }
-
-/** Keep an ending at its place below a chapter shorter than a page. */
-private object EndAtBottom : Arrangement.Vertical {
-    override fun Density.arrange(
-        totalSize: Int,
-        sizes: IntArray,
-        outPositions: IntArray
-    ) {
-        var top = 0
-        for ((i, height) in sizes.withIndex()) {
-            outPositions[i] = top
-            top += height
-        }
-        if (sizes.isNotEmpty()) {
-            outPositions[sizes.lastIndex] = totalSize - sizes.last()
-        }
-    }
-}
-
-/** Space that lets an ending rest where reading controls sit. */
-@OptIn(ExperimentalLayoutApi::class)
-private val endInset
-    @Composable get() = Dimens.spaceMd +
-        WindowInsets.navigationBarsIgnoringVisibility.asPaddingValues()
-            .calculateBottomPadding()
-
-private fun Modifier.pulls(pull: PullState?) =
-    if (pull == null) this else nestedScroll(pull)
-
-@Composable
-private fun EmptyChapter() = EmptyNotice(
-    R.drawable.ph_books,
-    stringResource(R.string.empty_chapter),
-    stringResource(R.string.empty_chapter_note)
-)
 
 internal fun LazyListScope.blocks(
     chapter: ReadyChapter,

@@ -11,14 +11,6 @@ import java.io.OutputStream
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
-internal val readerTextSizeSp = 14..30
-internal val readerLineSpacing = 1.2f..2.4f
-internal val readerMarginDp = 12..48
-internal val readerParagraphSpacing = 0f..2f
-
-// hundredths of a letter's height.
-internal val readerLetterSpacing = 0..10
-
 /**
  * How chapters look and behave.
  *
@@ -65,6 +57,14 @@ internal data class ReaderSettings(
     )
 }
 
+internal val readerTextSizeSp = 14..30
+internal val readerLineSpacing = 1.2f..2.4f
+internal val readerMarginDp = 12..48
+internal val readerParagraphSpacing = 0f..2f
+
+// hundredths of a letter's height.
+internal val readerLetterSpacing = 0..10
+
 private const val DEFAULT_LINE_SPACING = 1.6f
 
 @Serializable
@@ -95,14 +95,6 @@ internal object ReaderSettingsSerializer : Serializer<ReaderSettings> {
     ) = json.writeTo(t, output)
 }
 
-private val Context.readerPreferences by dataStore(
-    fileName = "reader.json",
-    serializer = ReaderSettingsSerializer,
-    corruptionHandler = ReplaceFileCorruptionHandler {
-        ReaderSettingsSerializer.defaultValue
-    }
-)
-
 internal val Context.readerSettings get() = readerPreferences.data
 
 internal suspend fun Context.updateReaderSettings(
@@ -110,3 +102,11 @@ internal suspend fun Context.updateReaderSettings(
 ) {
     val _ = readerPreferences.updateData { edit(it).clamped() }
 }
+
+private val Context.readerPreferences by dataStore(
+    fileName = "reader.json",
+    serializer = ReaderSettingsSerializer,
+    corruptionHandler = ReplaceFileCorruptionHandler {
+        ReaderSettingsSerializer.defaultValue
+    }
+)

@@ -83,6 +83,43 @@ internal fun ChapterEnd(
 }
 
 @Composable
+private fun Modifier.endPadding(comic: Boolean): Modifier {
+    val side = if (comic) {
+        windowInsetsPadding(
+            WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)
+        )
+    } else {
+        this
+    }
+    return side.fillMaxWidth()
+        .padding(start = NEXT_INSET, end = Dimens.spaceMd)
+        .padding(top = if (comic) COMIC_END_GAP_DP else END_GAP)
+}
+
+@Composable
+private fun EndLinks(
+    ways: Ways,
+    callbacks: EndCallbacks,
+    color: Color
+) = CompositionLocalProvider(LocalContentColor provides color) {
+    Row {
+        if (ways.hasPrevious) {
+            EndLink(R.string.previous_chapter) { callbacks.onMove(-1) }
+        }
+        EndLink(R.string.all_chapters, callbacks.onChapters)
+    }
+}
+
+@Composable
+private fun EndLink(@StringRes label: Int, onClick: () -> Unit) =
+    SonnetButton(
+        stringResource(label),
+        onClick,
+        look = ButtonLook.Plain,
+        size = ButtonSize.Compact
+    )
+
+@Composable
 private fun EndOptions(
     chapter: ReadyChapter,
     ways: Ways,
@@ -117,29 +154,6 @@ private fun ReadyChapter.endLabel() = heading.number?.let {
 } ?: stringResource(R.string.end_of_chapter)
 
 @Composable
-private fun EndLinks(
-    ways: Ways,
-    callbacks: EndCallbacks,
-    color: Color
-) = CompositionLocalProvider(LocalContentColor provides color) {
-    Row {
-        if (ways.hasPrevious) {
-            EndLink(R.string.previous_chapter) { callbacks.onMove(-1) }
-        }
-        EndLink(R.string.all_chapters, callbacks.onChapters)
-    }
-}
-
-@Composable
-private fun EndLink(@StringRes label: Int, onClick: () -> Unit) =
-    SonnetButton(
-        stringResource(label),
-        onClick,
-        look = ButtonLook.Plain,
-        size = ButtonSize.Compact
-    )
-
-@Composable
 internal fun EndNote(
     text: String,
     color: Color = SonnetTheme.colors.textSoft
@@ -148,12 +162,6 @@ internal fun EndNote(
     color = color,
     style = SonnetTheme.text.label
 )
-
-@Composable
-@ReadOnlyComposable
-private fun ChapterName.label() = number?.let {
-    stringResource(R.string.chapter_number, it)
-}
 
 @Composable
 internal fun NextRow(next: ChapterName, onClick: () -> Unit) = Row(
@@ -198,17 +206,9 @@ internal fun NextRow(next: ChapterName, onClick: () -> Unit) = Row(
 }
 
 @Composable
-private fun Modifier.endPadding(comic: Boolean): Modifier {
-    val side = if (comic) {
-        windowInsetsPadding(
-            WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)
-        )
-    } else {
-        this
-    }
-    return side.fillMaxWidth()
-        .padding(start = NEXT_INSET, end = Dimens.spaceMd)
-        .padding(top = if (comic) COMIC_END_GAP_DP else END_GAP)
+@ReadOnlyComposable
+private fun ChapterName.label() = number?.let {
+    stringResource(R.string.chapter_number, it)
 }
 
 /** Mark where one chapter runs into a next one. */

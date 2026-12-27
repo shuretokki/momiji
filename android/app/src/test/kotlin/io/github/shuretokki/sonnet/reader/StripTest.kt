@@ -67,6 +67,20 @@ class StripTest {
     }
 
     @Test
+    fun progress_usesLengthOfEachChapter() {
+        val a = ReadyChapter(ChapterPath("/a"), "A", listOf(words(1)))
+        val b = ReadyChapter(
+            ChapterPath("/b"),
+            "B",
+            List(3) { words(1) }
+        )
+        val strip = Strip(listOf(a, b))
+
+        assertEquals(0.5f, strip.spot(1).progress, 0f)
+        assertEquals(0.25f, strip.spot(a.itemCount + 1).progress, 0f)
+    }
+
+    @Test
     fun isComic_requiresAtLeastOneBlockAndOnlyComicPictures() {
         val path = ChapterPath("/1")
         val pic = ChapterBlock.Picture(picture, isComic = true)

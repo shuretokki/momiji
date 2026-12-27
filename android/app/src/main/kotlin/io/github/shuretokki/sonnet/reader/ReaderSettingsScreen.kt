@@ -30,8 +30,6 @@ private const val TENTHS = 10
 private const val PARAGRAPH_STEP = 2
 private const val MARGIN_STEP = 4
 
-private typealias Edit = ((ReaderSettings) -> ReaderSettings) -> Unit
-
 @Composable
 internal fun ReaderSettingsScreen(
     settings: ReaderSettings,
@@ -58,6 +56,8 @@ internal fun ReaderSettingsScreen(
             )
     ) { tab -> SettingsGroup(tab, settings, onEdit) }
 }
+
+private typealias Edit = ((ReaderSettings) -> ReaderSettings) -> Unit
 
 @Composable
 private fun SettingsGroup(

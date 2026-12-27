@@ -20,55 +20,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-internal interface ReaderActions {
-    fun open(path: ChapterPath)
-
-    fun showListPage(page: Int)
-
-    fun move(step: Int)
-
-    fun loadAhead()
-
-    fun retry()
-
-    fun answerHosts(allowed: Boolean)
-
-    fun edit(change: (ReaderSettings) -> ReaderSettings)
-
-    /**
-     * Save a reading place unless a distant saved place takes priority.
-     *
-     * @param spot Identifies a first visible item.
-     * @param offsetPx Measures pixels into a first visible item.
-     * @param finished Indicates a visible end and known comic sizes.
-     * @param sizes Maps each measured picture to its dimensions.
-     */
-    fun keepPlace(
-        spot: Spot,
-        offsetPx: Int,
-        finished: Boolean,
-        sizes: Map<SourcePicture, ComicSize> = emptyMap()
-    )
-
-    /** Load one more chapter below those on screen. */
-    fun extend()
-}
-
-/** Where reading settings and places are kept. */
-internal interface ReaderStore {
-    val settings: Flow<ReaderSettings>
-
-    suspend fun edit(change: (ReaderSettings) -> ReaderSettings)
-
-    suspend fun progress(): ReaderProgress
-
-    suspend fun keep(
-        place: ReadingPlace,
-        finished: Set<ChapterPath>,
-        learned: TitleKind?
-    )
-}
-
 internal class ReaderViewModel(
     initial: ReaderState,
     private val fetchBlocks:
@@ -116,13 +67,6 @@ internal class ReaderViewModel(
         }
     }
 
-    override fun showListPage(page: Int) {
-        val s = state.value
-        if (page in 1..s.list.totalPages && page != s.list.page) {
-            loadList(page)
-        }
-    }
-
     private fun open(path: ChapterPath, page: ChapterList) {
         reading?.cancel()
         extending?.cancel()
@@ -144,6 +88,13 @@ internal class ReaderViewModel(
             val early = ready?.blocks?.await() as? LoadState.Ready
             val blocks = early ?: loadState { fetchBlocks(path) }
             mutableState.update { it.copy(blocks = blocks) }
+        }
+    }
+
+    override fun showListPage(page: Int) {
+        val s = state.value
+        if (page in 1..s.list.totalPages && page != s.list.page) {
+            loadList(page)
         }
     }
 
@@ -277,3 +228,52 @@ private class Ahead(
     val path: ChapterPath,
     val blocks: Deferred<LoadState<List<ChapterBlock>>>
 )
+
+internal interface ReaderActions {
+    fun open(path: ChapterPath)
+
+    fun showListPage(page: Int)
+
+    fun move(step: Int)
+
+    fun loadAhead()
+
+    fun retry()
+
+    fun answerHosts(allowed: Boolean)
+
+    fun edit(change: (ReaderSettings) -> ReaderSettings)
+
+    /**
+     * Save a reading place unless a distant saved place takes priority.
+     *
+     * @param spot Identifies a first visible item.
+     * @param offsetPx Measures pixels into a first visible item.
+     * @param finished Indicates a visible end and known comic sizes.
+     * @param sizes Maps each measured picture to its dimensions.
+     */
+    fun keepPlace(
+        spot: Spot,
+        offsetPx: Int,
+        finished: Boolean,
+        sizes: Map<SourcePicture, ComicSize> = emptyMap()
+    )
+
+    /** Load one more chapter below those on screen. */
+    fun extend()
+}
+
+/** Where reading settings and places are kept. */
+internal interface ReaderStore {
+    val settings: Flow<ReaderSettings>
+
+    suspend fun edit(change: (ReaderSettings) -> ReaderSettings)
+
+    suspend fun progress(): ReaderProgress
+
+    suspend fun keep(
+        place: ReadingPlace,
+        finished: Set<ChapterPath>,
+        learned: TitleKind?
+    )
+}

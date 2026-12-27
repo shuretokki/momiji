@@ -25,11 +25,19 @@ internal val comicEndSurface = Color.Black.copy(
     alpha = COMIC_SURFACE_ALPHA
 )
 
-private data class EndingEdge(
-    val entry: ComicEntry,
-    val attempt: Int,
-    val bitmap: ImageBitmap?
-)
+@Composable
+internal fun ComicEnding(
+    edge: ImageBitmap?,
+    zoomed: Boolean,
+    content: @Composable () -> Unit
+) = Box(Modifier.fillMaxWidth().heightIn(min = COMIC_GLOW_HEIGHT_DP)) {
+    PictureFade(
+        edge,
+        Modifier.fillMaxWidth().shapeHeight(COMIC_GLOW_HEIGHT_DP),
+        visible = !zoomed
+    )
+    content()
+}
 
 @Composable
 internal fun rememberComicEdge(
@@ -54,16 +62,8 @@ internal fun rememberComicEdge(
     return saved?.bitmap?.takeIf { image != null }
 }
 
-@Composable
-internal fun ComicEnding(
-    edge: ImageBitmap?,
-    zoomed: Boolean,
-    content: @Composable () -> Unit
-) = Box(Modifier.fillMaxWidth().heightIn(min = COMIC_GLOW_HEIGHT_DP)) {
-    PictureFade(
-        edge,
-        Modifier.fillMaxWidth().shapeHeight(COMIC_GLOW_HEIGHT_DP),
-        visible = !zoomed
-    )
-    content()
-}
+private data class EndingEdge(
+    val entry: ComicEntry,
+    val attempt: Int,
+    val bitmap: ImageBitmap?
+)

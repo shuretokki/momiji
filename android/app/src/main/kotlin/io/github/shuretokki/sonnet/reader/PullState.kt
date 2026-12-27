@@ -31,6 +31,8 @@ internal class PullState(
     /** How full a ring is, from 0 to 1. */
     val share get() = (pulledPx / limitPx).coerceIn(0f, 1f)
 
+    val isFull get() = share == 1f
+
     override fun onPreScroll(
         available: Offset,
         source: NestedScrollSource
@@ -54,7 +56,7 @@ internal class PullState(
     }
 
     override suspend fun onPreFling(available: Velocity): Velocity {
-        val full = share == 1f
+        val full = isFull
         pulledPx = 0f
         if (full) onPulled()
         return Velocity.Zero

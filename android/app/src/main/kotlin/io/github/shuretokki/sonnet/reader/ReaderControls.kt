@@ -52,67 +52,6 @@ import io.github.shuretokki.sonnet.shared.Dimens
 import kotlin.math.roundToInt
 import kotlinx.coroutines.launch
 
-private enum class Sheet { Chapters, Settings }
-
-internal class SheetCallbacks(
-    val onEdit: ((ReaderSettings) -> ReaderSettings) -> Unit,
-    val onAll: () -> Unit,
-    val onDismiss: () -> Unit
-)
-
-@Composable
-internal fun ReaderTopBar(
-    chapter: String,
-    novel: String,
-    links: ReaderLinks
-) = Row(
-    Modifier.softBar(SonnetTheme.colors.page).fillMaxWidth()
-        .statusBarsPadding().heightIn(min = PageSize.strip)
-        .padding(end = Dimens.spaceSm),
-    Arrangement.spacedBy(Dimens.spaceXs),
-    Alignment.CenterVertically
-) {
-    PageBack(links.onBack)
-    NovelLink(chapter, novel, links.onNovel)
-}
-
-/** Name what a person reads. A press opens its novel page. */
-@Composable
-private fun NovelLink(
-    chapter: String,
-    novel: String,
-    onClick: () -> Unit
-) = PressRow(
-    onClick,
-    Modifier.clip(SonnetTheme.shapes.medium),
-    PressRowLayout(PaddingValues(horizontal = Dimens.spaceSm)),
-    RowPress(stringResource(R.string.open_novel))
-) {
-    val c = SonnetTheme.colors
-    Column(Modifier.weight(1f)) {
-        Text(
-            novel,
-            color = c.text,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            style = SonnetTheme.text.name
-        )
-        Text(
-            chapter,
-            color = c.textSoft,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            style = SonnetTheme.text.label
-        )
-    }
-    Icon(
-        painterResource(R.drawable.ph_caret_right),
-        null,
-        Modifier.size(IconSize.medium).mirrorInRtl(),
-        c.textSoft
-    )
-}
-
 @Composable
 internal fun ReaderControls(
     state: ReaderState,
@@ -156,6 +95,14 @@ internal fun ReaderControls(
         null -> Unit
     }
 }
+
+private enum class Sheet { Chapters, Settings }
+
+internal class SheetCallbacks(
+    val onEdit: ((ReaderSettings) -> ReaderSettings) -> Unit,
+    val onAll: () -> Unit,
+    val onDismiss: () -> Unit
+)
 
 /** Offer a way back to a place that Continue still uses. */
 @Composable
@@ -221,7 +168,7 @@ private fun PlaceRow(
             when {
                 strip == null -> 0f
                 !place.canScrollForward -> 1f
-                else -> spot?.run { item / last.toFloat() } ?: 0f
+                else -> spot?.progress ?: 0f
             }
         }
     }
@@ -273,5 +220,58 @@ private fun SheetButton(
     Text(
         stringResource(label),
         Modifier.padding(start = Dimens.spaceSm)
+    )
+}
+
+@Composable
+internal fun ReaderTopBar(
+    chapter: String,
+    novel: String,
+    links: ReaderLinks
+) = Row(
+    Modifier.softBar(SonnetTheme.colors.page).fillMaxWidth()
+        .statusBarsPadding().heightIn(min = PageSize.strip)
+        .padding(end = Dimens.spaceSm),
+    Arrangement.spacedBy(Dimens.spaceXs),
+    Alignment.CenterVertically
+) {
+    PageBack(links.onBack)
+    NovelLink(chapter, novel, links.onNovel)
+}
+
+/** Name what a person reads. A press opens its novel page. */
+@Composable
+private fun NovelLink(
+    chapter: String,
+    novel: String,
+    onClick: () -> Unit
+) = PressRow(
+    onClick,
+    Modifier.clip(SonnetTheme.shapes.medium),
+    PressRowLayout(PaddingValues(horizontal = Dimens.spaceSm)),
+    RowPress(stringResource(R.string.open_novel))
+) {
+    val c = SonnetTheme.colors
+    Column(Modifier.weight(1f)) {
+        Text(
+            novel,
+            color = c.text,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            style = SonnetTheme.text.name
+        )
+        Text(
+            chapter,
+            color = c.textSoft,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            style = SonnetTheme.text.label
+        )
+    }
+    Icon(
+        painterResource(R.drawable.ph_caret_right),
+        null,
+        Modifier.size(IconSize.medium).mirrorInRtl(),
+        c.textSoft
     )
 }

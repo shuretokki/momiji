@@ -31,13 +31,6 @@ import io.github.shuretokki.sonnet.shared.Dimens
 private val RING_SIZE_DP = 64.dp
 private const val COMIC_TRACK_ALPHA = 0.4f
 
-private data class PullColors(
-    val action: Color,
-    val track: Color,
-    val note: Color,
-    val title: Color
-)
-
 @Composable
 internal fun PullRing(
     next: ChapterName,
@@ -60,6 +53,13 @@ internal fun PullRing(
     }
     PullContent(next, pull, ink)
 }
+
+private data class PullColors(
+    val action: Color,
+    val track: Color,
+    val note: Color,
+    val title: Color
+)
 
 @Composable
 private fun PullContent(
@@ -84,7 +84,7 @@ private fun PullContent(
             ink.action
         )
     }
-    val ready = pull.share == 1f
+    val ready = pull.isFull
     val label = if (ready) R.string.release_for else R.string.pull_for
     EndNote(stringResource(label), ink.note)
     Text(
