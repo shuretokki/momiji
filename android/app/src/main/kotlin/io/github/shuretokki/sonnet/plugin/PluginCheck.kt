@@ -3,6 +3,35 @@ package io.github.shuretokki.sonnet.plugin
 import androidx.datastore.core.DataStore
 import kotlinx.serialization.Serializable
 
+/** Results of one plugin version, step by step. */
+@Serializable
+data class PluginCheck(
+    val revision: Revision,
+    val checkedAtMs: Long,
+    val results: Map<HealthStep, HealthOutcome> = emptyMap()
+) {
+    /**
+     * Failed means that a person cannot find or read any novel. A step
+     * that waits for a person, such as a site check, only warns.
+     */
+    val state: HealthState
+        get() {
+            val broken = results.filterValues { it in failures }.keys
+            val lists = results.keys.intersect(listSteps)
+            val unlisted =
+                lists.isNotEmpty() && broken.containsAll(lists)
+            return when {
+                results.values.all { it == HealthOutcome.Working } ->
+                    HealthState.Working
+
+                unlisted || broken.any { it in readingSteps } ->
+                    HealthState.Failed
+
+                else -> HealthState.Warning
+            }
+        }
+}
+
 @Serializable
 enum class HealthOutcome {
     Working,
@@ -37,35 +66,6 @@ private val failures = setOf(
     HealthOutcome.Unavailable,
     HealthOutcome.Broken
 )
-
-/** Results of one plugin version, step by step. */
-@Serializable
-data class PluginCheck(
-    val revision: Revision,
-    val checkedAtMs: Long,
-    val results: Map<HealthStep, HealthOutcome> = emptyMap()
-) {
-    /**
-     * Failed means that a person cannot find or read any novel. A step
-     * that waits for a person, such as a site check, only warns.
-     */
-    val state: HealthState
-        get() {
-            val broken = results.filterValues { it in failures }.keys
-            val lists = results.keys.intersect(listSteps)
-            val unlisted =
-                lists.isNotEmpty() && broken.containsAll(lists)
-            return when {
-                results.values.all { it == HealthOutcome.Working } ->
-                    HealthState.Working
-
-                unlisted || broken.any { it in readingSteps } ->
-                    HealthState.Failed
-
-                else -> HealthState.Warning
-            }
-        }
-}
 
 internal suspend fun DataStore<PluginStore>.recordCheck(
     plugin: InstalledPlugin,

@@ -11,17 +11,6 @@ import java.nio.file.Files
 import java.nio.file.StandardCopyOption.ATOMIC_MOVE
 import kotlinx.coroutines.runBlocking
 
-/** App that tells a person about a damaged file. */
-internal interface RecoveryListener {
-    /**
-     * Receive one recovery.
-     *
-     * @param fileName Store file that was damaged.
-     * @param restored Whether an older copy was loaded.
-     */
-    fun onRecovered(fileName: String, restored: Boolean)
-}
-
 /**
  * Keep a store with a copy of its last readable file.
  *
@@ -65,6 +54,18 @@ internal class StoreRecovery<T : Any>(
     private var backupAttempted = false
     private var restored: Boolean? = null
 
+    suspend fun recover(): T {
+        val copy = file.resolveSibling("${file.name}.damaged")
+        val _ = file.copyTo(copy, overwrite = true)
+        val saved = try {
+            backup.inputStream().use { serializer.readFrom(it) }
+        } catch (_: IOException) {
+            null
+        }
+        restored = saved != null
+        return saved ?: serializer.defaultValue
+    }
+
     override suspend fun shouldMigrate(currentData: T) =
         !backupAttempted
 
@@ -83,19 +84,18 @@ internal class StoreRecovery<T : Any>(
         return currentData
     }
 
-    suspend fun recover(): T {
-        val copy = file.resolveSibling("${file.name}.damaged")
-        val _ = file.copyTo(copy, overwrite = true)
-        val saved = try {
-            backup.inputStream().use { serializer.readFrom(it) }
-        } catch (_: IOException) {
-            null
-        }
-        restored = saved != null
-        return saved ?: serializer.defaultValue
-    }
-
     override suspend fun cleanUp() {
         restored?.let(onRecoveryResult)
     }
+}
+
+/** App that tells a person about a damaged file. */
+internal interface RecoveryListener {
+    /**
+     * Receive one recovery.
+     *
+     * @param fileName Store file that was damaged.
+     * @param restored Whether an older copy was loaded.
+     */
+    fun onRecovered(fileName: String, restored: Boolean)
 }

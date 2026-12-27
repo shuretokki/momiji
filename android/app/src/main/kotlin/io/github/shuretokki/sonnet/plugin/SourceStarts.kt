@@ -64,6 +64,8 @@ internal class SourceStarts<T : AutoCloseable>(
         }
     }
 
+    private suspend fun installed() = revisions().also(::retain)
+
     private suspend fun start(rev: SourceRevision): T {
         val job = currentCoroutineContext().job
         var src: T? = null
@@ -88,8 +90,6 @@ internal class SourceStarts<T : AutoCloseable>(
             }
         }
     }
-
-    private suspend fun installed() = revisions().also(::retain)
 
     private fun retain(keep: Set<SourceRevision>) {
         for (rev in starting.keys - keep) starting.remove(rev)?.cancel()

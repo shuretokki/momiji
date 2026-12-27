@@ -69,6 +69,12 @@ class PluginSource internal constructor(
     suspend fun search(term: String, page: Int): List<NovelLink> =
         links(PluginCall.Search(term, page))
 
+    private suspend fun links(call: PluginCall): List<NovelLink> =
+        runner.run(call) { json, hosts ->
+            decode<List<NovelLink>>(json)
+                .map { it.copy(cover = hosts.image(it.cover)) }
+        }
+
     suspend fun novel(path: NovelPath): SourceNovel {
         val page = runner.run(
             PluginCall.Novel(path.text)
@@ -106,12 +112,6 @@ class PluginSource internal constructor(
                         }
                     )
             }
-        }
-
-    private suspend fun links(call: PluginCall): List<NovelLink> =
-        runner.run(call) { json, hosts ->
-            decode<List<NovelLink>>(json)
-                .map { it.copy(cover = hosts.image(it.cover)) }
         }
 
     override fun close() = runner.close()

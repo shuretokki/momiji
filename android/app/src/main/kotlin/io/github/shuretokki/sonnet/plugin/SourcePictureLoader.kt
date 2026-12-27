@@ -118,32 +118,6 @@ internal class SourcePictureLoader(
         }
 }
 
-private const val INLINE_PICTURE_LIMIT_BYTES = 200_000
-private const val PERCENT_ESCAPE_CHARS = 3
-
-internal fun decodeInlinePicture(address: String): ByteArray {
-    val meta = address.substringBefore(',').lowercase()
-    val body = address.substringAfter(',', "")
-    require(meta.startsWith("data:image/") && body.isNotEmpty())
-    val cap = INLINE_PICTURE_LIMIT_BYTES * PERCENT_ESCAPE_CHARS
-    require(body.length < cap)
-    val bytes = if (meta.endsWith(";base64")) {
-        Base64.decode(body)
-    } else {
-        URLDecoder.decode(body.replace("+", "%2B"), "ISO-8859-1")
-            .toByteArray(Charsets.ISO_8859_1)
-    }
-    require(bytes.size < INLINE_PICTURE_LIMIT_BYTES)
-    return bytes
-}
-
-internal fun checkPictureHost(url: HttpUrl, rules: HostRules) {
-    if (!url.isHttps) throw IOException("Expected HTTPS")
-    if (rules.check(url) == HostAccess.Denied) {
-        throw IOException("Blocked picture host")
-    }
-}
-
 private fun pictureHop(
     chain: Chain,
     fallbackHeaders: PictureHeaders
@@ -210,4 +184,30 @@ internal fun safePictureHeaders(
         }
     }
     return safe.build()
+}
+
+private const val INLINE_PICTURE_LIMIT_BYTES = 200_000
+private const val PERCENT_ESCAPE_CHARS = 3
+
+internal fun decodeInlinePicture(address: String): ByteArray {
+    val meta = address.substringBefore(',').lowercase()
+    val body = address.substringAfter(',', "")
+    require(meta.startsWith("data:image/") && body.isNotEmpty())
+    val cap = INLINE_PICTURE_LIMIT_BYTES * PERCENT_ESCAPE_CHARS
+    require(body.length < cap)
+    val bytes = if (meta.endsWith(";base64")) {
+        Base64.decode(body)
+    } else {
+        URLDecoder.decode(body.replace("+", "%2B"), "ISO-8859-1")
+            .toByteArray(Charsets.ISO_8859_1)
+    }
+    require(bytes.size < INLINE_PICTURE_LIMIT_BYTES)
+    return bytes
+}
+
+internal fun checkPictureHost(url: HttpUrl, rules: HostRules) {
+    if (!url.isHttps) throw IOException("Expected HTTPS")
+    if (rules.check(url) == HostAccess.Denied) {
+        throw IOException("Blocked picture host")
+    }
 }
