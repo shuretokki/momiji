@@ -1,6 +1,5 @@
 package io.github.shuretokki.sonnet.reader
 
-import androidx.compose.foundation.lazy.LazyListLayoutInfo
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.unit.IntRect
 import kotlin.math.ceil
@@ -10,48 +9,92 @@ private const val TILE_EDGE_PX = 512
 
 internal data class ComicTile(val bounds: IntRect, val sampleSize: Int)
 
+internal data class ComicTileRequest(
+    val wanted: Set<ComicTile>,
+    val keepDuringGlide: Set<ComicTile> = emptySet()
+)
+
 internal fun comicTileDemand(
     pages: Map<Int, ComicPage>,
-    layout: LazyListLayoutInfo,
-    zoom: ComicZoom
-): Map<ComicImage, Set<ComicTile>> = buildMap {
-    val width = layout.viewportSize.width.toFloat()
-    val w = width * zoom.scale
-    val left = zoom.leftOffset.coerceIn(0f, w - width)
+    viewport: ComicViewport,
+    zoom: ComicZoom,
+    glide: ComicGlide?
+): Map<ComicImage, ComicTileRequest> = buildMap {
+    val start = glide?.start ?: zoom
+    val width = viewport.width.toFloat()
+    val w = width * start.scale
+    val left = start.leftOffset.coerceIn(0f, w - width)
     for ((idx, page) in pages) {
         val image = page.image as? ComicImage ?: continue
-        val scale = w / image.width
-        val view = layout.comicViewport(idx, image.height * scale, left)
         val size = ComicSize(image.width, image.height)
-        val tiles = if (view == null) {
-            emptySet()
-        } else {
-            comicTileBounds(size, view, scale)
+        val ratio = w / image.width
+        val h = image.height * ratio
+        val view = viewport.pictureBounds(idx, h, left)
+        val req = view?.let {
+            tileRequest(size, it, start, glide, viewport.top)
         }
-        val _ = put(image, tiles)
+        val _ = put(image, req ?: ComicTileRequest(emptySet()))
     }
 }
 
-private fun LazyListLayoutInfo.comicViewport(
-    listIndex: Int,
-    pictureHeight: Float,
-    left: Float
-): Rect? {
-    val first = visibleItemsInfo.firstOrNull() ?: return null
-    val item = visibleItemsInfo.firstOrNull { it.index == listIndex }
-    val y = item?.offset?.toFloat() ?: if (listIndex < first.index) {
-        first.offset - pictureHeight
+private fun tileRequest(
+    size: ComicSize,
+    startView: Rect,
+    start: ComicZoom,
+    glide: ComicGlide?,
+    viewportTop: Int
+): ComicTileRequest {
+    val preserve = if (glide == null) {
+        emptySet()
     } else {
-        val last = visibleItemsInfo.last()
-        (last.offset + last.size).toFloat()
+        comicTilesAtZoom(size, startView, start.scale)
     }
-    return Rect(
-        left,
-        viewportStartOffset - y,
-        left + viewportSize.width,
-        viewportEndOffset - y
-    )
+    val end = glide?.zoomAt(glide.endScale) ?: start
+    val view = if (glide == null) {
+        startView
+    } else {
+        val pivot = glide.tap.y - viewportTop
+        startView.zoomedViewport(
+            pivot,
+            end.scale / start.scale,
+            end.leftOffset
+        )
+    }
+    val wanted = comicTilesAtZoom(size, view, end.scale)
+    return ComicTileRequest(wanted, preserve)
 }
+
+internal fun comicTilesAtZoom(
+    size: ComicSize,
+    view: Rect,
+    zoom: Float
+): Set<ComicTile> {
+    val base = view.width / size.width
+    val detail = comicTileBounds(size, view, base * zoom)
+    if (zoom <= 1f) return detail
+    val top = view.center.y / zoom - view.height / 2
+    val wide = Rect(0f, top, view.width, top + view.height)
+    return comicTileBounds(size, wide, base) + detail
+}
+
+internal fun retainedComicTiles(
+    decoded: Set<ComicTile>,
+    request: ComicTileRequest
+): Set<ComicTile> {
+    val (wanted, saved) = request
+    val keep = wanted + saved
+    val coverage = if (decoded.containsAll(wanted)) {
+        keep - decoded
+    } else {
+        keep
+    }
+    return decoded.filterTo(mutableSetOf()) { old ->
+        old in keep || coverage.any { it.bounds.overlaps(old.bounds) }
+    }
+}
+
+internal fun comicDrawOrder(tiles: Set<ComicTile>) =
+    tiles.sortedByDescending { it.sampleSize }
 
 internal fun comicTileBounds(
     size: ComicSize,

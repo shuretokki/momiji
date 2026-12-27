@@ -49,7 +49,7 @@ internal fun rememberComicPages(
     strip: Strip,
     active: Boolean,
     layout: () -> LazyListLayoutInfo,
-    readZoom: () -> ComicZoom
+    gestures: ComicGestures
 ): ComicPages? {
     val ctx = LocalContext.current.applicationContext
     val lifecycle = LocalLifecycleOwner.current.lifecycle
@@ -64,14 +64,14 @@ internal fun rememberComicPages(
     LaunchedEffect(
         work,
         layout,
-        readZoom,
+        gestures,
         active,
         hasPictures,
         lifecycle
     ) {
         if (active && hasPictures) {
             lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
-                val _ = launch { work.keepTiles(layout, readZoom) }
+                val _ = launch { work.keepTiles(layout, gestures) }
                 work.load({ liveEntries.value }, layout)
             }
         }
@@ -188,14 +188,17 @@ private class ComicLoads(
 
     suspend fun keepTiles(
         layout: () -> LazyListLayoutInfo,
-        readZoom: () -> ComicZoom
+        gestures: ComicGestures
     ) {
         snapshotFlow {
-            comicTileDemand(pagesByIndex, layout(), readZoom())
+            val glide = gestures.readActiveGlide()
+            val viewport = glide?.viewport ?: layout().comicViewport()
+            val zoom = glide?.start ?: gestures.zoom
+            comicTileDemand(pagesByIndex, viewport, zoom, glide)
         }.collectLatest { wanted ->
             coroutineScope {
-                for ((image, tiles) in wanted) {
-                    val _ = launch { image.keepTiles(tiles) }
+                for ((image, req) in wanted) {
+                    val _ = launch { image.keepTiles(req) }
                 }
             }
         }

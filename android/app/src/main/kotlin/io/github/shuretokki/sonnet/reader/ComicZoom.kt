@@ -23,7 +23,9 @@ internal data class ComicZoom(
         return ComicZoom(scale, at.coerceIn(0f, edge))
     }
 
-    fun toggleFactor() = if (enlarged) BASE_ZOOM / scale else TAP_ZOOM
+    fun doubleTapScale() = if (enlarged) BASE_ZOOM else TAP_ZOOM
+
+    fun toggleFactor() = doubleTapScale() / scale
 }
 
 internal fun zoomedScrollOffset(

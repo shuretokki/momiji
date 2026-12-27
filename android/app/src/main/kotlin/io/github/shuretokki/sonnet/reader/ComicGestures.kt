@@ -23,11 +23,16 @@ import androidx.compose.ui.input.pointer.pointerInput
 import io.github.shuretokki.sonnet.plugin.ChapterPath
 import kotlin.math.abs
 import kotlin.math.roundToInt
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.launch
 
 internal class ComicGestures(
     private val readZoom: () -> ComicZoom,
     val onZoom: (ComicZoom) -> Unit,
-    val onTap: () -> Unit
+    val onTap: () -> Unit,
+    val readActiveGlide: () -> ComicGlide?,
+    val setActiveGlide: (ComicGlide?) -> Unit
 ) {
     val zoom get() = readZoom()
 }
@@ -40,7 +45,14 @@ internal fun rememberComicGestures(
     val tap by rememberUpdatedState(onTap)
     return remember(path) {
         var zoom by mutableStateOf(ComicZoom())
-        ComicGestures({ zoom }, { zoom = it }, { tap() })
+        var glide by mutableStateOf<ComicGlide?>(null)
+        ComicGestures(
+            { zoom },
+            { zoom = it },
+            { tap() },
+            { glide },
+            { glide = it }
+        )
     }
 }
 
@@ -54,35 +66,45 @@ internal data class ComicTransform(
 @Composable
 internal fun Modifier.comicGestures(
     gestures: ComicGestures,
-    onTransform: (ComicTransform) -> Unit
+    place: LazyListState,
+    strip: Strip
 ): Modifier {
-    val now by rememberUpdatedState(gestures)
-    val apply by rememberUpdatedState(onTransform)
-    return pointerInput(Unit) {
-        detectTapGestures(
-            onTap = { now.onTap() },
-            onDoubleTap = {
-                apply(
-                    ComicTransform(
-                        it,
-                        Offset.Zero,
-                        size.width.toFloat(),
-                        now.zoom.toggleFactor()
+    val liveStrip by rememberUpdatedState(strip)
+    val touch = remember(gestures, place) { ComicGlideGesture() }
+    return pointerInput(gestures, place) {
+        coroutineScope {
+            detectTapGestures(
+                onTap = { if (!touch.stoppedGlide) gestures.onTap() },
+                onDoubleTap = { pt ->
+                    val plan = place.planComicGlide(
+                        liveStrip,
+                        gestures.zoom,
+                        pt
                     )
-                )
-            }
-        )
-    }.pointerInput(Unit) {
-        comicDrags({ now.zoom.enlarged }) { apply(it) }
+                    if (plan != null) {
+                        touch.glide = launch {
+                            place.runComicGlide(plan, gestures)
+                        }
+                    }
+                }
+            )
+        }
+    }.pointerInput(gestures, place) {
+        comicDrags(touch, { gestures.zoom.enlarged }) {
+            place.transformComic(liveStrip, gestures, it)
+        }
     }
 }
 
 private suspend fun PointerInputScope.comicDrags(
+    touch: ComicGlideGesture,
     enlarged: () -> Boolean,
     onTransform: (ComicTransform) -> Unit
 ) = awaitEachGesture {
     val pass = PointerEventPass.Initial
     val down = awaitFirstDown(requireUnconsumed = false, pass = pass)
+    touch.stoppedGlide = touch.glide?.isActive == true
+    touch.glide?.cancel()
     val drag = ComicDrag(down.position, viewConfiguration.touchSlop)
     do {
         val event = awaitPointerEvent(pass)
@@ -92,6 +114,11 @@ private suspend fun PointerInputScope.comicDrags(
             for (change in event.changes) change.consume()
         }
     } while (event.changes.any { it.pressed })
+}
+
+private class ComicGlideGesture {
+    var glide: Job? = null
+    var stoppedGlide = false
 }
 
 private class ComicDrag(

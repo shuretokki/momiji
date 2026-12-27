@@ -50,4 +50,32 @@ class ComicTileTest {
             comicTileBounds(size, next, 1f)
         )
     }
+
+    @Test
+    fun retainedComicTiles_keepsCoverageUntilReplacementsAreReady() {
+        val old = ComicTile(IntRect(0, 0, 1024, 1024), 2)
+        val new = ComicTile(IntRect(0, 0, 512, 512), 1)
+        val far = ComicTile(IntRect(0, 2048, 1024, 2500), 2)
+        val req = ComicTileRequest(wanted = setOf(new))
+        val waiting = retainedComicTiles(setOf(old, far), req)
+        val ready = retainedComicTiles(setOf(old, new), req)
+        assertEquals(setOf(old), waiting)
+        assertEquals(setOf(new), ready)
+        val both = setOf(old, new)
+        val glide = req.copy(keepDuringGlide = setOf(old))
+        assertEquals(both, retainedComicTiles(both, glide))
+    }
+
+    @Test
+    fun comicDrawOrder_drawsFullWidthTilesBeforeDetail() {
+        val size = ComicSize(2480, 15000)
+        val view = Rect(900f, 9000f, 1980f, 11400f)
+        val tiles = comicTilesAtZoom(size, view, 2f)
+        val order = comicDrawOrder(tiles)
+        assertEquals(2, order.first().sampleSize)
+        assertEquals(1, order.last().sampleSize)
+        val coarse = tiles.filter { it.sampleSize == 2 }
+        assertEquals(0, coarse.minOf { it.bounds.left })
+        assertEquals(size.width, coarse.maxOf { it.bounds.right })
+    }
 }

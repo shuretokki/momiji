@@ -72,9 +72,7 @@ internal fun ChapterView(
         settings.ending == ChapterEnding.Pull && ways.next != null
     }
     val touch = if (text.active && text.canZoomPictures) {
-        Modifier.comicGestures(gestures) {
-            place.transformComic(text.strip, gestures, it)
-        }
+        Modifier.comicGestures(gestures, place, text.strip)
     } else {
         Modifier
     }

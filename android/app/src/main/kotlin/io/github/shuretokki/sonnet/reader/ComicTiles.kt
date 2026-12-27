@@ -25,7 +25,7 @@ internal fun ComicPixels(
     val scale = width / image.width
     val left = zoom.leftOffset.coerceIn(0f, width - size.width)
     if (image is ComicImage) {
-        for ((tile, bitmap) in image.tiles) {
+        for ((tile, bitmap) in image.tilesInDrawOrder) {
             drawTile(bitmap, tile.bounds, scale, left)
         }
     } else if (scale > 0 && image.height > 0) {

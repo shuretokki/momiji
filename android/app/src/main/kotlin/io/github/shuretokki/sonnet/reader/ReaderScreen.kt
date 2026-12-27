@@ -279,9 +279,12 @@ private fun ReadyChapterView(
     val place = frame.place
     val gestures = controls.gestures
     val layout = remember(place) { { place.layoutInfo } }
-    val zoom = remember(gestures) { { gestures.zoom } }
-    val pages = rememberComicPages(strip, controls.active, layout, zoom)
-        ?: return
+    val pages = rememberComicPages(
+        strip,
+        controls.active,
+        layout,
+        gestures
+    ) ?: return
     val readSizes = pages.readPictureSizes
     if (rememberComicRestoreReady(strip, place, readSizes)) {
         if (controls.active) {

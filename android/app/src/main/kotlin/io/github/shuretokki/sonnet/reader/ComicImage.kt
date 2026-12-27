@@ -4,6 +4,7 @@ import android.content.Context
 import android.graphics.BitmapFactory
 import android.graphics.BitmapRegionDecoder
 import android.graphics.Rect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
@@ -45,7 +46,9 @@ internal class ComicImage(
 
     @Volatile private var closing = false
     private val decoded = mutableStateMapOf<ComicTile, ImageBitmap>()
-    val tiles: Map<ComicTile, ImageBitmap> get() = decoded
+    val tilesInDrawOrder by derivedStateOf {
+        comicDrawOrder(decoded.keys).map { it to decoded.getValue(it) }
+    }
     var tileDecodeFailed by mutableStateOf(false)
         private set
     var hasDecodedAnyTile by mutableStateOf(false)
@@ -68,13 +71,19 @@ internal class ComicImage(
             }
         }
 
-    suspend fun keepTiles(wanted: Set<ComicTile>) {
-        val _ = decoded.keys.retainAll(wanted)
-        for (tile in wanted) {
+    suspend fun keepTiles(request: ComicTileRequest) {
+        pruneTiles(request)
+        for (tile in request.wanted) {
             currentCoroutineContext().ensureActive()
             if (closing || tileDecodeFailed) return
             if (tile !in decoded) readTile(tile)
         }
+        pruneTiles(request)
+    }
+
+    private fun pruneTiles(request: ComicTileRequest) {
+        val keys = decoded.keys
+        val _ = keys.retainAll(retainedComicTiles(keys, request))
     }
 
     private suspend fun readTile(tile: ComicTile) =
