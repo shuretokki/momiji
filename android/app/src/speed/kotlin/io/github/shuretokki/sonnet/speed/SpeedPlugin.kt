@@ -14,6 +14,7 @@ private const val PNG_QUALITY = 100
 
 private const val COMIC_PAGES = 12
 private const val TEXT_PARAGRAPHS = 400
+private const val NOVEL_PARAGRAPHS = 20
 private const val NOVEL_CHAPTERS = 1500
 private const val POPULAR_TITLES = 60
 
@@ -45,14 +46,13 @@ internal fun speedPlugin(): String {
             name.toLowerCase().includes(term.toLowerCase())),
           parseNovel: async (path) => ({
             name: titles[path] || "Sample Novel", path,
-            chapters: Array.from(
-              { length: path === "/long" ? $NOVEL_CHAPTERS : 1 },
-              (_, i) => chapter(path, i),
-            ),
+            chapters: Array.from({ length: path === "/long"
+              ? $NOVEL_CHAPTERS : 1 }, (_, i) => chapter(path, i)),
           }),
           parseChapter: async (path) => path.startsWith("/comic/")
             ? { pages: [$pages] }
-            : Array.from({ length: $TEXT_PARAGRAPHS }, (_, i) =>
+            : Array.from({ length: path.startsWith("/text/")
+              ? $TEXT_PARAGRAPHS : $NOVEL_PARAGRAPHS }, (_, i) =>
                 "<p>Sample paragraph " + (i + 1) + ". " +
                 "Sunlight crossed a quiet harbor.</p>"
               ).join(""),

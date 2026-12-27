@@ -18,6 +18,7 @@ Pre-spec one-pagers. Each Idea is a lint-clean problem-direction-MVP one-pager t
 | [smaller-release-build](smaller-release-build.md) | Draft | 2026-12-27 | shuretokki | — |
 | [quick-checks](quick-checks.md) | Draft | 2026-12-27 | shuretokki | — |
 | [app-walks](app-walks.md) | Draft | 2026-12-27 | shuretokki | — |
+| [earlier-warnings](earlier-warnings.md) | Draft | 2026-12-27 | shuretokki | — |
 | [speed-tests](speed-tests.md) | Draft | 2026-12-27 | shuretokki | — |
 | [package-directions](package-directions.md) | Draft | 2026-12-26 | shuretokki | — |
 
