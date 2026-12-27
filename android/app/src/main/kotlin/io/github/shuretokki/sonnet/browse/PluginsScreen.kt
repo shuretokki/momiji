@@ -167,10 +167,10 @@ private fun LazyListScope.installed(
         }
         CheckProgress(state.status)
     }
-    val key: (Int, PluginRow) -> String = { _, row ->
-        "installed ${row.plugin.listUrl} ${row.plugin.id}"
-    }
-    keyedItemsIndexed(state.installed, key) { i, row ->
+    keyedItemsIndexed(
+        state.installed,
+        { _, row -> "installed ${row.plugin.listUrl} ${row.plugin.id}" }
+    ) { i, row ->
         InstalledPluginRow(
             row,
             actions,
@@ -216,10 +216,10 @@ private fun LazyListScope.available(
         PluginSearchField(state.search, actions::search)
         Spacer(Modifier.size(Dimens.spaceSm))
     }
-    val key: (Int, PluginEntry) -> String = { _, entry ->
-        "available ${entry.key.listUrl} ${entry.key.id}"
-    }
-    keyedItemsIndexed(state.available, key) { i, entry ->
+    keyedItemsIndexed(
+        state.available,
+        { _, entry -> "available ${entry.key.listUrl} ${entry.key.id}" }
+    ) { i, entry ->
         PluginLine(
             entry.plugin.name,
             { PluginLanguage(entry.plugin.lang) },

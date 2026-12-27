@@ -46,9 +46,7 @@ internal class HealthRun(
         step: HealthStep,
         block: suspend () -> T
     ): T? {
-        if (step == HealthStep.Chapter &&
-            !canProbeChapter()
-        ) {
+        if (step == HealthStep.Chapter && !canProbeChapter()) {
             return null
         }
         onStep(step)
@@ -103,8 +101,9 @@ internal class HealthProbe(
         val pic = (novel?.cover ?: link.cover).picture(key)
         if (novel == null && pic == null) return
         val _ = run.step(HealthStep.Cover) {
-            val shown = pic?.let { decodesCover(it) }
-            checkCover(shown == true)
+            if (pic == null || !decodesCover(pic)) {
+                throw SourceBroken("No cover")
+            }
         }
     }
 
@@ -133,8 +132,7 @@ private suspend fun PluginSource.readFirst(
     novel: SourceNovel,
     novelPath: NovelPath
 ) {
-    val path = firstChapterPath(novel, novelPath)
-    if (!chapter(path).hasSample()) {
+    if (!chapter(firstChapterPath(novel, novelPath)).hasSample()) {
         throw SourceBroken("Chapter has no readable sample")
     }
 }
@@ -153,8 +151,4 @@ private suspend fun PluginSource.firstChapterPath(
         null
     }
     return path ?: next ?: throw SourceBroken("No chapters")
-}
-
-private fun checkCover(shown: Boolean) {
-    if (!shown) throw SourceBroken("No cover")
 }

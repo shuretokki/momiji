@@ -46,10 +46,11 @@ internal fun InstalledPluginRow(
 private fun InstalledLine(row: PluginRow, actions: PluginActions) {
     val p = row.plugin
     PluginLine(p.name, { HealthNote(p.health, p.lang) }, p.iconUrl) {
-        if (row.hasUpdate && row.latest != null) {
+        val entry = row.latest.takeIf { row.hasUpdate }
+        if (entry != null) {
             SonnetButton(
                 stringResource(R.string.update),
-                { actions.update(row.latest) },
+                { actions.update(entry) },
                 size = ButtonSize.Compact
             )
         } else {

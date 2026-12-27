@@ -56,8 +56,7 @@ internal fun SearchScreen(
     }
     actions.onBack?.let { back ->
         BackHandler {
-            if (field.text.isEmpty()) return@BackHandler back()
-            field.clearText()
+            if (field.text.isEmpty()) back() else field.clearText()
         }
     }
     val term = field.text.toString().trim()

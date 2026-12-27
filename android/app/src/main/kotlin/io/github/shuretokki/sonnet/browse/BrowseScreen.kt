@@ -29,6 +29,7 @@ import io.github.shuretokki.sonnet.plugin.HealthState
 import io.github.shuretokki.sonnet.plugin.InstalledPlugin
 import io.github.shuretokki.sonnet.plugin.PluginStore
 import io.github.shuretokki.sonnet.shared.Dimens
+import io.github.shuretokki.sonnet.sourceui.FirstStep
 import io.github.shuretokki.sonnet.sourceui.firstStep
 
 @Composable
@@ -52,21 +53,12 @@ internal fun BrowseScreen(
         }
     }
 ) {
-    val rows = plugins.installed.sortedBy { it.name.lowercase() }
     val step = plugins.firstStep()
     if (step != null) {
-        EmptyNotice(
-            R.drawable.ph_compass,
-            stringResource(R.string.browse_empty),
-            stringResource(step.note)
-        ) {
-            SonnetButton(
-                stringResource(step.action),
-                callbacks.onPlugins
-            )
-        }
+        BrowseSetup(step, callbacks.onPlugins)
         return@MainPage
     }
+    val rows = plugins.installed.sortedBy { it.name.lowercase() }
     SourcesHeading()
     for ((i, plugin) in rows.withIndex()) {
         PressRow(
@@ -76,6 +68,16 @@ internal fun BrowseScreen(
         ) { SourceRow(plugin) }
     }
 }
+
+@Composable
+private fun BrowseSetup(step: FirstStep, onPlugins: () -> Unit) =
+    EmptyNotice(
+        R.drawable.ph_compass,
+        stringResource(R.string.browse_empty),
+        stringResource(step.note)
+    ) {
+        SonnetButton(stringResource(step.action), onPlugins)
+    }
 
 @Composable
 private fun SourcesHeading() = Text(

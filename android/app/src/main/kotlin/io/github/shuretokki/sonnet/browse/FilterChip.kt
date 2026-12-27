@@ -38,7 +38,7 @@ internal fun FilterChip(
     val tone = when (pick) {
         Pick.None -> c.text
         Pick.Wanted -> c.action
-        Pick.Avoided -> SonnetTheme.colors.error
+        Pick.Avoided -> c.error
     }
     val state = pick.description(label)
     val fill = if (pick == Pick.None) {

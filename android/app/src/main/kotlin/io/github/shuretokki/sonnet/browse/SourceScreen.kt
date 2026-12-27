@@ -113,9 +113,8 @@ private fun LoadAhead(
     onLoad: () -> Unit
 ) {
     val load by rememberUpdatedState(onLoad)
-    val ready = state.load is LoadState.Ready
     val count by rememberUpdatedState(
-        if (ready) state.novels.size else 0
+        if (state.load is LoadState.Ready) state.novels.size else 0
     )
     LaunchedEffect(grid) {
         snapshotFlow {

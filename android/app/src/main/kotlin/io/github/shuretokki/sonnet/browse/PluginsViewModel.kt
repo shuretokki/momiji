@@ -11,6 +11,7 @@ import io.github.shuretokki.sonnet.plugin.ListedPlugin
 import io.github.shuretokki.sonnet.plugin.PluginLibrary
 import io.github.shuretokki.sonnet.plugin.PluginStore
 import io.github.shuretokki.sonnet.plugin.SourceKey
+import io.github.shuretokki.sonnet.plugin.source
 import java.io.IOException
 import java.io.InputStream
 import java.util.Locale
@@ -124,8 +125,12 @@ internal class PluginsViewModel(
             entry.plugin,
             updating = true
         )
-        if (!res.sameVersion) notices.show(res.notice())
-        PluginNotice.CodeChanged.takeIf { res.sameVersion }
+        if (res.sameVersion) {
+            PluginNotice.CodeChanged
+        } else {
+            notices.show(res.notice())
+            null
+        }
     }
 
     override fun goBack(plugin: InstalledPlugin) = run {
@@ -232,15 +237,14 @@ internal fun pluginsState(
     }.associateBy { it.key }
     // keep a new plugin in place until its check mark has shown.
     val settled = store.installed.filterNot {
-        SourceKey(it.listUrl, it.id) in status.justInstalled
+        it.source in status.justInstalled
     }
-    val installed = settled.sortedBy { it.name.lowercase() }
-        .map {
-            PluginRow(it, entries[SourceKey(it.listUrl, it.id)], status)
-        }
-    val taken = settled.map { SourceKey(it.listUrl, it.id) }
+    val installed = settled.sortedBy { it.name.lowercase() }.map {
+        PluginRow(it, entries[it.source], status)
+    }
     val term = search.term.trim()
-    val found = (entries - taken.toSet()).values.filter {
+    val taken = settled.mapTo(mutableSetOf(), InstalledPlugin::source)
+    val found = (entries - taken).values.filter {
         it.plugin.name.contains(term, ignoreCase = true)
     }.sortedBy { it.plugin.name.lowercase() }
     val sizes = entries.values.groupingBy { it.plugin.lang }.eachCount()

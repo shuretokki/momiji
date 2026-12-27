@@ -42,8 +42,8 @@ import io.github.shuretokki.sonnet.design.mirrorInRtl
 import io.github.shuretokki.sonnet.design.searchResultText
 import io.github.shuretokki.sonnet.library.CoverOrigin
 import io.github.shuretokki.sonnet.plugin.InstalledPlugin
-import io.github.shuretokki.sonnet.plugin.SourceKey
 import io.github.shuretokki.sonnet.plugin.picture
+import io.github.shuretokki.sonnet.plugin.source
 import io.github.shuretokki.sonnet.routes.NovelPage
 import io.github.shuretokki.sonnet.routes.page
 import io.github.shuretokki.sonnet.shared.Dimens
@@ -83,7 +83,7 @@ private fun HitRow(
     modifier: Modifier = Modifier
 ) = Column(modifier.padding(top = Dimens.spaceSm)) {
     val p = hit.plugin
-    val key = SourceKey(p.listUrl, p.id)
+    val key = p.source
     HitHeading(p) { callbacks.onSource(p) }
     LazyRow(
         contentPadding = PaddingValues(horizontal = Dimens.spaceMd),

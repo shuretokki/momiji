@@ -39,9 +39,8 @@ fun ProblemNotice(
     }
     val (title, note) = error.texts()
     var open by remember(error) { mutableStateOf(false) }
-    val icon = R.drawable.ph_compass
     EmptyNotice(
-        icon,
+        R.drawable.ph_compass,
         title,
         note,
         modifier.semantics { liveRegion = LiveRegionMode.Polite }

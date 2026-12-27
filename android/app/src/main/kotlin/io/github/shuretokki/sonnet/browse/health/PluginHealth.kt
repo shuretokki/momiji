@@ -33,29 +33,23 @@ internal class PluginHealth(
         onStep: (HealthStep) -> Unit
     ): Boolean = lock.withLock {
         val key = plugin.source
-        if (!isConnected()) {
-            false
-        } else {
-            if (installed(key)?.current == plugin.current) {
-                val run = HealthRun(
-                    canProbeChapter = {
-                        installed(key)?.takeIf {
-                            it.current == plugin.current
-                        }?.allowsChapterPrefetch == true
-                    },
-                    saveDetails = { saveDetails(plugin, it) },
-                    onStep = onStep
-                )
-                probe(key, run)
-                if (isConnected()) {
-                    store.recordCheck(
-                        plugin,
-                        run.results
-                    )
-                }
+        if (!isConnected()) return@withLock false
+        if (installed(key)?.current == plugin.current) {
+            val run = HealthRun(
+                canProbeChapter = {
+                    installed(key)?.takeIf {
+                        it.current == plugin.current
+                    }?.allowsChapterPrefetch == true
+                },
+                saveDetails = { saveDetails(plugin, it) },
+                onStep = onStep
+            )
+            probe(key, run)
+            if (isConnected()) {
+                store.recordCheck(plugin, run.results)
             }
-            isConnected()
         }
+        isConnected()
     }
 
     suspend fun <T> observeLoad(

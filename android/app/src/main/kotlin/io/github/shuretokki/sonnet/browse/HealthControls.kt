@@ -140,7 +140,7 @@ internal fun HealthState.tint(): Color {
     return when (this) {
         HealthState.Working -> c.action
         HealthState.Warning -> c.warning
-        HealthState.Failed -> SonnetTheme.colors.error
+        HealthState.Failed -> c.error
     }
 }
 
