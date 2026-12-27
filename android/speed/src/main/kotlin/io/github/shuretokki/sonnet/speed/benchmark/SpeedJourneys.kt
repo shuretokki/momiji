@@ -7,7 +7,10 @@ import androidx.benchmark.macro.StartupTimingMetric
 import androidx.benchmark.macro.junit4.MacrobenchmarkRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.LargeTest
+import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.By
+import androidx.test.uiautomator.UiDevice
+import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -25,6 +28,14 @@ private const val TEXT_NOVEL_TITLE = "C Text Sample"
 class SpeedJourneys {
     @get:Rule
     val benchmarkRule = MacrobenchmarkRule()
+
+    @Before
+    fun clearSamples() {
+        val app = InstrumentationRegistry.getInstrumentation()
+        val res = UiDevice.getInstance(app)
+            .executeShellCommand("pm clear $TARGET_PACKAGE")
+        check(res.trim() == "Success") { res }
+    }
 
     @Test
     fun coldStart() = benchmarkRule.measureRepeated(
