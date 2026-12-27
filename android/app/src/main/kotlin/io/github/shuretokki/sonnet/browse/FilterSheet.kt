@@ -36,9 +36,6 @@ import io.github.shuretokki.sonnet.plugin.SourceFilter
 import io.github.shuretokki.sonnet.shared.Dimens
 import kotlinx.coroutines.flow.dropWhile
 
-private const val SHOW_MORE_THRESHOLD_COUNT = 60
-private const val INITIAL_OPTION_COUNT = 40
-
 @Composable
 internal fun FilterSheet(
     choices: FilterChoices,
@@ -133,8 +130,26 @@ internal fun FilterEntry(
     is SourceFilter.XCheckbox -> Options(filter, onChange)
 }
 
+@Composable
+private fun TextEntry(
+    label: String,
+    text: String,
+    onChange: (String) -> Unit
+) {
+    val field = rememberTextFieldState(text)
+    val send by rememberUpdatedState(onChange)
+    LaunchedEffect(field) {
+        snapshotFlow { field.text.toString() }
+            .dropWhile { it == text }.collect { send(it) }
+    }
+    EntryField(field, label)
+}
+
 private fun String.commaSeparated() =
     split(',').map(String::trim).filter(String::isNotEmpty)
+
+private const val SHOW_MORE_THRESHOLD_COUNT = 60
+private const val INITIAL_OPTION_COUNT = 40
 
 @Composable
 private fun Options(
@@ -179,19 +194,4 @@ private fun OptionChips(
             onClick = { onChange(choice.next()) }
         )
     }
-}
-
-@Composable
-private fun TextEntry(
-    label: String,
-    text: String,
-    onChange: (String) -> Unit
-) {
-    val field = rememberTextFieldState(text)
-    val send by rememberUpdatedState(onChange)
-    LaunchedEffect(field) {
-        snapshotFlow { field.text.toString() }
-            .dropWhile { it == text }.collect { send(it) }
-    }
-    EntryField(field, label)
 }

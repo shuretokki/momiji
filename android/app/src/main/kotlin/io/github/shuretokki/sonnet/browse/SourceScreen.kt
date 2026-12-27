@@ -60,17 +60,6 @@ import io.github.shuretokki.sonnet.sourceui.LocalSourceIcon
 import io.github.shuretokki.sonnet.sourceui.NovelTile
 import io.github.shuretokki.sonnet.sourceui.ProblemNotice
 
-private const val ITEMS_AHEAD = 9
-private const val WAITING_TILES = 12
-private const val TITLE_SHARE = 0.8f
-
-internal class SourceCallbacks(
-    val onBack: () -> Unit,
-    val onOpen: (NovelLink) -> Unit,
-    val onPeek: (NovelLink) -> Unit,
-    val recovery: @Composable (() -> Unit)? = null
-)
-
 @Composable
 internal fun SourceScreen(
     state: SourceState,
@@ -115,6 +104,35 @@ internal fun SourceScreen(
     }
 }
 
+private const val ITEMS_AHEAD = 9
+
+@Composable
+private fun LoadAhead(
+    grid: LazyGridState,
+    state: SourceState,
+    onLoad: () -> Unit
+) {
+    val load by rememberUpdatedState(onLoad)
+    val ready = state.load is LoadState.Ready
+    val count by rememberUpdatedState(
+        if (ready) state.novels.size else 0
+    )
+    LaunchedEffect(grid) {
+        snapshotFlow {
+            val seen = grid.layoutInfo.visibleItemsInfo
+            count to (seen.lastOrNull()?.index ?: 0)
+        }.collect { (count, last) ->
+            if (count > 0 && last + ITEMS_AHEAD >= count) load()
+        }
+    }
+}
+
+private val SourceState.title
+    get() = query.author.ifEmpty { sourceName }
+
+private fun LazyGridScope.wide(content: @Composable () -> Unit) =
+    item(span = { GridItemSpan(maxLineSpan) }) { content() }
+
 @Composable
 private fun SourceTop(
     state: SourceState,
@@ -137,33 +155,12 @@ private fun SourceTop(
     }
 }
 
-private val SourceState.title
-    get() = query.author.ifEmpty { sourceName }
-
 @Composable
-private fun SourceStatus(state: SourceState) {
-    var count by remember(state.query) { mutableStateOf<Int?>(null) }
-    val ready = state.load is LoadState.Ready
-    if (!state.browsing && state.page == 1 && ready) {
-        SideEffect { count = state.novels.size }
-    }
-    SpokenStatus(count?.let { searchResultText(it) }.orEmpty())
-}
-
-@Composable
-private fun SourceFilters(
-    state: SourceState,
-    onShow: (SourceQuery) -> Unit,
-    onClose: () -> Unit
-) {
-    val defaults = state.filters ?: return
-    FilterSheet(
-        state.query.filters ?: defaults,
-        defaults,
-        onApply = { onShow(state.query.copy(filters = it)) },
-        onDismiss = onClose
-    )
-}
+private fun AuthorNote(sourceName: String) = Text(
+    stringResource(R.string.author_note, sourceName),
+    color = SonnetTheme.colors.textSoft,
+    style = SonnetTheme.text.note
+)
 
 private fun LazyGridScope.novels(
     state: SourceState,
@@ -188,12 +185,8 @@ private fun LazyGridScope.novels(
     wide { Footer(state, actions, callbacks.recovery) }
 }
 
-@Composable
-private fun AuthorNote(sourceName: String) = Text(
-    stringResource(R.string.author_note, sourceName),
-    color = SonnetTheme.colors.textSoft,
-    style = SonnetTheme.text.note
-)
+private const val WAITING_TILES = 12
+private const val TITLE_SHARE = 0.8f
 
 private fun LazyGridScope.bones() = items(WAITING_TILES) {
     Column(
@@ -205,30 +198,6 @@ private fun LazyGridScope.bones() = items(WAITING_TILES) {
             SonnetTheme.text.note,
             Modifier.fillMaxWidth(TITLE_SHARE)
         )
-    }
-}
-
-private fun LazyGridScope.wide(content: @Composable () -> Unit) =
-    item(span = { GridItemSpan(maxLineSpan) }) { content() }
-
-@Composable
-private fun LoadAhead(
-    grid: LazyGridState,
-    state: SourceState,
-    onLoad: () -> Unit
-) {
-    val load by rememberUpdatedState(onLoad)
-    val ready = state.load is LoadState.Ready
-    val count by rememberUpdatedState(
-        if (ready) state.novels.size else 0
-    )
-    LaunchedEffect(grid) {
-        snapshotFlow {
-            val seen = grid.layoutInfo.visibleItemsInfo
-            count to (seen.lastOrNull()?.index ?: 0)
-        }.collect { (count, last) ->
-            if (count > 0 && last + ITEMS_AHEAD >= count) load()
-        }
     }
 }
 
@@ -295,3 +264,35 @@ private fun EmptySource(
         )
     }
 }
+
+@Composable
+private fun SourceStatus(state: SourceState) {
+    var count by remember(state.query) { mutableStateOf<Int?>(null) }
+    val ready = state.load is LoadState.Ready
+    if (!state.browsing && state.page == 1 && ready) {
+        SideEffect { count = state.novels.size }
+    }
+    SpokenStatus(count?.let { searchResultText(it) }.orEmpty())
+}
+
+@Composable
+private fun SourceFilters(
+    state: SourceState,
+    onShow: (SourceQuery) -> Unit,
+    onClose: () -> Unit
+) {
+    val defaults = state.filters ?: return
+    FilterSheet(
+        state.query.filters ?: defaults,
+        defaults,
+        onApply = { onShow(state.query.copy(filters = it)) },
+        onDismiss = onClose
+    )
+}
+
+internal class SourceCallbacks(
+    val onBack: () -> Unit,
+    val onOpen: (NovelLink) -> Unit,
+    val onPeek: (NovelLink) -> Unit,
+    val recovery: @Composable (() -> Unit)? = null
+)

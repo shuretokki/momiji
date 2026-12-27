@@ -27,6 +27,89 @@ import java.text.DateFormat
 import java.util.Date
 
 @Composable
+internal fun CheckControls(
+    status: PluginStatus,
+    @StringRes startLabel: Int,
+    onStart: () -> Unit,
+    onCancel: () -> Unit
+) {
+    CheckProgress(status)
+    CheckButton(status, startLabel, onStart, onCancel)
+}
+
+@Composable
+internal fun CheckProgress(status: PluginStatus) {
+    val progress = status.checking
+    val line = when {
+        progress != null -> stringResource(
+            R.string.health_progress,
+            progress.pluginName,
+            stringResource(progress.step.label)
+        )
+
+        status.offline -> stringResource(R.string.health_offline)
+
+        else -> null
+    }
+    FoldRow(line) {
+        Text(
+            it,
+            Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+            color = SonnetTheme.colors.textSoft,
+            style = SonnetTheme.text.note
+        )
+    }
+}
+
+internal val HealthStep.label get() = when (this) {
+    HealthStep.Code -> R.string.health_code
+    HealthStep.Popular -> R.string.health_popular
+    HealthStep.Latest -> R.string.health_latest
+    HealthStep.Search -> R.string.search
+    HealthStep.Novel -> R.string.health_novel
+    HealthStep.Chapter -> R.string.health_chapter
+    HealthStep.Cover -> R.string.health_cover
+}
+
+@Composable
+internal fun CheckButton(
+    status: PluginStatus,
+    @StringRes startLabel: Int,
+    onStart: () -> Unit,
+    onCancel: () -> Unit
+) {
+    val idle = status.checking == null
+    SonnetButton(
+        if (idle) onStart else onCancel,
+        look = ButtonLook.Quiet,
+        size = ButtonSize.Compact
+    ) {
+        Text(
+            stringResource(
+                if (idle) startLabel else R.string.plugins_cancel
+            )
+        )
+    }
+}
+
+@Composable
+internal fun HealthNote(check: PluginCheck?, language: String) {
+    val label = check?.state?.label()
+    val tint = check?.state?.tint() ?: Color.Unspecified
+    Text(
+        buildAnnotatedString {
+            if (label != null) {
+                withStyle(SpanStyle(tint)) { append(label) }
+                append(" · ")
+            }
+            append(language)
+        },
+        color = SonnetTheme.colors.textSoft,
+        style = SonnetTheme.text.note
+    )
+}
+
+@Composable
 internal fun LastCheck(check: PluginCheck?) {
     if (check == null) return
     val time =
@@ -74,86 +157,3 @@ internal fun HealthOutcome.label() = stringResource(
         HealthOutcome.Skipped -> R.string.health_skipped
     }
 )
-
-@Composable
-internal fun HealthNote(check: PluginCheck?, language: String) {
-    val label = check?.state?.label()
-    val tint = check?.state?.tint() ?: Color.Unspecified
-    Text(
-        buildAnnotatedString {
-            if (label != null) {
-                withStyle(SpanStyle(tint)) { append(label) }
-                append(" · ")
-            }
-            append(language)
-        },
-        color = SonnetTheme.colors.textSoft,
-        style = SonnetTheme.text.note
-    )
-}
-
-@Composable
-internal fun CheckControls(
-    status: PluginStatus,
-    @StringRes startLabel: Int,
-    onStart: () -> Unit,
-    onCancel: () -> Unit
-) {
-    CheckProgress(status)
-    CheckButton(status, startLabel, onStart, onCancel)
-}
-
-@Composable
-internal fun CheckButton(
-    status: PluginStatus,
-    @StringRes startLabel: Int,
-    onStart: () -> Unit,
-    onCancel: () -> Unit
-) {
-    val idle = status.checking == null
-    SonnetButton(
-        if (idle) onStart else onCancel,
-        look = ButtonLook.Quiet,
-        size = ButtonSize.Compact
-    ) {
-        Text(
-            stringResource(
-                if (idle) startLabel else R.string.plugins_cancel
-            )
-        )
-    }
-}
-
-@Composable
-internal fun CheckProgress(status: PluginStatus) {
-    val progress = status.checking
-    val line = when {
-        progress != null -> stringResource(
-            R.string.health_progress,
-            progress.pluginName,
-            stringResource(progress.step.label)
-        )
-
-        status.offline -> stringResource(R.string.health_offline)
-
-        else -> null
-    }
-    FoldRow(line) {
-        Text(
-            it,
-            Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-            color = SonnetTheme.colors.textSoft,
-            style = SonnetTheme.text.note
-        )
-    }
-}
-
-internal val HealthStep.label get() = when (this) {
-    HealthStep.Code -> R.string.health_code
-    HealthStep.Popular -> R.string.health_popular
-    HealthStep.Latest -> R.string.health_latest
-    HealthStep.Search -> R.string.search
-    HealthStep.Novel -> R.string.health_novel
-    HealthStep.Chapter -> R.string.health_chapter
-    HealthStep.Cover -> R.string.health_cover
-}

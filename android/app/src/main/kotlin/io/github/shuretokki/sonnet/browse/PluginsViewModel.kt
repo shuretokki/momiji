@@ -26,44 +26,6 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-private const val KEEP_STATE_MS = 5_000L
-private const val INSTALL_MARK_MS = 1_200L
-
-internal data class PluginEntry(
-    val key: SourceKey,
-    val plugin: ListedPlugin
-)
-
-internal interface PluginActions {
-    val preferences: PluginPreferences
-
-    fun addList(url: String)
-
-    fun removeList(url: String)
-
-    /** Add a plugin from a person's own file. */
-    fun addFile(open: () -> InputStream)
-
-    fun install(entry: PluginEntry)
-
-    fun update(entry: PluginEntry)
-
-    fun goBack(plugin: InstalledPlugin)
-
-    fun uninstall(plugin: InstalledPlugin)
-
-    fun search(search: PluginSearch)
-
-    fun check(plugins: List<InstalledPlugin>)
-
-    fun cancelCheck()
-}
-
-internal data class HealthProgress(
-    val pluginName: String,
-    val step: HealthStep
-)
-
 internal class PluginsViewModel(
     private val library: PluginLibrary,
     store: Flow<PluginStore>,
@@ -253,6 +215,9 @@ internal class PluginsViewModel(
     }
 }
 
+private const val KEEP_STATE_MS = 5_000L
+private const val INSTALL_MARK_MS = 1_200L
+
 internal fun pluginsState(
     store: PluginStore,
     listed: Map<String, List<ListedPlugin>>,
@@ -312,3 +277,38 @@ private fun Locale.matchLanguage(labels: List<String>): String? {
         it.value.equals(tag, true) || it.value.equals(language, true)
     }?.key
 }
+
+internal interface PluginActions {
+    val preferences: PluginPreferences
+
+    fun addList(url: String)
+
+    fun removeList(url: String)
+
+    /** Add a plugin from a person's own file. */
+    fun addFile(open: () -> InputStream)
+
+    fun install(entry: PluginEntry)
+
+    fun update(entry: PluginEntry)
+
+    fun goBack(plugin: InstalledPlugin)
+
+    fun uninstall(plugin: InstalledPlugin)
+
+    fun search(search: PluginSearch)
+
+    fun check(plugins: List<InstalledPlugin>)
+
+    fun cancelCheck()
+}
+
+internal data class PluginEntry(
+    val key: SourceKey,
+    val plugin: ListedPlugin
+)
+
+internal data class HealthProgress(
+    val pluginName: String,
+    val step: HealthStep
+)

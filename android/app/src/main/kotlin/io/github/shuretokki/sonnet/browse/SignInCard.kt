@@ -84,17 +84,6 @@ private fun SignInPrompt(
     )
 }
 
-internal enum class SignInControl { Hidden, Prompt, Actions }
-
-internal val InstalledPlugin.signInControl get() = when {
-    hosts.signedIn || details?.hasAccounts == true ->
-        SignInControl.Actions
-
-    details?.hasAccounts == false -> SignInControl.Hidden
-
-    else -> SignInControl.Prompt
-}
-
 @Composable
 private fun SignInActions(
     plugin: InstalledPlugin,
@@ -123,6 +112,14 @@ private fun SignInActions(
         SignInNote(plugin.site.siteName())
     }
 }
+
+@Composable
+private fun SignInNote(site: String) = Text(
+    stringResource(R.string.sign_in_note, site),
+    Modifier.padding(Dimens.spaceMd, Dimens.spaceSm),
+    color = SonnetTheme.colors.textSoft,
+    style = SonnetTheme.text.note
+)
 
 /** Show a site's own pages, then ask whether a sign-in worked. */
 @Composable
@@ -171,10 +168,13 @@ private fun ConfirmSignIn(site: String, onAnswer: (Boolean) -> Unit) =
         )
     }
 
-@Composable
-private fun SignInNote(site: String) = Text(
-    stringResource(R.string.sign_in_note, site),
-    Modifier.padding(Dimens.spaceMd, Dimens.spaceSm),
-    color = SonnetTheme.colors.textSoft,
-    style = SonnetTheme.text.note
-)
+internal enum class SignInControl { Hidden, Prompt, Actions }
+
+internal val InstalledPlugin.signInControl get() = when {
+    hosts.signedIn || details?.hasAccounts == true ->
+        SignInControl.Actions
+
+    details?.hasAccounts == false -> SignInControl.Hidden
+
+    else -> SignInControl.Prompt
+}

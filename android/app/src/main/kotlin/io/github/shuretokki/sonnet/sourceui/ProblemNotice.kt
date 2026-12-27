@@ -61,25 +61,6 @@ fun ProblemNotice(
 }
 
 @Composable
-private fun NextSteps(onRetry: () -> Unit, onCheck: (() -> Unit)?) =
-    FlowRow(
-        horizontalArrangement = Arrangement.spacedBy(Dimens.spaceSm)
-    ) {
-        SonnetButton(
-            stringResource(R.string.retry),
-            onRetry,
-            look = if (onCheck == null) {
-                ButtonLook.Accent
-            } else {
-                ButtonLook.Quiet
-            }
-        )
-        if (onCheck != null) {
-            SonnetButton(stringResource(R.string.verify_open), onCheck)
-        }
-    }
-
-@Composable
 @ReadOnlyComposable
 private fun PluginException.texts(): Pair<String, String> {
     val (title, note) = when (this) {
@@ -99,3 +80,22 @@ private fun PluginException.texts(): Pair<String, String> {
     val own = (this as? SourceBroken)?.note
     return stringResource(title) to (own ?: stringResource(note))
 }
+
+@Composable
+private fun NextSteps(onRetry: () -> Unit, onCheck: (() -> Unit)?) =
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(Dimens.spaceSm)
+    ) {
+        SonnetButton(
+            stringResource(R.string.retry),
+            onRetry,
+            look = if (onCheck == null) {
+                ButtonLook.Accent
+            } else {
+                ButtonLook.Quiet
+            }
+        )
+        if (onCheck != null) {
+            SonnetButton(stringResource(R.string.verify_open), onCheck)
+        }
+    }

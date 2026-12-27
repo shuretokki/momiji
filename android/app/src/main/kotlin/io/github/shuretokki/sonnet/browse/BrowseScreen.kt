@@ -77,12 +77,6 @@ internal fun BrowseScreen(
     }
 }
 
-internal class BrowseCallbacks(
-    val onOpen: (InstalledPlugin) -> Unit,
-    val onSettings: () -> Unit,
-    val onPlugins: () -> Unit
-)
-
 @Composable
 private fun SourcesHeading() = Text(
     stringResource(R.string.sources),
@@ -110,3 +104,9 @@ private fun SourceRow(plugin: InstalledPlugin) = PluginLine(
         SonnetTheme.colors.textSoft
     )
 }
+
+internal class BrowseCallbacks(
+    val onOpen: (InstalledPlugin) -> Unit,
+    val onSettings: () -> Unit,
+    val onPlugins: () -> Unit
+)

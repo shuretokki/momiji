@@ -140,6 +140,16 @@ private fun LazyListScope.pluginRows(
     available(state, actions)
 }
 
+@Composable
+private fun BrowseFirst(
+    plugin: InstalledPlugin,
+    onBrowse: (InstalledPlugin) -> Unit
+) = SonnetButton(
+    stringResource(R.string.browse_source, plugin.name),
+    { onBrowse(plugin) },
+    Modifier.padding(top = Dimens.spaceMd).fillMaxWidth()
+)
+
 private fun LazyListScope.installed(
     state: PluginsState,
     actions: PluginActions,
@@ -170,6 +180,26 @@ private fun LazyListScope.installed(
             )
         ) { onDetails(row) }
     }
+}
+
+@Composable
+private fun Section(
+    title: String,
+    gap: Dp = PageSize.shelf,
+    action: @Composable () -> Unit
+) = Row(
+    Modifier.padding(top = gap).heightIn(
+        min = RowSize.touch
+    ),
+    verticalAlignment = Alignment.CenterVertically
+) {
+    Text(
+        title,
+        Modifier.weight(1f).semantics { heading() },
+        color = SonnetTheme.colors.text,
+        style = SonnetTheme.text.heading
+    )
+    action()
 }
 
 private fun LazyListScope.available(
@@ -204,6 +234,22 @@ private fun LazyListScope.available(
             }
         }
     }
+}
+
+@Composable
+private fun PluginSearchField(
+    search: PluginSearch,
+    onSearch: (PluginSearch) -> Unit
+) {
+    val field = rememberTextFieldState(search.term)
+    val query = rememberUpdatedState(search)
+    val send = rememberUpdatedState(onSearch)
+    LaunchedEffect(field) {
+        snapshotFlow { field.text.toString() }.collect { term ->
+            send.value(query.value.copy(term = term))
+        }
+    }
+    SearchField(field, stringResource(R.string.plugins_search))
 }
 
 @Composable
@@ -248,49 +294,3 @@ private fun InstalledMark() {
         )
     }
 }
-
-@Composable
-private fun PluginSearchField(
-    search: PluginSearch,
-    onSearch: (PluginSearch) -> Unit
-) {
-    val field = rememberTextFieldState(search.term)
-    val query = rememberUpdatedState(search)
-    val send = rememberUpdatedState(onSearch)
-    LaunchedEffect(field) {
-        snapshotFlow { field.text.toString() }.collect { term ->
-            send.value(query.value.copy(term = term))
-        }
-    }
-    SearchField(field, stringResource(R.string.plugins_search))
-}
-
-@Composable
-private fun Section(
-    title: String,
-    gap: Dp = PageSize.shelf,
-    action: @Composable () -> Unit
-) = Row(
-    Modifier.padding(top = gap).heightIn(
-        min = RowSize.touch
-    ),
-    verticalAlignment = Alignment.CenterVertically
-) {
-    Text(
-        title,
-        Modifier.weight(1f).semantics { heading() },
-        color = SonnetTheme.colors.text,
-        style = SonnetTheme.text.heading
-    )
-    action()
-}
-
-@Composable
-private fun BrowseFirst(
-    plugin: InstalledPlugin,
-    onBrowse: (InstalledPlugin) -> Unit
-) = SonnetButton(
-    stringResource(R.string.browse_source, plugin.name),
-    { onBrowse(plugin) },
-    Modifier.padding(top = Dimens.spaceMd).fillMaxWidth()
-)

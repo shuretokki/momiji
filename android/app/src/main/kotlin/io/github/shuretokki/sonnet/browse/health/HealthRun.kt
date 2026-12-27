@@ -16,8 +16,6 @@ import io.github.shuretokki.sonnet.plugin.Sources
 import io.github.shuretokki.sonnet.plugin.picture
 import java.io.IOException
 
-private const val COMMON_WORD = "the"
-
 /**
  * Record each check step, and continue after a step fails.
  *
@@ -116,9 +114,15 @@ internal class HealthProbe(
     ) = run.step(step) { sources.use(key, block) }
 }
 
-private fun checkCover(shown: Boolean) {
-    if (!shown) throw SourceBroken("No cover")
-}
+private fun List<NovelLink>.sample(): NovelLink =
+    firstOrNull { it.name.isNotBlank() && it.path.text.isNotBlank() }
+        ?: throw SourceBroken("No novels")
+
+private const val COMMON_WORD = "the"
+
+// a word from a listed title should find at least that novel.
+internal fun searchTerm(link: NovelLink?): String =
+    link?.name?.split(' ')?.maxByOrNull(String::length) ?: COMMON_WORD
 
 private suspend fun PluginSource.titledNovel(path: NovelPath) =
     novel(path).also {
@@ -135,14 +139,6 @@ private suspend fun PluginSource.readFirst(
     }
 }
 
-private fun List<NovelLink>.sample(): NovelLink =
-    firstOrNull { it.name.isNotBlank() && it.path.text.isNotBlank() }
-        ?: throw SourceBroken("No novels")
-
-// a word from a listed title should find at least that novel.
-internal fun searchTerm(link: NovelLink?): String =
-    link?.name?.split(' ')?.maxByOrNull(String::length) ?: COMMON_WORD
-
 private suspend fun PluginSource.firstChapterPath(
     novel: SourceNovel,
     novelPath: NovelPath
@@ -157,4 +153,8 @@ private suspend fun PluginSource.firstChapterPath(
         null
     }
     return path ?: next ?: throw SourceBroken("No chapters")
+}
+
+private fun checkCover(shown: Boolean) {
+    if (!shown) throw SourceBroken("No cover")
 }

@@ -45,30 +45,6 @@ import io.github.shuretokki.sonnet.plugin.SourceKey
 import io.github.shuretokki.sonnet.plugin.SourcePicture
 import io.github.shuretokki.sonnet.shared.Dimens
 
-@Composable
-internal fun NovelTile(
-    picture: SourcePicture?,
-    title: String,
-    onClick: () -> Unit,
-    shareKey: String? = null,
-    onQuickLook: (() -> Unit)? = null
-) = Column(
-    Modifier.pressQuiet(
-        hold = onQuickLook?.let { quickLook(it) },
-        onClick = onClick
-    ).pressFeedback(),
-    Arrangement.spacedBy(Dimens.spaceSm)
-) {
-    Cover(picture, title, Modifier.fillMaxWidth(), shareKey, true)
-    Text(
-        title,
-        color = SonnetTheme.colors.text,
-        maxLines = 2,
-        overflow = TextOverflow.Ellipsis,
-        style = SonnetTheme.text.tile
-    )
-}
-
 /**
  * Show a novel cover, with its title behind it until a picture loads.
  *
@@ -122,6 +98,14 @@ private fun Modifier.rim(on: Boolean) =
     if (on) glassRim(SonnetTheme.shapes.medium) else this
 
 @Composable
+private fun tileRequest(picture: SourcePicture?): ImageRequest {
+    val ctx = LocalContext.current
+    return remember(ctx, picture) {
+        ImageRequest.Builder(ctx).data(picture).build()
+    }
+}
+
+@Composable
 private fun CoverImage(
     req: ImageRequest,
     shareKey: String?,
@@ -167,9 +151,25 @@ private fun CoverImage(
 }
 
 @Composable
-private fun tileRequest(picture: SourcePicture?): ImageRequest {
-    val ctx = LocalContext.current
-    return remember(ctx, picture) {
-        ImageRequest.Builder(ctx).data(picture).build()
-    }
+internal fun NovelTile(
+    picture: SourcePicture?,
+    title: String,
+    onClick: () -> Unit,
+    shareKey: String? = null,
+    onQuickLook: (() -> Unit)? = null
+) = Column(
+    Modifier.pressQuiet(
+        hold = onQuickLook?.let { quickLook(it) },
+        onClick = onClick
+    ).pressFeedback(),
+    Arrangement.spacedBy(Dimens.spaceSm)
+) {
+    Cover(picture, title, Modifier.fillMaxWidth(), shareKey, true)
+    Text(
+        title,
+        color = SonnetTheme.colors.text,
+        maxLines = 2,
+        overflow = TextOverflow.Ellipsis,
+        style = SonnetTheme.text.tile
+    )
 }

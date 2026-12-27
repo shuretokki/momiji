@@ -72,13 +72,7 @@ internal fun LazyListScope.sourceResults(
     misses(state, callbacks.onSource)
 }
 
-@Composable
-internal fun SearchStatus(state: SearchState) {
-    val done = state.waiting == 0 &&
-        (state.hits.isNotEmpty() || state.misses.isNotEmpty())
-    val count = state.hits.sumOf { it.novels.size }
-    SpokenStatus(if (done) searchResultText(count) else "")
-}
+private fun InstalledPlugin.rowKey() = "$listUrl $id"
 
 @Composable
 private fun HitRow(
@@ -129,6 +123,14 @@ private fun HitHeading(plugin: InstalledPlugin, onClick: () -> Unit) =
         )
         Caret()
     }
+
+@Composable
+private fun Caret() = Icon(
+    painterResource(R.drawable.ph_caret_right),
+    null,
+    Modifier.size(IconSize.medium).mirrorInRtl(),
+    SonnetTheme.colors.textSoft
+)
 
 @Composable
 private fun Waiting(count: Int) = Row(
@@ -188,11 +190,9 @@ private fun MissNote(miss: SearchMiss) = Text(
 )
 
 @Composable
-private fun Caret() = Icon(
-    painterResource(R.drawable.ph_caret_right),
-    null,
-    Modifier.size(IconSize.medium).mirrorInRtl(),
-    SonnetTheme.colors.textSoft
-)
-
-private fun InstalledPlugin.rowKey() = "$listUrl $id"
+internal fun SearchStatus(state: SearchState) {
+    val done = state.waiting == 0 &&
+        (state.hits.isNotEmpty() || state.misses.isNotEmpty())
+    val count = state.hits.sumOf { it.novels.size }
+    SpokenStatus(if (done) searchResultText(count) else "")
+}

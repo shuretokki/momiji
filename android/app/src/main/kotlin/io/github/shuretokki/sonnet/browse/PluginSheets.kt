@@ -20,6 +20,19 @@ import io.github.shuretokki.sonnet.design.SonnetTheme
 import io.github.shuretokki.sonnet.shared.Dimens
 
 @Composable
+internal fun PluginSheet(
+    close: () -> Unit,
+    content: @Composable (FinishSheet) -> Unit
+) = SonnetSheet(close) { end ->
+    Column(
+        Modifier.verticalScroll(rememberScrollState())
+            .padding(horizontal = Dimens.spaceMd)
+            .padding(bottom = Dimens.spaceMd),
+        verticalArrangement = Arrangement.spacedBy(Dimens.spaceMd)
+    ) { content(end) }
+}
+
+@Composable
 internal fun StatusLine(status: PluginStatus) {
     FoldRow(Unit.takeIf { status.busy }) { LoadingBar() }
     NoticeLine(status.notice)
@@ -33,17 +46,4 @@ internal fun NoticeLine(notice: PluginNotice?) {
         color = SonnetTheme.colors.text,
         style = SonnetTheme.text.note
     )
-}
-
-@Composable
-internal fun PluginSheet(
-    close: () -> Unit,
-    content: @Composable (FinishSheet) -> Unit
-) = SonnetSheet(close) { end ->
-    Column(
-        Modifier.verticalScroll(rememberScrollState())
-            .padding(horizontal = Dimens.spaceMd)
-            .padding(bottom = Dimens.spaceMd),
-        verticalArrangement = Arrangement.spacedBy(Dimens.spaceMd)
-    ) { content(end) }
 }

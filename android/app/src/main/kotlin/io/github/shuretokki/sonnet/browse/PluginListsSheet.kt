@@ -126,15 +126,53 @@ private fun SavedList(
 }
 
 @Composable
-private fun AddingList(url: String, modifier: Modifier = Modifier) =
-    ListRow(R.drawable.ph_list_bullets, modifier) {
-        ListText(
-            PluginList(url).name,
-            stringResource(R.string.plugins_adding),
-            Modifier.weight(1f)
+private fun ListRow(
+    @DrawableRes icon: Int,
+    modifier: Modifier = Modifier,
+    content: @Composable RowScope.() -> Unit
+) = Row(
+    modifier.fillMaxWidth().heightIn(min = RowSize.tall)
+        .padding(Dimens.spaceSm),
+    Arrangement.spacedBy(Dimens.spaceSm),
+    Alignment.CenterVertically
+) {
+    val c = SonnetTheme.colors
+    Box(
+        Modifier.size(PluginSize.row).background(
+            c.raised,
+            SonnetTheme.shapes.small
+        ),
+        Alignment.Center
+    ) {
+        Icon(
+            painterResource(icon),
+            null,
+            Modifier.size(IconSize.medium),
+            c.text
         )
-        Spinner(Modifier.padding(end = Dimens.spaceSm))
     }
+    content()
+}
+
+@Composable
+private fun ListText(
+    name: String,
+    note: String,
+    modifier: Modifier = Modifier
+) = Column(modifier) {
+    Text(
+        name,
+        color = SonnetTheme.colors.text,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+        style = SonnetTheme.text.name
+    )
+    Text(
+        note,
+        color = SonnetTheme.colors.textSoft,
+        style = SonnetTheme.text.note
+    )
+}
 
 @Composable
 private fun NewList(
@@ -193,50 +231,12 @@ private fun PasteButton(field: TextFieldState) {
 }
 
 @Composable
-private fun ListRow(
-    @DrawableRes icon: Int,
-    modifier: Modifier = Modifier,
-    content: @Composable RowScope.() -> Unit
-) = Row(
-    modifier.fillMaxWidth().heightIn(min = RowSize.tall)
-        .padding(Dimens.spaceSm),
-    Arrangement.spacedBy(Dimens.spaceSm),
-    Alignment.CenterVertically
-) {
-    val c = SonnetTheme.colors
-    Box(
-        Modifier.size(PluginSize.row).background(
-            c.raised,
-            SonnetTheme.shapes.small
-        ),
-        Alignment.Center
-    ) {
-        Icon(
-            painterResource(icon),
-            null,
-            Modifier.size(IconSize.medium),
-            c.text
+private fun AddingList(url: String, modifier: Modifier = Modifier) =
+    ListRow(R.drawable.ph_list_bullets, modifier) {
+        ListText(
+            PluginList(url).name,
+            stringResource(R.string.plugins_adding),
+            Modifier.weight(1f)
         )
+        Spinner(Modifier.padding(end = Dimens.spaceSm))
     }
-    content()
-}
-
-@Composable
-private fun ListText(
-    name: String,
-    note: String,
-    modifier: Modifier = Modifier
-) = Column(modifier) {
-    Text(
-        name,
-        color = SonnetTheme.colors.text,
-        maxLines = 1,
-        overflow = TextOverflow.Ellipsis,
-        style = SonnetTheme.text.name
-    )
-    Text(
-        note,
-        color = SonnetTheme.colors.textSoft,
-        style = SonnetTheme.text.note
-    )
-}

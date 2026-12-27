@@ -12,10 +12,6 @@ import io.github.shuretokki.sonnet.design.cardRow
 import java.io.FileNotFoundException
 import java.io.InputStream
 
-// file apps disagree on a type for JSON.
-private val fileTypes =
-    arrayOf("application/json", "application/octet-stream", "text/*")
-
 /** Offer to add a plugin that a person keeps in a file. */
 @Composable
 internal fun PluginFileRow(
@@ -36,3 +32,7 @@ internal fun PluginFileRow(
         modifier.cardRow(first = true, last = true)
     )
 }
+
+// file apps disagree on a type for JSON.
+private val fileTypes =
+    arrayOf("application/json", "application/octet-stream", "text/*")

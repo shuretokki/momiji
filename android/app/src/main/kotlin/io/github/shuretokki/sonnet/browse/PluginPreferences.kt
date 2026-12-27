@@ -10,14 +10,6 @@ import io.github.shuretokki.sonnet.plugin.Sources
 import io.github.shuretokki.sonnet.verify.forgetAccount
 import java.io.IOException
 
-/** Settings that a plugin declares, by their storage key. */
-internal data class PluginSettings(
-    val entries: Map<String, PluginSetting> = emptyMap()
-)
-
-/** Values that a person changed, by their storage key. */
-internal data class SavedSettings(val values: Map<String, SettingValue>)
-
 /** Read and save what a person sets for one plugin. */
 internal class PluginPreferences(
     private val sources: Sources,
@@ -68,7 +60,15 @@ internal class PluginPreferences(
     }
 }
 
+private fun InstalledPlugin.key() = SourceKey(listUrl, id)
+
 internal fun InstalledPlugin.signedIn(on: Boolean) =
     copy(hosts = hosts.copy(signedIn = on))
 
-private fun InstalledPlugin.key() = SourceKey(listUrl, id)
+/** Settings that a plugin declares, by their storage key. */
+internal data class PluginSettings(
+    val entries: Map<String, PluginSetting> = emptyMap()
+)
+
+/** Values that a person changed, by their storage key. */
+internal data class SavedSettings(val values: Map<String, SettingValue>)
