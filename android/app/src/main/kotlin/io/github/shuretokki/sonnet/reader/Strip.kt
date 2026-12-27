@@ -105,6 +105,8 @@ internal data class Spot(
     /** Last index within this chapter. */
     val last get() = chapter.itemCount - 1
 
+    val progress get() = item / last.toFloat()
+
     val comicPicture get() =
         (
             chapter.blocks.getOrNull(item - FIRST_CHAPTER_BLOCK_INDEX)

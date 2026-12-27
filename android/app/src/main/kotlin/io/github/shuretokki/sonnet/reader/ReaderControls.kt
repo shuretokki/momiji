@@ -168,7 +168,7 @@ private fun PlaceRow(
             when {
                 strip == null -> 0f
                 !place.canScrollForward -> 1f
-                else -> spot?.run { item / last.toFloat() } ?: 0f
+                else -> spot?.progress ?: 0f
             }
         }
     }
