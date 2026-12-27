@@ -8,36 +8,50 @@ import androidx.compose.material3.SheetValue
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
 
 @OptIn(ExperimentalMaterial3Api::class)
 private val opensFully = setOf(SheetValue.Hidden, SheetValue.Expanded)
 
+internal typealias FinishSheet = (() -> Unit) -> Unit
+
 /**
  * Show a sheet that rises from below.
  *
- * @param onClose Action to run after this sheet closes.
+ * @param onClose This callback removes this sheet after dismissal or
+ *   if dismissal stops early.
  * @param clear Whether a page behind stays bright, and a tall sheet
  *   opens halfway. Use this when its controls change that page.
- * @param closing Set to true to play this sheet's exit animation.
- * @param content Content inside this sheet.
+ * @param content Sheet content. Its callback runs an action once before
+ *   dismissal starts.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun SonnetSheet(
     onClose: () -> Unit,
     clear: Boolean = false,
-    closing: Boolean = false,
-    content: @Composable ColumnScope.() -> Unit
+    content: @Composable ColumnScope.(FinishSheet) -> Unit
 ) {
+    val closing = remember { mutableStateOf(false) }
     val sheet = rememberBottomSheetState(
         SheetValue.Hidden,
         if (clear) SheetValue.entries.toSet() else opensFully
     )
-    LaunchedEffect(sheet, closing) {
-        if (!closing) return@LaunchedEffect
-        sheet.hide()
-        onClose()
+    val end: FinishSheet = { work ->
+        if (!closing.value) {
+            closing.value = true
+            work()
+        }
+    }
+    LaunchedEffect(sheet, closing.value) {
+        if (!closing.value) return@LaunchedEffect
+        try {
+            sheet.hide()
+        } finally {
+            onClose()
+        }
     }
     ModalBottomSheet(
         onClose,
@@ -48,7 +62,7 @@ internal fun SonnetSheet(
             BottomSheetDefaults.ScrimColor
         }
     ) {
-        content()
-        NoticeAboveSheet(onClose)
+        content(end)
+        NoticeAboveSheet { end {} }
     }
 }

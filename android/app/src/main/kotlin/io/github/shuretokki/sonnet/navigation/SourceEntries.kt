@@ -28,6 +28,7 @@ import io.github.shuretokki.sonnet.browse.plainPopular
 import io.github.shuretokki.sonnet.browse.search.SearchCallbacks
 import io.github.shuretokki.sonnet.browse.search.SearchScreen
 import io.github.shuretokki.sonnet.browse.search.SearchViewModel
+import io.github.shuretokki.sonnet.design.FoldRow
 import io.github.shuretokki.sonnet.design.SonnetButton
 import io.github.shuretokki.sonnet.library.page
 import io.github.shuretokki.sonnet.plugin.HealthOutcome
@@ -202,8 +203,7 @@ private fun SourceRecovery(
         { model.check(listOf(row.plugin)) },
         model::cancelCheck
     )
-    val entry = row.latest
-    if (row.hasUpdate && entry != null) {
+    FoldRow(row.latest.takeIf { row.hasUpdate }) { entry ->
         SonnetButton(
             stringResource(R.string.update),
             { model.update(entry) }

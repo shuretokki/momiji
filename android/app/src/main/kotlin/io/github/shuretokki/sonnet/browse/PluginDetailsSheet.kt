@@ -38,7 +38,7 @@ internal fun PluginDetailsSheet(
 ) {
     val p = row.plugin
     var ask by remember { mutableStateOf(false) }
-    PluginSheet(close) {
+    PluginSheet(close) { end ->
         PluginHeading(p)
         HealthCard(
             p.health,
@@ -57,13 +57,10 @@ internal fun PluginDetailsSheet(
             SonnetTheme.colors.error
         )
         NoticeLine(row.status.notice)
-    }
-    if (ask) {
-        ConfirmUninstall(p) { accepted ->
-            ask = false
-            if (accepted) {
-                actions.uninstall(p)
-                close()
+        if (ask) {
+            ConfirmUninstall(p) { yes ->
+                ask = false
+                if (yes) end { actions.uninstall(p) }
             }
         }
     }

@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -33,6 +34,7 @@ import io.github.shuretokki.sonnet.design.ButtonSize
 import io.github.shuretokki.sonnet.design.CoverSize
 import io.github.shuretokki.sonnet.design.Hold
 import io.github.shuretokki.sonnet.design.IconSize
+import io.github.shuretokki.sonnet.design.PageSize
 import io.github.shuretokki.sonnet.design.PlainIconButton
 import io.github.shuretokki.sonnet.design.PressRow
 import io.github.shuretokki.sonnet.design.PressRowLayout
@@ -152,35 +154,43 @@ private fun CardButtons(onRead: () -> Unit, onNovel: () -> Unit) = Row(
     )
 }
 
-/** Show other started novels in two columns. */
-@Composable
-internal fun AlsoReading(
-    started: Started,
-    callbacks: ShelfCallbacks,
-    modifier: Modifier = Modifier
-) = Column(modifier) {
-    ShelfHeading(
-        stringResource(R.string.jump_back_in),
-        onMore = { callbacks.onList(ShelfKind.Reading) }
-    )
-    Column(
-        Modifier.padding(horizontal = Dimens.spaceMd),
-        Arrangement.spacedBy(Dimens.spaceSm)
-    ) {
-        for (pair in started.novels.chunked(2)) {
-            TilePair(Started(pair), callbacks)
+internal fun LazyListScope.alsoReading(
+    novels: List<NovelRecord>,
+    callbacks: ShelfCallbacks
+) {
+    if (novels.isEmpty()) return
+    item("also-reading") {
+        ShelfHeading(
+            stringResource(R.string.jump_back_in),
+            Modifier.animateItem().padding(top = PageSize.shelf)
+        ) { callbacks.onList(ShelfKind.Reading) }
+    }
+    for ((i, pair) in novels.chunked(2).withIndex()) {
+        val key = arrayListOf("also")
+        for (novel in pair) {
+            val id = novel.key
+            key += listOf(id.source.listUrl, id.source.id, id.path)
+        }
+        item(key) {
+            val gap = if (i == 0) 0.dp else Dimens.spaceSm
+            val mod = Modifier.animateItem().padding(top = gap)
+                .padding(horizontal = Dimens.spaceMd)
+            TilePair(Started(pair), callbacks, mod)
         }
     }
 }
 
 @Composable
-private fun TilePair(pair: Started, callbacks: ShelfCallbacks) =
-    Row(horizontalArrangement = Arrangement.spacedBy(Dimens.spaceSm)) {
-        for (novel in pair.novels) {
-            ReadingTile(novel, callbacks, Modifier.weight(1f))
-        }
-        if (pair.novels.size == 1) Spacer(Modifier.weight(1f))
+private fun TilePair(
+    pair: Started,
+    callbacks: ShelfCallbacks,
+    modifier: Modifier = Modifier
+) = Row(modifier, Arrangement.spacedBy(Dimens.spaceSm)) {
+    for (novel in pair.novels) {
+        ReadingTile(novel, callbacks, Modifier.weight(1f))
     }
+    if (pair.novels.size == 1) Spacer(Modifier.weight(1f))
+}
 
 @Composable
 private fun ReadingTile(
@@ -211,12 +221,10 @@ private fun TileFace(novel: NovelRecord) =
                 .wrapContentHeight(coverPart, unbounded = true)
         )
         TileText(novel, Modifier.align(Alignment.BottomStart))
-        if (novel.pinned) {
-            PinMark(
-                Modifier.align(Alignment.TopEnd)
-                    .padding(Dimens.spaceSm)
-            )
-        }
+        PinMark(
+            Modifier.align(Alignment.TopEnd).padding(Dimens.spaceSm),
+            pinned = novel.pinned
+        )
     }
 
 @Composable

@@ -28,15 +28,20 @@ private const val MAX_COUNT = 9
  * @param modifier Place on its button.
  */
 @Composable
-internal fun CountBadge(count: Int, modifier: Modifier = Modifier) {
-    if (count <= 0) return
+internal fun CountBadge(count: Int, modifier: Modifier = Modifier) =
+    FadeMark(count.takeIf { it > 0 }, modifier) { shown ->
+        BadgeNumber(shown)
+    }
+
+@Composable
+private fun BadgeNumber(count: Int) {
     Text(
         if (count > MAX_COUNT) {
             stringResource(R.string.over_nine)
         } else {
             count.toString()
         },
-        modifier.clearAndSetSemantics {}
+        Modifier.clearAndSetSemantics {}
             .background(SonnetTheme.colors.action, CircleShape)
             .defaultMinSize(BADGE_SIZE, BADGE_SIZE)
             .wrapContentHeight()

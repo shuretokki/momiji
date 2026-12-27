@@ -45,9 +45,9 @@ internal fun FilterSheet(
     defaults: FilterChoices,
     onApply: (FilterChoices?) -> Unit,
     onDismiss: () -> Unit
-) = SonnetSheet(onDismiss) {
+) = SonnetSheet(onDismiss) { end ->
     var picked by remember(choices) { mutableStateOf(choices) }
-    FilterHeading { onApply(null) }
+    FilterHeading { end { onApply(null) } }
     Column(
         Modifier.weight(1f, fill = false)
             .verticalScroll(rememberScrollState())
@@ -57,7 +57,7 @@ internal fun FilterSheet(
     }
     SonnetButton(
         stringResource(R.string.show_novels),
-        { onApply(picked) },
+        { end { onApply(picked) } },
         Modifier.fillMaxWidth().padding(Dimens.spaceMd)
     )
 }

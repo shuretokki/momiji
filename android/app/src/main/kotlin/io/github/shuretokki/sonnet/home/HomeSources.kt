@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -13,6 +14,7 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Dp
 import io.github.shuretokki.sonnet.R
 import io.github.shuretokki.sonnet.design.ButtonLook
 import io.github.shuretokki.sonnet.design.ButtonSize
@@ -20,6 +22,7 @@ import io.github.shuretokki.sonnet.design.CoverBone
 import io.github.shuretokki.sonnet.design.SonnetButton
 import io.github.shuretokki.sonnet.design.SonnetTheme
 import io.github.shuretokki.sonnet.design.cardRow
+import io.github.shuretokki.sonnet.design.keyedItemsIndexed
 import io.github.shuretokki.sonnet.design.quickLook
 import io.github.shuretokki.sonnet.library.ShelfHeading
 import io.github.shuretokki.sonnet.library.TitleRow
@@ -77,28 +80,27 @@ internal fun MissingSources(
 }
 
 /** List popular novels of a source that has no covers. */
-@Composable
-internal fun TitleShelf(
+internal fun LazyListScope.titleShelf(
     rail: Popular,
     callbacks: HomeCallbacks,
-    modifier: Modifier = Modifier
-) = Column(modifier) {
+    gap: Dp
+) {
     val plugin = rail.plugin
-    ShelfHeading(
-        stringResource(R.string.popular_on, plugin.name),
-        onMore = { callbacks.onSource(plugin) }
-    )
-    Column(Modifier.padding(horizontal = Dimens.spaceMd)) {
-        for ((i, link) in rail.novels.withIndex()) {
-            val novel = link.page(plugin.source)
-            TitleRow(
-                link.name,
-                Modifier.cardRow(
-                    i == 0,
-                    i == rail.novels.lastIndex
-                ),
-                quickLook { callbacks.onPeek(novel) }
-            ) { callbacks.shelf.onNovel(novel) }
-        }
+    item(plugin.source.toString()) {
+        ShelfHeading(
+            stringResource(R.string.popular_on, plugin.name),
+            Modifier.animateItem().padding(top = gap)
+        ) { callbacks.onSource(plugin) }
+    }
+    keyedItemsIndexed(rail.novels, { _, link ->
+        "title:${plugin.source}:${link.path}"
+    }) { i, link ->
+        val novel = link.page(plugin.source)
+        TitleRow(
+            link.name,
+            Modifier.animateItem().padding(horizontal = Dimens.spaceMd)
+                .cardRow(i == 0, i == rail.novels.lastIndex),
+            quickLook { callbacks.onPeek(novel) }
+        ) { callbacks.shelf.onNovel(novel) }
     }
 }

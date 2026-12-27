@@ -64,27 +64,7 @@ internal fun WithQuickLook(
     val close = { shown = null }
     WithNovel(route) { state, actions ->
         val calls = novelCallbacks(stack, state, close)
-        QuickLookSheet(
-            state,
-            actions,
-            NovelCallbacks(
-                onBack = close,
-                onRead = {
-                    close()
-                    calls.onRead(it)
-                },
-                onContinue = {
-                    close()
-                    calls.onContinue(it)
-                },
-                onSave = calls.onSave,
-                onAuthor = {
-                    close()
-                    calls.onAuthor(it)
-                }
-            )
-        ) {
-            close()
+        QuickLookSheet(state, actions, calls) {
             stack.open(route)
         }
     }

@@ -27,6 +27,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import io.github.shuretokki.sonnet.R
 import io.github.shuretokki.sonnet.design.CoverSize
+import io.github.shuretokki.sonnet.design.FadeMark
 import io.github.shuretokki.sonnet.design.Hold
 import io.github.shuretokki.sonnet.design.IconSize
 import io.github.shuretokki.sonnet.design.RowSize
@@ -173,9 +174,14 @@ internal fun RecordNote(novel: NovelRecord) {
 }
 
 @Composable
-internal fun PinMark(modifier: Modifier = Modifier) = Icon(
-    painterResource(R.drawable.ph_push_pin_fill),
-    stringResource(R.string.pinned),
-    modifier.size(IconSize.small),
-    SonnetTheme.colors.action
-)
+internal fun PinMark(
+    modifier: Modifier = Modifier,
+    pinned: Boolean = true
+) = FadeMark(Unit.takeIf { pinned }, modifier) {
+    Icon(
+        painterResource(R.drawable.ph_push_pin_fill),
+        stringResource(R.string.pinned),
+        Modifier.size(IconSize.small),
+        SonnetTheme.colors.action
+    )
+}

@@ -34,6 +34,7 @@ import io.github.shuretokki.sonnet.R
 import io.github.shuretokki.sonnet.design.ButtonLook
 import io.github.shuretokki.sonnet.design.ButtonSize
 import io.github.shuretokki.sonnet.design.FieldKeyboard
+import io.github.shuretokki.sonnet.design.FoldRow
 import io.github.shuretokki.sonnet.design.IconSize
 import io.github.shuretokki.sonnet.design.PlainField
 import io.github.shuretokki.sonnet.design.PlainIconButton
@@ -51,8 +52,8 @@ internal fun PluginListsSheet(
     state: PluginsState,
     actions: PluginActions,
     close: () -> Unit
-) = PluginSheet(close) {
-    ListsHeading(close)
+) = PluginSheet(close) { end ->
+    ListsHeading { end {} }
     Column {
         for ((i, list) in state.lists.withIndex()) {
             SavedList(
@@ -61,20 +62,18 @@ internal fun PluginListsSheet(
                 Modifier.cardRow(first = i == 0, last = false)
             ) { actions.removeList(list.url) }
         }
-        state.status.adding?.let {
-            AddingList(
-                it,
-                Modifier.cardRow(state.lists.isEmpty(), false)
-            )
-        }
+        val url = state.status.adding
         NewList(
             state,
             Modifier.cardRow(
-                state.lists.isEmpty() && state.status.adding == null,
-                last = true
+                first = state.lists.isEmpty(),
+                last = url == null
             ),
             actions::addList
         )
+        FoldRow(url) {
+            AddingList(it, Modifier.cardRow(first = false, last = true))
+        }
     }
     PluginFileRow(onFile = actions::addFile)
     NoticeLine(state.status.notice)

@@ -57,6 +57,8 @@ Use `PressRow` when a row needs its own content.
 
 ## Motion
 
+See [motion by area](motion.md) for what moves and how Less motion works.
+
 - Use motion to confirm a tap, show where something went, or show what
   changed.
 - Use less motion for frequent actions. Keep page turns, typing and

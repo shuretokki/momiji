@@ -13,6 +13,7 @@ import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import io.github.shuretokki.sonnet.R
 import io.github.shuretokki.sonnet.design.CountBadge
+import io.github.shuretokki.sonnet.design.FoldRow
 import io.github.shuretokki.sonnet.design.SearchField
 import io.github.shuretokki.sonnet.design.SonnetIconButton
 import io.github.shuretokki.sonnet.design.WordTabs
@@ -40,10 +41,10 @@ internal fun SourceQueryRow(
             FilterButton(state.filterCount, onFilter)
         }
     }
-    if (state.browsing) {
+    FoldRow(query.takeIf { state.browsing }) { order ->
         WordTabs(
             stringArrayResource(R.array.source_orders),
-            if (query.latest) 1 else 0,
+            if (order.latest) 1 else 0,
             hasLast = state.hasLatest
         ) { onShow(query.copy(latest = it == 1)) }
     }

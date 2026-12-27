@@ -19,9 +19,12 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import io.github.shuretokki.sonnet.design.FadeMark
+import io.github.shuretokki.sonnet.design.FoldRow
 import io.github.shuretokki.sonnet.design.SonnetButton
 import io.github.shuretokki.sonnet.design.SonnetTheme
 import io.github.shuretokki.sonnet.design.Timing
+import io.github.shuretokki.sonnet.design.TurnCaret
 import io.github.shuretokki.sonnet.design.dockFadeSpring
 import io.github.shuretokki.sonnet.design.foldSpring
 import io.github.shuretokki.sonnet.design.menuFadeSpring
@@ -68,6 +71,21 @@ internal val motionSamples = listOf(
     ) {
         var taps by remember { mutableIntStateOf(0) }
         SonnetButton("Hold or tap ($taps taps)", { taps++ })
+    },
+    Sample("FoldRow", "Fold and fade a row as it comes and goes.") {
+        MotionToggle { shown ->
+            FoldRow("Optional row".takeIf { shown }) {
+                Text(it, color = SonnetTheme.colors.text)
+            }
+        }
+    },
+    Sample("FadeMark", "Fade a small mark when its state changes.") {
+        MotionToggle { shown ->
+            FadeMark(Unit.takeIf { shown }) { MotionSwatch() }
+        }
+    },
+    Sample("TurnCaret", "Turn a caret when a row opens.") {
+        MotionToggle { shown -> TurnCaret(shown) }
     },
     Sample("pulse", "Skeletons, while content loads.") {
         MotionSwatch(Modifier.pulse())

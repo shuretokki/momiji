@@ -28,11 +28,7 @@ internal fun RecordSheet(
     novel: NovelRecord,
     onClose: () -> Unit,
     onEdit: ((NovelRecord) -> NovelRecord) -> Unit
-) = SonnetSheet(onClose) {
-    fun edit(change: (NovelRecord) -> NovelRecord) {
-        onEdit(change)
-        onClose()
-    }
+) = SonnetSheet(onClose) { end ->
     Column(
         Modifier.padding(horizontal = Dimens.spaceMd)
             .padding(bottom = Dimens.spaceMd)
@@ -51,10 +47,10 @@ internal fun RecordSheet(
             stringResource(
                 if (novel.pinned) R.string.unpin else R.string.pin
             ),
-            { edit { it.copy(pinned = !it.pinned) } },
+            { end { onEdit { it.copy(pinned = !it.pinned) } } },
             Modifier.cardRow(first = true, last = false)
         )
-        KeepRows(novel, ::edit)
+        KeepRows(novel) { edit -> end { onEdit(edit) } }
     }
 }
 

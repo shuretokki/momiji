@@ -39,18 +39,26 @@ internal fun QuickLookSheet(
     actions: NovelActions,
     callbacks: NovelCallbacks,
     onOpen: () -> Unit
-) = SonnetSheet(callbacks.onBack) {
+) = SonnetSheet(callbacks.onBack) { end ->
     Column(
         Modifier.weight(1f, fill = false)
             .verticalScroll(rememberScrollState())
     ) {
-        Heading(state, callbacks.onAuthor, onOpen)
+        Heading(state, { end { callbacks.onAuthor(it) } }) {
+            end(onOpen)
+        }
         state.novel?.let { About(it) }
         Loading(state, actions, chapters = false)
     }
     BannerButtons(
         state,
-        callbacks,
+        NovelCallbacks(
+            onBack = callbacks.onBack,
+            onRead = { end { callbacks.onRead(it) } },
+            onContinue = { end { callbacks.onContinue(it) } },
+            onSave = callbacks.onSave,
+            onAuthor = callbacks.onAuthor
+        ),
         Modifier.fillMaxWidth().padding(horizontal = Dimens.spaceMd)
             .padding(bottom = Dimens.spaceSm).navigationBarsPadding(),
         ButtonSize.Large

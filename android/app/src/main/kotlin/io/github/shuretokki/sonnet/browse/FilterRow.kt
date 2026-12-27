@@ -1,20 +1,15 @@
 package io.github.shuretokki.sonnet.browse
 
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.rotate
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
@@ -24,12 +19,10 @@ import io.github.shuretokki.sonnet.design.PressRow
 import io.github.shuretokki.sonnet.design.PressRowLayout
 import io.github.shuretokki.sonnet.design.SonnetTheme
 import io.github.shuretokki.sonnet.design.SwitchSetting
+import io.github.shuretokki.sonnet.design.TurnCaret
 import io.github.shuretokki.sonnet.design.foldSpring
-import io.github.shuretokki.sonnet.design.menuSpring
 import io.github.shuretokki.sonnet.plugin.SourceFilter
 import io.github.shuretokki.sonnet.shared.Dimens
-
-private const val EXPANDED_CARET_DEG = 180f
 
 @Composable
 internal fun FilterRow(
@@ -61,11 +54,6 @@ internal fun FilterRow(
 
 @Composable
 private fun FilterHeader(line: FilterLine, onToggle: () -> Unit) {
-    val turn by animateFloatAsState(
-        if (line.expanded) EXPANDED_CARET_DEG else 0f,
-        menuSpring,
-        label = "caret"
-    )
     val state = stringResource(
         if (line.expanded) {
             R.string.filter_expanded
@@ -86,12 +74,7 @@ private fun FilterHeader(line: FilterLine, onToggle: () -> Unit) {
             )
             FilterSummaryText(line.filter, line.changed)
         }
-        Icon(
-            painterResource(R.drawable.ph_caret_down),
-            null,
-            Modifier.rotate(turn),
-            SonnetTheme.colors.textSoft
-        )
+        TurnCaret(line.expanded)
     }
 }
 

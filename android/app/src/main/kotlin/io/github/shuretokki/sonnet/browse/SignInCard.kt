@@ -19,6 +19,7 @@ import io.github.shuretokki.sonnet.design.ButtonLook
 import io.github.shuretokki.sonnet.design.ButtonSize
 import io.github.shuretokki.sonnet.design.DialogChoices
 import io.github.shuretokki.sonnet.design.DialogText
+import io.github.shuretokki.sonnet.design.FoldRow
 import io.github.shuretokki.sonnet.design.SonnetButton
 import io.github.shuretokki.sonnet.design.SonnetDialog
 import io.github.shuretokki.sonnet.design.SonnetTheme
@@ -46,26 +47,16 @@ internal fun SignInCard(
         value = supportsAccounts()
     }
     val mode = plugin.signInControl
-    if (!ok || mode == SignInControl.Hidden) return
     val signOut = {
         val _ = scope.launch { preferences.signOut(plugin) }
     }
-    if (mode == SignInControl.Prompt) {
-        SonnetButton(
-            { open = true },
-            modifier.fillMaxWidth(),
-            ButtonLook.Plain,
-            ButtonSize.Compact
-        ) {
-            Text(
-                stringResource(R.string.site_has_account),
-                color = SonnetTheme.colors.textSoft
-            )
-        }
-    } else {
+    FoldRow(Unit.takeIf { ok && mode == SignInControl.Prompt }) {
+        SignInPrompt({ open = true }, modifier)
+    }
+    FoldRow(Unit.takeIf { ok && mode == SignInControl.Actions }) {
         SignInActions(plugin, { open = true }, signOut, modifier)
     }
-    if (open) {
+    if (open && ok && mode != SignInControl.Hidden) {
         SignInSteps(
             url,
             plugin,
@@ -75,6 +66,22 @@ internal fun SignInCard(
             onGiveUp = { if (!plugin.hosts.signedIn) signOut() }
         ) { open = false }
     }
+}
+
+@Composable
+private fun SignInPrompt(
+    onOpen: () -> Unit,
+    modifier: Modifier = Modifier
+) = SonnetButton(
+    onOpen,
+    modifier.fillMaxWidth(),
+    ButtonLook.Plain,
+    ButtonSize.Compact
+) {
+    Text(
+        stringResource(R.string.site_has_account),
+        color = SonnetTheme.colors.textSoft
+    )
 }
 
 internal enum class SignInControl { Hidden, Prompt, Actions }
@@ -105,7 +112,7 @@ private fun SignInActions(
             onOpen,
             Modifier.cardRow(first = true, last = !on)
         )
-        if (on) {
+        FoldRow(Unit.takeIf { on }) {
             ActionRow(
                 R.drawable.ph_sign_out,
                 stringResource(R.string.sign_out),

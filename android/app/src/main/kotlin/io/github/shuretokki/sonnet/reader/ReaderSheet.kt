@@ -28,7 +28,7 @@ internal fun ReaderSheet(
     settings: ReaderSettings,
     app: SonnetColors,
     callbacks: SheetCallbacks
-) = SonnetSheet(callbacks.onDismiss, clear = true) {
+) = SonnetSheet(callbacks.onDismiss, clear = true) { end ->
     val onEdit = callbacks.onEdit
     Column(Modifier.padding(bottom = Dimens.spaceSm)) {
         TextSize(settings.textSizeSp) { size ->
@@ -45,7 +45,7 @@ internal fun ReaderSheet(
         }
         LinkSetting(
             stringResource(R.string.all_reader_settings),
-            callbacks.onAll
+            { end(callbacks.onAll) }
         )
     }
 }

@@ -18,10 +18,11 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.shuretokki.sonnet.R
 import io.github.shuretokki.sonnet.design.EmptyNotice
+import io.github.shuretokki.sonnet.design.FoldRow
 import io.github.shuretokki.sonnet.design.PageSize
 import io.github.shuretokki.sonnet.design.SonnetButton
 import io.github.shuretokki.sonnet.design.keyedItems
-import io.github.shuretokki.sonnet.design.keyedItemsIndexed
+import io.github.shuretokki.sonnet.design.menuFadeSpring
 import io.github.shuretokki.sonnet.design.options
 import io.github.shuretokki.sonnet.design.quickLook
 import io.github.shuretokki.sonnet.library.CoverOrigin
@@ -87,7 +88,7 @@ internal fun HomeScreen(
     val current = shelf.current
     val also = shelf.reading(state.today)
         .filter { it.key != current?.key }
-        .take(ALSO_READING_COUNT)
+        .distinctBy { it.key }.take(ALSO_READING_COUNT)
     val origin = rememberCoverOrigin()
     LazyColumn(
         modifier.fillMaxSize()
@@ -106,17 +107,18 @@ internal fun HomeScreen(
                 )
             }
         }
-        if (also.isNotEmpty()) {
-            item("also-reading") {
-                val gap = Modifier.animateItem().shelfGap(true)
-                AlsoReading(Started(also), callbacks.shelf, gap)
-            }
-        }
+        alsoReading(also, callbacks.shelf)
         val prior = recordShelves(state, callbacks.shelf, origin)
         suggestions(state.suggestions, callbacks, origin, prior)
         sourceStatus(state, callbacks.onRetry, prior)
-        state.step?.let {
-            item { NextStep(it, callbacks.onPlugins) }
+        state.step?.let { step ->
+            item("first-step:$step") {
+                NextStep(
+                    step,
+                    callbacks.onPlugins,
+                    Modifier.animateItem()
+                )
+            }
         }
     }
 }
@@ -129,13 +131,20 @@ private fun LazyListScope.sourceStatus(
 ) {
     val offers = state.offers
     if (offers.waiting > 0 && state.suggestions == Suggestions()) {
-        item { Box(Modifier.shelfGap(afterContent)) { WaitingShelf() } }
+        item("waiting-for-picks") {
+            val mod = Modifier.animateItem(
+                fadeInSpec = menuFadeSpring,
+                placementSpec = null,
+                fadeOutSpec = menuFadeSpring
+            )
+            Box(mod.shelfGap(afterContent)) { WaitingShelf() }
+        }
     }
-    if (offers.missing.isNotEmpty()) {
-        item {
+    item("missing-sources") {
+        FoldRow(offers.missing.takeIf { it.isNotEmpty() }) { rows ->
             MissingSources(
-                offers.missing.joinToString { it.name },
-                offers.missing.size,
+                rows.joinToString { it.name },
+                rows.size,
                 onRetry
             )
         }
@@ -222,13 +231,20 @@ private fun LazyListScope.suggestions(
             }
         }
     }
-    keyedItemsIndexed(
-        picks.rails,
-        { _, rail -> rail.plugin.source.toString() }
-    ) { i, rail ->
+    for ((i, rail) in picks.rails.withIndex()) {
         val gap = afterContent || picks.mixed.isNotEmpty() || i > 0
-        val mod = Modifier.animateItem().shelfGap(gap)
-        PopularShelf(rail, callbacks, origin, mod)
+        if (rail.novels.none { it.hasCover }) {
+            titleShelf(
+                rail,
+                callbacks,
+                if (gap) PageSize.shelf else 0.dp
+            )
+        } else {
+            item(rail.plugin.source.toString()) {
+                val mod = Modifier.animateItem().shelfGap(gap)
+                PopularShelf(rail, callbacks, origin, mod)
+            }
+        }
     }
 }
 
@@ -245,10 +261,6 @@ private fun PopularShelf(
     val plugin = rail.plugin
     val key = plugin.source
     val shelf = key.toString()
-    if (rail.novels.none { it.hasCover }) {
-        TitleShelf(rail, callbacks, modifier)
-        return
-    }
     Shelf(
         stringResource(R.string.popular_on, plugin.name),
         modifier,
@@ -272,11 +284,15 @@ private fun PopularShelf(
 }
 
 @Composable
-private fun NextStep(step: FirstStep, onClick: () -> Unit) =
-    EmptyNotice(
-        R.drawable.ph_house,
-        stringResource(R.string.home_empty),
-        stringResource(step.note)
-    ) {
-        SonnetButton(stringResource(step.action), onClick)
-    }
+private fun NextStep(
+    step: FirstStep,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) = EmptyNotice(
+    R.drawable.ph_house,
+    stringResource(R.string.home_empty),
+    stringResource(step.note),
+    modifier
+) {
+    SonnetButton(stringResource(step.action), onClick)
+}

@@ -19,17 +19,18 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import io.github.shuretokki.sonnet.R
+import io.github.shuretokki.sonnet.design.FadeMark
 import io.github.shuretokki.sonnet.design.IconSize
 import io.github.shuretokki.sonnet.design.PressRow
 import io.github.shuretokki.sonnet.design.PressRowLayout
 import io.github.shuretokki.sonnet.design.RowPress
 import io.github.shuretokki.sonnet.design.RowSize
 import io.github.shuretokki.sonnet.design.SonnetTheme
+import io.github.shuretokki.sonnet.design.TurnCaret
 import io.github.shuretokki.sonnet.design.cardRow
 import io.github.shuretokki.sonnet.plugin.HealthOutcome
 import io.github.shuretokki.sonnet.plugin.HealthState
@@ -38,8 +39,6 @@ import io.github.shuretokki.sonnet.plugin.PluginCheck
 import io.github.shuretokki.sonnet.shared.Dimens
 import java.text.DateFormat
 import java.util.Date
-
-private const val UPSIDE_DOWN_DEG = 180f
 
 /** Sum up one plugin's check, and open its steps on a tap. */
 @Composable
@@ -63,15 +62,8 @@ internal fun HealthCard(
         RowPress(stringResource(R.string.health_steps))
     ) {
         Summary(check, status, Modifier.weight(1f))
-        if (check != null) {
-            Icon(
-                painterResource(R.drawable.ph_caret_down),
-                null,
-                Modifier.size(IconSize.medium).rotate(
-                    if (open) UPSIDE_DOWN_DEG else 0f
-                ),
-                SonnetTheme.colors.textSoft
-            )
+        FadeMark(Unit.takeIf { check != null }) {
+            TurnCaret(open, Modifier.size(IconSize.medium))
         }
         CheckButton(status, R.string.check, onStart, onCancel)
     }
