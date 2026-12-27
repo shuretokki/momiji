@@ -6,13 +6,13 @@ import {
   startTimer,
   stopTimer,
   wake,
-} from "../../src/boundary/plugin-host/channel.ts";
-import { PluginError } from "../../src/boundary/plugin-host/errors.ts";
+} from "#src/boundary/plugin-host/channel.ts";
+import { PluginError } from "#src/boundary/plugin-host/errors.ts";
 import {
   fetchApi,
   fetchText,
-} from "../../src/boundary/plugin-host/fetch.ts";
-import { createRequire } from "../../src/boundary/plugin-host/modules.ts";
+} from "#src/boundary/plugin-host/fetch.ts";
+import { createRequire } from "#src/boundary/plugin-host/modules.ts";
 
 const messageSchema = z.looseObject({
   type: z.string(),
@@ -53,6 +53,22 @@ test("fetchApi rejects when the app reports an error", async () => {
   const message = await receive();
   reply(message.id, JSON.stringify({ error: "offline" }));
   expect(await failure).toContain("offline");
+});
+
+test("response.json rejects malformed JSON", async () => {
+  const res = fetchApi("https://demo.test/");
+  const { id } = await receive();
+  reply(id, page(200, "{"));
+  const val = await (await res).json().catch(String);
+  expect(val).toBe("SyntaxError: fetch.json(): invalid JSON");
+});
+
+test("response.json names an invalid nested value", async () => {
+  const res = fetchApi("https://demo.test/");
+  const { id } = await receive();
+  reply(id, page(200, '{"count":1e400}'));
+  const val = await (await res).json().catch(String);
+  expect(val).toBe("PluginError: fetch.json(): invalid count");
 });
 
 test("fetchText returns no text for an error status", async () => {

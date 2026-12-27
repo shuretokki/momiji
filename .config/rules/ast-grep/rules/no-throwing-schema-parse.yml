@@ -1,0 +1,13 @@
+id: no-throwing-schema-parse
+language: Tsx
+severity: error
+message: Use safeParse for schemas. JSON.parse is allowed.
+rule:
+  kind: call_expression
+  has:
+    field: function
+    pattern: $SCHEMA.parse
+  not:
+    has:
+      field: function
+      pattern: JSON.parse

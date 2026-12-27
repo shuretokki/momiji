@@ -1,12 +1,12 @@
 import { afterAll, beforeAll, expect, test } from "bun:test";
 import { z } from "zod";
-import { next } from "../../src/boundary/plugin-host/channel.ts";
+import { next } from "#src/boundary/plugin-host/channel.ts";
 import type {
   Evaluate,
   Plugin,
   PluginCall,
-} from "../../src/boundary/plugin-host/host.ts";
-import { createRequire } from "../../src/boundary/plugin-host/modules.ts";
+} from "#src/boundary/plugin-host/host.ts";
+import { createRequire } from "#src/boundary/plugin-host/modules.ts";
 
 const hostSchema = z.object({
   sonnet: z.object({
@@ -31,7 +31,7 @@ const defaults = {
 const chosen = { tags: { type: "MultiText", value: ["romance"] } };
 
 beforeAll(async () => {
-  await import("../../src/boundary/plugin-host/host.ts");
+  await import("#src/boundary/plugin-host/host.ts");
 });
 afterAll(() => {
   Object.assign(globalThis, savedGlobals);
@@ -48,11 +48,15 @@ async function callHost(
       id: "demo",
       imageRequestInit,
       popularNovels: (page, { showLatestNovels, filters }) =>
-        Promise.resolve({
-          page,
-          showLatestNovels,
-          filters: filters ?? null,
-        }),
+        Promise.resolve([
+          {
+            name: "Demo",
+            path: "/demo",
+            page,
+            showLatestNovels,
+            filters: filters ?? null,
+          },
+        ]),
       searchNovels: () => Promise.resolve([]),
       parseNovel: () => Promise.resolve(null),
       parseChapter: () => Promise.resolve(""),
@@ -92,11 +96,15 @@ test.each([true, false])(
     };
     expect(await callHost(call, has)).toEqual({
       type: "done",
-      value: {
-        page: 3,
-        showLatestNovels: has,
-        filters: has ? defaults : null,
-      },
+      value: [
+        {
+          name: "Demo",
+          path: "/demo",
+          page: 3,
+          showLatestNovels: has,
+          filters: has ? defaults : null,
+        },
+      ],
     });
   },
 );
@@ -111,7 +119,15 @@ test("host passes supplied filters unchanged", async () => {
     };
     expect(await callHost(call)).toEqual({
       type: "done",
-      value: { page: 2, showLatestNovels: false, filters },
+      value: [
+        {
+          name: "Demo",
+          path: "/demo",
+          page: 2,
+          showLatestNovels: false,
+          filters,
+        },
+      ],
     });
   }
 });

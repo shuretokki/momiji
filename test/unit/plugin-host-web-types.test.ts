@@ -1,11 +1,11 @@
 import { expect, test } from "bun:test";
 import { z } from "zod";
-import { next, reply } from "../../src/boundary/plugin-host/channel.ts";
-import { fetchApi } from "../../src/boundary/plugin-host/fetch.ts";
+import { next, reply } from "#src/boundary/plugin-host/channel.ts";
+import { fetchApi } from "#src/boundary/plugin-host/fetch.ts";
 import {
   PluginForm,
   PluginHeaders,
-} from "../../src/boundary/plugin-host/web-types.ts";
+} from "#src/boundary/plugin-host/web-types.ts";
 
 const messageSchema = z.looseObject({
   id: z.number(),

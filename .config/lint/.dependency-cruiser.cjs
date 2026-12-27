@@ -11,7 +11,7 @@ module.exports = {
       severity: "error",
       module: {
         path: "^src/",
-        pathNot: String.raw`^src/index\.ts$`,
+        pathNot: String.raw`^src/index\.ts$|\.d\.ts$`,
         numberOfDependentsLessThan: 1,
       },
       from: { path: "^(?:src|test)/" },

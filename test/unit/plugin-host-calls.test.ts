@@ -1,13 +1,13 @@
 import { afterAll, beforeAll, expect, test } from "bun:test";
 import { z } from "zod";
-import { next, reply } from "../../src/boundary/plugin-host/channel.ts";
-import { fetchText } from "../../src/boundary/plugin-host/fetch.ts";
+import { next, reply } from "#src/boundary/plugin-host/channel.ts";
+import { fetchText } from "#src/boundary/plugin-host/fetch.ts";
 import type {
   Evaluate,
   Plugin,
   PluginCall,
-} from "../../src/boundary/plugin-host/host.ts";
-import { createRequire } from "../../src/boundary/plugin-host/modules.ts";
+} from "#src/boundary/plugin-host/host.ts";
+import { createRequire } from "#src/boundary/plugin-host/modules.ts";
 
 const hostSchema = z.object({
   sonnet: z.object({
@@ -34,7 +34,7 @@ const demoPlugin: Plugin = {
     },
   ],
   parseNovel: (path: string) =>
-    Promise.resolve({ path, totalPages: 3 }),
+    Promise.resolve({ name: "Dragon", path, totalPages: 3 }),
   parseChapter: (path: string) => Promise.resolve(`<p>${path}</p>`),
 };
 const chapterCall: PluginCall = {
@@ -50,7 +50,7 @@ const parsePage = (path: string, page: string) =>
   });
 
 beforeAll(async () => {
-  await import("../../src/boundary/plugin-host/host.ts");
+  await import("#src/boundary/plugin-host/host.ts");
 });
 afterAll(() => {
   Object.assign(globalThis, savedGlobals);
@@ -138,6 +138,33 @@ test("configure seeds storage before the plugin constructor", () => {
   });
 });
 
+test("configure reports a malformed setting by name", () => {
+  const { sonnet } = hostSchema.parse(globalThis);
+  expect(() => sonnet.configure('{"hide":42}')).toThrow(
+    "configure: invalid hide",
+  );
+});
+
+test("load reports a missing plugin export", () => {
+  const { sonnet } = hostSchema.parse(globalThis);
+  expect(() => sonnet.load(() => undefined)).toThrow(
+    "load: invalid value",
+  );
+});
+
+test("start reports the invalid call field", async () => {
+  const { sonnet } = hostSchema.parse(globalThis);
+  sonnet.load((_, mod) => {
+    mod.exports.default = demoPlugin;
+  });
+  sonnet.start('{"name":"parseNovel","path":42}');
+  expect(await readMessage()).toEqual({
+    type: "error",
+    code: "broken",
+    message: "PluginError: start: invalid path",
+  });
+});
+
 test("host forwards search arguments through fetch", async () => {
   startCall({ name: "searchNovels", term: "dragon", page: 2 });
   const req = z
@@ -163,7 +190,111 @@ test("host passes the novel path and keeps page count", async () => {
   startCall({ name: "parseNovel", path: "/dragon" });
   expect(await readMessage()).toEqual({
     type: "done",
-    value: { path: "/dragon", totalPages: 3 },
+    value: { name: "Dragon", path: "/dragon", totalPages: 3 },
+  });
+});
+
+test("popular list reports the first malformed field", async () => {
+  startCall(
+    { name: "popularNovels", page: 1, latest: false },
+    { popularNovels: () => Promise.resolve([{ name: [] }]) },
+  );
+  expect(await readMessage()).toEqual({
+    type: "error",
+    code: "broken",
+    message: "PluginError: popularNovels: invalid 0.name",
+  });
+});
+
+test("search reports a missing result path", async () => {
+  startCall(
+    { name: "searchNovels", term: "dragon", page: 1 },
+    { searchNovels: () => Promise.resolve([{ name: "Dragon" }]) },
+  );
+  expect(await readMessage()).toEqual({
+    type: "error",
+    code: "broken",
+    message: "PluginError: searchNovels: invalid 0.path",
+  });
+});
+
+test("novel details report the first malformed chapter field", async () => {
+  startCall(
+    { name: "parseNovel", path: "/dragon" },
+    {
+      parseNovel: () =>
+        Promise.resolve({
+          name: "Dragon",
+          path: "/dragon",
+          chapters: [{ name: "First", path: {} }],
+        }),
+    },
+  );
+  expect(await readMessage()).toEqual({
+    type: "error",
+    code: "broken",
+    message: "PluginError: parseNovel: invalid chapters.0.path",
+  });
+});
+
+test("novel details preserve compatible loose values", async () => {
+  const val = {
+    name: "Dragon",
+    path: "/dragon",
+    cover: null,
+    totalPages: "3",
+    chapters: [{ name: 1, path: "/first", releaseTime: null }],
+    extra: { tags: [] },
+  };
+  startCall(
+    { name: "parseNovel", path: "/dragon" },
+    { parseNovel: () => Promise.resolve(val) },
+  );
+  expect(await readMessage()).toEqual({ type: "done", value: val });
+});
+
+test("novel result validation reads serialized fields", async () => {
+  const val = {
+    name: "Dragon",
+    path: "/dragon",
+    chapters: [
+      { name: "First", path: "/first", releaseTime: new Date(0) },
+    ],
+  };
+  const parse = () => Promise.resolve(val);
+  const fn = z.custom<Plugin["parseNovel"]>().parse(parse);
+  startCall(
+    { name: "parseNovel", path: "/dragon" },
+    { parseNovel: fn },
+  );
+  expect(await readMessage()).toEqual({
+    type: "done",
+    value: {
+      name: "Dragon",
+      path: "/dragon",
+      chapters: [
+        {
+          name: "First",
+          path: "/first",
+          releaseTime: "1970-01-01T00:00:00.000Z",
+        },
+      ],
+    },
+  });
+});
+
+test("novel result validation reports a circular value", async () => {
+  const links: Array<z.infer<typeof jsonSchema>> = [];
+  links.push(links);
+  const val = { name: "Dragon", path: "/dragon", chapters: links };
+  startCall(
+    { name: "parseNovel", path: "/dragon" },
+    { parseNovel: () => Promise.resolve(val) },
+  );
+  expect(await readMessage()).toEqual({
+    type: "error",
+    code: "broken",
+    message: "PluginError: parseNovel: invalid value",
   });
 });
 
@@ -185,7 +316,7 @@ test("host reports a missing parsePage method as broken", async () => {
   expect(await readMessage()).toMatchObject({
     type: "error",
     code: "broken",
-    message: expect.stringContaining("expected object"),
+    message: "PluginError: parsePage: invalid value",
   });
 });
 

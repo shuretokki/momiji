@@ -1,0 +1,6 @@
+id: no-throwing-schema-parse
+valid:
+  - 'schema.safeParse(JSON.parse(body));'
+invalid:
+  - 'schema.parse(body);'
+  - 'z.string().parse(body);'

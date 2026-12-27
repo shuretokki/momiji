@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { requestPage } from "./channel.ts";
 import type { Page } from "./channel.ts";
+import { readJson } from "./validation.ts";
 import { PluginForm, PluginHeaders } from "./web-types.ts";
 
 interface FetchOptions {
@@ -42,7 +43,10 @@ function toResponse(page: Page) {
     },
     text: async () => page.body,
     json: async (): Promise<Json> =>
-      jsonSchema.parse(JSON.parse(page.body)),
+      readJson("fetch.json()", jsonSchema, page.body).match(
+        (val) => val,
+        (err) => Promise.reject(err),
+      ),
   };
 }
 

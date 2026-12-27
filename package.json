@@ -2,6 +2,10 @@
   "name": "sonnet",
   "private": true,
   "type": "module",
+  "imports": {
+    "#src/*": "./src/*",
+    "#shared/*": "./shared/*"
+  },
   "dependencies": {
     "@noble/ciphers": "2.5.0",
     "cheerio": "1.2.0",
