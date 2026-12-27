@@ -30,6 +30,8 @@ Each row describes a visible change or groups changes with matching motion. When
 | Pin or news count badge comes and goes (H6, H17) | `FadeMark` fades a pin or `CountBadge` | Snaps | done |
 | New Chapters, Unread, Picked for You, and popular shelves or their tiles change (H7–H13) | Keyed shelves, tiles, and coverless rows fade and move | Snaps | done |
 | Recommendation placeholders come and go (H14) | Static placeholders fade with `menuFadeSpring` | Snaps | done |
+| Hide a pick or undo a hide | Keyed tiles and rows fade and move. `NoticeHost` offers Undo | Snaps | done |
+| Pull to refresh picks | `ProgressRing` fills on pull. `LoadingBar` shows work above stored rows | Direct pull. Check bar | check |
 | Missing source warning, Retry, No News, fresh chapters, and update rows come and go (H15, H19–H21) | `FoldRow` folds and fades | Snaps | done |
 | Missing source names and count change (H16) | Text swaps | Same | instant — source replies come in quick succession |
 | News menu opens or closes (H18) | `AnchoredMenu` fades and scales from its anchor | Snaps expected in popup | done |
@@ -179,13 +181,15 @@ Each row describes a visible change or groups changes with matching motion. When
 | Pick check frequency or update stored picture size (T6–T7) | Text swaps | Same | instant — menu already confirms choice and size is compact metadata |
 | Clear History confirmation opens or closes (T8) | `SonnetDialog` uses an Android window | Check window transition | check |
 | Clear history or pictures confirms or offers Undo (T9) | `NoticeHost` slides, fades, and scales a notice | Snaps | done |
+| Show a hidden novel again or undo that change | Keyed rows fade and move. `NoticeHost` offers Undo | Snaps | done |
 | Pick mode, appearance style, navigation style, start page, or reader alignment, layout, or ending (T10–T11, T19–T20, T27) | Theme, layout, or selector styling swaps | Same | gap |
 | Pick corner shape or interface text size or font, move a reader text slider, or update reader preview (T12, T18, T24, T26) | Corners, text, and values update directly | Same | instant — live preview follows each edit |
 | Pick application color scheme (T13) | Ring and colors swap without press motion | Same | gap |
 | Pure black option comes and goes (T14) | `FoldRow` folds and fades | Snaps | done |
 | Toggle Pure black, Less motion, Vibration, or reader switches (T15–T16, T28) | Material switch slides and changes tint | Snaps once preference takes effect | done |
 | Reader settings sheet settles (T22) | `PersistentSheet` springs to a stop | Snaps expected | done |
-| Drag reader settings sheet (T23) | `PersistentSheet` resizes under your finger | Direct. Settling should snap | done |
+| Drag reader settings sheet by its handle (T23) | `PersistentSheet` resizes under your finger | Direct. Settling should snap | done |
+| Pick another group in reader settings | `PersistentSheet` fades between groups with `menuFadeSpring` | Snaps | done |
 | Reader background selection ring changes (T29) | Ring swaps. `pressFeedback` shrinks a pressed swatch | Press off | gap |
 | Custom background mixer comes and goes (T30) | Fades and expands or shrinks | Snaps | done |
 | Adjust hue, strength, or brightness (T31) | Slider, gradient, and colors follow input | Direct | instant — reflect each adjustment immediately |

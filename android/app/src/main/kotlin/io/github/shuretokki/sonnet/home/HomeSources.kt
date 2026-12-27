@@ -100,7 +100,7 @@ internal fun LazyListScope.titleShelf(
             link.name,
             Modifier.animateItem().padding(horizontal = Dimens.spaceMd)
                 .cardRow(i == 0, i == rail.novels.lastIndex),
-            quickLook { callbacks.onPeek(novel) }
+            quickLook { callbacks.onPeek(novel, false) }
         ) { callbacks.shelf.onNovel(novel) }
     }
 }

@@ -14,11 +14,18 @@ import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavKey
 import io.github.shuretokki.sonnet.design.TabFrame
+import io.github.shuretokki.sonnet.home.HiddenNovel
 import io.github.shuretokki.sonnet.home.HomeCallbacks
+import io.github.shuretokki.sonnet.home.HomeFeed
+import io.github.shuretokki.sonnet.home.HomePageActions
+import io.github.shuretokki.sonnet.home.HomeRequests
 import io.github.shuretokki.sonnet.home.HomeScreen
 import io.github.shuretokki.sonnet.home.HomeState
 import io.github.shuretokki.sonnet.home.HomeViewModel
+import io.github.shuretokki.sonnet.home.Offers
+import io.github.shuretokki.sonnet.home.homeCache
 import io.github.shuretokki.sonnet.home.homeSources
+import io.github.shuretokki.sonnet.home.setHiddenAloud
 import io.github.shuretokki.sonnet.home.suggest
 import io.github.shuretokki.sonnet.library.LibraryActions
 import io.github.shuretokki.sonnet.library.LibraryScreen
@@ -36,6 +43,7 @@ import io.github.shuretokki.sonnet.plugin.InstalledPlugin
 import io.github.shuretokki.sonnet.plugin.PluginStore
 import io.github.shuretokki.sonnet.plugin.SourceKey
 import io.github.shuretokki.sonnet.plugin.pluginStore
+import io.github.shuretokki.sonnet.routes.NovelPage
 import io.github.shuretokki.sonnet.routes.page
 import io.github.shuretokki.sonnet.runtime.SonnetApplication
 import io.github.shuretokki.sonnet.sourceui.LoadState
@@ -49,42 +57,86 @@ internal fun EntryProviderScope<NavKey>.shelfEntries(
     frame: State<TabFrame>,
     onBrowse: () -> Unit
 ) {
+    homeEntry(stack, frame)
+    libraryEntries(stack, frame, onBrowse)
+}
+
+private fun EntryProviderScope<NavKey>.homeEntry(
+    stack: NavBackStack<NavKey>,
+    frame: State<TabFrame>
+) {
     entry<Home>(metadata = { mapOf(ROUTE_KEY to it) }) {
         val app = sonnetApp()
         val plugins = installedPlugins() ?: return@entry
         val model = viewModel { homeModel(app) }
         val offers by model.offers.collectAsStateWithLifecycle()
-        val updates = pluginUpdates(plugins)
-        LaunchedEffect(Unit) { model.refresh() }
+        LaunchedEffect(model) { model.onOpen() }
+        val scope = rememberCoroutineScope()
+        var pickSourceName by remember { mutableStateOf<String?>(null) }
         WithShelf(stack) { shelf, callbacks ->
             val today = app.novels.today()
-            val picks = remember(offers.popular, shelf, today) {
-                suggest(offers.popular, shelf, today)
+            val state = homeState(shelf, offers, plugins, today)
+            val hide = pickSourceName?.let { name ->
+                { p: NovelPage ->
+                    val _ = scope.launch {
+                        val key = NovelKey(p.source, p.path)
+                        val now = System.currentTimeMillis()
+                        val novel = HiddenNovel(key, p.name, name, now)
+                        app.homeCache.setHiddenAloud(novel, app.notices)
+                    }
+                }
             }
-            WithQuickLook(stack) { peek ->
-                HomeScreen(
-                    HomeState(
-                        shelf,
-                        picks,
-                        today,
-                        plugins.firstStep(),
-                        offers,
-                        updates
-                    ),
-                    HomeCallbacks(
-                        callbacks,
-                        onSource = { stack.open(it.page()) },
-                        onPeek = peek,
-                        onPlugins = { stack.open(PluginsPage) },
-                        onRetry = model::retry,
-                        onSettings = { stack.open(Settings) }
-                    ),
-                    frame = frame.value
-                )
+            WithQuickLook(stack, hide) { peek ->
+                val show: (NovelPage, Boolean) -> Unit = { p, pick ->
+                    pickSourceName = if (pick) {
+                        plugins.find(p.source)?.name ?: p.source.id
+                    } else {
+                        null
+                    }
+                    peek(p)
+                }
+                val calls = homeCallbacks(stack, model, callbacks, show)
+                HomeScreen(state, calls, frame = frame.value)
             }
         }
     }
-    libraryEntries(stack, frame, onBrowse)
+}
+
+private fun homeCallbacks(
+    stack: NavBackStack<NavKey>,
+    model: HomeViewModel,
+    callbacks: ShelfCallbacks,
+    peek: (NovelPage, Boolean) -> Unit
+) = HomeCallbacks(
+    callbacks,
+    onSource = { stack.open(it.page()) },
+    onPeek = peek,
+    requests = HomeRequests(model::refresh, model::retry),
+    pages = HomePageActions(
+        { stack.open(PluginsPage) },
+        { stack.open(Settings) }
+    )
+)
+
+@Composable
+private fun homeState(
+    shelf: NovelShelf,
+    offers: Offers,
+    plugins: PluginStore,
+    today: Long
+): HomeState {
+    val cache = offers.cache
+    val picks = remember(offers.popular, shelf, today, cache) {
+        suggest(offers.popular, shelf, today, cache)
+    }
+    return HomeState(
+        shelf,
+        picks,
+        today,
+        plugins.firstStep(),
+        offers,
+        pluginUpdates(plugins)
+    )
 }
 
 private fun EntryProviderScope<NavKey>.libraryEntries(
@@ -135,7 +187,15 @@ private fun homeModel(app: SonnetApplication) = HomeViewModel(
             it.popular(1, latest = false)
         }
     },
-    checkNovels = { app.novels.check(app::fetchNovelDetails) }
+    checkNovels = { app.novels.check(app::fetchNovelDetails) },
+    feed = HomeFeed(
+        shelf = app.novels.shelf,
+        store = app.homeCache,
+        fetchGenres = { key ->
+            app.gateway(key.source).use { it.novel(key.path) }
+                .details().genres
+        }
+    )
 )
 
 private suspend fun SonnetApplication.fetchNovelDetails(

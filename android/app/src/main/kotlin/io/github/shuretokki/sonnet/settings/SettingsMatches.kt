@@ -22,6 +22,7 @@ internal val SettingsTopic?.label
         SettingsTopic.Reader -> R.string.reader
         SettingsTopic.Appearance -> R.string.appearance
         SettingsTopic.Plugins -> R.string.plugins
+        SettingsTopic.HiddenNovels -> R.string.hidden_novels
         null -> R.string.settings
     }
 

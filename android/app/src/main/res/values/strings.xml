@@ -104,6 +104,16 @@
     </plurals>
     <string name="browse_source">Browse %s</string>
     <string name="popular_on">Popular on %1$s</string>
+    <string name="because_you_read">Because you read %1$s</string>
+    <string name="something_different">Something different</string>
+    <string name="surprise">Surprise</string>
+    <string name="not_interested">Not interested</string>
+    <string name="hidden_from_home">Hidden from Home</string>
+    <string name="shown_on_home">Shown on Home</string>
+    <string name="hidden_novels">Hidden novels</string>
+    <string name="no_hidden_novels">You have no hidden novels.</string>
+    <string name="show_again">Show again</string>
+    <string name="refresh_home">Refresh Home</string>
     <string name="reading_now">Reading</string>
     <string name="no_news">Nothing new</string>
     <string name="over_nine">9+</string>
@@ -180,7 +190,7 @@
     <string name="reading_text">Text</string>
     <string name="reading_page">Page</string>
     <string name="spacing">Spacing</string>
-    <string name="behaviour">Behaviour</string>
+    <string name="reading_screen">Screen</string>
     <string name="paragraph_spacing">Paragraph spacing</string>
     <string name="letter_spacing">Letter spacing</string>
     <string name="place_and_time">Place and time left</string>
