@@ -67,6 +67,7 @@ path = [
   "docs/.gitignore",
   "docs/design.md",
   "docs/motion.md",
+  "docs/settings.md",
   "docs/parts.md",
   "docs/specscore.yaml",
   "docs/spec/**",

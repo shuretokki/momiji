@@ -2,10 +2,12 @@ package io.github.shuretokki.sonnet.settings
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.text.input.clearText
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
@@ -58,12 +60,16 @@ internal fun SettingsScreen(
     bottomPadding: Dp = 0.dp
 ) = MainPage(R.string.settings, modifier, bottomPadding) {
     val field = rememberTextFieldState()
+    val focus = LocalFocusManager.current
     SearchField(field, stringResource(R.string.search_settings))
     val term = field.text.trim()
     if (term.isEmpty()) {
         Topics(state, callbacks)
     } else {
-        SettingsMatches("$term", callbacks.onOpen)
+        SettingsMatches("$term", callbacks.onOpen) {
+            focus.clearFocus()
+            field.clearText()
+        }
     }
 }
 

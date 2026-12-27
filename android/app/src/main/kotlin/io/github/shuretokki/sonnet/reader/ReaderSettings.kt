@@ -7,6 +7,7 @@ import androidx.datastore.dataStore
 import io.github.shuretokki.sonnet.appearance.Typeface
 import io.github.shuretokki.sonnet.storage.JsonSerializer
 import java.io.InputStream
+import java.io.OutputStream
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
@@ -77,16 +78,21 @@ internal enum class ReaderLayout { Book, Web }
 @Serializable
 internal enum class ChapterEnding { Card, Scroll, Pull }
 
-private val readerJson = JsonSerializer(
-    ReaderSettings(),
-    ReaderSettings.serializer(),
-    "reader settings"
-)
+internal object ReaderSettingsSerializer : Serializer<ReaderSettings> {
+    private val json = JsonSerializer(
+        ReaderSettings(),
+        ReaderSettings.serializer(),
+        "reader settings"
+    )
+    override val defaultValue = json.defaultValue
 
-internal object ReaderSettingsSerializer : Serializer<ReaderSettings> by
-readerJson {
-    override suspend fun readFrom(input: InputStream): ReaderSettings =
-        readerJson.readFrom(input).clamped()
+    override suspend fun readFrom(input: InputStream) =
+        json.readFrom(input).clamped()
+
+    override suspend fun writeTo(
+        t: ReaderSettings,
+        output: OutputStream
+    ) = json.writeTo(t, output)
 }
 
 private val Context.readerPreferences by dataStore(

@@ -17,14 +17,15 @@ import io.github.shuretokki.sonnet.design.searchResultText
 import io.github.shuretokki.sonnet.shared.Dimens
 
 @get:StringRes
-private val SettingsTopic.label
+internal val SettingsTopic?.label
     get() = when (this) {
         SettingsTopic.Reader -> R.string.reader
         SettingsTopic.Appearance -> R.string.appearance
         SettingsTopic.Plugins -> R.string.plugins
+        null -> R.string.settings
     }
 
-private val topicSettings = mapOf(
+internal val topicSettings = mapOf<SettingsTopic?, List<Int>>(
     SettingsTopic.Reader to listOf(
         R.string.font,
         R.string.text_size,
@@ -35,6 +36,9 @@ private val topicSettings = mapOf(
         R.string.letter_spacing,
         R.string.margins,
         R.string.background,
+        R.string.colour,
+        R.string.color_strength,
+        R.string.brightness,
         R.string.reading_layout,
         R.string.next_chapter,
         R.string.place_and_time,
@@ -47,12 +51,18 @@ private val topicSettings = mapOf(
         R.string.appearance_style,
         R.string.appearance_corners,
         R.string.colour,
+        R.string.black_background,
         R.string.font,
         R.string.text_size,
         R.string.appearance_navigation,
         R.string.start_page,
         R.string.less_motion,
         R.string.vibration
+    ),
+    null to listOf(
+        R.string.check_rate,
+        R.string.clear_pictures,
+        R.string.clear_history
     ),
     SettingsTopic.Plugins to listOf(
         R.string.plugins_lists,
@@ -64,18 +74,20 @@ private val topicSettings = mapOf(
 @Composable
 internal fun SettingsMatches(
     term: String,
-    onOpen: (SettingsTopic) -> Unit
+    onOpen: (SettingsTopic) -> Unit,
+    onShowSettings: () -> Unit
 ) {
     var found = 0
     for ((topic, settings) in topicSettings) {
         val page = stringResource(topic.label)
+        val open = topic?.let { { onOpen(it) } } ?: onShowSettings
         val names = settings.map { stringResource(it) }.filter {
             it.contains(term, true) || page.contains(term, true)
         }
         if (names.isEmpty()) continue
         found += names.size
         SettingGroup(page) {
-            for (name in names) LinkSetting(name, { onOpen(topic) })
+            for (name in names) LinkSetting(name, open)
         }
     }
     SpokenStatus(searchResultText(found))

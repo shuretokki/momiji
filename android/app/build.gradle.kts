@@ -145,8 +145,13 @@ tasks.withType<dev.detekt.gradle.Detekt>().configureEach {
 
 // without these inputs, gradle skips tests after a page edit.
 tasks.withType<Test>().configureEach {
-    inputs.files("../../docs/parts.md", "../../docs/motion.md")
-        .withPathSensitivity(PathSensitivity.RELATIVE)
+    inputs.files(
+        "../../docs/parts.md",
+        "../../docs/motion.md",
+        "../../docs/settings.md",
+        "src/main/res/values/strings.xml",
+        "src/main/kotlin"
+    ).withPathSensitivity(PathSensitivity.RELATIVE)
 }
 
 // a removed or renamed sample would leave its old picture behind.
