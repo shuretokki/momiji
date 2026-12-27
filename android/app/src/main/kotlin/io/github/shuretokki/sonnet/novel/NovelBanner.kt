@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.IntState
 import androidx.compose.runtime.MutableIntState
+import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -53,7 +54,7 @@ internal fun NovelBanner(
     state: NovelState,
     callbacks: NovelCallbacks,
     textHeight: MutableIntState,
-    opening: Boolean = false
+    opening: State<Float>?
 ) = Box(Modifier.fillMaxWidth().heightIn(min = BANNER_HEIGHT)) {
     val page = SonnetTheme.colors.page
     BannerCover(
@@ -76,7 +77,7 @@ internal fun NovelBanner(
     Column(
         Modifier.align(Alignment.BottomStart)
             .onSizeChanged { textHeight.intValue = it.height }
-            .overCover().fillMaxWidth()
+            .overCover(fadeOnEnter = false).fillMaxWidth()
             .padding(horizontal = Dimens.spaceMd),
         Arrangement.spacedBy(Dimens.spaceXs)
     ) {
@@ -114,12 +115,12 @@ private fun Modifier.dissolveBelow(textHeight: IntState): Modifier {
 @Composable
 private fun BannerCover(
     state: NovelState,
-    opening: Boolean,
+    opening: State<Float>?,
     textHeight: IntState,
     modifier: Modifier = Modifier
 ) {
     val route = state.route
-    val enter = opening && LocalNavAnimatedContentScope.current
+    val enter = opening != null && LocalNavAnimatedContentScope.current
         .transition.currentState == EnterExitState.PreEnter
     val url = if (enter) {
         route.cover ?: state.cover
