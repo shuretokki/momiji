@@ -114,6 +114,17 @@
     <string name="no_hidden_novels">You have no hidden novels.</string>
     <string name="show_again">Show again</string>
     <string name="refresh_home">Refresh Home</string>
+    <string name="refresh_pull">Pull to refresh</string>
+    <string name="refresh_release">Release to refresh</string>
+    <string name="refresh_up_to_date">Up to date</string>
+    <plurals name="refresh_checking">
+        <item quantity="one">Checking %d site</item>
+        <item quantity="other">Checking %d sites</item>
+    </plurals>
+    <plurals name="refresh_unreachable">
+        <item quantity="one">Could not reach %d site</item>
+        <item quantity="other">Could not reach %d sites</item>
+    </plurals>
     <string name="reading_now">Reading</string>
     <string name="no_news">Nothing new</string>
     <string name="over_nine">9+</string>

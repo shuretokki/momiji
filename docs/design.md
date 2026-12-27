@@ -38,6 +38,7 @@ Use `PressRow` when a row needs its own content.
 ## Vibration
 
 - Picking one of several choices: `SegmentTick`.
+- Reaching Home's refresh threshold: one `SegmentTick` per pull.
 - Each step of a slider or a number: `SegmentFrequentTick`.
 - A switch: `ToggleOn` or `ToggleOff`.
 - A chapter changed, or a plugin finished installing: `Confirm`.

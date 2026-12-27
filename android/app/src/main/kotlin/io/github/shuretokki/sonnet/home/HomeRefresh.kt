@@ -1,103 +1,122 @@
 package io.github.shuretokki.sonnet.home
 
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
-import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.unit.Velocity
+import androidx.compose.ui.unit.dp
 import io.github.shuretokki.sonnet.R
-import io.github.shuretokki.sonnet.design.LoadingBar
-import io.github.shuretokki.sonnet.design.PageSize
-import io.github.shuretokki.sonnet.design.ProgressRing
-import io.github.shuretokki.sonnet.shared.Dimens
+import io.github.shuretokki.sonnet.design.PillMark
+import io.github.shuretokki.sonnet.design.PillStatus
+import io.github.shuretokki.sonnet.design.PullRefresh
+
+private val HOME_PULL_LIMIT_DP = 56.dp
 
 @Composable
-internal fun HomeRefresh(
-    busy: Boolean,
-    refresh: () -> Unit,
-    content: @Composable () -> Unit
-) {
+internal fun rememberHomePull(
+    isBusy: Boolean,
+    refresh: () -> Unit
+): PullRefresh {
     val call by rememberUpdatedState(refresh)
-    val limit = with(LocalDensity.current) { PageSize.shelf.toPx() }
-    val pull = remember(limit, busy) {
-        HomePull(limit, busy) { call() }
+    val busy by rememberUpdatedState(isBusy)
+    val haptic by rememberUpdatedState(LocalHapticFeedback.current)
+    val scope = rememberCoroutineScope()
+    val limit = with(LocalDensity.current) { HOME_PULL_LIMIT_DP.toPx() }
+    return remember(limit, scope) {
+        PullRefresh(limit, scope, { !busy }, {
+            haptic.performHapticFeedback(HapticFeedbackType.SegmentTick)
+        }) { call() }
     }
+}
+
+@Composable
+internal fun Modifier.homeRefresh(
+    pull: PullRefresh,
+    busy: Boolean,
+    refresh: () -> Unit
+): Modifier {
     val label = stringResource(R.string.refresh_home)
-    Box(
-        Modifier.nestedScroll(pull).semantics {
-            if (!busy) {
-                customActions = listOf(
-                    CustomAccessibilityAction(label) {
-                        refresh()
-                        true
-                    }
-                )
-            }
-        },
-        contentAlignment = Alignment.TopCenter
-    ) {
-        content()
-        if (busy) {
-            LoadingBar()
-        } else if (pull.share > 0f) {
-            ProgressRing(
-                { pull.share },
-                Modifier.padding(Dimens.spaceSm)
+    return nestedScroll(pull).semantics {
+        if (!busy) {
+            customActions = listOf(
+                CustomAccessibilityAction(label) {
+                    refresh()
+                    true
+                }
             )
         }
     }
 }
 
-private class HomePull(
-    private val limit: Float,
-    private val busy: Boolean,
-    private val refresh: () -> Unit
-) : NestedScrollConnection {
-    private var pulled by mutableFloatStateOf(0f)
-    val share get() = (pulled / limit).coerceIn(0f, 1f)
+@Composable
+internal fun refreshPill(state: HomeRefreshState, pull: PullRefresh) =
+    when (state) {
+        HomeRefreshState.Idle -> pullStatus(pull)
 
-    override fun onPreScroll(
-        available: Offset,
-        source: NestedScrollSource
-    ): Offset {
-        if (source != NestedScrollSource.UserInput) return Offset.Zero
-        val back = available.y.coerceIn(-pulled, 0f)
-        pulled += back
-        return Offset(0f, back)
-    }
-
-    override fun onPostScroll(
-        consumed: Offset,
-        available: Offset,
-        source: NestedScrollSource
-    ): Offset {
-        if (busy || source != NestedScrollSource.UserInput) {
-            return Offset.Zero
+        is HomeRefreshState.Finished -> {
+            val pill = resultPill(state)
+            pullStatus(pull)?.copy(announcement = pill.text) ?: pill
         }
-        val down = available.y.coerceAtLeast(0f)
-        pulled += down
-        return Offset(0f, down)
+
+        is HomeRefreshState.Checking -> state.sites?.let { n ->
+            PillStatus(
+                pluralStringResource(R.plurals.refresh_checking, n, n),
+                PillMark.Busy
+            )
+        }
     }
 
-    override suspend fun onPreFling(available: Velocity): Velocity {
-        val full = share == 1f
-        pulled = 0f
-        if (full) refresh()
-        return Velocity.Zero
+@Composable
+private fun pullStatus(pull: PullRefresh): PillStatus? {
+    val label by remember(pull) {
+        derivedStateOf {
+            when {
+                pull.share >= 1f -> R.string.refresh_release
+                pull.share > 0f -> R.string.refresh_pull
+                else -> null
+            }
+        }
     }
+    val id = label ?: return null
+    val mark = remember(pull) { PillMark.Pull { pull.share } }
+    return PillStatus(stringResource(id), mark)
 }
+
+@Composable
+private fun resultPill(result: HomeRefreshState.Finished) =
+    when (result.result) {
+        RefreshResult.Found -> PillStatus(
+            pluralStringResource(
+                R.plurals.news_chapters,
+                result.count,
+                result.count
+            ),
+            PillMark.Found
+        )
+
+        RefreshResult.Failed -> PillStatus(
+            pluralStringResource(
+                R.plurals.refresh_unreachable,
+                result.count,
+                result.count
+            ),
+            PillMark.Failed
+        )
+
+        RefreshResult.UpToDate -> PillStatus(
+            stringResource(R.string.refresh_up_to_date),
+            PillMark.Quiet
+        )
+    }

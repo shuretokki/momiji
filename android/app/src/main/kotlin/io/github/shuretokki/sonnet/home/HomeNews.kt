@@ -3,6 +3,8 @@ package io.github.shuretokki.sonnet.home
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -22,9 +24,11 @@ import io.github.shuretokki.sonnet.design.CountBadge
 import io.github.shuretokki.sonnet.design.FoldRow
 import io.github.shuretokki.sonnet.design.IconCapsule
 import io.github.shuretokki.sonnet.design.LinkRow
+import io.github.shuretokki.sonnet.design.PillStatus
 import io.github.shuretokki.sonnet.design.PlainIconButton
 import io.github.shuretokki.sonnet.design.SettingsGear
 import io.github.shuretokki.sonnet.design.SonnetTheme
+import io.github.shuretokki.sonnet.design.StatusPill
 import io.github.shuretokki.sonnet.design.WelcomeTop
 import io.github.shuretokki.sonnet.library.ShelfKind
 import io.github.shuretokki.sonnet.plugin.InstalledPlugin
@@ -36,6 +40,7 @@ private val AFTERNOON = 12..17
 private val BADGE_START = 18.dp
 private val BADGE_TOP = 7.dp
 private val NEWS_WIDTH = 318.dp
+private val MARK_ROOM = 48.dp
 
 @Composable
 internal fun HomeTop(state: HomeState) {
@@ -55,6 +60,23 @@ internal fun HomeTop(state: HomeState) {
         news.takeIf { chapters > 0 },
         Modifier.padding(horizontal = Dimens.spaceMd)
     )
+}
+
+@Composable
+internal fun HomeBar(
+    state: HomeState,
+    callbacks: HomeCallbacks,
+    pill: PillStatus?
+) = Row(
+    Modifier.fillMaxWidth(),
+    verticalAlignment = Alignment.CenterVertically
+) {
+    StatusPill(
+        pill,
+        Modifier.weight(1f)
+            .padding(start = MARK_ROOM, end = Dimens.spaceSm)
+    )
+    HomeNews(state, callbacks)
 }
 
 @StringRes

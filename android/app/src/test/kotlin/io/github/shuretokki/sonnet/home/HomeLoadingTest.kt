@@ -71,6 +71,7 @@ class HomeLoadingTest {
         assertEquals(listOf(row), shown.popular)
         assertEquals(0, shown.waiting)
         assertTrue(shown.cache.genres.isEmpty())
+        val _ = vm.refreshState.first { it == HomeRefreshState.Idle }
         val _ = gate.complete(Unit)
         val after = vm.offers.first { it.cache.genres.isNotEmpty() }
         assertEquals(2, after.cache.genres.size)

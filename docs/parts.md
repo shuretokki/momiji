@@ -55,6 +55,8 @@ Hover comes with our desktop version. Read-only fields come with a page that nee
 - Pictures fade into a page with `PictureFade`.
 - Settings: `SettingGroup`, `SettingRow`, `SettingNote`, `Track`.
 - Waiting: `Spinner`, `ProgressRing`, `LoadingBar`, `TextBone`, `CoverBone`, `CapsuleBone`.
+- Refresh: `StatusPill` shows pull progress, checking, new chapters,
+  failed sites, or an up-to-date result.
 - Small pieces: `PluginIcon`, `SonnetDivider`.
 - Surfaces: `surface` clips, fills and outlines a shape.
 

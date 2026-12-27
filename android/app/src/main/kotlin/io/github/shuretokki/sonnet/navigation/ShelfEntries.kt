@@ -1,6 +1,7 @@
 package io.github.shuretokki.sonnet.navigation
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
@@ -18,6 +19,7 @@ import io.github.shuretokki.sonnet.home.HiddenNovel
 import io.github.shuretokki.sonnet.home.HomeCallbacks
 import io.github.shuretokki.sonnet.home.HomeFeed
 import io.github.shuretokki.sonnet.home.HomePageActions
+import io.github.shuretokki.sonnet.home.HomeRefreshState
 import io.github.shuretokki.sonnet.home.HomeRequests
 import io.github.shuretokki.sonnet.home.HomeScreen
 import io.github.shuretokki.sonnet.home.HomeState
@@ -70,7 +72,7 @@ private fun EntryProviderScope<NavKey>.homeEntry(
         val plugins = installedPlugins() ?: return@entry
         val model = viewModel { homeModel(app) }
         val offers by model.offers.collectAsStateWithLifecycle()
-        LaunchedEffect(model) { model.onOpen() }
+        val refresh = homeVisit(model, stack.last() == Home)
         val scope = rememberCoroutineScope()
         var pickSourceName by remember { mutableStateOf<String?>(null) }
         WithShelf(stack) { shelf, callbacks ->
@@ -96,10 +98,23 @@ private fun EntryProviderScope<NavKey>.homeEntry(
                     peek(p)
                 }
                 val calls = homeCallbacks(stack, model, callbacks, show)
-                HomeScreen(state, calls, frame = frame.value)
+                HomeScreen(state, calls, refresh, frame = frame.value)
             }
         }
     }
+}
+
+@Composable
+private fun homeVisit(
+    model: HomeViewModel,
+    active: Boolean
+): HomeRefreshState {
+    if (!active) return HomeRefreshState.Idle
+    DisposableEffect(model) {
+        model.onOpen()
+        onDispose { model.onClose() }
+    }
+    return model.refreshState.collectAsStateWithLifecycle().value
 }
 
 private fun homeCallbacks(
@@ -187,7 +202,13 @@ private fun homeModel(app: SonnetApplication) = HomeViewModel(
             it.popular(1, latest = false)
         }
     },
-    checkNovels = { app.novels.check(app::fetchNovelDetails) },
+    checkNovels = { fail ->
+        app.novels.check { key ->
+            val novel = app.fetchNovelDetails(key)
+            if (novel == null) fail(key)
+            novel
+        }
+    },
     feed = HomeFeed(
         shelf = app.novels.shelf,
         store = app.homeCache,
