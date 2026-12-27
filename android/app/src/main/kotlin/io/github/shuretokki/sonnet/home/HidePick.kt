@@ -1,0 +1,59 @@
+package io.github.shuretokki.sonnet.home
+
+import androidx.datastore.core.DataStore
+import io.github.shuretokki.sonnet.R
+import io.github.shuretokki.sonnet.design.News
+import io.github.shuretokki.sonnet.design.Notice
+import io.github.shuretokki.sonnet.design.NoticeAction
+import io.github.shuretokki.sonnet.design.Notices
+import io.github.shuretokki.sonnet.design.undo
+import java.io.IOException
+
+internal suspend fun DataStore<HomeCache>.setHiddenAloud(
+    novel: HiddenNovel,
+    notices: Notices,
+    hide: Boolean = true,
+    offerUndo: Boolean = true
+) {
+    try {
+        var changed = false
+        val _ = updateData { old ->
+            val next = if (hide) old.hide(novel) else old.restore(novel)
+            changed = next != old
+            next
+        }
+        if (changed && offerUndo) {
+            val back = undo {
+                setHiddenAloud(novel, notices, !hide, offerUndo = false)
+            }
+            notices.show(visibilityNotice(hide, back))
+        }
+    } catch (_: IOException) {
+        notices.show(
+            Notice(
+                R.string.save_failed,
+                R.drawable.ph_warning_circle,
+                News.Failed,
+                action = NoticeAction(R.string.retry) {
+                    setHiddenAloud(novel, notices, hide, offerUndo)
+                }
+            )
+        )
+    }
+}
+
+private fun visibilityNotice(hide: Boolean, action: NoticeAction) =
+    if (hide) {
+        Notice(
+            R.string.hidden_from_home,
+            R.drawable.ph_minus,
+            News.Removed,
+            action = action
+        )
+    } else {
+        Notice(
+            R.string.shown_on_home,
+            R.drawable.ph_check,
+            action = action
+        )
+    }

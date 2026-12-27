@@ -44,21 +44,27 @@ internal fun homeSources(
  * @param offers Popular novels by source.
  * @param shelf Novels to leave out, and reading history for order.
  * @param today Days since 1970.
- * @return A mix that takes turns between sources, then what is left of
- *   each source. No novel appears twice. A source without covers gives
- *   a short list and stays out of that mix.
+ * @param cache Learned genres and hidden novels.
+ * @return Ranked picks and popular rows. A novel appears once. A source
+ *   without covers contributes only a short list.
  */
 internal fun suggest(
     offers: List<Popular>,
     shelf: NovelShelf,
-    today: Long
+    today: Long,
+    cache: HomeCache = HomeCache()
 ): Suggestions {
-    val known = shelf.novels.mapTo(mutableSetOf()) { it.key }
+    val known = cache.hiddenKeys + shelf.novels.map { it.key }
     val open = offers
-        .sortedByDescending { shelf.use(it.plugin.source, today) }
+        .sortedWith(
+            compareByDescending<Popular> {
+                shelf.use(it.plugin.source, today)
+            }.thenBy { it.plugin.source.toString() }
+        )
         .map { p ->
-            p.novels.map { Offer(p.plugin, it) }
-                .filter { it.key !in known }
+            p.novels.distinctBy { it.path }.mapIndexed { i, n ->
+                Offer(p.plugin, n, popularRank = i + 1)
+            }.filter { it.key !in known }
         }
     val covered = open.map { row -> row.filter { it.link.hasCover } }
         .filter { it.isNotEmpty() }
@@ -67,22 +73,39 @@ internal fun suggest(
     } else {
         MIXED_PER_SOURCE
     }
-    val mixed = (0 until share).flatMap { turn ->
-        covered.mapNotNull { it.getOrNull(turn) }
+    val mixed = if (shelf.history.isEmpty()) {
+        (0 until share).flatMap { turn ->
+            covered.mapNotNull { it.getOrNull(turn) }
+        }
+    } else {
+        val limit = share * covered.size
+        rankPicks(covered, genreWeights(shelf, today), cache, limit)
     }
-    val pictures = covered.map { it.drop(share).take(MAX_RAIL_NOVELS) }
+    return Suggestions(mixed, popularRails(open, mixed, shelf, today))
+}
+
+private fun popularRails(
+    open: List<List<Offer>>,
+    mixed: List<Offer>,
+    shelf: NovelShelf,
+    today: Long
+): List<Popular> {
+    val used = mixed.map { it.key }.toSet()
+    val pictures = open.map { row ->
+        row.filter { it.link.hasCover && it.key !in used }
+            .take(MAX_RAIL_NOVELS)
+    }
         .filter { it.size >= MIN_RAIL_NOVELS }
     val titles = open.filter { row -> row.none { it.link.hasCover } }
         .filter { it.isNotEmpty() }.map { it.take(MAX_TITLES) }
     val rails = (pictures + titles).map(::rail)
-    val daily = if (shelf.history.isEmpty() || rails.isEmpty()) {
+    return if (shelf.history.isEmpty() || rails.isEmpty()) {
         rails
     } else {
         // an order by reading would change this row within a day.
         val fixed = rails.sortedBy { it.plugin.source.toString() }
         listOf(fixed[today.mod(fixed.size)])
     }
-    return Suggestions(mixed, daily)
 }
 
 private fun rail(row: List<Offer>) =

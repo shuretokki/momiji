@@ -35,6 +35,7 @@ class SettingsInventoryTest {
                 "reader",
                 "appearance",
                 "plugins",
+                "hidden_novels",
                 "version",
                 "backup_note"
             ),

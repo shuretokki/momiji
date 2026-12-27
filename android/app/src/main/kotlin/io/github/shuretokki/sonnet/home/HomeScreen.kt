@@ -32,7 +32,6 @@ import io.github.shuretokki.sonnet.library.Shelf
 import io.github.shuretokki.sonnet.library.ShelfCallbacks
 import io.github.shuretokki.sonnet.library.ShelfKind
 import io.github.shuretokki.sonnet.library.ShelfTile
-import io.github.shuretokki.sonnet.library.SoftNote
 import io.github.shuretokki.sonnet.library.page
 import io.github.shuretokki.sonnet.library.rememberCoverOrigin
 import io.github.shuretokki.sonnet.plugin.InstalledPlugin
@@ -44,7 +43,6 @@ import io.github.shuretokki.sonnet.sourceui.FirstStep
 
 private const val ALSO_READING_COUNT = 4
 private const val MAX_UNREAD_TILES = 15
-private const val MIXED = "mixed"
 
 /**
  * What Home shows.
@@ -69,9 +67,18 @@ internal data class HomeState(
 internal class HomeCallbacks(
     val shelf: ShelfCallbacks,
     val onSource: (InstalledPlugin) -> Unit,
-    val onPeek: (NovelPage) -> Unit,
+    val onPeek: (NovelPage, Boolean) -> Unit,
+    val requests: HomeRequests,
+    val pages: HomePageActions
+)
+
+internal class HomeRequests(
+    val refresh: () -> Unit,
+    val retry: () -> Unit
+)
+
+internal class HomePageActions(
     val onPlugins: () -> Unit,
-    val onRetry: () -> Unit,
     val onSettings: () -> Unit
 )
 
@@ -90,15 +97,19 @@ internal fun HomeScreen(
         frame,
         { HomeNews(state, callbacks) }
     ) {
-        LazyColumn(
-            Modifier.fillMaxSize(),
-            list,
-            contentPadding =
-                PaddingValues(
+        HomeRefresh(
+            state.offers.waiting > 0,
+            callbacks.requests.refresh
+        ) {
+            LazyColumn(
+                Modifier.fillMaxSize(),
+                list,
+                contentPadding = PaddingValues(
                     bottom = frame.bottomPadding + Dimens.spaceSm
                 )
-        ) {
-            homeRows(state, callbacks, origin)
+            ) {
+                homeRows(state, callbacks, origin)
+            }
         }
     }
 }
@@ -127,12 +138,12 @@ private fun LazyListScope.homeRows(
     alsoReading(also, callbacks.shelf)
     val prior = recordShelves(state, callbacks.shelf, origin)
     suggestions(state.suggestions, callbacks, origin, prior)
-    sourceStatus(state, callbacks.onRetry, prior)
+    sourceStatus(state, callbacks.requests.retry, prior)
     state.step?.let { step ->
         item("first-step:$step") {
             NextStep(
                 step,
-                callbacks.onPlugins,
+                callbacks.pages.onPlugins,
                 Modifier.animateItem()
             )
         }
@@ -224,29 +235,7 @@ private fun LazyListScope.suggestions(
     origin: CoverOrigin,
     afterContent: Boolean
 ) {
-    if (picks.mixed.isNotEmpty()) {
-        item(MIXED) {
-            Shelf(
-                stringResource(R.string.picked_for_you),
-                Modifier.animateItem().shelfGap(afterContent)
-            ) {
-                keyedItems(picks.mixed, { it.key.toString() }) {
-                    val novel = it.link.page(it.source)
-                    Box(Modifier.animateItem()) {
-                        ShelfTile(
-                            novel,
-                            {
-                                origin.set(MIXED)
-                                callbacks.shelf.onNovel(novel)
-                            },
-                            shares = origin.isFrom(MIXED),
-                            hold = quickLook { callbacks.onPeek(novel) }
-                        ) { SoftNote(it.plugin.name) }
-                    }
-                }
-            }
-        }
-    }
+    pickedShelf(picks, callbacks, origin, afterContent)
     for ((i, rail) in picks.rails.withIndex()) {
         val gap = afterContent || picks.mixed.isNotEmpty() || i > 0
         if (rail.novels.none { it.hasCover }) {
@@ -264,7 +253,7 @@ private fun LazyListScope.suggestions(
     }
 }
 
-private fun Modifier.shelfGap(shown: Boolean) =
+internal fun Modifier.shelfGap(shown: Boolean) =
     padding(top = if (shown) PageSize.shelf else 0.dp)
 
 @Composable
@@ -292,7 +281,7 @@ private fun PopularShelf(
                         callbacks.shelf.onNovel(novel)
                     },
                     shares = origin.isFrom(shelf),
-                    hold = quickLook { callbacks.onPeek(novel) }
+                    hold = quickLook { callbacks.onPeek(novel, false) }
                 )
             }
         }

@@ -26,22 +26,26 @@ import io.github.shuretokki.sonnet.library.CheckRate
 import io.github.shuretokki.sonnet.reader.ReaderSettings
 import io.github.shuretokki.sonnet.shared.Dimens
 
-/**
- * Values that a settings list shows beside its rows.
- *
- * @property picturesSize Room that kept covers and pictures take, as
- *   text.
- */
 internal data class SettingsState(
     val reader: ReaderSettings,
     val scheme: Scheme,
-    val checks: CheckRate,
+    val content: ContentSettings,
     val pluginCount: Int,
-    val picturesSize: String,
     val version: String
 )
 
-internal enum class SettingsTopic { Reader, Appearance, Plugins }
+internal data class ContentSettings(
+    val checks: CheckRate,
+    val hiddenCount: Int,
+    val picturesSize: String
+)
+
+internal enum class SettingsTopic {
+    Reader,
+    Appearance,
+    Plugins,
+    HiddenNovels
+}
 
 internal class SettingsCallbacks(
     val onOpen: (SettingsTopic) -> Unit,
@@ -91,7 +95,7 @@ private fun Topics(state: SettingsState, callbacks: SettingsCallbacks) {
             R.drawable.ph_paint_brush,
             schemes[state.scheme.ordinal]
         )
-        ChecksSetting(state.checks, callbacks.onChecks)
+        ChecksSetting(state.content.checks, callbacks.onChecks)
         LinkSetting(
             stringResource(R.string.plugins),
             { callbacks.onOpen(SettingsTopic.Plugins) },
@@ -99,7 +103,7 @@ private fun Topics(state: SettingsState, callbacks: SettingsCallbacks) {
             pluralStringResource(R.plurals.installed, plugins, plugins)
         )
     }
-    DataSettings(state.picturesSize, callbacks)
+    DataSettings(state.content, callbacks)
     SettingGroup(stringResource(R.string.about)) {
         SettingRow(
             stringResource(R.string.version),
@@ -110,11 +114,17 @@ private fun Topics(state: SettingsState, callbacks: SettingsCallbacks) {
 
 @Composable
 private fun DataSettings(
-    picturesSize: String,
+    content: ContentSettings,
     callbacks: SettingsCallbacks
 ) = Column {
     SettingGroup(stringResource(R.string.data)) {
-        ClearSettings(picturesSize, callbacks)
+        ClearSettings(content.picturesSize, callbacks)
+        LinkSetting(
+            stringResource(R.string.hidden_novels),
+            { callbacks.onOpen(SettingsTopic.HiddenNovels) },
+            R.drawable.ph_books,
+            content.hiddenCount.toString()
+        )
     }
     Text(
         stringResource(R.string.backup_note),
