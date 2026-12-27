@@ -39,7 +39,7 @@ internal fun ComicPicture(frame: ComicFrame, onRetry: () -> Unit) {
     val failed = tiles?.tileDecodeFailed == true
     val loading = frame.page == null ||
         (tiles?.hasDecodedAnyTile == false && !failed)
-    val shown = image?.takeUnless { loading || failed }
+    val shown = frame.page?.shownImage
     val alt = frame.block.alt.ifBlank {
         stringResource(R.string.chapter_picture)
     }

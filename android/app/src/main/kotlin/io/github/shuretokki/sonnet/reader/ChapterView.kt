@@ -63,24 +63,18 @@ internal fun ChapterView(
     callbacks: EndCallbacks,
     gestures: ComicGestures
 ) {
-    val style = readingStyle(settings)
     val first = text.strip.chapters.first()
     val ways = text.state.ways
-    val pull = rememberPull(first.path) {
-        callbacks.onMove(1)
-    }.takeIf {
+    val pull = rememberPull(first.path) { callbacks.onMove(1) }.takeIf {
         settings.ending == ChapterEnding.Pull && ways.next != null
     }
-    val touch = if (text.active && text.canZoomPictures) {
-        Modifier.comicGestures(gestures, place, text.strip)
-    } else {
-        Modifier
+    val endingPictureIndex = remember(text.strip) {
+        text.strip.endingPictureIndex()
     }
-    val scroll = touch.fillMaxSize().pulls(
-        pull.takeUnless {
-            text.canZoomPictures && gestures.zoom.enlarged
-        }
-    )
+    val edge = rememberComicEdge(text.pages, endingPictureIndex)
+    val zoom = gestures.zoom
+    val scroll = Modifier.chapterScroll(text, place, gestures, pull)
+    val style = readingStyle(settings)
     LazyColumn(
         scroll,
         place,
@@ -88,13 +82,42 @@ internal fun ChapterView(
             top = if (first.isComic) 0.dp else FIRST_LINE_INSET,
             bottom = endInset
         ),
-        verticalArrangement = EndAtBottom
+        verticalArrangement = if (endingPictureIndex == null) {
+            EndAtBottom
+        } else {
+            Arrangement.Top
+        }
     ) {
-        val comic = ComicChapterLayout(text.pages, 0, gestures.zoom)
+        val comic = ComicChapterLayout(text.pages, 0, zoom)
         chapterItems(text, settings, style, comic) {
-            ChapterEnd(it, ways, pull, callbacks)
+            if (it.isComic) {
+                ComicEnding(edge, zoom.enlarged) {
+                    ChapterEnd(it, ways, pull, callbacks)
+                }
+            } else {
+                ChapterEnd(it, ways, pull, callbacks)
+            }
         }
     }
+}
+
+@Composable
+private fun Modifier.chapterScroll(
+    text: ReadingText,
+    place: LazyListState,
+    gestures: ComicGestures,
+    pull: PullState?
+): Modifier {
+    val touch = if (text.active && text.canZoomPictures) {
+        comicGestures(gestures, place, text.strip)
+    } else {
+        this
+    }
+    return touch.fillMaxSize().pulls(
+        pull.takeUnless {
+            text.canZoomPictures && gestures.zoom.enlarged
+        }
+    )
 }
 
 private fun LazyListScope.chapterItems(

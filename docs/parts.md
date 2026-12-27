@@ -52,6 +52,7 @@ Hover comes with our desktop version. Read-only fields come with a page that nee
 - Panels: `SonnetSheet`, `SonnetDialog`, `DialogText`, `AnchoredMenu`.
 - Motion: `FoldRow` folds optional rows. `FadeMark` fades small marks.
   `TurnCaret` turns to show an open row.
+- Pictures fade into a page with `PictureFade`.
 - Settings: `SettingGroup`, `SettingRow`, `SettingNote`, `Track`.
 - Waiting: `Spinner`, `ProgressRing`, `LoadingBar`, `TextBone`, `CoverBone`, `CapsuleBone`.
 - Refresh: `StatusPill` shows pull progress, checking, new chapters,

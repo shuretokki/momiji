@@ -165,6 +165,7 @@ Each row describes a visible change or groups changes with matching motion. When
 | Inline picture loads or shows an error (R32, R34) | Picture or retry view swaps | Same | gap |
 | Loaded picture replaces reserved height or retry restores a placeholder (R33, R35) | Height or placeholder updates directly | Same | instant — limit text movement and confirm retry immediately |
 | Press next chapter card (R36) | `pressFeedback` shrinks on press. Comic controls start hidden on arrival | Shrink off | done |
+| Comic ending glow arrives | Fades in for 150 ms | Snaps | done |
 | Pinch or pan a comic (R37) | Pictures follow touch. Tiles stay visible while replacements load | Direct | done |
 | Double tap a comic (R38) | Pictures glide around your tap with `menuSpring`. Touch interrupts zoom | Snaps | done |
 | Comic picture loads or needs retry (R39) | Picture, spinner, and retry view swap in place | Swaps stay instant. Check spinner | check |

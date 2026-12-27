@@ -1,6 +1,7 @@
 package io.github.shuretokki.sonnet.reader
 
 import android.content.Context
+import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.BitmapRegionDecoder
 import android.graphics.Rect
@@ -23,6 +24,7 @@ import coil3.imageLoader
 import coil3.request.CachePolicy
 import coil3.request.ImageRequest
 import coil3.request.SuccessResult
+import coil3.request.allowHardware
 import io.github.shuretokki.sonnet.plugin.SourcePicture
 import java.io.FileInputStream
 import java.io.IOException
@@ -56,18 +58,16 @@ internal class ComicImage(
 
     override fun draw(canvas: Canvas) = Unit
 
-    private suspend fun decodeTile(rect: Rect, sampleSize: Int) =
-        withContext(io) {
-            synchronized(decoder) {
-                if (closing) return@synchronized null
-                val opts = BitmapFactory.Options().apply {
-                    inSampleSize = sampleSize
-                }
-                try {
-                    decoder.decodeRegion(rect, opts)?.asImageBitmap()
-                } catch (_: IllegalArgumentException) {
-                    null
-                }
+    fun decodeRegion(rect: Rect, sampleSize: Int): Bitmap? =
+        synchronized(decoder) {
+            if (closing) return@synchronized null
+            val opts = BitmapFactory.Options().apply {
+                inSampleSize = sampleSize
+            }
+            try {
+                decoder.decodeRegion(rect, opts)
+            } catch (_: IllegalArgumentException) {
+                null
             }
         }
 
@@ -89,7 +89,10 @@ internal class ComicImage(
     private suspend fun readTile(tile: ComicTile) =
         withContext(NonCancellable) {
             val (l, t, r, b) = tile.bounds
-            val bitmap = decodeTile(Rect(l, t, r, b), tile.sampleSize)
+            val bitmap = withContext(io) {
+                decodeRegion(Rect(l, t, r, b), tile.sampleSize)
+                    ?.asImageBitmap()
+            }
             if (closing) return@withContext
             if (bitmap == null) {
                 tileDecodeFailed = true
@@ -143,7 +146,8 @@ private fun openRegions(src: ImageSource): BitmapRegionDecoder? {
 internal suspend fun Context.loadComicPicture(
     picture: SourcePicture,
     retry: Boolean = false,
-    prefetch: Boolean = false
+    prefetch: Boolean = false,
+    allowHardware: Boolean = true
 ): SuccessResult? {
     val disk = if (retry) {
         CachePolicy.WRITE_ONLY
@@ -151,6 +155,7 @@ internal suspend fun Context.loadComicPicture(
         CachePolicy.ENABLED
     }
     val req = ImageRequest.Builder(this).data(picture)
+        .allowHardware(allowHardware)
         .memoryCachePolicy(CachePolicy.DISABLED).diskCachePolicy(disk)
         .decoderFactory(
             if (prefetch) BlackholeDecoder.Factory() else comicDecoder
