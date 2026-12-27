@@ -13,20 +13,6 @@ interface FetchOptions {
 const jsonSchema = z.json();
 type Json = z.infer<typeof jsonSchema>;
 
-const FORM_TYPE = "application/x-www-form-urlencoded;charset=UTF-8";
-
-function toHeaders(value: unknown): Record<string, string> {
-  if (typeof value !== "object" || value === null) {
-    return {};
-  }
-  const pairs = PluginHeaders.is(value)
-    ? [...value]
-    : Object.entries(value);
-  return Object.fromEntries(
-    pairs.map(([name, text]) => [name, String(text)]),
-  );
-}
-
 function toResponse(page: Page) {
   const headers = new Map(
     Object.entries(page.headers).map(([name, text]) => [
@@ -66,7 +52,7 @@ export async function fetchApi(
     Object.prototype.toString.call(options.body) ===
     "[object URLSearchParams]";
   if (isForm && headers["Content-Type"] === undefined) {
-    headers["Content-Type"] = FORM_TYPE;
+    headers["Content-Type"] = urlEncodedContentType;
   }
   let { body } = options;
   if (PluginForm.is(body)) {
@@ -90,6 +76,9 @@ export async function fetchApi(
   return toResponse(page);
 }
 
+const urlEncodedContentType =
+  "application/x-www-form-urlencoded;charset=UTF-8";
+
 /**
  * Load the text of a page for a plugin.
  *
@@ -103,4 +92,16 @@ export async function fetchText(
 ): Promise<string> {
   const response = await fetchApi(url, options);
   return response.ok ? response.text() : "";
+}
+
+function toHeaders(value: unknown): Record<string, string> {
+  if (typeof value !== "object" || value === null) {
+    return {};
+  }
+  const pairs = PluginHeaders.is(value)
+    ? [...value]
+    : Object.entries(value);
+  return Object.fromEntries(
+    pairs.map(([name, text]) => [name, String(text)]),
+  );
 }

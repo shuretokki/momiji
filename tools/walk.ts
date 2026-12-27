@@ -1,6 +1,6 @@
 import { join } from "node:path";
 
-const SONNET_PACKAGE_PREFIX = "io.github.shuretokki.sonnet";
+const sonnetPackagePrefix = "io.github.shuretokki.sonnet";
 
 /**
  * Find Sonnet ANRs and crashes in a Logcat dump.
@@ -19,7 +19,7 @@ export function parseWalkFailures(log: string) {
     const [, , app, , ...parts] = body.replace(/\]$/u, "").split(",");
     if (
       app === undefined ||
-      !app.startsWith(SONNET_PACKAGE_PREFIX) ||
+      !app.startsWith(sonnetPackagePrefix) ||
       parts.length === 0
     ) {
       continue;

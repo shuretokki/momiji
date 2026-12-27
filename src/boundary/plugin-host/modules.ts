@@ -7,30 +7,25 @@ import type { z } from "zod";
 import { isChallengeHtml, PluginError } from "./errors.ts";
 import { fetchApi, fetchText } from "./fetch.ts";
 
-const NovelStatus = {
-  Unknown: "Unknown",
-  Ongoing: "Ongoing",
-  Completed: "Completed",
-  Licensed: "Licensed",
-  PublishingFinished: "Publishing Finished",
-  Cancelled: "Cancelled",
-  OnHiatus: "On Hiatus",
-  STUB: "STUB",
-  Inactive: "Inactive",
-};
+/**
+ * Create the import function of one plugin.
+ *
+ * @param settings - Values available in storage during evaluation.
+ * @returns A lookup function. Unknown names cause a {@link PluginError}.
+ */
+export function createRequire(
+  settings?: Record<string, string | boolean>,
+): PluginRequire {
+  const modules = new Map(Object.entries(createModules(settings)));
+  return (name) => {
+    const module = modules.get(name);
+    if (module === undefined) {
+      throw new PluginError("module", `Unknown module ${name}`);
+    }
+    return module;
+  };
+}
 
-const FilterTypes = {
-  TextInput: "Text",
-  Picker: "Picker",
-  CheckboxGroup: "Checkbox",
-  Switch: "Switch",
-  ExcludableCheckboxGroup: "XCheckbox",
-  MultiText: "MultiText",
-};
-
-// empty means no cover. Our app draws a title in its place.
-const DEFAULT_COVER = "";
-const ABSOLUTE_URL = /^(?:[a-z][a-z\d+.-]*:)?\/\//iu;
 const pluginError = {
   PluginError,
   createPluginError: (code: string, message?: string) =>
@@ -54,6 +49,36 @@ const pluginError = {
   isPluginError: (error: unknown) => error instanceof PluginError,
 };
 
+function createModules(settings?: Record<string, string | boolean>) {
+  return {
+    cheerio: { load },
+    dayjs,
+    htmlparser2: { Parser },
+    urlencode: {
+      encode: encodeURIComponent,
+      decode: decodeURIComponent,
+    },
+    "@libs/aes": { gcm },
+    "@libs/defaultCover": { defaultCover },
+    "@libs/fetch": { fetchApi, fetchText },
+    "@libs/filterInputs": { FilterTypes },
+    "@libs/isAbsoluteUrl": {
+      isUrlAbsolute: (url: string) => absoluteUrlPattern.test(url),
+    },
+    "@libs/novelStatus": { NovelStatus },
+    "@libs/pluginError": pluginError,
+    "@libs/storage": {
+      storage: createStorage(settings),
+      localStorage: createStorage(),
+      sessionStorage: createStorage(),
+    },
+    "@libs/utils": { bytesToUtf8, utf8ToBytes },
+  };
+}
+
+type Modules = ReturnType<typeof createModules>;
+export type PluginRequire = (name: string) => Modules[keyof Modules];
+
 type Stored = z.infer<ReturnType<typeof z.json>>;
 
 function createStorage(entries?: Record<string, Stored>) {
@@ -73,51 +98,27 @@ function createStorage(entries?: Record<string, Stored>) {
   };
 }
 
-function createModules(settings?: Record<string, string | boolean>) {
-  return {
-    cheerio: { load },
-    dayjs,
-    htmlparser2: { Parser },
-    urlencode: {
-      encode: encodeURIComponent,
-      decode: decodeURIComponent,
-    },
-    "@libs/aes": { gcm },
-    "@libs/defaultCover": { defaultCover: DEFAULT_COVER },
-    "@libs/fetch": { fetchApi, fetchText },
-    "@libs/filterInputs": { FilterTypes },
-    "@libs/isAbsoluteUrl": {
-      isUrlAbsolute: (url: string) => ABSOLUTE_URL.test(url),
-    },
-    "@libs/novelStatus": { NovelStatus },
-    "@libs/pluginError": pluginError,
-    "@libs/storage": {
-      storage: createStorage(settings),
-      localStorage: createStorage(),
-      sessionStorage: createStorage(),
-    },
-    "@libs/utils": { bytesToUtf8, utf8ToBytes },
-  };
-}
+const NovelStatus = {
+  Unknown: "Unknown",
+  Ongoing: "Ongoing",
+  Completed: "Completed",
+  Licensed: "Licensed",
+  PublishingFinished: "Publishing Finished",
+  Cancelled: "Cancelled",
+  OnHiatus: "On Hiatus",
+  STUB: "STUB",
+  Inactive: "Inactive",
+};
 
-type Modules = ReturnType<typeof createModules>;
-export type PluginRequire = (name: string) => Modules[keyof Modules];
+const FilterTypes = {
+  TextInput: "Text",
+  Picker: "Picker",
+  CheckboxGroup: "Checkbox",
+  Switch: "Switch",
+  ExcludableCheckboxGroup: "XCheckbox",
+  MultiText: "MultiText",
+};
 
-/**
- * Create the import function of one plugin.
- *
- * @param settings - Values available in storage during evaluation.
- * @returns A lookup function. Unknown names cause a {@link PluginError}.
- */
-export function createRequire(
-  settings?: Record<string, string | boolean>,
-): PluginRequire {
-  const modules = new Map(Object.entries(createModules(settings)));
-  return (name) => {
-    const module = modules.get(name);
-    if (module === undefined) {
-      throw new PluginError("module", `Unknown module ${name}`);
-    }
-    return module;
-  };
-}
+// empty means no cover. Our app draws a title in its place.
+const defaultCover = "";
+const absoluteUrlPattern = /^(?:[a-z][a-z\d+.-]*:)?\/\//iu;
