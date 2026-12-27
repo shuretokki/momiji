@@ -9,6 +9,7 @@ import java.io.ByteArrayOutputStream
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Test
 
 class SavedAddressesTest {
@@ -39,6 +40,9 @@ class SavedAddressesTest {
             NovelShelfSerializer.readFrom(json.byteInputStream())
         val novel = shelf.history.single()
         assertEquals(NovelPath("/novels/one"), novel.key.path)
+        assertNull(novel.kind)
+        assertNull(novel.saidKind)
+        assertNull(novel.learnedKind)
         val at = checkNotNull(novel.place)
         assertEquals(
             ChapterPath("https://demo.example/chapters/2"),
@@ -50,8 +54,12 @@ class SavedAddressesTest {
 
         val buf = ByteArrayOutputStream()
         NovelShelfSerializer.writeTo(shelf, buf)
+        val saved = json.replace(
+            "\"completed\": false",
+            "\"completed\": false, \"saidKind\": null, \"learnedKind\": null"
+        )
         assertEquals(
-            Json.parseToJsonElement(json),
+            Json.parseToJsonElement(saved),
             Json.parseToJsonElement(buf.toByteArray().decodeToString())
         )
     }

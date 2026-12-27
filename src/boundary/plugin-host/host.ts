@@ -16,6 +16,7 @@ import type { PluginRequire } from "./modules.ts";
 import {
   novelLinksSchema,
   sourceNovelSchema,
+  titleKindSchema,
 } from "./novel-results.ts";
 import { readJson, validate } from "./validation.ts";
 
@@ -49,7 +50,11 @@ const settingSchema = z.union([
   }),
 ]);
 const settingsSchema = z.record(z.string(), z.unknown());
-const DETAIL_NAMES = ["hasAccounts", "openingMarksRead"];
+const detailSchemas = {
+  hasAccounts: z.boolean(),
+  openingMarksRead: z.boolean(),
+  kind: titleKindSchema,
+};
 
 export interface Plugin {
   id: string;
@@ -166,9 +171,9 @@ function parseSettingDefinitions(value: unknown): Json {
 function parseDetails(raw: unknown): Json {
   const details = settingsSchema.safeParse(raw);
   return Object.fromEntries(
-    DETAIL_NAMES.flatMap((name) => {
-      const flag = z.boolean().safeParse(details.data?.[name]);
-      return flag.success ? [[name, flag.data]] : [];
+    Object.entries(detailSchemas).flatMap(([name, field]) => {
+      const res = field.safeParse(details.data?.[name]);
+      return res.success ? [[name, res.data]] : [];
     }),
   );
 }
@@ -198,7 +203,7 @@ function pickedFilters({ filters }: Plugin, picked?: FilterValues) {
 
 function validateNovelResult(
   call: string,
-  schema: z.ZodType,
+  schema: z.ZodType<Json>,
   value: Json,
 ): Result<Json, Error> {
   return Result.fromThrowable(
@@ -206,7 +211,7 @@ function validateNovelResult(
     () => new PluginError("broken", `${call}: invalid value`),
   )()
     .andThen((json) => readJson(call, jsonSchema, json))
-    .andThen((val) => validate(call, schema, val).map(() => val));
+    .andThen((val) => validate(call, schema, val));
 }
 
 async function runCall(

@@ -3,6 +3,7 @@ package io.github.shuretokki.sonnet.reader
 import io.github.shuretokki.sonnet.library.ReadingPlace
 import io.github.shuretokki.sonnet.plugin.ChapterLink
 import io.github.shuretokki.sonnet.plugin.ChapterPath
+import io.github.shuretokki.sonnet.plugin.TitleKind
 import io.github.shuretokki.sonnet.sourceui.LoadState
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.cancelChildren
@@ -35,7 +36,8 @@ class KeepPlaceTest {
 
         override suspend fun keep(
             place: ReadingPlace,
-            finished: Set<ChapterPath>
+            finished: Set<ChapterPath>,
+            learned: TitleKind?
         ) {
             val _ = kept.add(place)
             this@KeepPlaceTest.finished += finished

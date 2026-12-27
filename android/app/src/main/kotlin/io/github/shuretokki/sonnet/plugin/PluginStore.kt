@@ -16,7 +16,8 @@ data class PluginStore(
 @Serializable
 data class PluginDetails(
     val hasAccounts: Boolean? = null,
-    val openingMarksRead: Boolean? = null
+    val openingMarksRead: Boolean? = null,
+    val kind: TitleKind? = null
 )
 
 @Serializable

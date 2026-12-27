@@ -5,6 +5,7 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.core.Serializer
 import io.github.shuretokki.sonnet.plugin.ChapterPath
 import io.github.shuretokki.sonnet.plugin.SourceNovel
+import io.github.shuretokki.sonnet.plugin.TitleKind
 import io.github.shuretokki.sonnet.routes.NovelPage
 import io.github.shuretokki.sonnet.storage.JsonSerializer
 import io.github.shuretokki.sonnet.storage.recoveringDataStore
@@ -45,17 +46,17 @@ internal class NovelLibrary(
     suspend fun read(
         seed: NovelRecord,
         at: ReadingPlace,
-        finished: Set<ChapterPath>
-    ) = edit(seed) { it.read(at, clock.millis(), today(), finished) }
+        finished: Set<ChapterPath>,
+        learned: TitleKind?
+    ) = edit(seed) {
+        it.read(at, clock.millis(), today(), finished, learned)
+    }
 
     suspend fun look(seed: NovelRecord, page: SourceNovel) =
         edit(seed) {
             if (!it.kept) return@edit it
             val info = page.details()
-            val novel = it.copy(
-                genres = info.genres,
-                completed = info.completed
-            )
+            val novel = it.withDetails(info)
             info.chapterCount?.let { count ->
                 novel.withLegacyFinished(page.chapters).looked(count)
             } ?: novel
@@ -103,8 +104,14 @@ private fun NovelShelf.recordCheck(
         val entry = novel.copy(checkedAtMs = now)
         if (info == null) return@map entry
         val next = info.chapterCount?.let(entry::counted) ?: entry
-        next.copy(genres = info.genres, completed = info.completed)
+        next.withDetails(info)
     }
+)
+
+private fun NovelRecord.withDetails(info: NovelDetails) = copy(
+    genres = info.genres,
+    completed = info.completed,
+    saidKind = info.kind ?: saidKind
 )
 
 /** Describe this novel for a shelf that may not know it yet. */

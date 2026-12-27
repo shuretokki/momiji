@@ -105,6 +105,9 @@ test("settings returns empty without a declaration", async () => {
 test.each([
   { sonnet: undefined, value: {} },
   { sonnet: "yes", value: {} },
+  { sonnet: { kind: "comic" }, value: { kind: "comic" } },
+  { sonnet: { kind: 42 }, value: {} },
+  { sonnet: { kind: "movie" }, value: {} },
   {
     sonnet: { hasAccounts: "true", openingMarksRead: false },
     value: { openingMarksRead: false },
@@ -237,21 +240,28 @@ test("novel details report the first malformed chapter field", async () => {
   });
 });
 
-test("novel details preserve compatible loose values", async () => {
-  const val = {
-    name: "Dragon",
-    path: "/dragon",
-    cover: null,
-    totalPages: "3",
-    chapters: [{ name: 1, path: "/first", releaseTime: null }],
-    extra: { tags: [] },
-  };
-  startCall(
-    { name: "parseNovel", path: "/dragon" },
-    { parseNovel: () => Promise.resolve(val) },
-  );
-  expect(await readMessage()).toEqual({ type: "done", value: val });
-});
+test.each([["novel"], ["movie"], [42], [true], [{}], [[]], [null]])(
+  "novel details keep loose fields and validate kind (%j)",
+  async (kind) => {
+    const val = {
+      name: "Dragon",
+      path: "/dragon",
+      cover: null,
+      totalPages: "3",
+      chapters: [{ name: 1, path: "/one", releaseTime: null, tag: 1 }],
+      extra: { tags: [] },
+    };
+    const raw = Object.freeze({ ...val, kind });
+    startCall(
+      { name: "parseNovel", path: val.path },
+      { parseNovel: () => Promise.resolve(raw) },
+    );
+    expect(await readMessage()).toEqual({
+      type: "done",
+      value: kind === "novel" ? { ...val, kind } : val,
+    });
+  },
+);
 
 test("novel result validation reads serialized fields", async () => {
   const val = {
