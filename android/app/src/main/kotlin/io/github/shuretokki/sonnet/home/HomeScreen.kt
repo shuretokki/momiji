@@ -42,6 +42,15 @@ import io.github.shuretokki.sonnet.routes.page
 import io.github.shuretokki.sonnet.shared.Dimens
 import io.github.shuretokki.sonnet.source.FirstStep
 
+/**
+ * Show reading shortcuts and suggestions on a refreshable Home tab.
+ *
+ * @param state Shelf, suggestions, and notices to show.
+ * @param callbacks Actions for novels, sources, news, and refresh.
+ * @param refresh Status for gesture availability and refresh feedback.
+ * @param modifier Layout for this tab page.
+ * @param frame Tab layout with bottom padding for its navigation bar.
+ */
 @Composable
 internal fun HomeScreen(
     state: HomeState,
@@ -216,7 +225,14 @@ private fun PopularShelf(
     }
 }
 
-/** Say which sources still load, and which ones failed. */
+/**
+ * Show loading placeholders or a retry row for Home suggestions.
+ *
+ * @param state Source replies and suggestions already available.
+ * @param onRetry Action to ask failed sources again.
+ * @param afterContent Whether to add space above loading placeholders.
+ * @param showWaiting Whether to allow placeholders if picks are absent.
+ */
 private fun LazyListScope.sourceStatus(
     state: HomeState,
     onRetry: () -> Unit,
@@ -261,14 +277,22 @@ private fun NextStep(
     SonnetButton(stringResource(step.action), onClick)
 }
 
+/**
+ * Add top space between shelves when this shelf follows content.
+ *
+ * @param shown Whether a preceding section needs separation.
+ * @return Modifier with shelf spacing above, or zero top padding.
+ */
 internal fun Modifier.shelfGap(shown: Boolean) =
     padding(top = if (shown) PageSize.shelf else 0.dp)
 
 /**
- * What Home shows.
+ * Supply one snapshot for Home shelves and news.
  *
- * @property today Days since 1970, for ranking.
- * @property step What a new person has to do next, or null.
+ * @property shelf Saved novels and reading history.
+ * @property suggestions Ranked picks and popular rows to show.
+ * @property today Local date in days since January 1, 1970.
+ * @property step Setup action, or null if a plugin is installed.
  * @property offers What sources answered so far.
  * @property updates Plugins with a newer version in their list.
  */

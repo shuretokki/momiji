@@ -28,7 +28,7 @@ Many functions that other files call have no comment, or a comment that skips pa
 - Add three ast-grep rules: `kdoc-missing`, `kdoc-parameters` and `kdoc-return`. Test each with good and bad code.
 - Turn on Detekt's `OutdatedDocumentation`, which compares parameter names with code.
 - Run ast-grep in `just quick`.
-- Cover folders one group at a time. `documented` in our `justfile` and `includes` in `detekt.yml` list finished folders.
+- Add comments one group of folders at a time. Checks now cover our whole Kotlin tree.
 
 ## Alternatives Considered
 
@@ -38,7 +38,7 @@ Many functions that other files call have no comment, or a comment that skips pa
 
 ## MVP Scope
 
-Checks and comments for nine small folders. Later pull requests add larger folders and then replace both lists with our whole Kotlin tree.
+Checks and comments for nine small folders first, then larger folders in separate pull requests, until checks cover our whole Kotlin tree.
 
 ## Not Doing (and Why)
 

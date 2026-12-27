@@ -25,16 +25,38 @@ internal data class HomeCache(
 ) {
     val hiddenKeys get() = hidden.mapTo(mutableSetOf()) { it.key }
 
+    /**
+     * Keep a bounded set of recent genre lookups for recommendations.
+     *
+     * New lookups take priority over stored ones for each novel.
+     *
+     * @param now Time in Unix milliseconds for checking lookup age.
+     * @param learned New lookups, or an empty list to prune old ones.
+     * @return Cache copy with up to [MAX_LEARNED_NOVELS] lookups
+     *     younger than [GENRE_AGE_MS]. Future timestamps are skipped.
+     */
     fun keepGenres(now: Long, learned: List<LearnedGenres>) = copy(
         genres = (learned + genres)
             .filter { now - it.atMs in 0..<GENRE_AGE_MS }
             .distinctBy { it.key }.take(MAX_LEARNED_NOVELS)
     )
 
+    /**
+     * Replace stored popular lists for sources that have new replies.
+     *
+     * @param rows New lists, with at most one used per source.
+     * @return Cache copy that also keeps lists from other sources.
+     */
     fun keepPopular(rows: List<CachedPopular>) = copy(
         popular = (rows + popular).distinctBy { it.source }
     )
 
+    /**
+     * Add a novel to Home's hidden list, newest first.
+     *
+     * @param novel Entry to add with its display names and hide time.
+     * @return Updated cache, or this cache if that key is hidden.
+     */
     fun hide(novel: HiddenNovel): HomeCache {
         if (hidden.any { it.key == novel.key }) return this
         return copy(
@@ -43,6 +65,12 @@ internal data class HomeCache(
         )
     }
 
+    /**
+     * Make a hidden novel eligible for Home suggestions again.
+     *
+     * @param novel Stored entry to remove. All fields must match.
+     * @return Cache copy with that entry removed if present.
+     */
     fun restore(novel: HiddenNovel) = copy(hidden = hidden - novel)
 }
 
@@ -54,6 +82,12 @@ internal data class CachedPopular(
     val novels: List<NovelLink>,
     val atMs: Long
 ) {
+    /**
+     * Check whether Home can reuse this list without asking its source.
+     *
+     * @param now Time in Unix milliseconds for checking list age.
+     * @return True for a nonnegative age below [POPULAR_AGE_MS].
+     */
     fun isFresh(now: Long) = now - atMs in 0..<POPULAR_AGE_MS
 }
 

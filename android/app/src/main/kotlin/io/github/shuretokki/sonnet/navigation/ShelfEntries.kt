@@ -54,6 +54,13 @@ import io.github.shuretokki.sonnet.source.loadState
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 
+/**
+ * Register Home, Library, and full lists with shared shelf actions.
+ *
+ * @param stack Back stack that receives novel and shelf links.
+ * @param frame Live tab layout for Home and Library.
+ * @param onBrowse Action for Browse from an empty Library.
+ */
 internal fun EntryProviderScope<NavKey>.shelfEntries(
     stack: NavBackStack<NavKey>,
     frame: State<TabFrame>,
@@ -172,7 +179,15 @@ private fun homeState(
     )
 }
 
-/** Look for newer plugins, and list them. */
+/**
+ * Look for installed plugins with newer versions in their lists.
+ *
+ * Request a refresh when this content enters composition or installed
+ * plugins draw from a different set of lists.
+ *
+ * @param store Snapshot of installed plugins and their list addresses.
+ * @return Plugins with updates, or an empty list until any are known.
+ */
 @Composable
 private fun pluginUpdates(store: PluginStore): List<InstalledPlugin> {
     val news = sonnetApp().pluginUpdates
@@ -227,6 +242,14 @@ private fun EntryProviderScope<NavKey>.libraryEntries(
     }
 }
 
+/**
+ * Give a page live shelf data and a sheet for record edits.
+ *
+ * Wait for a shelf snapshot before showing content.
+ *
+ * @param stack Back stack for novels, reading places, and shelf lists.
+ * @param content Page that uses this shelf and its actions.
+ */
 @Composable
 internal fun WithShelf(
     stack: NavBackStack<NavKey>,

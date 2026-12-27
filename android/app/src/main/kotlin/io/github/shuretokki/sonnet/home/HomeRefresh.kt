@@ -24,6 +24,13 @@ import io.github.shuretokki.sonnet.design.PullRefresh
 
 private val HOME_PULL_LIMIT_DP = 56.dp
 
+/**
+ * Keep Home's pull gesture state and give a tick at its threshold.
+ *
+ * @param isBusy Whether a refresh is active and blocks a new pull.
+ * @param refresh Action to run on release after a full pull.
+ * @return Gesture state for nested scrolling and drag feedback.
+ */
 @Composable
 internal fun rememberHomePull(
     isBusy: Boolean,
@@ -41,6 +48,14 @@ internal fun rememberHomePull(
     }
 }
 
+/**
+ * Give Home's scrolling list a pull gesture and a screen reader action.
+ *
+ * @param pull Gesture state to connect to nested scrolling.
+ * @param busy Whether to hide refresh from accessibility actions.
+ * @param refresh Action to run when a screen reader requests refresh.
+ * @return Modifier with gesture handling and idle refresh semantics.
+ */
 @Composable
 internal fun Modifier.homeRefresh(
     pull: PullRefresh,
@@ -60,6 +75,16 @@ internal fun Modifier.homeRefresh(
     }
 }
 
+/**
+ * Choose what Home shows during a pull, check, or completed refresh.
+ *
+ * If a pull overlaps a result, keep that result available to announce.
+ *
+ * @param state Phase of Home's refresh.
+ * @param pull Gesture state that supplies progress toward release.
+ * @return Status to show, or null when idle without a pull or when a
+ *     check has no site count yet.
+ */
 @Composable
 internal fun refreshPill(state: HomeRefreshState, pull: PullRefresh) =
     when (state) {

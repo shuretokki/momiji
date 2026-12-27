@@ -50,15 +50,33 @@ internal class BarMotion {
             }
         }
 
+    /**
+     * Keep both ends of a route change to find a novel page's underlay.
+     *
+     * @param top New top route. Skip a repeat of this top route.
+     */
     fun recordTopPage(top: NavKey) {
         if (ends.second != top) ends = ends.second to top
     }
 
+    /**
+     * Match dock visibility to tab presence across page changes.
+     *
+     * @return Visible fraction. Use 1 between tabs, or zero when a
+     *     non-tab page is present and no tab is visible.
+     */
     fun shown(): Float = when {
         betweenTabs -> 1f
         else -> tabs.maxOfOrNull { it.value } ?: 0f
     }
 
+    /**
+     * Include a page in navigation bar motion until its content leaves.
+     *
+     * @param page Animated visibility from 0 hidden to 1 fully shown.
+     * @param isTab Whether this page is one of Sonnet's main tabs.
+     * @return Cleanup action to call when this page leaves composition.
+     */
     fun track(page: State<Float>, isTab: Boolean): () -> Unit {
         val pages = if (isTab) tabs else others
         val _ = pages.add(page)
@@ -66,6 +84,14 @@ internal class BarMotion {
     }
 }
 
+/**
+ * Connect a route's content to tab and shared cover transitions.
+ *
+ * @param bar Tracker that receives this page's visibility.
+ * @param isTab Whether to treat this page as a main tab.
+ * @param blurUnderlay Whether this page can blur behind a moving cover.
+ * @param content Page content to place inside its navigation entry.
+ */
 @Composable
 internal fun PageContent(
     bar: BarMotion,

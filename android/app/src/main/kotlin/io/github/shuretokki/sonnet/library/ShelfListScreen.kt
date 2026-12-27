@@ -29,6 +29,15 @@ import io.github.shuretokki.sonnet.plugin.picture
 import io.github.shuretokki.sonnet.shared.Dimens
 import io.github.shuretokki.sonnet.source.Cover
 
+/**
+ * Show a full shelf list with a back button and an empty state.
+ *
+ * @param kind Shelf to show and name in this page's header.
+ * @param shelf Library snapshot to select novels from.
+ * @param today Local date as days since January 1, 1970, for ranking.
+ * @param callbacks Actions for opening novel pages and record options.
+ * @param onBack Action to leave this list.
+ */
 @Composable
 internal fun ShelfListScreen(
     kind: ShelfKind,
@@ -68,6 +77,15 @@ internal fun ShelfListScreen(
     }
 }
 
+/**
+ * Show a shelf record with its cover, status, and long-press options.
+ *
+ * @param novel Record with display data and reading status.
+ * @param callbacks Actions for opening a novel page or record options.
+ * @param modifier Layout for this row.
+ * @param shares Whether this cover can move into its novel page.
+ * @param onClick Action on press, which opens this novel by default.
+ */
 @Composable
 internal fun NovelRow(
     novel: NovelRecord,

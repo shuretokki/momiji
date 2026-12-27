@@ -18,6 +18,14 @@ import io.github.shuretokki.sonnet.routes.page
 
 private const val PICKS_SHELF_KEY = "mixed"
 
+/**
+ * Add a shelf with reasons for each recommendation, if picks exist.
+ *
+ * @param picks Mixed recommendations in display order.
+ * @param callbacks Actions for opening and previewing each pick.
+ * @param origin Tracks which shelf supplies a cover transition.
+ * @param afterContent Whether to add space above this shelf.
+ */
 internal fun LazyListScope.pickedShelf(
     picks: Suggestions,
     callbacks: HomeCallbacks,
@@ -50,7 +58,13 @@ internal fun LazyListScope.pickedShelf(
     }
 }
 
-/** Name a genre in this narrow space. Screen readers get a sentence. */
+/**
+ * Show a short reason below a recommended novel.
+ *
+ * Screen readers get a sentence.
+ *
+ * @param offer Novel with its reason and source name.
+ */
 @Composable
 private fun PickReasonLine(offer: Offer) {
     val plugin = offer.plugin.name

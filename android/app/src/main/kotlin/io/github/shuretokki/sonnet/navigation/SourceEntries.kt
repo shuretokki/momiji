@@ -36,6 +36,12 @@ import io.github.shuretokki.sonnet.routes.SourcePage
 import io.github.shuretokki.sonnet.routes.page
 import io.github.shuretokki.sonnet.runtime.SonnetApplication
 
+/**
+ * Register Browse and plugin management with links to source pages.
+ *
+ * @param stack Back stack for opening sources and leaving management.
+ * @param frame Live tab layout for Browse, including bottom padding.
+ */
 internal fun EntryProviderScope<NavKey>.pluginEntries(
     stack: NavBackStack<NavKey>,
     frame: State<TabFrame>
@@ -72,6 +78,11 @@ internal fun EntryProviderScope<NavKey>.pluginEntries(
     }
 }
 
+/**
+ * Register source catalogs and full novel pages in one provider.
+ *
+ * @param stack Back stack for source links, novel pages, and Back.
+ */
 internal fun EntryProviderScope<NavKey>.novelEntries(
     stack: NavBackStack<NavKey>
 ) {

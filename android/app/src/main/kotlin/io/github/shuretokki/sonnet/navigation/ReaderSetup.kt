@@ -28,6 +28,15 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 
+/**
+ * Connect a chapter reader to its source, settings, and saved progress.
+ *
+ * @param route Novel and reading place to open.
+ * @param plugin Installed source metadata, or null when unavailable.
+ * @param app Application that supplies storage and source access.
+ * @param compute Dispatcher for preparing chapter content and lists.
+ * @return Model that loads chapter content and keeps reading progress.
+ */
 internal fun readerViewModel(
     route: ReadPage,
     plugin: InstalledPlugin?,
@@ -63,6 +72,14 @@ internal fun readerViewModel(
     )
 }
 
+/**
+ * Seed a reader from its route before any chapters load.
+ *
+ * @param route Novel and reading place to open.
+ * @param plugin Source metadata, or null to use its ID as a label and
+ *     allow chapter prefetch.
+ * @return Initial reader state with a chapter path and empty list page.
+ */
 internal fun readerState(route: ReadPage, plugin: InstalledPlugin?) =
     ReaderState(
         (plugin?.name ?: route.novel.source.id).novelText(),

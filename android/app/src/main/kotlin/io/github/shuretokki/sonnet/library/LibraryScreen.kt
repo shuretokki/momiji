@@ -27,6 +27,15 @@ import io.github.shuretokki.sonnet.design.options
 import io.github.shuretokki.sonnet.design.tabScroll
 import io.github.shuretokki.sonnet.shared.Dimens
 
+/**
+ * Show saved and started novels, with a Browse shortcut when empty.
+ *
+ * @param shelf Records behind shelf previews and full list counts.
+ * @param today Local date as days since January 1, 1970, for ranking.
+ * @param callbacks Actions for opening novels, options, and full lists.
+ * @param actions Shortcuts to Browse and Settings.
+ * @param frame Tab layout with bottom padding for its navigation bar.
+ */
 @Composable
 internal fun LibraryScreen(
     shelf: NovelShelf,

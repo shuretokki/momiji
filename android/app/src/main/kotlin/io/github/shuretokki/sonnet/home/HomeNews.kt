@@ -37,6 +37,12 @@ import java.time.LocalTime
 
 private val NEWS_WIDTH = 318.dp
 
+/**
+ * Show a news bell and a settings shortcut in one capsule.
+ *
+ * @param state New chapters, plugin updates, and sources to visit.
+ * @param callbacks Actions for opening news destinations and settings.
+ */
 @Composable
 internal fun HomeNews(state: HomeState, callbacks: HomeCallbacks) {
     val count = state.newsCount
@@ -125,6 +131,13 @@ private fun CheckNews(
     }
 }
 
+/**
+ * Greet a reader by local time and mention new chapters if any.
+ *
+ * Update local time when this page resumes.
+ *
+ * @param state Shelf with unread chapter counts for saved novels.
+ */
 @Composable
 internal fun HomeTop(state: HomeState) {
     var hour by remember { mutableIntStateOf(LocalTime.now().hour) }
@@ -148,6 +161,13 @@ internal fun HomeTop(state: HomeState) {
 private val MORNING = 5..11
 private val AFTERNOON = 12..17
 
+/**
+ * Choose a Home greeting for a local hour.
+ *
+ * @param hour Local hour from 0 to 23.
+ * @return String resource for morning, afternoon, or evening. Hours
+ *     outside both daytime ranges use evening.
+ */
 @StringRes
 internal fun greeting(hour: Int) = when (hour) {
     in MORNING -> R.string.good_morning
@@ -157,6 +177,13 @@ internal fun greeting(hour: Int) = when (hour) {
 
 private val MARK_ROOM = 48.dp
 
+/**
+ * Place refresh feedback beside Home's news and settings controls.
+ *
+ * @param state News and shelf data for this bar.
+ * @param callbacks Actions for opening news destinations and settings.
+ * @param pill Refresh status to show, or null to omit its pill.
+ */
 @Composable
 internal fun HomeBar(
     state: HomeState,

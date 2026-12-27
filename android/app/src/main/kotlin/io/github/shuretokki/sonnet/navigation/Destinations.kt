@@ -30,9 +30,20 @@ data object PluginsPage : NavKey
 @Serializable
 data object Search : NavKey
 
+/**
+ * Open a full list from a Home or Library shelf.
+ *
+ * @property kind Shelf whose novels and title this page shows.
+ */
 @Serializable
 internal data class ShelfPage(val kind: ShelfKind) : NavKey
 
+/**
+ * Open a chapter with saved context for resuming and finding neighbors.
+ *
+ * @property novel Novel and source to load chapters from.
+ * @property place Starting chapter, list page, and scroll position.
+ */
 @Serializable
 internal data class ReadPage(
     val novel: NovelPage,

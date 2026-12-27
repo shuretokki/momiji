@@ -20,6 +20,8 @@ import io.github.shuretokki.sonnet.shared.Dimens
 /**
  * Offer what a person can do with one kept novel.
  *
+ * Offer to forget reading only when this novel has a reading place.
+ *
  * @param novel Novel that a person held.
  * @param onClose Action that hides this sheet.
  * @param onEdit Action that stores a changed record.

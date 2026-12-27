@@ -20,7 +20,7 @@ import io.github.shuretokki.sonnet.shared.Dimens
  * @param name Novel name.
  * @param onClick This action runs when a person presses this row.
  * @param modifier Place in a card, from [cardRow].
- * @param hold Action for a long press, or null.
+ * @param hold Long-press action, or null to ignore a long press.
  */
 @Composable
 internal fun TitleRow(

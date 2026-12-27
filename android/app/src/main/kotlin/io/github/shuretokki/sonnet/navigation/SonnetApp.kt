@@ -50,6 +50,11 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.launch
 
+/**
+ * Start Sonnet's navigation after saved appearance options load.
+ *
+ * @param modifier Layout for this app's outer scaffold.
+ */
 @Composable
 fun SonnetApp(modifier: Modifier = Modifier) {
     val store = LocalContext.current.appearanceStore
@@ -112,7 +117,12 @@ private fun AppShell(
     }
 }
 
-/** Open a chosen page first, with Home behind it. */
+/**
+ * Start with Home at a stack's base and open any preferred tab above.
+ *
+ * @param start Start page preference used on initial composition.
+ * @return Restorable stack with Home at its base.
+ */
 @Composable
 private fun rememberStack(start: StartPage): NavBackStack<NavKey> {
     val first = rememberSaveable { start }
@@ -218,6 +228,11 @@ private fun AnimatedContentTransitionScope<Scene<NavKey>>.pageMotion(
     }
 }
 
+/**
+ * Push a route unless this stack already has that route on top.
+ *
+ * @param page Route to open above this stack's current page.
+ */
 internal fun NavBackStack<NavKey>.open(page: NavKey) {
     if (last() != page) {
         val _ = add(page)

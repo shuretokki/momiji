@@ -9,6 +9,16 @@ import io.github.shuretokki.sonnet.design.Notices
 import io.github.shuretokki.sonnet.design.undo
 import java.io.IOException
 
+/**
+ * Save a novel's visibility on Home and offer undo after a change.
+ *
+ * If saving fails, show a notice with a retry action.
+ *
+ * @param novel Hidden entry to add or remove.
+ * @param notices Where to show undo and retry actions.
+ * @param hide True to hide this novel, false to restore visibility.
+ * @param offerUndo Whether to show undo after a saved change.
+ */
 internal suspend fun DataStore<HomeCache>.setHiddenAloud(
     novel: HiddenNovel,
     notices: Notices,

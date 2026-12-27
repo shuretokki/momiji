@@ -41,6 +41,13 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 
+/**
+ * Register settings pages for appearance, hidden novels, and reading.
+ *
+ * @param stack Back stack for links and dismissal in Settings.
+ * @param appearance Live appearance options to show.
+ * @param onChange Action that saves an edit to appearance options.
+ */
 internal fun EntryProviderScope<NavKey>.settingsEntries(
     stack: NavBackStack<NavKey>,
     appearance: State<Appearance>,
@@ -120,7 +127,14 @@ private fun rememberPictures(): KeptPictures {
     return pictures
 }
 
-/** Gather stored values, or null while they load. */
+/**
+ * Gather stored values for a settings screen and its summary rows.
+ *
+ * @param appearance Live appearance options with a color scheme.
+ * @param pictures Tracks disk space used by cached pictures.
+ * @return Settings and counts, or null until reader settings, shelf,
+ *     Home cache, and installed plugins have loaded.
+ */
 @Composable
 private fun settingsState(
     appearance: Appearance,
@@ -167,7 +181,15 @@ private fun rememberVersion(): String {
     }
 }
 
-/** Covers and chapter pictures that this phone keeps. */
+/**
+ * Track disk space used by cached covers and chapter pictures.
+ *
+ * Clearing pictures empties both memory and disk caches and updates
+ * this disk space count.
+ *
+ * @param app Application that owns these image caches.
+ * @param io Dispatcher for disk cache operations.
+ */
 private class KeptPictures(
     private val app: SonnetApplication,
     private val io: CoroutineDispatcher = Dispatchers.IO

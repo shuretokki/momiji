@@ -25,6 +25,13 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
+/**
+ * Register a search tab that keeps recent terms and previews novels.
+ *
+ * @param stack Back stack for leaving Search and opening result links.
+ * @param frame Live tab padding and scroll-to-top events.
+ * @param scope Scope for saving terms after a reader leaves Search.
+ */
 internal fun EntryProviderScope<NavKey>.searchEntry(
     stack: NavBackStack<NavKey>,
     frame: State<TabFrame>,

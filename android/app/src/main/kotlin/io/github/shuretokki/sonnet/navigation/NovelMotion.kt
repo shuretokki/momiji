@@ -22,7 +22,16 @@ import io.github.shuretokki.sonnet.design.timedFade
 import io.github.shuretokki.sonnet.routes.NovelPage
 import io.github.shuretokki.sonnet.routes.SourcePage
 
-/** Whether a cover or a chapter opens in place, without a slide. */
+/**
+ * Choose whether a novel or reader opens or closes without a slide.
+ *
+ * @param from Route being left, or null if its metadata has no route.
+ * @param to Route coming into view, or null if metadata has no route.
+ * @param pop Whether this change goes back to a lower route.
+ * @return True between a shelf and a novel or reader, or between Search
+ *     and a novel. Also true for a novel and its source catalog, or
+ *     for a novel and a reader on that source.
+ */
 internal fun isFadeMotion(from: Any?, to: Any?, pop: Boolean): Boolean {
     val lower = if (pop) to else from
     val upper = if (pop) from else to
@@ -42,6 +51,12 @@ internal fun isFadeMotion(from: Any?, to: Any?, pop: Boolean): Boolean {
 private val Any?.isShelf
     get() = this == Home || this == Library || this is ShelfPage
 
+/**
+ * Fade an upper page in place while its lower page stays in view.
+ *
+ * @param pop True to fade out a closing upper page.
+ * @return Enter and exit motion for this route change.
+ */
 internal fun AnimatedContentTransitionScope<*>.routeFade(
     pop: Boolean
 ): ContentTransform {
@@ -56,6 +71,14 @@ internal fun AnimatedContentTransitionScope<*>.routeFade(
     }
 }
 
+/**
+ * Let matching covers move when a novel page opens or closes.
+ *
+ * Skip shared covers when Android's animation scale is zero.
+ *
+ * @param top Route now on top of this stack.
+ * @param content Navigation content that can draw shared covers.
+ */
 @Composable
 internal fun CoverTransitions(
     top: NavKey,

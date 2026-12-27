@@ -260,14 +260,10 @@ knip:
 depcruise:
     bunx --bun --no-install depcruise --config .config/lint/.dependency-cruiser.cjs --output-type 'plugin:file:///{{ replace(root, "\\", "/") }}/.config/lint/.dependency-cruiser-reporter.mjs' host test
 
-# folders whose Kotlin doc comments are complete.
-documented := "browse chapters content design novel plugin reader routes runtime settings source storage verify"
-kotlin := "android/app/src/main/kotlin/io/github/shuretokki/sonnet/"
-
 # Scan plugin host and Kotlin code, then test the ast-grep rules.
 [group("checks")]
 ast-grep:
-    bunx --no-install ast-grep scan --config .config/rules/ast-grep/sgconfig.yml host {{ prepend(kotlin, documented) }}
+    bunx --no-install ast-grep scan --config .config/rules/ast-grep/sgconfig.yml host android/app/src/main/kotlin
     bunx --no-install ast-grep test --config .config/rules/ast-grep/sgconfig.yml --skip-snapshot-tests
 
 # Scan plugin host code and tests with the Semgrep rules.

@@ -60,6 +60,14 @@ import io.github.shuretokki.sonnet.design.tabSizeSpring
 import io.github.shuretokki.sonnet.design.tabTintSpring
 import io.github.shuretokki.sonnet.shared.Dimens
 
+/**
+ * Show Home, Browse, Library, and Search in a bar or floating dock.
+ *
+ * @param selected Key of a main tab to mark as active.
+ * @param style Full-width bar or dock with optional active tab label.
+ * @param onSelect Action for any tab press, even on an active tab.
+ * @param modifier Layout for this navigation bar or dock.
+ */
 @Composable
 fun SonnetNavigationBar(
     selected: NavKey,
@@ -199,7 +207,11 @@ private fun Dock(
     }
 }
 
-/** Fade content out from just above a floating dock. */
+/**
+ * Fade content out from just above a floating dock.
+ *
+ * @return Modifier that draws a fade into this theme's page color.
+ */
 @Composable
 private fun Modifier.dockFade(): Modifier {
     val page = SonnetTheme.colors.page
@@ -215,7 +227,13 @@ private fun Modifier.dockFade(): Modifier {
     }
 }
 
-/** Draw one highlight that glides to a selected tab. */
+/**
+ * Draw one highlight that glides to a selected tab.
+ *
+ * @param selected Key of a main tab to highlight.
+ * @param labels Whether to make this highlight wide enough for a label.
+ * @return Modifier that draws a highlight behind this tab's content.
+ */
 @Composable
 private fun Modifier.dockHighlight(
     selected: NavKey,

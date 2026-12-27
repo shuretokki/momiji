@@ -30,7 +30,15 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
-/** Load popular novels from chosen sources, and new chapter counts. */
+/**
+ * Load popular novels from chosen sources, and new chapter counts.
+ *
+ * @param plugins Stream of sources selected for Home.
+ * @param popular Request for one source's popular list.
+ * @param checkNovels Find new chapters and report failed checks.
+ * @param scope Scope for work owned by this model.
+ * @param feed Shelf, clock, and optional cache for recommendations.
+ */
 internal class HomeViewModel(
     plugins: Flow<List<InstalledPlugin>>,
     private val popular: suspend (InstalledPlugin) -> List<NovelLink>,
@@ -74,7 +82,11 @@ internal class HomeViewModel(
         }
     }
 
-    /** Reuse stored lists when returning to Home within six hours. */
+    /**
+     * Check for chapters and reload stale lists on a return to Home.
+     *
+     * Initial loading starts when this model is created.
+     */
     fun onOpen() {
         if (shown) {
             askAgain(manual = false, chapters = true) { old ->
@@ -87,12 +99,17 @@ internal class HomeViewModel(
         shown = true
     }
 
-    /** Ask selected sites again, and look for new chapters. */
+    /**
+     * Ask selected sites again, and look for new chapters.
+     *
+     * Ignore this request while another check is active.
+     */
     fun refresh() {
         if (phase.value is HomeRefreshState.Checking) return
         askAgain(manual = true, chapters = true) { selected }
     }
 
+    /** Clear a finished result and suppress results from this visit. */
     fun onClose() {
         visit++
         if (phase.value is HomeRefreshState.Finished) {
@@ -100,7 +117,11 @@ internal class HomeViewModel(
         }
     }
 
-    /** Ask only those sources again that failed. */
+    /**
+     * Ask only those sources again that failed.
+     *
+     * Retry popular lists. Sources awaiting a visit are skipped.
+     */
     fun retry() = askAgain(manual = false, chapters = false) {
         it.missing
     }
@@ -275,7 +296,14 @@ private fun Offers.withReply(
     }
 }
 
-/** Novel that a source offers, with that source. */
+/**
+ * Pair a Home recommendation with its source and display reason.
+ *
+ * @property plugin Source that can open this novel.
+ * @property link Novel title, path, and cover from this source.
+ * @property popularRank Position in this source's popular list, from 1.
+ * @property reason Explanation to show when this offer becomes a pick.
+ */
 internal data class Offer(
     val plugin: InstalledPlugin,
     val link: NovelLink,
@@ -286,7 +314,12 @@ internal data class Offer(
     val key get() = NovelKey(source, link.path)
 }
 
-/** Popular novels of one source. */
+/**
+ * Group popular links by source for display or reuse from cache.
+ *
+ * @property plugin Source that returned these links.
+ * @property novels Links in source order, empty if a reply had none.
+ */
 internal data class Popular(
     val plugin: InstalledPlugin,
     val novels: List<NovelLink>
@@ -298,10 +331,13 @@ internal data class Suggestions(
 )
 
 /**
- * What sources offered so far.
+ * Hold partial replies and loading status for Home.
  *
+ * @property popular Lists available from live replies or earlier loads.
  * @property missing Sources that failed. Their older novels stay.
  * @property waiting Batch size, or zero when popular requests finish.
+ * @property needsCheck Sources that ask for a visit before answering.
+ * @property cache Stored lists, genre lookups, and hidden novels.
  */
 internal data class Offers(
     val popular: List<Popular> = emptyList(),
