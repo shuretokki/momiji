@@ -26,15 +26,6 @@ import io.github.shuretokki.sonnet.design.keyedItems
 import io.github.shuretokki.sonnet.library.NovelKey
 import io.github.shuretokki.sonnet.shared.Dimens
 
-internal class HiddenNovelsState(val rows: List<HiddenNovelAction>)
-
-internal class HiddenNovelAction(
-    val key: NovelKey,
-    val name: String,
-    val sourceName: String,
-    val restore: () -> Unit
-)
-
 @Composable
 internal fun HiddenNovelsScreen(
     state: HiddenNovelsState,
@@ -90,3 +81,12 @@ private fun HiddenNovelRow(
         size = ButtonSize.Compact
     )
 }
+
+internal class HiddenNovelsState(val rows: List<HiddenNovelAction>)
+
+internal class HiddenNovelAction(
+    val key: NovelKey,
+    val name: String,
+    val sourceName: String,
+    val restore: () -> Unit
+)

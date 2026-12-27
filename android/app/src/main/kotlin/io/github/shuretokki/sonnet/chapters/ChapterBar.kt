@@ -111,44 +111,6 @@ private fun NovelName(
     }
 }
 
-@Composable
-internal fun ChapterCount(text: String, modifier: Modifier = Modifier) =
-    Text(
-        text,
-        modifier.semantics { heading() },
-        color = SonnetTheme.colors.text,
-        maxLines = 1,
-        overflow = TextOverflow.Ellipsis,
-        style = SonnetTheme.text.heading
-    )
-
-@Composable
-private fun ChapterSearch(
-    state: ChapterBrowserState,
-    inBar: Boolean,
-    modifier: Modifier = Modifier
-) {
-    val req = remember { FocusRequester() }
-    val shown = state.pinned == inBar
-    var hadFocus by remember { mutableStateOf(false) }
-    SideEffect(shown) {
-        if (shown && state.focused) {
-            val _ = req.requestFocus()
-        }
-    }
-    SearchField(
-        state.field,
-        stringResource(R.string.search_chapters),
-        modifier.focusRequester(req).onFocusChanged { focus ->
-            // a new field reports no focus before its first request.
-            if (state.pinned == inBar && (hadFocus || focus.hasFocus)) {
-                state.focused = focus.hasFocus
-            }
-            hadFocus = focus.hasFocus
-        }
-    )
-}
-
 /**
  * Show search and order beside a heading, or an open search field.
  *
@@ -192,6 +154,33 @@ internal fun ChapterTools(
 }
 
 @Composable
+private fun ChapterSearch(
+    state: ChapterBrowserState,
+    inBar: Boolean,
+    modifier: Modifier = Modifier
+) {
+    val req = remember { FocusRequester() }
+    val shown = state.pinned == inBar
+    var hadFocus by remember { mutableStateOf(false) }
+    SideEffect(shown) {
+        if (shown && state.focused) {
+            val _ = req.requestFocus()
+        }
+    }
+    SearchField(
+        state.field,
+        stringResource(R.string.search_chapters),
+        modifier.focusRequester(req).onFocusChanged { focus ->
+            // a new field reports no focus before its first request.
+            if (state.pinned == inBar && (hadFocus || focus.hasFocus)) {
+                state.focused = focus.hasFocus
+            }
+            hadFocus = focus.hasFocus
+        }
+    )
+}
+
+@Composable
 private fun ChapterMenu(state: ChapterBrowserState, count: Int) =
     AnchoredMenu({ open ->
         SonnetIconButton(
@@ -229,3 +218,14 @@ private fun ChapterMenu(state: ChapterBrowserState, count: Int) =
             )
         }
     }
+
+@Composable
+internal fun ChapterCount(text: String, modifier: Modifier = Modifier) =
+    Text(
+        text,
+        modifier.semantics { heading() },
+        color = SonnetTheme.colors.text,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+        style = SonnetTheme.text.heading
+    )

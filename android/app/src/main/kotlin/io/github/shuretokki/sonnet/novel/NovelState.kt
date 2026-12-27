@@ -23,12 +23,12 @@ internal data class NovelState(
     val totalPages get() = novel?.totalPages?.coerceAtLeast(1) ?: 1
     val firstChapter get() = novel?.chapters?.firstOrNull()
 
+    /** Whether nothing about this novel has arrived yet. */
+    val waiting get() = novel == null && load is LoadState.Loading
+
     // a first chapter can come from another list page.
     fun pageOf(chapter: ChapterLink) =
         if (chapter in chapters) page else FIRST_CHAPTER_PAGE
-
-    /** Whether nothing about this novel has arrived yet. */
-    val waiting get() = novel == null && load is LoadState.Loading
 }
 
 internal fun SourceNovel.genreNames(): List<String> =

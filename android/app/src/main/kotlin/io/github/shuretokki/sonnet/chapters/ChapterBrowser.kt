@@ -42,7 +42,166 @@ import io.github.shuretokki.sonnet.plugin.ChapterPath
 import io.github.shuretokki.sonnet.shared.Dimens
 import kotlinx.coroutines.flow.drop
 
+@Composable
+internal fun NovelChapters(
+    chapters: ChapterLinks,
+    heading: NovelChapterHeading,
+    onOpen: (ChapterLink) -> Unit,
+    onBack: () -> Unit,
+    header: LazyListScope.() -> Unit
+) {
+    val state = rememberChapterBrowserState(heading)
+    val shown = state.visible(chapters)
+    LaunchedEffect(state) {
+        snapshotFlow { state.field.text.toString() }.drop(1)
+            .collect { state.showChapter(0) }
+    }
+    Box(Modifier.fillMaxSize()) {
+        Column {
+            ChapterList(
+                state,
+                shown,
+                Modifier.weight(1f),
+                WindowInsets.navigationBars.asPaddingValues()
+            ) {
+                header()
+                if (heading.title != null) {
+                    item {
+                        ChapterTools(
+                            state,
+                            shown.links.size,
+                            Modifier.appearing(this)
+                                .padding(horizontal = Dimens.spaceMd)
+                        ) { ChapterCount(heading.title) }
+                    }
+                }
+                chapterRows(
+                    shown,
+                    onOpen,
+                    showEmpty = heading.showEmpty
+                )
+                if (state.field.text.isNotEmpty()) {
+                    item { Spacer(Modifier.fillParentMaxHeight()) }
+                }
+            }
+        }
+        ChapterBar(state, heading, shown.links.size, onBack)
+    }
+}
+
+@Composable
+internal fun ReaderChapters(
+    chapters: ChapterLinks,
+    onOpen: (ChapterLink) -> Unit
+) {
+    val state = rememberChapterBrowserState()
+    val shown = state.visible(chapters)
+    val path = chapters.reading
+    LaunchedEffect(path, chapters.links) {
+        val here = shown.links.indexOfFirst { it.path == path }
+        if (here >= 0) state.scroll.scrollToItem(chapterStart(here))
+    }
+    Box(Modifier.fillMaxSize()) {
+        Column {
+            ChapterTools(
+                state,
+                shown.links.size,
+                Modifier.padding(horizontal = Dimens.spaceMd)
+            ) { ChapterCount(stringResource(R.string.chapters_title)) }
+            ChapterList(state, shown, Modifier.weight(1f)) {
+                chapterRows(shown, onOpen, raiseReading = true)
+            }
+        }
+    }
+}
+
+@Composable
+private fun rememberChapterBrowserState(
+    heading: NovelChapterHeading? = null
+): ChapterBrowserState {
+    val field = rememberTextFieldState()
+    val scroll = rememberLazyListState()
+    val order = rememberSaveable { mutableStateOf(false) }
+    val show = rememberUpdatedState(heading?.title != null)
+    return remember(field, scroll, order, heading?.precedingRows) {
+        ChapterBrowserState(
+            field,
+            scroll,
+            order,
+            show,
+            heading?.precedingRows,
+            heading?.coverText
+        )
+    }
+}
+
+@Composable
+private fun ChapterBrowserState.visible(
+    chapters: ChapterLinks
+): ChapterLinks {
+    val query = field.text.toString()
+    val order = newestFirst
+    val links = remember(chapters.links, query, order) {
+        chapters.links.visibleChapters(query, order)
+    }
+    return chapters.copy(links = links)
+}
+
+@Composable
+private fun ChapterList(
+    state: ChapterBrowserState,
+    shown: ChapterLinks,
+    modifier: Modifier = Modifier,
+    padding: PaddingValues = PaddingValues(),
+    content: LazyListScope.() -> Unit
+) = Box(modifier) {
+    LazyColumn(
+        Modifier.fillMaxSize(),
+        state.scroll,
+        padding,
+        content = content
+    )
+    ChapterThumb(shown, state)
+}
+
+private fun Modifier.appearing(scope: LazyItemScope) = with(scope) {
+    animateItem(placementSpec = null, fadeOutSpec = null)
+}
+
+private fun LazyListScope.chapterRows(
+    shown: ChapterLinks,
+    onOpen: (ChapterLink) -> Unit,
+    raiseReading: Boolean = false,
+    showEmpty: Boolean = true
+) {
+    keyedItems(shown.links, { it.path.text }) { link ->
+        val mark = when (link.path) {
+            shown.reading -> ChapterStatus.Reading
+            in shown.finished -> ChapterStatus.Read
+            else -> ChapterStatus.Unread
+        }
+        ChapterRow(
+            link,
+            mark,
+            raiseReading && mark == ChapterStatus.Reading,
+            onOpen = { onOpen(link) },
+            modifier = Modifier.appearing(this)
+        )
+    }
+    if (showEmpty && shown.links.isEmpty()) {
+        item { Text(stringResource(R.string.no_chapters)) }
+    }
+}
+
 private const val LEADING_ROWS = 2
+
+internal fun chapterStart(row: Int) = maxOf(0, row - LEADING_ROWS)
+
+internal fun chapterEdge(
+    count: Int,
+    newestFirst: Boolean,
+    last: Boolean
+): Int = if (last.xor(newestFirst)) maxOf(0, count - 1) else 0
 
 @Immutable
 internal data class ChapterLinks(
@@ -130,162 +289,3 @@ internal class ChapterBrowserState(
     fun showChapter(row: Int) =
         scroll.requestScrollToItem(firstRow + row, -barHeightPx)
 }
-
-@Composable
-private fun rememberChapterBrowserState(
-    heading: NovelChapterHeading? = null
-): ChapterBrowserState {
-    val field = rememberTextFieldState()
-    val scroll = rememberLazyListState()
-    val order = rememberSaveable { mutableStateOf(false) }
-    val show = rememberUpdatedState(heading?.title != null)
-    return remember(field, scroll, order, heading?.precedingRows) {
-        ChapterBrowserState(
-            field,
-            scroll,
-            order,
-            show,
-            heading?.precedingRows,
-            heading?.coverText
-        )
-    }
-}
-
-@Composable
-private fun ChapterBrowserState.visible(
-    chapters: ChapterLinks
-): ChapterLinks {
-    val query = field.text.toString()
-    val order = newestFirst
-    val links = remember(chapters.links, query, order) {
-        chapters.links.visibleChapters(query, order)
-    }
-    return chapters.copy(links = links)
-}
-
-@Composable
-internal fun NovelChapters(
-    chapters: ChapterLinks,
-    heading: NovelChapterHeading,
-    onOpen: (ChapterLink) -> Unit,
-    onBack: () -> Unit,
-    header: LazyListScope.() -> Unit
-) {
-    val state = rememberChapterBrowserState(heading)
-    val shown = state.visible(chapters)
-    LaunchedEffect(state) {
-        snapshotFlow { state.field.text.toString() }.drop(1)
-            .collect { state.showChapter(0) }
-    }
-    Box(Modifier.fillMaxSize()) {
-        Column {
-            ChapterList(
-                state,
-                shown,
-                Modifier.weight(1f),
-                WindowInsets.navigationBars.asPaddingValues()
-            ) {
-                header()
-                if (heading.title != null) {
-                    item {
-                        ChapterTools(
-                            state,
-                            shown.links.size,
-                            Modifier.appearing(this)
-                                .padding(horizontal = Dimens.spaceMd)
-                        ) { ChapterCount(heading.title) }
-                    }
-                }
-                chapterRows(
-                    shown,
-                    onOpen,
-                    showEmpty = heading.showEmpty
-                )
-                if (state.field.text.isNotEmpty()) {
-                    item { Spacer(Modifier.fillParentMaxHeight()) }
-                }
-            }
-        }
-        ChapterBar(state, heading, shown.links.size, onBack)
-    }
-}
-
-@Composable
-internal fun ReaderChapters(
-    chapters: ChapterLinks,
-    onOpen: (ChapterLink) -> Unit
-) {
-    val state = rememberChapterBrowserState()
-    val shown = state.visible(chapters)
-    val path = chapters.reading
-    LaunchedEffect(path, chapters.links) {
-        val here = shown.links.indexOfFirst { it.path == path }
-        if (here >= 0) state.scroll.scrollToItem(chapterStart(here))
-    }
-    Box(Modifier.fillMaxSize()) {
-        Column {
-            ChapterTools(
-                state,
-                shown.links.size,
-                Modifier.padding(horizontal = Dimens.spaceMd)
-            ) { ChapterCount(stringResource(R.string.chapters_title)) }
-            ChapterList(state, shown, Modifier.weight(1f)) {
-                chapterRows(shown, onOpen, raiseReading = true)
-            }
-        }
-    }
-}
-
-@Composable
-private fun ChapterList(
-    state: ChapterBrowserState,
-    shown: ChapterLinks,
-    modifier: Modifier = Modifier,
-    padding: PaddingValues = PaddingValues(),
-    content: LazyListScope.() -> Unit
-) = Box(modifier) {
-    LazyColumn(
-        Modifier.fillMaxSize(),
-        state.scroll,
-        padding,
-        content = content
-    )
-    ChapterThumb(shown, state)
-}
-
-private fun LazyListScope.chapterRows(
-    shown: ChapterLinks,
-    onOpen: (ChapterLink) -> Unit,
-    raiseReading: Boolean = false,
-    showEmpty: Boolean = true
-) {
-    keyedItems(shown.links, { it.path.text }) { link ->
-        val mark = when (link.path) {
-            shown.reading -> ChapterStatus.Reading
-            in shown.finished -> ChapterStatus.Read
-            else -> ChapterStatus.Unread
-        }
-        ChapterRow(
-            link,
-            mark,
-            raiseReading && mark == ChapterStatus.Reading,
-            onOpen = { onOpen(link) },
-            modifier = Modifier.appearing(this)
-        )
-    }
-    if (showEmpty && shown.links.isEmpty()) {
-        item { Text(stringResource(R.string.no_chapters)) }
-    }
-}
-
-private fun Modifier.appearing(scope: LazyItemScope) = with(scope) {
-    animateItem(placementSpec = null, fadeOutSpec = null)
-}
-
-internal fun chapterStart(row: Int) = maxOf(0, row - LEADING_ROWS)
-
-internal fun chapterEdge(
-    count: Int,
-    newestFirst: Boolean,
-    last: Boolean
-): Int = if (last.xor(newestFirst)) count - 1 else 0

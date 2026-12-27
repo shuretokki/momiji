@@ -104,95 +104,6 @@ private fun EntryProviderScope<NavKey>.homeEntry(
     }
 }
 
-@Composable
-private fun homeVisit(
-    model: HomeViewModel,
-    active: Boolean
-): HomeRefreshState {
-    if (!active) return HomeRefreshState.Idle
-    DisposableEffect(model) {
-        model.onOpen()
-        onDispose { model.onClose() }
-    }
-    return model.refreshState.collectAsStateWithLifecycle().value
-}
-
-private fun homeCallbacks(
-    stack: NavBackStack<NavKey>,
-    model: HomeViewModel,
-    callbacks: ShelfCallbacks,
-    peek: (NovelPage, Boolean) -> Unit
-) = HomeCallbacks(
-    callbacks,
-    onSource = { stack.open(it.page()) },
-    onPeek = peek,
-    requests = HomeRequests(model::refresh, model::retry),
-    pages = HomePageActions(
-        { stack.open(PluginsPage) },
-        { stack.open(Settings) }
-    )
-)
-
-@Composable
-private fun homeState(
-    shelf: NovelShelf,
-    offers: Offers,
-    plugins: PluginStore,
-    today: Long
-): HomeState {
-    val cache = offers.cache
-    val picks = remember(offers.popular, shelf, today, cache) {
-        suggest(offers.popular, shelf, today, cache)
-    }
-    return HomeState(
-        shelf,
-        picks,
-        today,
-        plugins.firstStep(),
-        offers,
-        pluginUpdates(plugins)
-    )
-}
-
-private fun EntryProviderScope<NavKey>.libraryEntries(
-    stack: NavBackStack<NavKey>,
-    frame: State<TabFrame>,
-    onBrowse: () -> Unit
-) {
-    entry<Library>(metadata = { mapOf(ROUTE_KEY to it) }) {
-        val today = sonnetApp().novels.today()
-        WithShelf(stack) { shelf, callbacks ->
-            LibraryScreen(
-                shelf,
-                today,
-                callbacks,
-                LibraryActions(onBrowse) { stack.open(Settings) },
-                frame = frame.value
-            )
-        }
-    }
-    entry<ShelfPage>(
-        metadata = { mapOf(ROUTE_KEY to it) }
-    ) { route ->
-        val today = sonnetApp().novels.today()
-        WithShelf(stack) { shelf, callbacks ->
-            ShelfListScreen(route.kind, shelf, today, callbacks) {
-                val _ = stack.remove(route)
-            }
-        }
-    }
-}
-
-/** Look for newer plugins, and list them. */
-@Composable
-private fun pluginUpdates(store: PluginStore): List<InstalledPlugin> {
-    val news = sonnetApp().pluginUpdates
-    LaunchedEffect(store.installed.map { it.listUrl }.toSet()) {
-        news.refresh()
-    }
-    return news.updates.collectAsStateWithLifecycle(emptyList()).value
-}
-
 private fun homeModel(app: SonnetApplication) = HomeViewModel(
     combine(app.pluginStore.data, app.novels.shelf) { store, shelf ->
         homeSources(store.installed, shelf, app.novels.today())
@@ -225,6 +136,95 @@ private suspend fun SonnetApplication.fetchNovelDetails(
     val load =
         loadState { gateway(key.source).use { it.novel(key.path) } }
     return (load as? LoadState.Ready)?.value?.details()
+}
+
+@Composable
+private fun homeVisit(
+    model: HomeViewModel,
+    active: Boolean
+): HomeRefreshState {
+    if (!active) return HomeRefreshState.Idle
+    DisposableEffect(model) {
+        model.onOpen()
+        onDispose { model.onClose() }
+    }
+    return model.refreshState.collectAsStateWithLifecycle().value
+}
+
+@Composable
+private fun homeState(
+    shelf: NovelShelf,
+    offers: Offers,
+    plugins: PluginStore,
+    today: Long
+): HomeState {
+    val cache = offers.cache
+    val picks = remember(offers.popular, shelf, today, cache) {
+        suggest(offers.popular, shelf, today, cache)
+    }
+    return HomeState(
+        shelf,
+        picks,
+        today,
+        plugins.firstStep(),
+        offers,
+        pluginUpdates(plugins)
+    )
+}
+
+/** Look for newer plugins, and list them. */
+@Composable
+private fun pluginUpdates(store: PluginStore): List<InstalledPlugin> {
+    val news = sonnetApp().pluginUpdates
+    LaunchedEffect(store.installed.map { it.listUrl }.toSet()) {
+        news.refresh()
+    }
+    return news.updates.collectAsStateWithLifecycle(emptyList()).value
+}
+
+private fun homeCallbacks(
+    stack: NavBackStack<NavKey>,
+    model: HomeViewModel,
+    callbacks: ShelfCallbacks,
+    peek: (NovelPage, Boolean) -> Unit
+) = HomeCallbacks(
+    callbacks,
+    onSource = { stack.open(it.page()) },
+    onPeek = peek,
+    requests = HomeRequests(model::refresh, model::retry),
+    pages = HomePageActions(
+        { stack.open(PluginsPage) },
+        { stack.open(Settings) }
+    )
+)
+
+private fun EntryProviderScope<NavKey>.libraryEntries(
+    stack: NavBackStack<NavKey>,
+    frame: State<TabFrame>,
+    onBrowse: () -> Unit
+) {
+    entry<Library>(metadata = { mapOf(ROUTE_KEY to it) }) {
+        val today = sonnetApp().novels.today()
+        WithShelf(stack) { shelf, callbacks ->
+            LibraryScreen(
+                shelf,
+                today,
+                callbacks,
+                LibraryActions(onBrowse) { stack.open(Settings) },
+                frame = frame.value
+            )
+        }
+    }
+    entry<ShelfPage>(
+        metadata = { mapOf(ROUTE_KEY to it) }
+    ) { route ->
+        val today = sonnetApp().novels.today()
+        WithShelf(stack) { shelf, callbacks ->
+            ShelfListScreen(route.kind, shelf, today, callbacks) {
+                val _ = stack.remove(route)
+            }
+        }
+    }
 }
 
 @Composable

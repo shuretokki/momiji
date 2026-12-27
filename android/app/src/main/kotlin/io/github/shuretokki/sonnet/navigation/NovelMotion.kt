@@ -22,13 +22,6 @@ import io.github.shuretokki.sonnet.design.timedFade
 import io.github.shuretokki.sonnet.routes.NovelPage
 import io.github.shuretokki.sonnet.routes.SourcePage
 
-internal const val ROUTE_KEY = "sonnet.route"
-
-internal val NavEntry<*>.route get() = metadata[ROUTE_KEY]
-
-private val Any?.isShelf
-    get() = this == Home || this == Library || this is ShelfPage
-
 /** Whether a cover or a chapter opens in place, without a slide. */
 internal fun isFadeMotion(from: Any?, to: Any?, pop: Boolean): Boolean {
     val lower = if (pop) to else from
@@ -45,6 +38,9 @@ internal fun isFadeMotion(from: Any?, to: Any?, pop: Boolean): Boolean {
         else -> false
     }
 }
+
+private val Any?.isShelf
+    get() = this == Home || this == Library || this is ShelfPage
 
 internal fun AnimatedContentTransitionScope<*>.routeFade(
     pop: Boolean
@@ -77,3 +73,7 @@ internal fun CoverTransitions(
         )
     }
 }
+
+internal const val ROUTE_KEY = "sonnet.route"
+
+internal val NavEntry<*>.route get() = metadata[ROUTE_KEY]

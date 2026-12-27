@@ -30,9 +30,6 @@ import io.github.shuretokki.sonnet.novel.supportsBlurEffect
 import io.github.shuretokki.sonnet.novel.transitionBlur
 import io.github.shuretokki.sonnet.routes.NovelPage
 
-private val TAB_RISE = 12.dp
-private val UNDERLAY_BLUR_RADIUS = 16.dp
-
 /** Track how much of a navigation bar shows while pages change. */
 internal class BarMotion {
     private val tabs = mutableStateListOf<State<Float>>()
@@ -90,30 +87,7 @@ internal fun PageContent(
     Box(mod) { content() }
 }
 
-@Composable
-private fun Modifier.underlayBlur(
-    nav: Transition<EnterExitState>,
-    active: Boolean
-): Modifier {
-    val cover = LocalSharedCover.current
-    if (cover == null || !active || !supportsBlurEffect) return this
-    val ratio by nav.animateFloat(
-        { timedFade(Timing.PAGE_FADE_MS) },
-        "Novel underlay"
-    ) { if (it == EnterExitState.Visible) 0f else 1f }
-    val back = nav.targetState == EnterExitState.Visible
-    return graphicsLayer {
-        val shown = back || ratio < 1f
-        renderEffect = if (shown && cover.isTransitionActive) {
-            transitionBlur(
-                UNDERLAY_BLUR_RADIUS.toPx() * ratio,
-                TileMode.Clamp
-            )
-        } else {
-            null
-        }
-    }
-}
+private val TAB_RISE = 12.dp
 
 @Composable
 private fun Modifier.tabSwitch(
@@ -140,3 +114,30 @@ private fun Modifier.tabSwitch(
 
 private fun tabProgress(state: EnterExitState) =
     if (state == EnterExitState.PreEnter) 0f else 1f
+
+private val UNDERLAY_BLUR_RADIUS = 16.dp
+
+@Composable
+private fun Modifier.underlayBlur(
+    nav: Transition<EnterExitState>,
+    active: Boolean
+): Modifier {
+    val cover = LocalSharedCover.current
+    if (cover == null || !active || !supportsBlurEffect) return this
+    val ratio by nav.animateFloat(
+        { timedFade(Timing.PAGE_FADE_MS) },
+        "Novel underlay"
+    ) { if (it == EnterExitState.Visible) 0f else 1f }
+    val back = nav.targetState == EnterExitState.Visible
+    return graphicsLayer {
+        val shown = back || ratio < 1f
+        renderEffect = if (shown && cover.isTransitionActive) {
+            transitionBlur(
+                UNDERLAY_BLUR_RADIUS.toPx() * ratio,
+                TileMode.Clamp
+            )
+        } else {
+            null
+        }
+    }
+}

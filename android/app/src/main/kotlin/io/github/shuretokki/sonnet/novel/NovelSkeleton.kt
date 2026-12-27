@@ -16,10 +16,6 @@ import io.github.shuretokki.sonnet.design.SonnetTheme
 import io.github.shuretokki.sonnet.design.TextBone
 import io.github.shuretokki.sonnet.shared.Dimens
 
-private val summaryShares = listOf(1f, 0.95f, 0.8f)
-private val GENRE_BONE = 88.dp
-private const val GENRE_BONES = 4
-
 /** Hold a place for a summary and its genres. */
 @Composable
 internal fun AboutBones(modifier: Modifier = Modifier) = Column(
@@ -49,3 +45,7 @@ internal fun AboutBones(modifier: Modifier = Modifier) = Column(
         repeat(GENRE_BONES) { CapsuleBone(Modifier.width(GENRE_BONE)) }
     }
 }
+
+private val summaryShares = listOf(1f, 0.95f, 0.8f)
+private val GENRE_BONE = 88.dp
+private const val GENRE_BONES = 4

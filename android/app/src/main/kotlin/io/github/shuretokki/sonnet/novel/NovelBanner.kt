@@ -41,11 +41,6 @@ import io.github.shuretokki.sonnet.design.titleBrush
 import io.github.shuretokki.sonnet.plugin.picture
 import io.github.shuretokki.sonnet.shared.Dimens
 
-private val BANNER_HEIGHT = 500.dp
-private const val COVER_BEHIND_TEXT_ALPHA = 0.12f
-private const val STATUS_BAR_ALPHA = 0.6f
-private val FADE_HEIGHT = 120.dp
-
 @Composable
 internal fun NovelBanner(
     state: NovelState,
@@ -88,27 +83,9 @@ internal fun NovelBanner(
     }
 }
 
-@Composable
-private fun Modifier.dissolveBelow(textHeight: () -> Int): Modifier {
-    val travel = coverTravel()
-    return graphicsLayer {
-        compositingStrategy = CompositingStrategy.Offscreen
-    }.drawWithContent {
-        drawContent()
-        val top = size.height - textHeight()
-        val solid = 1f - travel()
-        val faint = maxOf(solid, COVER_BEHIND_TEXT_ALPHA)
-        drawRect(
-            Brush.verticalGradient(
-                0f to Color.Black,
-                (top - FADE_HEIGHT.toPx()) / size.height to Color.Black,
-                top / size.height to Color.Black.copy(alpha = faint),
-                1f to Color.Black.copy(alpha = solid)
-            ),
-            blendMode = BlendMode.DstIn
-        )
-    }
-}
+private val BANNER_HEIGHT = 500.dp
+private const val STATUS_BAR_ALPHA = 0.6f
+private val FADE_HEIGHT = 120.dp
 
 @Composable
 private fun BannerCover(
@@ -152,4 +129,28 @@ private fun BannerCover(
         alignment = Alignment.TopCenter,
         contentScale = ContentScale.Crop
     )
+}
+
+private const val COVER_BEHIND_TEXT_ALPHA = 0.12f
+
+@Composable
+private fun Modifier.dissolveBelow(textHeight: () -> Int): Modifier {
+    val travel = coverTravel()
+    return graphicsLayer {
+        compositingStrategy = CompositingStrategy.Offscreen
+    }.drawWithContent {
+        drawContent()
+        val top = size.height - textHeight()
+        val solid = 1f - travel()
+        val faint = maxOf(solid, COVER_BEHIND_TEXT_ALPHA)
+        drawRect(
+            Brush.verticalGradient(
+                0f to Color.Black,
+                (top - FADE_HEIGHT.toPx()) / size.height to Color.Black,
+                top / size.height to Color.Black.copy(alpha = faint),
+                1f to Color.Black.copy(alpha = solid)
+            ),
+            blendMode = BlendMode.DstIn
+        )
+    }
 }

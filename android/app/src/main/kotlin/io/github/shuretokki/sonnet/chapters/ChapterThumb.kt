@@ -56,41 +56,6 @@ import io.github.shuretokki.sonnet.shared.Dimens
 import kotlin.math.roundToInt
 import kotlinx.coroutines.delay
 
-private const val FAST_SCROLL_THRESHOLD = 50
-private const val THUMB_LINGER_MS = 700L
-private const val THUMB_TICK_INTERVAL_MS = 75L
-private val THUMB_SIZE = 48.dp
-internal val MIN_CHAPTER_HEIGHT_DP = 64.dp
-
-private class ThumbPosition(
-    private val state: ChapterBrowserState,
-    private val chapters: ChapterLinks
-) {
-    private var dragIndex by mutableIntStateOf(-1)
-    private val scroll = state.scroll
-    val lastIndex get() = chapters.links.lastIndex
-    val label get() = chapters.links.getOrNull(dragIndex)?.name
-    val busy get() = scroll.isScrollInProgress || dragIndex >= 0
-
-    fun row(): Int = when {
-        dragIndex >= 0 -> dragIndex
-
-        !scroll.canScrollForward -> lastIndex
-
-        else -> (scroll.firstVisibleItemIndex - state.firstRow)
-            .coerceIn(0, lastIndex)
-    }
-
-    fun move(share: Float) {
-        dragIndex = (share * lastIndex).roundToInt()
-        state.showChapter(dragIndex)
-    }
-
-    fun release() {
-        dragIndex = -1
-    }
-}
-
 @Composable
 internal fun BoxScope.ChapterThumb(
     chapters: ChapterLinks,
@@ -119,14 +84,48 @@ internal fun BoxScope.ChapterThumb(
         }
         Box(
             Modifier.offset {
-                val y = span * pos.row() / pos.lastIndex
-                IntOffset(0, y.roundToInt())
+                IntOffset(0, pos.offset(span).roundToInt())
             }
                 .size(THUMB_SIZE).drawThumb(color)
                 .dragThumb(pos, span)
         )
     }
     pos.label?.let { ThumbLabel(it) }
+}
+
+private const val FAST_SCROLL_THRESHOLD = 50
+private const val THUMB_LINGER_MS = 700L
+private val THUMB_SIZE = 48.dp
+
+private class ThumbPosition(
+    private val state: ChapterBrowserState,
+    private val chapters: ChapterLinks
+) {
+    private var dragIndex by mutableIntStateOf(-1)
+    private val scroll = state.scroll
+    private val lastIndex get() = chapters.links.lastIndex
+    val label get() = chapters.links.getOrNull(dragIndex)?.name
+    val busy get() = scroll.isScrollInProgress || dragIndex >= 0
+
+    fun offset(span: Float) = span * row() / lastIndex
+
+    private fun row(): Int = when {
+        dragIndex >= 0 -> dragIndex
+
+        !scroll.canScrollForward -> lastIndex
+
+        else -> (scroll.firstVisibleItemIndex - state.firstRow)
+            .coerceIn(0, lastIndex)
+    }
+
+    fun move(share: Float) {
+        dragIndex = (share * lastIndex).roundToInt()
+        state.showChapter(dragIndex)
+    }
+
+    fun release() {
+        dragIndex = -1
+    }
 }
 
 private fun Modifier.drawThumb(color: Color) = drawBehind {
@@ -136,6 +135,8 @@ private fun Modifier.drawThumb(color: Color) = drawBehind {
     val bar = Size(w, size.height)
     drawRoundRect(color, Offset(x, 0f), bar, CornerRadius(w / 2))
 }
+
+private const val THUMB_TICK_INTERVAL_MS = 75L
 
 @Composable
 @ReadOnlyComposable
@@ -148,7 +149,7 @@ private fun Modifier.dragThumb(
     var y = 0f
     var due = 0L
     detectVerticalDragGestures(
-        onDragStart = { y = span * pos.row() / pos.lastIndex },
+        onDragStart = { y = pos.offset(span) },
         onDragEnd = pos::release,
         onDragCancel = pos::release
     ) { e, dy ->
@@ -176,11 +177,7 @@ private fun BoxScope.ThumbLabel(name: String) = Text(
     style = SonnetTheme.text.name
 )
 
-internal enum class ChapterStatus {
-    Unread,
-    Read,
-    Reading
-}
+internal val MIN_CHAPTER_HEIGHT_DP = 64.dp
 
 @Composable
 internal fun ChapterRow(
@@ -247,4 +244,10 @@ private fun ChapterNote(date: String?, reading: Boolean) {
         color = SonnetTheme.colors.textSoft,
         style = SonnetTheme.text.note
     )
+}
+
+internal enum class ChapterStatus {
+    Unread,
+    Read,
+    Reading
 }

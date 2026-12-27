@@ -14,24 +14,6 @@ import kotlin.math.sin
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 
-private const val MAX_WIDTH_PX = 1440
-private const val MAX_AREA_PX2 = 4_194_304
-private const val MIN_WIDTH_RATIO = 0.8
-private const val LANCZOS_RADIUS_PX = 3
-private const val GAUSSIAN_TAPS = 9
-private const val SIGMA_PX = 1.4
-private const val GAUSSIAN_DIVISOR_PX2 = 2 * SIGMA_PX * SIGMA_PX
-private const val UNSHARP_GAIN = 0.9f
-private const val MIN_DETAIL_LEVELS = 4f
-private const val CHANNEL_MAX = 255
-private const val ALPHA_SHIFT_BITS = 24
-private const val RED_SHIFT_BITS = 16
-private const val CHANNEL_BITS = 8
-private const val HALF = 0.5
-private const val LUMA_R = 0.2126f
-private const val LUMA_G = 0.7152f
-private const val LUMA_B = 0.0722f
-
 internal object CoverSharpening : Transformation() {
     override val cacheKey = "sharpened"
 
@@ -49,6 +31,10 @@ internal object CoverSharpening : Transformation() {
     }
 }
 
+private const val MAX_WIDTH_PX = 1440
+private const val MAX_AREA_PX2 = 4_194_304
+private const val MIN_WIDTH_RATIO = 0.8
+
 private suspend fun sharpenBitmap(input: Bitmap, dst: Int): Bitmap {
     val ctx = currentCoroutineContext()
     ctx.ensureActive()
@@ -63,6 +49,13 @@ private suspend fun sharpenBitmap(input: Bitmap, dst: Int): Bitmap {
     ctx.ensureActive()
     return Bitmap.createBitmap(cover, dst, cover.size / dst, cfg)
 }
+
+private const val LANCZOS_RADIUS_PX = 3
+private const val CHANNEL_MAX = 255
+private const val ALPHA_SHIFT_BITS = 24
+private const val RED_SHIFT_BITS = 16
+private const val CHANNEL_BITS = 8
+private const val HALF = 0.5
 
 internal fun enlargeCover(
     pixels: IntArray,
@@ -83,8 +76,7 @@ internal fun enlargeCover(
     for (i in pixels.indices) {
         alpha[i] = (pixels[i] ushr ALPHA_SHIFT_BITS).toFloat()
     }
-    filterAndTranspose(alpha, scratch, height, x, checkActive)
-    filterAndTranspose(scratch, alpha, targetWidth, y, checkActive)
+    filterPlane(alpha, scratch, x, y, checkActive)
     for (i in cover.indices) {
         cover[i] = clampByte(alpha[i].roundToInt()) shl ALPHA_SHIFT_BITS
         alpha[i] = 1f / alpha[i].coerceAtLeast(HALF.toFloat())
@@ -95,8 +87,7 @@ internal fun enlargeCover(
             val a = px ushr ALPHA_SHIFT_BITS
             plane[i] = (channel(px, bits) * a).toFloat()
         }
-        filterAndTranspose(plane, scratch, height, x, checkActive)
-        filterAndTranspose(scratch, plane, targetWidth, y, checkActive)
+        filterPlane(plane, scratch, x, y, checkActive)
         for (i in cover.indices) {
             val c = clampByte((plane[i] * alpha[i]).roundToInt())
             cover[i] = cover[i] or (c shl bits)
@@ -137,6 +128,17 @@ private fun lanczos(d: Double): Double {
     return sin(x) / x * (sin(lobe) / lobe)
 }
 
+private fun filterPlane(
+    plane: FloatArray,
+    buf: FloatArray,
+    x: Kernel,
+    y: Kernel,
+    check: () -> Unit
+) {
+    filterAndTranspose(plane, buf, y.src, x, check)
+    filterAndTranspose(buf, plane, x.dst, y, check)
+}
+
 private fun filterAndTranspose(
     src: FloatArray,
     dst: FloatArray,
@@ -158,6 +160,16 @@ private fun filterAndTranspose(
     }
 }
 
+private fun clampByte(v: Int) = v.coerceIn(0, CHANNEL_MAX)
+
+private fun channel(px: Int, bits: Int) = px ushr bits and CHANNEL_MAX
+
+private const val GAUSSIAN_TAPS = 9
+private const val SIGMA_PX = 1.4
+private const val GAUSSIAN_DIVISOR_PX2 = 2 * SIGMA_PX * SIGMA_PX
+private const val UNSHARP_GAIN = 0.9f
+private const val MIN_DETAIL_LEVELS = 4f
+
 private fun unsharp(
     cover: IntArray,
     w: Int,
@@ -170,8 +182,7 @@ private fun unsharp(
     for (i in cover.indices) plane[i] = luma(cover[i])
     val x = Kernel(w, w, GAUSSIAN_TAPS, gauss)
     val y = Kernel(h, h, GAUSSIAN_TAPS, gauss)
-    filterAndTranspose(plane, scratch, h, x, checkActive)
-    filterAndTranspose(scratch, plane, w, y, checkActive)
+    filterPlane(plane, scratch, x, y, checkActive)
     for (row in 0 until h) {
         checkActive()
         for (i in row * w until (row + 1) * w) {
@@ -189,9 +200,9 @@ private fun unsharp(
     }
 }
 
+private const val LUMA_R = 0.2126f
+private const val LUMA_G = 0.7152f
+private const val LUMA_B = 0.0722f
+
 private fun luma(px: Int) = channel(px, RED_SHIFT_BITS) * LUMA_R +
     channel(px, CHANNEL_BITS) * LUMA_G + channel(px, 0) * LUMA_B
-
-private fun channel(px: Int, bits: Int) = px ushr bits and CHANNEL_MAX
-
-private fun clampByte(v: Int) = v.coerceIn(0, CHANNEL_MAX)
