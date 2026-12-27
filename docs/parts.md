@@ -22,6 +22,7 @@ Pick a part here, then read its note in "Sonnet gallery". Add a state when a pag
 | `SonnetIconButton` | yes | yes | no | yes | later | no |
 | `PlainIconButton` | yes | yes | no | yes | later | no |
 | `IconCapsule` | yes | yes | no | yes | no | no |
+| `SettingsGear` | yes | yes | no | no | no | no |
 | `LinkRow` | yes | yes | no | no | no | no |
 | `PageChip` | yes | yes | yes | later | no | no |
 | `WordTabs` | yes | yes | yes | no | no | no |

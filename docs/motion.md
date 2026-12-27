@@ -9,14 +9,14 @@ Each row describes a visible change or groups changes with matching motion. When
 | Change | Moves by | Less motion | State |
 |---|---|---|---|
 | App starts after preferences load (N1) | None | Same | instant — initial setup |
-| Switch main tabs (N2) | Incoming page rises and fades with `dockSpring` and `dockFadeSpring`. Previous page hides at once | Snaps | done |
+| Switch between Home, Browse, Library, and Search (N2) | Incoming page rises and fades with `dockSpring` and `dockFadeSpring`. Previous page hides at once | Snaps | done |
 | Tap a floating dock tab (N3) | No press motion | Same | gap |
 | Selected tab changes icon (N5) | Icon swaps | Same | instant — tint already marks selection |
 | Dock tint changes, pill moves, tabs resize, or selected label comes and goes (N4, N6–N8) | Tint uses `tabTintSpring`, pill slides with `dockSpring`, widths use `tabSizeSpring`, label folds and fades | Snaps | done |
 | Dock hides on subpages and comes back (N9) | Slides by its height with `pageMoveSpring` | Snaps | done |
 | Open or close a standard page (N10) | `pageSlide` slides an incoming page and shifts its underlay | Snaps | done |
 | Open or close an eligible novel or reader page (N11) | Page fades with `timedFade`. A page behind a novel also blurs softly and fades | Snaps, blur off | done |
-| Tap a tab that is already open (N14) | Page scrolls to its top | Snaps | done |
+| Tap a tab that is already open (N14) | Page scrolls to its top. Search then focuses its field | Scroll snaps | done |
 | Content slides below a tab's buttons (N15) | `softTopEdge` shading grows with scroll distance | Follows scroll | done |
 | A matching cover travels with its text (N12–N13) | `sharedCover` moves and rounds a cover. `overCover` fades text | Off | done |
 
@@ -43,7 +43,7 @@ Each row describes a visible change or groups changes with matching motion. When
 | Browse first receives installed sources (B1) | None | Same | instant — initial local data |
 | Empty Browse fills, installed source rows reorder, or plugin lists, guidance, and headings change (B2–B3, B31, B40–B41) | Content swaps or rows rebuild | Same | gap |
 | Source health subtitle, saved list count, or installed version changes (B4, B32, B53) | Text or tint swaps | Same | instant — compact metadata update |
-| Edit Browse or source search (B5) | Text updates directly | Same | instant — typing needs immediate feedback |
+| Edit search within a source (B5) | Text updates directly | Same | instant — typing needs immediate feedback |
 | Popular and Latest controls, first-source shortcut, or progress strip come and go (B6, B37, B39) | `FoldRow` folds and fades | Snaps | done |
 | Latest becomes available or absent (B7) | `WordTabs` pulses its placeholder, then fades and resizes | Pulse stills, fade snaps | done |
 | Pick Popular or Latest (B8) | Text color fades and press shrinks with `pressFeedback` | Tint snaps, shrink off | done |
@@ -79,7 +79,9 @@ Each row describes a visible change or groups changes with matching motion. When
 
 | Change | Moves by | Less motion | State |
 |---|---|---|---|
-| Edit or clear global search (S1) | Field updates directly | Same | instant — typing needs immediate feedback |
+| Edit search text (S1) | Field and library matches update directly | Same | instant — typing needs immediate feedback |
+| Clear search text or press Back with text in its field | Recent terms replace matches and source results at once | Same | instant — clearing cancels any search in progress |
+| Remove or clear recent terms | Rows leave at once | Same | instant — reflect each change immediately |
 | Submit a search or receive successful, empty, or failed source results (S2, S5, S7–S8) | Keyed result shelves and rows fade and move | Snaps | done |
 | Searching indicator or Unsuccessful Sources heading comes and goes (S3, S6) | Row appears at once. Spinner rotates while shown | Spinner should still. Row stays instant | gap |
 | Number of sources still searching changes (S4) | Text swaps | Same | instant — replies come in quick succession |
@@ -166,6 +168,7 @@ Each row describes a visible change or groups changes with matching motion. When
 | Change | Moves by | Less motion | State |
 |---|---|---|---|
 | Settings or Reader Settings first receives preferences (T1, T21) | None | Same | instant — initial local settings |
+| Open Settings with a tab's gear or return with Back | `pageSlide` moves Settings and its underlay. Dock slides away or returns | Snaps | done |
 | Settings search text, matches, or empty message changes (T2–T4) | Field and results update directly | Same | instant — follow each keystroke |
 | Pick a Settings search match | A subpage opens with standard page motion. A match on Settings clears search and shows its rows at once | Page motion snaps | done |
 | Check frequency, interface font, or reader font menu opens or closes (T5, T17, T25) | `AnchoredMenu` fades and scales | Snaps expected in popup | done |

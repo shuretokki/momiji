@@ -2,7 +2,6 @@ package io.github.shuretokki.sonnet.browse
 
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -13,14 +12,15 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import io.github.shuretokki.sonnet.R
 import io.github.shuretokki.sonnet.design.EmptyNotice
+import io.github.shuretokki.sonnet.design.IconCapsule
 import io.github.shuretokki.sonnet.design.IconSize
 import io.github.shuretokki.sonnet.design.MainPage
 import io.github.shuretokki.sonnet.design.PageSize
+import io.github.shuretokki.sonnet.design.PlainIconButton
 import io.github.shuretokki.sonnet.design.PressRow
 import io.github.shuretokki.sonnet.design.PressRowLayout
-import io.github.shuretokki.sonnet.design.SearchField
+import io.github.shuretokki.sonnet.design.SettingsGear
 import io.github.shuretokki.sonnet.design.SonnetButton
-import io.github.shuretokki.sonnet.design.SonnetIconButton
 import io.github.shuretokki.sonnet.design.SonnetTheme
 import io.github.shuretokki.sonnet.design.TabFrame
 import io.github.shuretokki.sonnet.design.cardRow
@@ -42,11 +42,14 @@ internal fun BrowseScreen(
     modifier,
     frame,
     action = {
-        SonnetIconButton(
-            R.drawable.ph_puzzle_piece,
-            stringResource(R.string.plugins),
-            callbacks.onPlugins
-        )
+        IconCapsule {
+            PlainIconButton(
+                R.drawable.ph_puzzle_piece,
+                stringResource(R.string.plugins),
+                callbacks.onPlugins
+            )
+            SettingsGear(callbacks.onSettings, inCapsule = true)
+        }
     }
 ) {
     val rows = plugins.installed.sortedBy { it.name.lowercase() }
@@ -64,7 +67,6 @@ internal fun BrowseScreen(
         }
         return@MainPage
     }
-    SearchAll(callbacks.onSearch)
     SourcesHeading()
     for ((i, plugin) in rows.withIndex()) {
         PressRow(
@@ -77,7 +79,7 @@ internal fun BrowseScreen(
 
 internal class BrowseCallbacks(
     val onOpen: (InstalledPlugin) -> Unit,
-    val onSearch: (String) -> Unit,
+    val onSettings: () -> Unit,
     val onPlugins: () -> Unit
 )
 
@@ -89,19 +91,6 @@ private fun SourcesHeading() = Text(
     color = SonnetTheme.colors.text,
     style = SonnetTheme.text.heading
 )
-
-@Composable
-private fun SearchAll(onSearch: (String) -> Unit) {
-    val field = rememberTextFieldState()
-    SearchField(
-        field,
-        stringResource(R.string.search_all),
-        onDone = {
-            val term = field.text.toString()
-            if (term.isNotBlank()) onSearch(term)
-        }
-    )
-}
 
 @Composable
 private fun SourceRow(plugin: InstalledPlugin) = PluginLine(

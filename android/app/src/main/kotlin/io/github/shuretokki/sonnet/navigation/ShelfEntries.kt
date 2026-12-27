@@ -20,6 +20,7 @@ import io.github.shuretokki.sonnet.home.HomeState
 import io.github.shuretokki.sonnet.home.HomeViewModel
 import io.github.shuretokki.sonnet.home.homeSources
 import io.github.shuretokki.sonnet.home.suggest
+import io.github.shuretokki.sonnet.library.LibraryActions
 import io.github.shuretokki.sonnet.library.LibraryScreen
 import io.github.shuretokki.sonnet.library.NovelDetails
 import io.github.shuretokki.sonnet.library.NovelKey
@@ -76,7 +77,7 @@ internal fun EntryProviderScope<NavKey>.shelfEntries(
                         onPeek = peek,
                         onPlugins = { stack.open(PluginsPage) },
                         onRetry = model::retry,
-                        onSearch = { stack.open(SearchPage("")) }
+                        onSettings = { stack.open(Settings) }
                     ),
                     frame = frame.value
                 )
@@ -98,8 +99,8 @@ private fun EntryProviderScope<NavKey>.libraryEntries(
                 shelf,
                 today,
                 callbacks,
-                onBrowse,
-                frame.value
+                LibraryActions(onBrowse) { stack.open(Settings) },
+                frame = frame.value
             )
         }
     }
@@ -146,7 +147,7 @@ private suspend fun SonnetApplication.fetchNovelDetails(
 }
 
 @Composable
-private fun WithShelf(
+internal fun WithShelf(
     stack: NavBackStack<NavKey>,
     content: @Composable (NovelShelf, ShelfCallbacks) -> Unit
 ) {

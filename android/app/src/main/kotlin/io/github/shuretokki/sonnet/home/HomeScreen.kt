@@ -72,7 +72,7 @@ internal class HomeCallbacks(
     val onPeek: (NovelPage) -> Unit,
     val onPlugins: () -> Unit,
     val onRetry: () -> Unit,
-    val onSearch: () -> Unit
+    val onSettings: () -> Unit
 )
 
 @Composable

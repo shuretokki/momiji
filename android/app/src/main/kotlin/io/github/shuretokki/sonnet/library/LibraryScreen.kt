@@ -18,6 +18,7 @@ import io.github.shuretokki.sonnet.design.LinkSetting
 import io.github.shuretokki.sonnet.design.PageSize
 import io.github.shuretokki.sonnet.design.PageTop
 import io.github.shuretokki.sonnet.design.SettingGroup
+import io.github.shuretokki.sonnet.design.SettingsGear
 import io.github.shuretokki.sonnet.design.SonnetButton
 import io.github.shuretokki.sonnet.design.TabFrame
 import io.github.shuretokki.sonnet.design.TabPage
@@ -30,19 +31,25 @@ private const val SHELF_SIZE = 12
 private val shelfKinds =
     listOf(ShelfKind.Reading, ShelfKind.New, ShelfKind.Unread)
 
+internal class LibraryActions(
+    val onBrowse: () -> Unit,
+    val onSettings: () -> Unit
+)
+
 @Composable
 internal fun LibraryScreen(
     shelf: NovelShelf,
     today: Long,
     callbacks: ShelfCallbacks,
-    onBrowse: () -> Unit,
+    actions: LibraryActions,
     frame: TabFrame = TabFrame()
 ) {
     val origin = rememberCoverOrigin()
     val list = rememberLazyListState()
     TabPage(
         remember(list) { list.tabScroll() },
-        frame = frame
+        frame = frame,
+        action = { SettingsGear(actions.onSettings) }
     ) {
         LazyColumn(
             Modifier.fillMaxSize(),
@@ -52,7 +59,13 @@ internal fun LibraryScreen(
                     bottom = frame.bottomPadding + Dimens.spaceSm
                 )
         ) {
-            libraryRows(shelf, today, callbacks, origin, onBrowse)
+            libraryRows(
+                shelf,
+                today,
+                callbacks,
+                origin,
+                actions.onBrowse
+            )
         }
     }
 }

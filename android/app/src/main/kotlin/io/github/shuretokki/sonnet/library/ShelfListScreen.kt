@@ -69,12 +69,14 @@ internal fun ShelfListScreen(
 }
 
 @Composable
-private fun NovelRow(
+internal fun NovelRow(
     novel: NovelRecord,
     callbacks: ShelfCallbacks,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    shares: Boolean = true,
+    onClick: () -> Unit = { callbacks.onNovel(novel.page()) }
 ) = PressRow(
-    { callbacks.onNovel(novel.page()) },
+    onClick,
     modifier,
     PressRowLayout(gap = Dimens.spaceTile),
     RowPress(
@@ -88,7 +90,7 @@ private fun NovelRow(
         novel.cover.picture(source),
         novel.name,
         Modifier.width(CoverSize.line),
-        source.coverKey(novel.key.path)
+        source.coverKey(novel.key.path).takeIf { shares }
     )
     Column(
         Modifier.weight(1f),

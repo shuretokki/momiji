@@ -24,9 +24,6 @@ import io.github.shuretokki.sonnet.browse.SourceScreen
 import io.github.shuretokki.sonnet.browse.SourceViewModel
 import io.github.shuretokki.sonnet.browse.links
 import io.github.shuretokki.sonnet.browse.plainPopular
-import io.github.shuretokki.sonnet.browse.search.SearchCallbacks
-import io.github.shuretokki.sonnet.browse.search.SearchScreen
-import io.github.shuretokki.sonnet.browse.search.SearchViewModel
 import io.github.shuretokki.sonnet.design.FoldRow
 import io.github.shuretokki.sonnet.design.SonnetButton
 import io.github.shuretokki.sonnet.design.TabFrame
@@ -38,7 +35,6 @@ import io.github.shuretokki.sonnet.plugin.pluginStore
 import io.github.shuretokki.sonnet.routes.SourcePage
 import io.github.shuretokki.sonnet.routes.page
 import io.github.shuretokki.sonnet.runtime.SonnetApplication
-import kotlinx.coroutines.flow.first
 
 internal fun EntryProviderScope<NavKey>.pluginEntries(
     stack: NavBackStack<NavKey>,
@@ -49,7 +45,7 @@ internal fun EntryProviderScope<NavKey>.pluginEntries(
             installedPlugins() ?: return@entry,
             BrowseCallbacks(
                 onOpen = { plugin -> stack.open(plugin.page()) },
-                onSearch = { term -> stack.open(SearchPage(term)) },
+                onSettings = { stack.open(Settings) },
                 onPlugins = { stack.open(PluginsPage) }
             ),
             frame = frame.value
@@ -81,7 +77,6 @@ internal fun EntryProviderScope<NavKey>.novelEntries(
     stack: NavBackStack<NavKey>
 ) {
     sourceEntry(stack)
-    searchEntry(stack)
     novelEntry(stack)
 }
 
@@ -106,37 +101,6 @@ private fun EntryProviderScope<NavKey>.sourceEntry(
                 )
             )
         }
-    }
-}
-
-private fun EntryProviderScope<NavKey>.searchEntry(
-    stack: NavBackStack<NavKey>
-) = entry<SearchPage>(
-    metadata = { mapOf(ROUTE_KEY to it) }
-) { route ->
-    val app = sonnetApp()
-    val model = viewModel {
-        SearchViewModel(
-            route.term,
-            { app.pluginStore.data.first().installed },
-            { p, term ->
-                val src = app.gateway(SourceKey(p.listUrl, p.id))
-                src.use { it.search(term, page = 1) }
-            }
-        )
-    }
-    val state by model.state.collectAsStateWithLifecycle()
-    WithQuickLook(stack) { peek ->
-        SearchScreen(
-            state,
-            SearchCallbacks(
-                onSearch = model::search,
-                onSource = { stack.open(it.page(state.term)) },
-                onNovel = { key, link -> stack.open(link.page(key)) },
-                onPeek = { key, link -> peek(link.page(key)) },
-                onBack = { val _ = stack.remove(route) }
-            )
-        )
     }
 }
 
