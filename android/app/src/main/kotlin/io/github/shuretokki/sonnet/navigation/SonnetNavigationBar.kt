@@ -33,7 +33,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.ui.graphics.drawscope.translate
@@ -59,6 +61,8 @@ import io.github.shuretokki.sonnet.design.tabTintSpring
 import io.github.shuretokki.sonnet.shared.Dimens
 
 private val DOCK_WIDTH = 320.dp
+internal val DOCK_FADE_RISE = 24.dp
+private const val DOCK_FADE_END = 0.4f
 
 private class Tab(
     val key: NavKey,
@@ -134,8 +138,10 @@ private fun Dock(
     val shape = SonnetTheme.shapes.small
     val textScale = LocalDensity.current.fontScale.coerceAtLeast(1f)
     Row(
-        modifier.fillMaxWidth().windowInsetsPadding(barInsets)
-            .wrapContentWidth().padding(Dimens.spaceSm)
+        modifier.fillMaxWidth().dockFade()
+            .windowInsetsPadding(barInsets).wrapContentWidth().padding(
+                Dimens.spaceSm
+            )
             .widthIn(max = DOCK_WIDTH * textScale).fillMaxWidth()
             .surface(shape, SonnetTheme.colors.card)
             .padding(Dimens.spaceXs).dockHighlight(selected, labels)
@@ -152,6 +158,22 @@ private fun Dock(
                 onSelect(tab.key)
             }
         }
+    }
+}
+
+/** Fade content out from just above a floating dock. */
+@Composable
+private fun Modifier.dockFade(): Modifier {
+    val page = SonnetTheme.colors.page
+    return drawBehind {
+        val top = -DOCK_FADE_RISE.toPx()
+        val fade = Brush.verticalGradient(
+            listOf(page.copy(alpha = 0f), page),
+            startY = top,
+            endY = size.height * DOCK_FADE_END
+        )
+        val area = Size(size.width, size.height - top)
+        drawRect(fade, Offset(0f, top), area)
     }
 }
 

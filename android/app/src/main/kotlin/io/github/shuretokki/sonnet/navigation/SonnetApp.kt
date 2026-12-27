@@ -123,7 +123,8 @@ private fun TabNavigation(
     style,
     onSelect,
     Modifier.graphicsLayer {
-        translationY = (1f - bar.shown()) * size.height
+        val gone = size.height + DOCK_FADE_RISE.toPx()
+        translationY = (1f - bar.shown()) * gone
     }.focusProperties { canFocus = stack.last() in tabs }
 )
 
