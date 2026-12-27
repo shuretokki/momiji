@@ -11,23 +11,51 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.TileMode
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
+import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.ui.LocalNavAnimatedContentScope
+import io.github.shuretokki.sonnet.design.LocalSharedCover
 import io.github.shuretokki.sonnet.design.SonnetTheme
+import io.github.shuretokki.sonnet.design.Timing
 import io.github.shuretokki.sonnet.design.dockFadeSpring
 import io.github.shuretokki.sonnet.design.dockSpring
 import io.github.shuretokki.sonnet.design.pageMoveSpring
+import io.github.shuretokki.sonnet.design.timedFade
+import io.github.shuretokki.sonnet.novel.supportsBlurEffect
+import io.github.shuretokki.sonnet.novel.transitionBlur
+import io.github.shuretokki.sonnet.routes.NovelPage
 
 private val TAB_RISE = 12.dp
+private val UNDERLAY_BLUR_RADIUS = 16.dp
 
 /** Track how much of a navigation bar shows while pages change. */
 internal class BarMotion {
     private val tabs = mutableStateListOf<State<Float>>()
     private val others = mutableStateListOf<State<Float>>()
+    private var ends by mutableStateOf<Pair<NavKey?, NavKey?>>(
+        null to null
+    )
 
     val betweenTabs get() = others.isEmpty()
+    val novelUnderlay: NavKey?
+        get() {
+            val (from, to) = ends
+            val pop = from is NovelPage
+            val page = if (pop) to else from
+            val novel = if (pop) from else to
+            return page.takeIf {
+                novel is NovelPage && isFadeMotion(from, to, pop)
+            }
+        }
+
+    fun recordTopPage(top: NavKey) {
+        if (ends.second != top) ends = ends.second to top
+    }
 
     fun shown(): Float = when {
         betweenTabs -> 1f
@@ -45,6 +73,7 @@ internal class BarMotion {
 internal fun PageContent(
     bar: BarMotion,
     isTab: Boolean,
+    blurUnderlay: Boolean,
     content: @Composable () -> Unit
 ) {
     val nav = LocalNavAnimatedContentScope.current.transition
@@ -55,11 +84,35 @@ internal fun PageContent(
         val stop = bar.track(seen, isTab)
         onDispose { stop() }
     }
-    Box(
-        Modifier.fillMaxSize().tabSwitch(nav) {
-            isTab && bar.betweenTabs
+    val mod = Modifier.fillMaxSize()
+        .tabSwitch(nav) { isTab && bar.betweenTabs }
+        .underlayBlur(nav, blurUnderlay)
+    Box(mod) { content() }
+}
+
+@Composable
+private fun Modifier.underlayBlur(
+    nav: Transition<EnterExitState>,
+    active: Boolean
+): Modifier {
+    val cover = LocalSharedCover.current
+    if (cover == null || !active || !supportsBlurEffect) return this
+    val ratio by nav.animateFloat(
+        { timedFade(Timing.PAGE_FADE_MS) },
+        "Novel underlay"
+    ) { if (it == EnterExitState.Visible) 0f else 1f }
+    val back = nav.targetState == EnterExitState.Visible
+    return graphicsLayer {
+        val shown = back || ratio < 1f
+        renderEffect = if (shown && cover.isTransitionActive) {
+            transitionBlur(
+                UNDERLAY_BLUR_RADIUS.toPx() * ratio,
+                TileMode.Clamp
+            )
+        } else {
+            null
         }
-    ) { content() }
+    }
 }
 
 @Composable

@@ -1,12 +1,15 @@
 package io.github.shuretokki.sonnet.novel
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.fadeIn
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.State
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -29,6 +32,7 @@ import io.github.shuretokki.sonnet.chapters.ChapterPages
 import io.github.shuretokki.sonnet.chapters.NovelChapterHeading
 import io.github.shuretokki.sonnet.chapters.NovelChapters
 import io.github.shuretokki.sonnet.design.SonnetTheme
+import io.github.shuretokki.sonnet.design.menuFadeSpring
 import io.github.shuretokki.sonnet.design.pulse
 import io.github.shuretokki.sonnet.library.ReadingPlace
 import io.github.shuretokki.sonnet.plugin.ChapterLink
@@ -46,7 +50,7 @@ internal fun NovelScreen(
 ) = Box(modifier.fillMaxSize()) {
     val count = state.chapters.size
     val total = state.totalPages
-    val enter = novelOpening()
+    val enter = rememberNovelReveal()
     val cover = state.route.cover ?: state.cover
     NovelBackdrop(cover.picture(state.route.source), enter)
     val title = if (total == 1 && count > 0) {
@@ -74,13 +78,35 @@ internal fun NovelScreen(
         callbacks.onBack
     ) {
         item { NovelBanner(state, callbacks, coverText, enter) }
-        item {
-            AnimatedVisibility(state.novel != null, enter = fadeIn()) {
-                state.novel?.let { About(it) }
-            }
+        val mod = Modifier.reveal(enter, Reveal.Details)
+        novelDetails(state, actions, mod)
+    }
+}
+
+private fun LazyListScope.novelDetails(
+    state: NovelState,
+    actions: NovelActions,
+    modifier: Modifier
+) {
+    item {
+        AnimatedVisibility(
+            state.novel != null,
+            modifier,
+            enter = fadeIn(menuFadeSpring),
+            exit = ExitTransition.None
+        ) {
+            state.novel?.let { About(it) }
         }
-        item { Loading(state, actions, enter) }
-        item { ChapterPages(state.page, total, actions::selectPage) }
+    }
+    item { Loading(state, actions, modifier) }
+    item {
+        Box(modifier) {
+            ChapterPages(
+                state.page,
+                state.totalPages,
+                actions::selectPage
+            )
+        }
     }
 }
 
@@ -98,7 +124,10 @@ private const val BACKDROP_BLUR_DP = 32
 private const val BACKDROP_ALPHA = 0.35f
 
 @Composable
-private fun NovelBackdrop(picture: SourcePicture?, opening: Boolean) {
+private fun NovelBackdrop(
+    picture: SourcePicture?,
+    opening: State<Float>?
+) {
     if (picture == null) return
     val ctx = LocalContext.current
     val req = remember(ctx, picture) {
@@ -112,7 +141,7 @@ private fun NovelBackdrop(picture: SourcePicture?, opening: Boolean) {
     )
     Box(
         Modifier.fillMaxSize().alpha(BACKDROP_ALPHA)
-            .reveal(opening, Reveal.Backdrop, rise = false)
+            .reveal(opening, Reveal.Backdrop)
     ) {
         AsyncImage(
             req,
@@ -128,14 +157,13 @@ private fun NovelBackdrop(picture: SourcePicture?, opening: Boolean) {
 internal fun Loading(
     state: NovelState,
     actions: NovelActions,
-    opening: Boolean = false,
+    modifier: Modifier = Modifier,
     chapters: Boolean = true
 ) {
     val note = stringResource(R.string.novel_waiting)
     when (val load = state.load) {
         LoadState.Loading -> Column(
-            Modifier.reveal(opening, Reveal.Actions).pulse()
-                .semantics { contentDescription = note }
+            modifier.pulse().semantics { contentDescription = note }
         ) {
             if (state.novel == null) AboutBones()
             if (chapters) ChapterBones()
@@ -145,7 +173,8 @@ internal fun Loading(
             load.error,
             state.sourceName,
             actions::retry,
-            actions::answerHosts
+            actions::answerHosts,
+            modifier
         )
 
         is LoadState.Ready -> Unit

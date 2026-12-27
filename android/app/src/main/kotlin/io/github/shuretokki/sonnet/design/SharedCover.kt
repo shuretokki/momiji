@@ -68,14 +68,21 @@ internal fun coverTravel(): () -> Float {
     return { if (scope.isTransitionActive) fade.value else 1f }
 }
 
-/** Draw content above a traveling cover. */
+/**
+ * Draw content above a traveling cover.
+ *
+ * @param fadeOnEnter Use false when content has its own entrance fade.
+ * @return A modifier that preserves fading during exit.
+ */
 @Composable
-internal fun Modifier.overCover(): Modifier {
+internal fun Modifier.overCover(fadeOnEnter: Boolean = true): Modifier {
     val scope = LocalSharedCover.current ?: return this
+    val nav = LocalNavAnimatedContentScope.current.transition
+    val exits = nav.targetState == EnterExitState.PostExit
     val travel = coverTravel()
     return with(scope) {
         renderInSharedTransitionScopeOverlay(zIndexInOverlay = 1f)
-    }.graphicsLayer { alpha = travel() }
+    }.graphicsLayer { if (fadeOnEnter || exits) alpha = travel() }
 }
 
 @Composable

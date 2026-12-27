@@ -129,6 +129,7 @@ private fun AppDisplay(
 ) {
     val ltr = LocalLayoutDirection.current == LayoutDirection.Ltr
     val endSign = if (ltr) 1 else -1
+    bar.recordTopPage(stack.last())
     NavDisplay(
         stack,
         // keep black behind pages. A lighter fill can brighten pages.
@@ -144,7 +145,9 @@ private fun AppDisplay(
             val entry = entries(key)
             val isTab = entry.contentKey in tabContentKeys
             NavEntry(navEntry = entry) {
-                PageContent(bar, isTab) { entry.Content() }
+                PageContent(bar, isTab, key == bar.novelUnderlay) {
+                    entry.Content()
+                }
             }
         }
     )
