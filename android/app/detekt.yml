@@ -241,6 +241,7 @@ comments:
       - '**/main/**/sonnet/design/**'
       - '**/main/**/sonnet/novel/**'
       - '**/main/**/sonnet/plugin/**'
+      - '**/main/**/sonnet/reader/**'
       - '**/main/**/sonnet/routes/**'
       - '**/main/**/sonnet/runtime/**'
       - '**/main/**/sonnet/settings/**'
