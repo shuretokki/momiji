@@ -126,10 +126,15 @@ internal data class ReaderState(
     /** Whether moving to another chapter keeps this one as read. */
     val leavesRead get() = resume == null && hasContent(path)
 
-    /** Chapters with text above one in a scrolling strip. */
-    fun above(path: ChapterPath) = strip?.chapters.orEmpty()
+    fun chaptersToFinishAbove(
+        path: ChapterPath,
+        sizes: Map<SourcePicture, ComicSize>
+    ) = strip?.chapters.orEmpty()
         .takeWhile { it.path != path }
-        .filter { it.blocks.isNotEmpty() }.map { it.path }.toSet()
+        .filter {
+            it.blocks.isNotEmpty() && it.hasAllComicSizes(sizes)
+        }
+        .map { it.path }.toSet()
 
     fun hasContent(path: ChapterPath) = strip?.chapters?.any {
         it.path == path && it.blocks.isNotEmpty()
@@ -159,7 +164,7 @@ internal fun ChapterContent.blocks(
     }
 
     is ChapterContent.Pictures -> urls.map {
-        ChapterBlock.Picture(SourcePicture(it, key))
+        ChapterBlock.Picture(SourcePicture(it, key), isComic = true)
     }
 }
 

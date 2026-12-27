@@ -2,11 +2,21 @@ package io.github.shuretokki.sonnet.reader
 
 import androidx.compose.ui.text.AnnotatedString
 import io.github.shuretokki.sonnet.plugin.ChapterPath
+import io.github.shuretokki.sonnet.plugin.SourceKey
+import io.github.shuretokki.sonnet.plugin.SourcePicture
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class StripTest {
+    private val key = SourceKey("https://example.org/list", "comic")
+    private val picture = SourcePicture(
+        "https://example.org/page.png",
+        key
+    )
+
     private fun words(count: Int) = ChapterBlock.Paragraph(
         AnnotatedString(List(count) { "word" }.joinToString(" "))
     )
@@ -54,5 +64,37 @@ class StripTest {
         assertEquals(Spot(a, 0, 2), strip.spot(2))
         assertEquals(Spot(b, 3, 0), strip.spot(3))
         assertEquals(Spot(b, 3, 4), strip.spot(7))
+    }
+
+    @Test
+    fun isComic_requiresAtLeastOneBlockAndOnlyComicPictures() {
+        val path = ChapterPath("/1")
+        val pic = ChapterBlock.Picture(picture, isComic = true)
+        val comic = ReadyChapter(path, "One", listOf(pic))
+        assertTrue(comic.isComic)
+        assertFalse(comic.copy(blocks = emptyList()).isComic)
+        assertFalse(comic.copy(blocks = listOf(words(1))).isComic)
+        assertFalse(comic.copy(blocks = listOf(pic, words(1))).isComic)
+        val inline = pic.copy(isComic = false)
+        assertFalse(comic.copy(blocks = listOf(inline)).isComic)
+        assertFalse(comic.copy(blocks = listOf(pic, inline)).isComic)
+    }
+
+    @Test
+    fun comicEntries_preservesHeaderAndJoinSlots() {
+        val pic = ChapterBlock.Picture(picture, isComic = true)
+        val a = ReadyChapter(ChapterPath("/1"), "One", listOf(pic, pic))
+        val b = ReadyChapter(ChapterPath("/2"), "Two", listOf(pic))
+        val strip = Strip(listOf(a, b))
+        val entries = strip.comicEntries()
+        assertEquals(listOf(1, 2, 5), entries.map { it.listIndex })
+        assertEquals(Spot(a, 0, 3), strip.spot(3))
+        assertEquals(Spot(b, 4, 0), strip.spot(4))
+        assertEquals(Spot(b, 4, 1), strip.spot(5))
+        val title = strip.spot(4)
+        assertEquals(0, restoreComicOffset(title, 38, emptyMap()))
+        for ((idx, src) in entries) {
+            assertEquals(src, strip.spot(idx).comicPicture)
+        }
     }
 }

@@ -34,6 +34,7 @@ import androidx.compose.ui.semantics.hideFromAccessibility
 import androidx.compose.ui.semantics.semantics
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import io.github.shuretokki.sonnet.R
 import io.github.shuretokki.sonnet.design.PlainWeight
 import io.github.shuretokki.sonnet.design.RecoloredTheme
@@ -67,55 +68,71 @@ internal fun ReaderScreen(
 ) {
     val settings = state.settings ?: return
     ChapterChangeFeedback(state.path)
-    var controls by rememberSaveable { mutableStateOf(true) }
     val app = SonnetTheme.colors
     val colors = settings.colors(app)
     val place = rememberPlace(state)
+    val chrome = rememberReaderChrome(state, place, settings, actions)
+    val gestures =
+        rememberComicGestures(state.opened, chrome.toggleControls)
+    val label = stringResource(R.string.toggle_controls)
     if (state.allowsChapterPrefetch) LoadAhead(state, place, actions)
-    KeepPlace(state, place, actions)
     SystemBars(
-        hidden = settings.fullScreen && !controls,
-        dark = colors.dark,
-        darkAfter = app.dark
+        chrome.hideSystemBars,
+        colors.dark,
+        app.dark,
+        chrome.isComic
     )
     RecoloredTheme(colors) {
         Box(
             modifier.fillMaxSize().background(colors.page)
                 .awake(settings.keepScreenOn)
                 .volumeKeys(settings.volumeKeys, place)
-                .pressPage(
-                    stringResource(R.string.toggle_controls)
-                ) { controls = !controls },
+                .pressPage(label, gestures.onTap),
             Alignment.Center
         ) {
-            PlainWeight { Chapter(state, settings, place, actions) }
-            Footer(!controls, state, settings, place, actions)
-            Overlay(controls, Alignment.TopCenter) {
+            PlainWeight {
+                val zooms = chrome.chapter?.hasComicPictures == true
+                val frame = ChapterFrame(state, place, zooms)
+                Chapter(frame, settings, actions, gestures)
+            }
+            Footer(chrome, state, settings, place, actions)
+            Overlay(chrome.controlsVisible, Alignment.TopCenter) {
                 ReaderTopBar(state.title, state.novelName, links)
             }
-            Overlay(controls, Alignment.BottomCenter) {
+            Overlay(chrome.controlsVisible, Alignment.BottomCenter) {
                 ReaderControls(state, app, place, actions, links)
             }
         }
     }
 }
 
-/** Show a hint once, then a footer, until an ending comes. */
 @Composable
 private fun BoxScope.Footer(
-    visible: Boolean,
+    chrome: ReaderChrome,
     state: ReaderState,
     settings: ReaderSettings,
     place: LazyListState,
     actions: ReaderActions
 ) {
     val atEnd by remember(place) { derivedStateOf(place::showsLast) }
-    val free = visible && !atEnd
+    val free = !chrome.controlsVisible && !atEnd
     val knows = settings.knowsControls
-    Overlay(free && !knows, Alignment.BottomCenter) {
-        ControlsHint { actions.edit { it.copy(knowsControls = true) } }
+    val hint = if (chrome.isComic) {
+        chrome.comicHint.visible
+    } else {
+        free && !knows
     }
-    Overlay(free && knows && settings.footer, Alignment.BottomCenter) {
+    Overlay(hint, Alignment.BottomCenter) {
+        ControlsHint {
+            if (chrome.isComic) {
+                chrome.comicHint.dismiss()
+            } else {
+                actions.edit { it.copy(knowsControls = true) }
+            }
+        }
+    }
+    val footer = free && knows && settings.footer && !chrome.isComic
+    Overlay(footer, Alignment.BottomCenter) {
         ReaderFooter(state, settings.layout, place)
     }
 }
@@ -153,40 +170,49 @@ private fun BoxScope.Overlay(
 
 @Composable
 private fun Chapter(
-    state: ReaderState,
+    frame: ChapterFrame,
     settings: ReaderSettings,
-    place: LazyListState,
-    actions: ReaderActions
+    actions: ReaderActions,
+    gestures: ComicGestures
 ) {
+    val state = frame.state
     var list by rememberSaveable { mutableStateOf(false) }
     AnimatedContent(
-        shownChapter(ChapterFrame(state, place)),
+        shownChapter(frame),
         Modifier.fillMaxSize(),
         transitionSpec = {
             fadeIn(menuFadeSpring) togetherWith fadeOut(menuFadeSpring)
         },
         contentAlignment = Alignment.Center,
         contentKey = { it?.key }
-    ) { frame ->
-        if (frame == null) return@AnimatedContent
+    ) { chapter ->
+        if (chapter == null) return@AnimatedContent
         val shown = transition.targetState == EnterExitState.Visible
         val live = shown && state.blocks !is LoadState.Loading
         val mod = Modifier.semantics {
             if (!shown) hideFromAccessibility()
         }
         Box(mod, Alignment.Center) {
-            ChapterBody(frame, settings, actions, live) {
+            val controls = ChapterControls(live, gestures) {
                 actions.showListPage(state.openPage.page)
                 list = true
             }
+            ChapterBody(chapter, settings, actions, controls)
         }
     }
     if (list) ChapterSheet(state, actions) { list = false }
 }
 
+private data class ChapterControls(
+    val active: Boolean,
+    val gestures: ComicGestures,
+    val onList: () -> Unit
+)
+
 private data class ChapterFrame(
     val state: ReaderState,
-    val place: LazyListState
+    val place: LazyListState,
+    val canZoomPictures: Boolean
 ) {
     val key: Any get() = when (state.blocks) {
         LoadState.Loading -> LoadState.Loading
@@ -215,10 +241,10 @@ private fun ChapterBody(
     frame: ChapterFrame,
     settings: ReaderSettings,
     actions: ReaderActions,
-    active: Boolean,
-    onList: () -> Unit
+    controls: ChapterControls
 ) {
     val state = frame.state
+    val (active, _, onList) = controls
     val end = if (active) {
         EndCallbacks(actions::move, onList)
     } else {
@@ -234,14 +260,42 @@ private fun ChapterBody(
             { if (active) actions.answerHosts(it) }
         )
 
-        is LoadState.Ready -> state.strip?.let {
-            ChapterView(
-                ReadingText(it, state.ways, state.novelName),
-                settings,
-                frame.place,
-                end
-            )
+        is LoadState.Ready -> {
+            ReadyChapterView(frame, settings, actions, controls, end)
         }
+    }
+}
+
+@Composable
+private fun ReadyChapterView(
+    frame: ChapterFrame,
+    settings: ReaderSettings,
+    actions: ReaderActions,
+    controls: ChapterControls,
+    end: EndCallbacks
+) {
+    val state = frame.state
+    val strip = state.strip ?: return
+    val place = frame.place
+    val gestures = controls.gestures
+    val layout = remember(place) { { place.layoutInfo } }
+    val zoom = remember(gestures) { { gestures.zoom } }
+    val pages = rememberComicPages(strip, controls.active, layout, zoom)
+        ?: return
+    val readSizes = pages.readPictureSizes
+    if (rememberComicRestoreReady(strip, place, readSizes)) {
+        if (controls.active) {
+            val scale = gestures.zoom.scale
+            KeepPlace(state, place, actions, scale, readSizes)
+        }
+        val text = ReadingText(
+            state,
+            strip,
+            controls.active,
+            frame.canZoomPictures,
+            pages
+        )
+        ChapterView(text, settings, place, end, gestures)
     }
 }
 
@@ -277,16 +331,25 @@ private fun LoadAhead(
 internal fun SystemBars(
     hidden: Boolean,
     dark: Boolean,
-    darkAfter: Boolean
+    darkAfter: Boolean,
+    revealBarsOnSwipe: Boolean = false
 ) {
     val win = LocalActivity.current?.window ?: return
-    DisposableEffect(win, hidden, dark, darkAfter) {
+    DisposableEffect(win, hidden, dark, darkAfter, revealBarsOnSwipe) {
         val bars = WindowCompat.getInsetsController(win, win.decorView)
         val all = WindowInsetsCompat.Type.systemBars()
+        val behavior = bars.systemBarsBehavior
+        if (hidden && revealBarsOnSwipe) {
+            bars.systemBarsBehavior = WindowInsetsControllerCompat
+                .BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+        }
         bars.isAppearanceLightStatusBars = !dark
         bars.isAppearanceLightNavigationBars = !dark
         if (hidden) bars.hide(all) else bars.show(all)
         onDispose {
+            if (hidden && revealBarsOnSwipe) {
+                bars.systemBarsBehavior = behavior
+            }
             bars.isAppearanceLightStatusBars = !darkAfter
             bars.isAppearanceLightNavigationBars = !darkAfter
             bars.show(all)

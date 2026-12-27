@@ -3,9 +3,16 @@ package io.github.shuretokki.sonnet.reader
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.lifecycle.compose.LifecycleResumeEffect
+import io.github.shuretokki.sonnet.plugin.SourcePicture
+import kotlin.math.roundToInt
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.debounce
 
@@ -19,33 +26,87 @@ internal fun rememberPlace(state: ReaderState) =
         LazyListState(at?.item ?: 0, at?.offsetPx ?: 0)
     }
 
+@Composable
+internal fun rememberComicRestoreReady(
+    strip: Strip,
+    place: LazyListState,
+    readPictureSizes: () -> Map<SourcePicture, ComicSize>
+): Boolean {
+    var settled by remember(place) { mutableStateOf(false) }
+    if (settled) return true
+    val idx = place.firstVisibleItemIndex
+    val pos = place.firstVisibleItemScrollOffset
+    val at = restoreComicOffset(
+        strip.spot(idx),
+        pos,
+        readPictureSizes()
+    )
+    LaunchedEffect(place) {
+        if (at != pos) place.requestScrollToItem(idx, at)
+        settled = true
+    }
+    return at == pos
+}
+
+internal fun restoreComicOffset(
+    spot: Spot,
+    offsetPx: Int,
+    sizes: Map<SourcePicture, ComicSize>
+): Int {
+    val pic = spot.comicPicture
+    val title = spot.chapter.isComic &&
+        spot.item < FIRST_CHAPTER_BLOCK_INDEX
+    return if (title || (pic != null && pic !in sizes)) 0 else offsetPx
+}
+
 @OptIn(FlowPreview::class)
 @Composable
 internal fun KeepPlace(
     state: ReaderState,
     place: LazyListState,
-    actions: ReaderActions
+    actions: ReaderActions,
+    zoomScale: Float,
+    readPictureSizes: () -> Map<SourcePicture, ComicSize>
 ) {
     val strip = state.strip ?: return
     if (state.waitingForChapterList) return
-    val keep = {
-        val spot = strip.spot(place.firstVisibleItemIndex)
-        val seen = place.layoutInfo.visibleItemsInfo.lastOrNull()
-        actions.keepPlace(
-            spot,
-            place.firstVisibleItemScrollOffset,
-            finished = seen != null &&
-                seen.index >= spot.first + spot.last
-        )
+    val zoom by rememberUpdatedState(zoomScale)
+    val observe = {
+        place.visiblePlace(strip, zoom, readPictureSizes())
+    }
+    val keep = { at: VisibleReadingPlace ->
+        actions.keepPlace(at.spot, at.offsetPx, at.finished, at.sizes)
     }
     LaunchedEffect(place, state.title, strip) {
-        snapshotFlow {
-            place.firstVisibleItemIndex to
-                place.firstVisibleItemScrollOffset
-        }.debounce(KEEP_DELAY_MS).collect { keep() }
+        snapshotFlow(observe).debounce(KEEP_DELAY_MS).collect {
+            if (it != null) keep(it)
+        }
     }
     // leaving right after a scroll would miss that delayed save.
     LifecycleResumeEffect(place, state.title, strip) {
-        onPauseOrDispose { keep() }
+        onPauseOrDispose { observe()?.let(keep) }
     }
+}
+
+private data class VisibleReadingPlace(
+    val spot: Spot,
+    val offsetPx: Int,
+    val finished: Boolean,
+    val sizes: Map<SourcePicture, ComicSize>
+)
+
+private fun LazyListState.visiblePlace(
+    strip: Strip,
+    zoom: Float,
+    sizes: Map<SourcePicture, ComicSize>
+): VisibleReadingPlace? {
+    val seen = layoutInfo.visibleItemsInfo.lastOrNull() ?: return null
+    val spot = strip.spot(firstVisibleItemIndex)
+    val pos = firstVisibleItemScrollOffset
+    return VisibleReadingPlace(
+        spot,
+        if (spot.isComicPicture) (pos / zoom).roundToInt() else pos,
+        spot.canFinishChapter(seen.index, sizes),
+        sizes
+    )
 }

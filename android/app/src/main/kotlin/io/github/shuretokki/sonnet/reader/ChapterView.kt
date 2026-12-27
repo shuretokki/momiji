@@ -3,9 +3,11 @@ package io.github.shuretokki.sonnet.reader
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsIgnoringVisibility
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
@@ -45,15 +47,12 @@ private val FIRST_LINE_INSET = 116.dp
 private const val HUNDREDTHS = 100f
 private const val HEADING_SCALE = 1.3f
 
-/**
- * Loaded text and what surrounds it.
- *
- * @property novel Name of its novel.
- */
 internal data class ReadingText(
+    val state: ReaderState,
     val strip: Strip,
-    val ways: Ways,
-    val novel: String
+    val active: Boolean,
+    val canZoomPictures: Boolean,
+    val pages: ComicPages
 )
 
 @Composable
@@ -61,33 +60,83 @@ internal fun ChapterView(
     text: ReadingText,
     settings: ReaderSettings,
     place: LazyListState,
-    callbacks: EndCallbacks
+    callbacks: EndCallbacks,
+    gestures: ComicGestures
 ) {
     val style = readingStyle(settings)
-    val chapters = text.strip.chapters
-    val pulls =
-        settings.ending == ChapterEnding.Pull && text.ways.next != null
-    val pull = rememberPull(chapters.first().path) {
+    val first = text.strip.chapters.first()
+    val ways = text.state.ways
+    val pull = rememberPull(first.path) {
         callbacks.onMove(1)
-    }.takeIf { pulls }
+    }.takeIf {
+        settings.ending == ChapterEnding.Pull && ways.next != null
+    }
+    val touch = if (text.active && text.canZoomPictures) {
+        Modifier.comicGestures(gestures) {
+            place.transformComic(text.strip, gestures, it)
+        }
+    } else {
+        Modifier
+    }
+    val scroll = touch.fillMaxSize().pulls(
+        pull.takeUnless {
+            text.canZoomPictures && gestures.zoom.enlarged
+        }
+    )
     LazyColumn(
-        Modifier.fillMaxSize().pulls(pull),
+        scroll,
         place,
-        PaddingValues(top = FIRST_LINE_INSET, bottom = endInset),
+        PaddingValues(
+            top = if (first.isComic) 0.dp else FIRST_LINE_INSET,
+            bottom = endInset
+        ),
         verticalArrangement = EndAtBottom
     ) {
-        for ((i, chapter) in chapters.withIndex()) {
-            item(chapter.path.text) {
-                ChapterTitle(chapter, text.novel, settings, style)
-            }
-            blocks(chapter, settings, style)
-            item("${chapter.path.text} end") {
-                if (chapter.blocks.isEmpty()) EmptyChapter()
-                chapters.getOrNull(i + 1)?.let { ChapterJoin(it) }
-                    ?: ChapterEnd(chapter, text.ways, pull, callbacks)
-            }
+        val comic = ComicChapterLayout(text.pages, 0, gestures.zoom)
+        chapterItems(text, settings, style, comic) {
+            ChapterEnd(it, ways, pull, callbacks)
         }
     }
+}
+
+private fun LazyListScope.chapterItems(
+    text: ReadingText,
+    settings: ReaderSettings,
+    style: TextStyle,
+    comic: ComicChapterLayout,
+    ending: @Composable (ReadyChapter) -> Unit
+) {
+    val chapters = text.strip.chapters
+    var first = 0
+    for ((i, chapter) in chapters.withIndex()) {
+        item(chapter.path.text) {
+            if (!chapter.isComic) {
+                val novel = text.state.novelName
+                ChapterTitle(chapter, novel, settings, style)
+            }
+        }
+        val layout = comic.copy(firstItemIndex = first)
+        blocks(chapter, settings, style, layout)
+        first += chapter.itemCount
+        item("${chapter.path.text} end") {
+            if (chapter.blocks.isEmpty()) EmptyChapter()
+            AfterChapter(chapter, chapters.getOrNull(i + 1), ending)
+        }
+    }
+}
+
+@Composable
+private fun AfterChapter(
+    chapter: ReadyChapter,
+    next: ReadyChapter?,
+    ending: @Composable (ReadyChapter) -> Unit
+) = when {
+    next == null -> ending(chapter)
+
+    chapter.isComic && next.isComic ->
+        Spacer(Modifier.heightIn(min = Dimens.spaceSm))
+
+    else -> ChapterJoin(next)
 }
 
 /** Keep an ending at its place below a chapter shorter than a page. */
@@ -128,7 +177,8 @@ private fun EmptyChapter() = EmptyNotice(
 internal fun LazyListScope.blocks(
     chapter: ReadyChapter,
     settings: ReaderSettings,
-    style: TextStyle
+    style: TextStyle,
+    comicLayout: ComicChapterLayout? = null
 ) {
     val list = chapter.blocks
     // pages of a comic join into one strip.
@@ -136,8 +186,21 @@ internal fun LazyListScope.blocks(
     keyedItemsIndexed(
         list,
         { i, _ -> "${chapter.path.text} $i" }
-    ) { _, block ->
-        if (block is ChapterBlock.Picture) {
+    ) { i, block ->
+        if (block is ChapterBlock.Picture && block.isComic &&
+            comicLayout != null
+        ) {
+            val first = comicLayout.firstItemIndex
+            val idx = first + FIRST_CHAPTER_BLOCK_INDEX + i
+            val pages = comicLayout.pages
+            val frame = ComicFrame(
+                block,
+                pages.readPictureSizes()[block.picture],
+                pages.pageAt(idx),
+                comicLayout.zoom
+            )
+            ComicPicture(frame) { pages.retry(idx) }
+        } else if (block is ChapterBlock.Picture) {
             val inset = Modifier.padding(
                 settings.marginDp.dp,
                 Dimens.spaceSm
@@ -148,6 +211,12 @@ internal fun LazyListScope.blocks(
         }
     }
 }
+
+internal data class ComicChapterLayout(
+    val pages: ComicPages,
+    val firstItemIndex: Int,
+    val zoom: ComicZoom
+)
 
 @Composable
 private fun Block(
