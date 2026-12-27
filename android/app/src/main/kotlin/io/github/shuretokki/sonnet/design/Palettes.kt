@@ -10,20 +10,40 @@ import io.github.shuretokki.sonnet.appearance.Style
 import io.github.shuretokki.sonnet.shared.DarkColors
 import io.github.shuretokki.sonnet.shared.LightColors
 
-internal data class PaletteSeed(val hue: Float, val depth: Float)
+/**
+ * Color that a scheme starts from.
+ *
+ * @property depth Share of each tone's saturation.
+ * @property lift Factor that brightens dark tones of a vivid scheme.
+ */
+internal data class PaletteSeed(
+    val hue: Float,
+    val depth: Float = 1f,
+    val lift: Float = 1f
+)
 
 internal fun interface PaletteColor {
     fun resolve(seed: PaletteSeed): Color
 }
+
+private const val VIVID_LIGHTNESS = 0.5f
 
 internal data class Tone(
     val saturation: Float,
     val lightness: Float,
     val alpha: Float = 1f
 ) : PaletteColor {
-    override fun resolve(seed: PaletteSeed): Color =
-        Color.hsl(seed.hue, saturation * seed.depth, lightness, alpha)
+    override fun resolve(seed: PaletteSeed): Color = Color.hsl(
+        seed.hue,
+        (saturation * seed.depth).coerceAtMost(1f),
+        lightness.lifted(seed),
+        alpha
+    )
 }
+
+/** Brighten a dark tone, up to a vivid fill's own lightness. */
+internal fun Float.lifted(seed: PaletteSeed) =
+    (this * seed.lift).coerceAtMost(maxOf(this, VIVID_LIGHTNESS))
 
 internal data class Neutrals(
     val page: PaletteColor,
@@ -51,7 +71,6 @@ internal data class Palette(
     val hero: HeroStops,
     val edge: (PaletteSeed) -> Edge,
     val shine: Brush? = null,
-    val depthLimit: Float = Float.POSITIVE_INFINITY,
     val supportsBlackPage: Boolean = false
 )
 
@@ -81,8 +100,7 @@ private val CrispDark = Palette(
             Color(color = 0x17FFFFFF),
             Color(color = 0x05FFFFFF)
         )
-    ),
-    depthLimit = 1f
+    )
 )
 
 private val CrispLight = Palette(
@@ -103,8 +121,7 @@ private val CrispLight = Palette(
             Color(color = 0x0FFFFFFF),
             Color(color = 0x00FFFFFF)
         )
-    ),
-    depthLimit = 1f
+    )
 )
 
 private val SoftHero =
@@ -121,7 +138,6 @@ private val SoftDark = Palette(
     action = Tone(saturation = 0.6f, lightness = 0.68f),
     hero = SoftHero,
     edge = { Edge(Color.Transparent) },
-    depthLimit = 1f,
     supportsBlackPage = true
 )
 
@@ -135,8 +151,7 @@ private val SoftLight = Palette(
     ),
     action = Tone(saturation = 0.7f, lightness = 0.27f),
     hero = SoftHero,
-    edge = { Edge(Color.Transparent) },
-    depthLimit = 1f
+    edge = { Edge(Color.Transparent) }
 )
 
 internal fun paletteFor(style: Style, dark: Boolean): Palette =
@@ -147,13 +162,17 @@ internal fun paletteFor(style: Style, dark: Boolean): Palette =
 
 private const val WALLPAPER_MIN_SATURATION = 0.08f
 private const val WALLPAPER_BASE_DEPTH = 0.8f
-private val GreenSeed = PaletteSeed(hue = 142f, depth = 1f)
+private val GreenSeed = PaletteSeed(hue = 142f)
 private val SchemeSeeds = mapOf(
     Scheme.Green to GreenSeed,
-    Scheme.Blue to PaletteSeed(hue = 214f, depth = 1.7f),
-    Scheme.Purple to PaletteSeed(hue = 268f, depth = 1.5f),
-    Scheme.Red to PaletteSeed(hue = 8f, depth = 1.8f),
-    Scheme.Amber to PaletteSeed(hue = 34f, depth = 1.9f),
+    Scheme.Blue to PaletteSeed(
+        hue = 211f,
+        depth = 1.6f,
+        lift = 1.65f
+    ),
+    Scheme.Purple to PaletteSeed(hue = 268f),
+    Scheme.Red to PaletteSeed(hue = 8f),
+    Scheme.Amber to PaletteSeed(hue = 34f),
     Scheme.Grey to PaletteSeed(hue = 0f, depth = 0f)
 )
 
@@ -170,6 +189,10 @@ private fun wallpaperSeed(accent: Color): PaletteSeed {
     val vivid = sat >= WALLPAPER_MIN_SATURATION
     return PaletteSeed(
         hue,
-        depth = if (vivid) WALLPAPER_BASE_DEPTH + sat else 0f
+        depth = if (vivid) {
+            (WALLPAPER_BASE_DEPTH + sat).coerceAtMost(1f)
+        } else {
+            0f
+        }
     )
 }
