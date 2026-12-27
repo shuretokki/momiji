@@ -12,9 +12,12 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
+import io.github.shuretokki.sonnet.R
+import io.github.shuretokki.sonnet.design.ActionRow
 import io.github.shuretokki.sonnet.design.ButtonSize
 import io.github.shuretokki.sonnet.design.CoverSize
 import io.github.shuretokki.sonnet.design.SonnetSheet
@@ -31,6 +34,7 @@ import io.github.shuretokki.sonnet.sourceui.Cover
  * @param state Novel that a person held.
  * @param actions Ways to load it again.
  * @param callbacks Buttons. Back closes this sheet.
+ * @param onHide Optional action to hide a novel from Home.
  * @param onOpen Action that opens its full page.
  */
 @Composable
@@ -38,6 +42,7 @@ internal fun QuickLookSheet(
     state: NovelState,
     actions: NovelActions,
     callbacks: NovelCallbacks,
+    onHide: (() -> Unit)? = null,
     onOpen: () -> Unit
 ) = SonnetSheet(callbacks.onBack) { end ->
     Column(
@@ -49,6 +54,13 @@ internal fun QuickLookSheet(
         }
         state.novel?.let { About(it) }
         Loading(state, actions, chapters = false)
+        if (onHide != null) {
+            ActionRow(
+                R.drawable.ph_minus,
+                stringResource(R.string.not_interested),
+                { end(onHide) }
+            )
+        }
     }
     BannerButtons(
         state,

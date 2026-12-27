@@ -70,7 +70,7 @@ internal fun HomeNews(state: HomeState, callbacks: HomeCallbacks) {
     AnchoredMenu(anchor = { open ->
         IconCapsule {
             NewsBell(count, open)
-            SettingsGear(callbacks.onSettings, inCapsule = true)
+            SettingsGear(callbacks.pages.onSettings, inCapsule = true)
         }
     }, width = NEWS_WIDTH) { close ->
         FoldRow(Unit.takeIf { count == 0 }) { NoNews() }
@@ -82,7 +82,7 @@ internal fun HomeNews(state: HomeState, callbacks: HomeCallbacks) {
         val names = state.updates.joinToString { it.name }
         UpdateNews(state.updates.size, names) {
             close()
-            callbacks.onPlugins()
+            callbacks.pages.onPlugins()
         }
         CheckNews(state.offers, close, callbacks.onSource)
     }

@@ -51,11 +51,13 @@ internal fun EntryProviderScope<NavKey>.novelEntry(
  * Let a page show a novel in a sheet above itself.
  *
  * @param stack Pages that this sheet can open.
+ * @param onHide Optional action to hide a novel from Home.
  * @param content Page that receives a function to show a novel.
  */
 @Composable
 internal fun WithQuickLook(
     stack: NavBackStack<NavKey>,
+    onHide: ((NovelPage) -> Unit)? = null,
     content: @Composable (peek: (NovelPage) -> Unit) -> Unit
 ) {
     var shown by remember { mutableStateOf<NovelPage?>(null) }
@@ -64,7 +66,8 @@ internal fun WithQuickLook(
     val close = { shown = null }
     WithNovel(route) { state, actions ->
         val calls = novelCallbacks(stack, state, close)
-        QuickLookSheet(state, actions, calls) {
+        val hide = onHide?.let { { it(route) } }
+        QuickLookSheet(state, actions, calls, hide) {
             stack.open(route)
         }
     }

@@ -18,12 +18,19 @@ import coil3.imageLoader
 import io.github.shuretokki.sonnet.R
 import io.github.shuretokki.sonnet.appearance.Appearance
 import io.github.shuretokki.sonnet.design.Notice
+import io.github.shuretokki.sonnet.home.homeCache
+import io.github.shuretokki.sonnet.home.homeCacheState
+import io.github.shuretokki.sonnet.home.setHiddenAloud
 import io.github.shuretokki.sonnet.library.clearHistoryAloud
 import io.github.shuretokki.sonnet.reader.ReaderSettingsScreen
 import io.github.shuretokki.sonnet.reader.readerSettings
 import io.github.shuretokki.sonnet.reader.updateReaderSettings
 import io.github.shuretokki.sonnet.runtime.SonnetApplication
 import io.github.shuretokki.sonnet.settings.AppearanceScreen
+import io.github.shuretokki.sonnet.settings.ContentSettings
+import io.github.shuretokki.sonnet.settings.HiddenNovelAction
+import io.github.shuretokki.sonnet.settings.HiddenNovelsScreen
+import io.github.shuretokki.sonnet.settings.HiddenNovelsState
 import io.github.shuretokki.sonnet.settings.SettingsCallbacks
 import io.github.shuretokki.sonnet.settings.SettingsScreen
 import io.github.shuretokki.sonnet.settings.SettingsState
@@ -32,6 +39,10 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.serialization.Serializable
+
+@Serializable
+private data object HiddenNovelsPage : NavKey
 
 internal fun EntryProviderScope<NavKey>.settingsEntries(
     stack: NavBackStack<NavKey>,
@@ -46,6 +57,9 @@ internal fun EntryProviderScope<NavKey>.settingsEntries(
             val _ = stack.remove(AppearancePage)
         })
     }
+    entry<HiddenNovelsPage> {
+        HiddenNovelsEntry { val _ = stack.remove(HiddenNovelsPage) }
+    }
     entry<ReaderSettingsPage> {
         val ctx = LocalContext.current
         val scope = rememberCoroutineScope()
@@ -59,6 +73,27 @@ internal fun EntryProviderScope<NavKey>.settingsEntries(
             { val _ = stack.remove(ReaderSettingsPage) }
         )
     }
+}
+
+@Composable
+private fun HiddenNovelsEntry(onBack: () -> Unit) {
+    val app = sonnetApp()
+    val scope = rememberCoroutineScope()
+    val store = app.homeCache
+    val flow = remember(store) { store.homeCacheState }
+    val cache by flow.collectAsStateWithLifecycle(null)
+    val hidden = cache?.hidden ?: return
+    val state = remember(hidden, app, scope) {
+        val rows = hidden.map { n ->
+            HiddenNovelAction(n.key, n.name, n.sourceName) {
+                val _ = scope.launch {
+                    store.setHiddenAloud(n, app.notices, hide = false)
+                }
+            }
+        }
+        HiddenNovelsState(rows)
+    }
+    HiddenNovelsScreen(state, onBack)
 }
 
 @Composable
@@ -108,17 +143,24 @@ private fun settingsState(
     val reader = app.readerSettings
         .collectAsStateWithLifecycle(null).value
     val shelf = app.novels.shelf.collectAsStateWithLifecycle(null).value
+    val flow = remember(app) { app.homeCache.homeCacheState }
+    val cache = flow.collectAsStateWithLifecycle(null).value
     val plugins = installedPlugins()
     val version = rememberVersion()
     if (reader == null || shelf == null || plugins == null) return null
-    return SettingsState(
-        reader,
-        appearance.scheme,
-        shelf.checks,
-        plugins.installed.size,
-        Formatter.formatShortFileSize(app, pictures.bytes),
-        version
-    )
+    return cache?.let {
+        SettingsState(
+            reader,
+            appearance.scheme,
+            ContentSettings(
+                shelf.checks,
+                it.hidden.size,
+                Formatter.formatShortFileSize(app, pictures.bytes)
+            ),
+            plugins.installed.size,
+            version
+        )
+    }
 }
 
 private val SettingsTopic.page
@@ -126,6 +168,7 @@ private val SettingsTopic.page
         SettingsTopic.Reader -> ReaderSettingsPage
         SettingsTopic.Appearance -> AppearancePage
         SettingsTopic.Plugins -> PluginsPage
+        SettingsTopic.HiddenNovels -> HiddenNovelsPage
     }
 
 @Composable
