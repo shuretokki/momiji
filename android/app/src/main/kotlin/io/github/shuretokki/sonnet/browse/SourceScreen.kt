@@ -163,10 +163,7 @@ private fun SourceFilters(
     FilterSheet(
         state.query.filters ?: defaults,
         defaults,
-        onApply = {
-            onClose()
-            onShow(state.query.copy(filters = it))
-        },
+        onApply = { onShow(state.query.copy(filters = it)) },
         onDismiss = onClose
     )
 }

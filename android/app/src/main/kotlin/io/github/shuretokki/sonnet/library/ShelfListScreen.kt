@@ -103,5 +103,5 @@ private fun NovelRow(
         )
         RecordNote(novel)
     }
-    if (novel.pinned) PinMark()
+    PinMark(pinned = novel.pinned)
 }

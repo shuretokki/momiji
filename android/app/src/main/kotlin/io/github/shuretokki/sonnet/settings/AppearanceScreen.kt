@@ -7,6 +7,7 @@ import io.github.shuretokki.sonnet.appearance.Appearance
 import io.github.shuretokki.sonnet.appearance.Style
 import io.github.shuretokki.sonnet.appearance.textPercents
 import io.github.shuretokki.sonnet.design.ChoiceSetting
+import io.github.shuretokki.sonnet.design.FoldRow
 import io.github.shuretokki.sonnet.design.FontSetting
 import io.github.shuretokki.sonnet.design.SettingGroup
 import io.github.shuretokki.sonnet.design.SonnetTheme
@@ -63,7 +64,9 @@ private fun Look(appearance: Appearance, onChange: Edit) {
     SchemeSetting(appearance) { picked ->
         onChange { it.copy(scheme = picked) }
     }
-    if (appearance.style == Style.Soft && SonnetTheme.colors.dark) {
+    val soft = appearance.style == Style.Soft
+    val black = soft && SonnetTheme.colors.dark
+    FoldRow(Unit.takeIf { black }) {
         SwitchSetting(
             stringResource(R.string.black_background),
             appearance.black

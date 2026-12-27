@@ -73,13 +73,13 @@ private fun SheetButton(label: String, clear: Boolean) {
     var shown by remember { mutableStateOf(false) }
     SonnetButton(label, { shown = true }, look = ButtonLook.Quiet)
     if (!shown) return
-    SonnetSheet({ shown = false }, clear) {
+    SonnetSheet({ shown = false }, clear) { end ->
         ActionRow(
             R.drawable.ph_check,
             "Mark as read",
-            { shown = false }
+            { end {} }
         )
-        ActionRow(R.drawable.ph_x, "Remove", { shown = false })
+        ActionRow(R.drawable.ph_x, "Remove", { end {} })
     }
 }
 

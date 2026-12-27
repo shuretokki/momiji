@@ -46,6 +46,8 @@ Hover comes with our desktop version. Read-only fields come with a page that nee
 
 - Pages: `PageTop`, `WelcomeTop`, `PageTitle`, `PinnedPage`, `SubPage`, `EmptyNotice`, `NoticeHost`, `SpokenStatus`, `CountBadge`.
 - Panels: `SonnetSheet`, `SonnetDialog`, `DialogText`, `AnchoredMenu`.
+- Motion: `FoldRow` folds optional rows. `FadeMark` fades small marks.
+  `TurnCaret` turns to show an open row.
 - Settings: `SettingGroup`, `SettingRow`, `SettingNote`, `Track`.
 - Waiting: `Spinner`, `ProgressRing`, `LoadingBar`, `TextBone`, `CoverBone`, `CapsuleBone`.
 - Small pieces: `PluginIcon`, `SonnetDivider`.

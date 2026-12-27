@@ -1,0 +1,60 @@
+package io.github.shuretokki.sonnet.design
+
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+
+@Composable
+internal fun <T> FoldRow(
+    row: T?,
+    modifier: Modifier = Modifier,
+    content: @Composable (T) -> Unit
+) = OptionalContent(
+    row,
+    fadeIn(menuFadeSpring) +
+        expandVertically(foldSpring, Alignment.Top),
+    fadeOut(menuFadeSpring) +
+        shrinkVertically(foldSpring, Alignment.Top),
+    modifier,
+    content
+)
+
+@Composable
+internal fun <T> FadeMark(
+    mark: T?,
+    modifier: Modifier = Modifier,
+    content: @Composable (T) -> Unit
+) = OptionalContent(
+    mark,
+    fadeIn(menuFadeSpring),
+    fadeOut(menuFadeSpring),
+    modifier,
+    content
+)
+
+@Composable
+private fun <T> OptionalContent(
+    value: T?,
+    enter: EnterTransition,
+    exit: ExitTransition,
+    modifier: Modifier = Modifier,
+    content: @Composable (T) -> Unit
+) {
+    var last by remember { mutableStateOf(value) }
+    if (value != null) SideEffect { last = value }
+    AnimatedVisibility(value != null, modifier, enter, exit) {
+        (value ?: last)?.let { content(it) }
+    }
+}

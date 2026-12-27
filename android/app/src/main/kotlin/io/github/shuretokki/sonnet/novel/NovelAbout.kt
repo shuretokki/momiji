@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -22,20 +21,19 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
-import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import io.github.shuretokki.sonnet.R
 import io.github.shuretokki.sonnet.design.Fade
 import io.github.shuretokki.sonnet.design.IconSize
 import io.github.shuretokki.sonnet.design.SonnetTheme
+import io.github.shuretokki.sonnet.design.TurnCaret
 import io.github.shuretokki.sonnet.design.pressQuiet
 import io.github.shuretokki.sonnet.design.surface
 import io.github.shuretokki.sonnet.plugin.SourceNovel
@@ -145,15 +143,7 @@ private fun Toggle(open: Boolean) {
             color = c.action,
             style = SonnetTheme.text.label
         )
-        Icon(
-            painterResource(R.drawable.ph_caret_down),
-            null,
-            Modifier.size(IconSize.small).scale(
-                1f,
-                if (open) -1f else 1f
-            ),
-            c.action
-        )
+        TurnCaret(open, Modifier.size(IconSize.small), c.action)
     }
 }
 

@@ -143,9 +143,9 @@ tasks.withType<dev.detekt.gradle.Detekt>().configureEach {
     exclude { "generated" in it.file.invariantSeparatorsPath }
 }
 
-// without this input, gradle skips tests after an edit of that page.
+// without these inputs, gradle skips tests after a page edit.
 tasks.withType<Test>().configureEach {
-    inputs.file("../../docs/parts.md")
+    inputs.files("../../docs/parts.md", "../../docs/motion.md")
         .withPathSensitivity(PathSensitivity.RELATIVE)
 }
 

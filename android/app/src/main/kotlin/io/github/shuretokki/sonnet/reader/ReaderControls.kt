@@ -30,6 +30,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import io.github.shuretokki.sonnet.R
 import io.github.shuretokki.sonnet.design.ButtonLook
+import io.github.shuretokki.sonnet.design.FoldRow
 import io.github.shuretokki.sonnet.design.IconSize
 import io.github.shuretokki.sonnet.design.PlainIconButton
 import io.github.shuretokki.sonnet.design.PressRow
@@ -124,15 +125,18 @@ internal fun ReaderControls(
     links: ReaderLinks
 ) {
     var sheet by rememberSaveable { mutableStateOf<Sheet?>(null) }
+    var exit by remember { mutableStateOf(false) }
     Column(
         Modifier.navigationBarsPadding().padding(Dimens.spaceMd),
         Arrangement.spacedBy(Dimens.spaceSm),
         Alignment.CenterHorizontally
     ) {
-        state.resume?.let { BackToPlace(it) { actions.open(it.path) } }
+        FoldRow(state.resume) { at ->
+            BackToPlace(at) { actions.open(at.path) }
+        }
         ControlCard(state, place, actions) { sheet = it }
     }
-    when (sheet) {
+    when (sheet ?: Sheet.Settings.takeIf { exit }) {
         Sheet.Chapters -> ChapterSheet(state, actions) { sheet = null }
 
         Sheet.Settings -> ReaderSheet(
@@ -141,10 +145,14 @@ internal fun ReaderControls(
             SheetCallbacks(
                 actions::edit,
                 onAll = {
+                    exit = true
                     sheet = null
                     links.onSettings()
                 },
-                onDismiss = { sheet = null }
+                onDismiss = {
+                    exit = false
+                    sheet = null
+                }
             )
         )
 

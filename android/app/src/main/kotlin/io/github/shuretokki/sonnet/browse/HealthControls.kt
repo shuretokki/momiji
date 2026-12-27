@@ -16,6 +16,7 @@ import androidx.compose.ui.text.withStyle
 import io.github.shuretokki.sonnet.R
 import io.github.shuretokki.sonnet.design.ButtonLook
 import io.github.shuretokki.sonnet.design.ButtonSize
+import io.github.shuretokki.sonnet.design.FoldRow
 import io.github.shuretokki.sonnet.design.SonnetButton
 import io.github.shuretokki.sonnet.design.SonnetTheme
 import io.github.shuretokki.sonnet.plugin.HealthOutcome
@@ -135,14 +136,16 @@ internal fun CheckProgress(status: PluginStatus) {
 
         status.offline -> stringResource(R.string.health_offline)
 
-        else -> return
+        else -> null
     }
-    Text(
-        line,
-        Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-        color = SonnetTheme.colors.textSoft,
-        style = SonnetTheme.text.note
-    )
+    FoldRow(line) {
+        Text(
+            it,
+            Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+            color = SonnetTheme.colors.textSoft,
+            style = SonnetTheme.text.note
+        )
+    }
 }
 
 internal val HealthStep.label get() = when (this) {

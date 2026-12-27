@@ -12,6 +12,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import io.github.shuretokki.sonnet.design.FinishSheet
+import io.github.shuretokki.sonnet.design.FoldRow
 import io.github.shuretokki.sonnet.design.LoadingBar
 import io.github.shuretokki.sonnet.design.SonnetSheet
 import io.github.shuretokki.sonnet.design.SonnetTheme
@@ -19,7 +21,7 @@ import io.github.shuretokki.sonnet.shared.Dimens
 
 @Composable
 internal fun StatusLine(status: PluginStatus) {
-    if (status.busy) LoadingBar()
+    FoldRow(Unit.takeIf { status.busy }) { LoadingBar() }
     NoticeLine(status.notice)
 }
 
@@ -36,12 +38,12 @@ internal fun NoticeLine(notice: PluginNotice?) {
 @Composable
 internal fun PluginSheet(
     close: () -> Unit,
-    content: @Composable () -> Unit
-) = SonnetSheet(close) {
+    content: @Composable (FinishSheet) -> Unit
+) = SonnetSheet(close) { end ->
     Column(
         Modifier.verticalScroll(rememberScrollState())
             .padding(horizontal = Dimens.spaceMd)
             .padding(bottom = Dimens.spaceMd),
         verticalArrangement = Arrangement.spacedBy(Dimens.spaceMd)
-    ) { content() }
+    ) { content(end) }
 }

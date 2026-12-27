@@ -40,6 +40,7 @@ import io.github.shuretokki.sonnet.R
 import io.github.shuretokki.sonnet.design.ButtonLook
 import io.github.shuretokki.sonnet.design.ButtonSize
 import io.github.shuretokki.sonnet.design.EmptyNotice
+import io.github.shuretokki.sonnet.design.FoldRow
 import io.github.shuretokki.sonnet.design.IconSize
 import io.github.shuretokki.sonnet.design.PageSize
 import io.github.shuretokki.sonnet.design.PageTitle
@@ -56,6 +57,7 @@ import io.github.shuretokki.sonnet.design.keyedItemsIndexed
 import io.github.shuretokki.sonnet.design.menuFadeSpring
 import io.github.shuretokki.sonnet.design.menuSpring
 import io.github.shuretokki.sonnet.plugin.InstalledPlugin
+import io.github.shuretokki.sonnet.plugin.source
 import io.github.shuretokki.sonnet.shared.Dimens
 
 @Composable
@@ -66,6 +68,7 @@ internal fun PluginsScreen(
     onBrowse: (InstalledPlugin) -> Unit
 ) {
     var show by remember { mutableStateOf(false) }
+    var details by remember { mutableStateOf<PluginRow?>(null) }
     val open = { show = true }
     val list = rememberLazyListState()
     val title = stringResource(R.string.plugins)
@@ -85,10 +88,17 @@ internal fun PluginsScreen(
             )
         ) {
             item { PageTitle(title, top) }
-            pluginRows(state, actions, onBrowse, open, show)
+            if (!show) item { StatusLine(state.status) }
+            pluginRows(state, actions, onBrowse, open) { details = it }
         }
     }
     if (show) PluginListsSheet(state, actions) { show = false }
+    details?.let { saved ->
+        val row = state.installed.find {
+            it.plugin.source == saved.plugin.source
+        } ?: saved
+        PluginDetailsSheet(row, actions) { details = null }
+    }
 }
 
 @Composable
@@ -103,14 +113,15 @@ private fun LazyListScope.pluginRows(
     actions: PluginActions,
     onBrowse: (InstalledPlugin) -> Unit,
     open: () -> Unit,
-    show: Boolean
+    onDetails: (PluginRow) -> Unit
 ) {
-    if (!show) item { StatusLine(state.status) }
     // a first source needs a way on. Later ones do not.
-    state.installed.singleOrNull()?.let {
-        item { BrowseFirst(it.plugin, onBrowse) }
+    item("browse-first") {
+        FoldRow(state.installed.singleOrNull()?.plugin) {
+            BrowseFirst(it, onBrowse)
+        }
     }
-    installed(state, actions)
+    installed(state, actions, onDetails)
     if (state.lists.isEmpty()) {
         item {
             EmptyNotice(
@@ -130,7 +141,8 @@ private fun LazyListScope.pluginRows(
 
 private fun LazyListScope.installed(
     state: PluginsState,
-    actions: PluginActions
+    actions: PluginActions,
+    onDetails: (PluginRow) -> Unit
 ) {
     if (state.installed.isEmpty()) return
     item {
@@ -155,7 +167,7 @@ private fun LazyListScope.installed(
                 first = i == 0,
                 last = i == state.installed.lastIndex
             )
-        )
+        ) { onDetails(row) }
     }
 }
 
