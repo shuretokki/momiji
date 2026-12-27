@@ -36,11 +36,12 @@ private class MemoryCookies : CookieJar {
 /**
  * Load web pages for plugins.
  *
- * @param userAgent Browser name that sites receive.
+ * @param userAgent Browser name that sites receive. Call it off the
+ *   main thread, because Android loads WebView to answer.
  * @param io Dispatcher for blocking network calls.
  */
 class PageLoader(
-    private val userAgent: String,
+    private val userAgent: () -> String,
     private val io: CoroutineDispatcher = Dispatchers.IO
 ) {
     private val sites = SiteRequests(System::currentTimeMillis)
@@ -54,7 +55,7 @@ class PageLoader(
     internal fun newPluginClient(
         cookies: VerificationCookies = VerificationCookies()
     ): OkHttpClient = client.newBuilder().cookieJar(MemoryCookies())
-        .addNetworkInterceptor { cookies.intercept(it, userAgent) }
+        .addNetworkInterceptor { cookies.intercept(it, userAgent()) }
         .build()
 
     internal suspend fun load(
@@ -102,7 +103,7 @@ class PageLoader(
                 .Builder()
                 .url(request.url)
                 .tag(HostCheck::class.java, check)
-                .header("User-Agent", userAgent)
+                .header("User-Agent", userAgent())
         request.headers.forEach { (name, text) ->
             val _ = builder.header(name, text)
         }

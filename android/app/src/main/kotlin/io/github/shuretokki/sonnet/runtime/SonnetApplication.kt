@@ -4,7 +4,6 @@ import android.app.Application
 import android.content.Context
 import android.net.ConnectivityManager
 import android.os.SystemClock
-import android.webkit.WebSettings.getDefaultUserAgent
 import coil3.ImageLoader
 import coil3.SingletonImageLoader
 import coil3.imageLoader
@@ -55,8 +54,8 @@ class SonnetApplication :
     private val http by lazy {
         OkHttpClient.Builder().publicNetwork().build()
     }
-    private val browserAgent by lazy { getDefaultUserAgent(this) }
-    val pageLoader by lazy { PageLoader(browserAgent) }
+    private val browserAgent by lazy { browserName() }
+    val pageLoader by lazy { PageLoader({ browserAgent }) }
     val pluginLibrary by lazy {
         val dir = filesDir.resolve("plugins")
         PluginLibrary(::download, dir, pluginStore)
@@ -110,7 +109,7 @@ class SonnetApplication :
             val _ = add(
                 SourcePictureLoader(
                     http,
-                    browserAgent,
+                    { browserAgent },
                     sources,
                     ::pictureRules
                 )

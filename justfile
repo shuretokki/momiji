@@ -318,6 +318,12 @@ try: plugin-host
 walk flow="android/walks" device="emulator-5554":
     maestro --device "{{ device }}" test "{{ flow }}"
 
+# Measure journeys on one phone, or try each journey in dry mode.
+[arg("mode", pattern="measure|dry")]
+[group("app")]
+speed mode="measure": plugin-host
+    bun tools/speed.ts {{ mode }}
+
 # Record new pictures of each gallery sample after a wanted change.
 [group("fixes")]
 [working-directory("android")]

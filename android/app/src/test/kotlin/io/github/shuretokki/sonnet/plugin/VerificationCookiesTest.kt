@@ -105,7 +105,7 @@ class VerificationCookiesTest {
         runBlocking {
             val cookies = VerificationCookies { null }
             cookies.allowOrigin(site)
-            val pages = PageLoader("WebView")
+            val pages = PageLoader({ "WebView" })
             val http = pages.newPluginClient(cookies).newBuilder()
                 .addInterceptor { chain ->
                     cookies.intercept(chain, "WebView")

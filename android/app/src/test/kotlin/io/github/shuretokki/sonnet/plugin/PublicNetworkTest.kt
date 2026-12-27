@@ -93,7 +93,7 @@ class PublicNetworkTest {
                 )
                 dst.enqueue(MockResponse(body = "unexpected request"))
                 val hosts = CallHosts(HostRules(site))
-                val pages = PageLoader("test", Dispatchers.IO)
+                val pages = PageLoader({ "test" }, Dispatchers.IO)
                 val cookies = VerificationCookies { null }
                 val http = pages.newPluginClient(cookies).newBuilder()
                     .dns(Dns { listOf(loop) }).build()

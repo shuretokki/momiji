@@ -22,14 +22,16 @@ import okhttp3.Response
 
 internal class SourcePictureLoader(
     http: OkHttpClient,
-    private val browserAgent: String,
+    private val browserAgent: () -> String,
     private val sources: Sources,
     private val rules: suspend (SourceKey) -> HostRules
 ) : Interceptor {
-    private val fallbackHeaders = PictureHeaders(
-        safePictureHeaders(emptyMap(), browserAgent),
-        null
-    )
+    private val fallbackHeaders by lazy {
+        PictureHeaders(
+            safePictureHeaders(emptyMap(), browserAgent()),
+            null
+        )
+    }
     private val client = http.newBuilder()
         .addInterceptor { pictureHop(it, fallbackHeaders) }.build()
 
@@ -108,7 +110,7 @@ internal class SourcePictureLoader(
                 PictureHeaders(
                     safePictureHeaders(
                         it.pictureHeaders(),
-                        browserAgent
+                        browserAgent()
                     ),
                     it.cookies
                 )
