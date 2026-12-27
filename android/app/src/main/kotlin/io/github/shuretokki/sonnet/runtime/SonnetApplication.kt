@@ -56,7 +56,7 @@ class SonnetApplication :
         OkHttpClient.Builder().publicNetwork().build()
     }
     private val browserAgent by lazy { getDefaultUserAgent(this) }
-    val pageLoader by lazy { PageLoader(browserAgent) }
+    val pageLoader by lazy { PageLoader({ browserAgent }) }
     val pluginLibrary by lazy {
         val dir = filesDir.resolve("plugins")
         PluginLibrary(::download, dir, pluginStore)
@@ -110,7 +110,7 @@ class SonnetApplication :
             val _ = add(
                 SourcePictureLoader(
                     http,
-                    browserAgent,
+                    { browserAgent },
                     sources,
                     ::pictureRules
                 )
