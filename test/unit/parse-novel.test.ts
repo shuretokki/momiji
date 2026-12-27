@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 import fc from "fast-check";
-import fixture from "../../shared/fixtures/novel.json";
-import { parseNovel } from "../../src/novel/parse-novel.ts";
+import fixture from "#shared/fixtures/novel.json";
+import { parseNovel } from "#src/novel/parse-novel.ts";
 
 test("parseNovel accepts the shared fixture", () => {
   const novel = parseNovel(fixture)._unsafeUnwrap();

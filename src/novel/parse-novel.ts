@@ -1,8 +1,8 @@
 import { err, ok } from "neverthrow";
 import type { Result } from "neverthrow";
 import type { z } from "zod";
-import { NovelSchema } from "../generated/novel.ts";
-import type { Novel } from "../generated/novel.ts";
+import { NovelSchema } from "#src/generated/novel.ts";
+import type { Novel } from "#src/generated/novel.ts";
 
 /**
  * Validate a novel that comes from a source, a file or sync.

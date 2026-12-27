@@ -1,5 +1,5 @@
 import "./polyfills.ts";
-import { ResultAsync } from "neverthrow";
+import { err, ok, Result, ResultAsync } from "neverthrow";
 import { z } from "zod";
 import {
   next,
@@ -13,8 +13,14 @@ import { PluginError } from "./errors.ts";
 import { fetchApi } from "./fetch.ts";
 import { createRequire } from "./modules.ts";
 import type { PluginRequire } from "./modules.ts";
+import {
+  novelLinksSchema,
+  sourceNovelSchema,
+} from "./novel-results.ts";
+import { readJson, validate } from "./validation.ts";
 
-type Json = z.infer<ReturnType<typeof z.json>>;
+const jsonSchema = z.json();
+type Json = z.infer<typeof jsonSchema>;
 const filterValuesSchema = z.record(
   z.string(),
   z.object({ type: z.string(), value: z.json() }),
@@ -109,17 +115,9 @@ const pictureHeadersSchema = z.object({
       (headers) => Object.keys(headers).length <= MAX_PICTURE_HEADERS,
     ),
 });
-const pictureSchema = z.union([
-  pictureHeadersSchema,
-  z.unknown().transform(() => ({ headers: {} })),
-]);
 const chapterSchema = z
-  .union([z.string(), z.object({ pages: z.array(z.string()).min(1) })])
-  .transform((val): Json =>
-    typeof val === "string"
-      ? { type: "text", html: val }
-      : { type: "pictures", urls: val.pages },
-  );
+  .object({ pages: z.array(z.string()).min(1) })
+  .transform((val): Json => ({ type: "pictures", urls: val.pages }));
 const shapeSchema = z.looseObject({
   id: z.string(),
   popularNovels: z.custom((val) => typeof val === "function"),
@@ -127,17 +125,28 @@ const shapeSchema = z.looseObject({
   parseNovel: z.unknown(),
   parseChapter: z.unknown(),
 });
-const pluginSchema = z.custom<Plugin>(
-  (value) => shapeSchema.safeParse(value).success,
-  "This file is not an LNReader plugin",
-);
+const pluginSchema = z.custom<Plugin>().superRefine((val, ctx) => {
+  const shape = shapeSchema.safeParse(val);
+  if (!shape.success) {
+    ctx.addIssue({ code: "custom", path: shape.error.issues[0]?.path });
+  }
+});
 
 let plugin: Plugin | undefined;
 let callId = 0;
 let settings: z.infer<typeof settingValuesSchema> | undefined;
 
+function unwrapBridgeResult<T>(res: Result<T, Error>): T {
+  if (res.isErr()) {
+    throw res.error;
+  }
+  return res.value;
+}
+
 function configure(json: string): string {
-  settings = settingValuesSchema.parse(JSON.parse(json));
+  settings = unwrapBridgeResult(
+    readJson("configure", settingValuesSchema, json),
+  );
   return "";
 }
 
@@ -171,7 +180,8 @@ const declared = {
     parseSettingDefinitions(target.pluginSettings),
   details: (target: Plugin) => parseDetails(target.sonnet),
   pictureHeaders: (target: Plugin): Json =>
-    pictureSchema.parse(target.imageRequestInit).headers,
+    pictureHeadersSchema.safeParse(target.imageRequestInit).data
+      ?.headers ?? {},
 };
 
 function pickedFilters({ filters }: Plugin, picked?: FilterValues) {
@@ -186,28 +196,65 @@ function pickedFilters({ filters }: Plugin, picked?: FilterValues) {
   );
 }
 
-async function run(json: string): Promise<Json> {
-  const target = pluginSchema.parse(plugin);
-  const call = callSchema.parse(JSON.parse(json));
+function validateNovelResult(
+  call: string,
+  schema: z.ZodType,
+  value: Json,
+): Result<Json, Error> {
+  return Result.fromThrowable(
+    () => JSON.stringify(value),
+    () => new PluginError("broken", `${call}: invalid value`),
+  )()
+    .andThen((json) => readJson(call, jsonSchema, json))
+    .andThen((val) => validate(call, schema, val).map(() => val));
+}
+
+async function runCall(
+  target: Plugin,
+  call: PluginCall,
+): Promise<Result<Json, Error>> {
   switch (call.name) {
-    case "popularNovels":
-      return target.popularNovels(call.page, {
+    case "popularNovels": {
+      const val = await target.popularNovels(call.page, {
         showLatestNovels: call.latest,
         filters: pickedFilters(target, call.filters),
       });
-    case "searchNovels":
-      return target.searchNovels(call.term, call.page);
-    case "parseNovel":
-      return target.parseNovel(call.path);
+      return validateNovelResult(call.name, novelLinksSchema, val);
+    }
+    case "searchNovels": {
+      const val = await target.searchNovels(call.term, call.page);
+      return validateNovelResult(call.name, novelLinksSchema, val);
+    }
+    case "parseNovel": {
+      const val = await target.parseNovel(call.path);
+      return validateNovelResult(call.name, sourceNovelSchema, val);
+    }
     case "parsePage":
-      return chaptersSchema.parse(
+      return validate(
+        call.name,
+        chaptersSchema,
         await target.parsePage?.(call.path, call.page),
       );
-    case "parseChapter":
-      return chapterSchema.parse(await target.parseChapter(call.path));
+    case "parseChapter": {
+      const val = await target.parseChapter(call.path);
+      return typeof val === "string"
+        ? ok({ type: "text", html: val })
+        : validate(call.name, chapterSchema, val);
+    }
     default:
-      return declared[call.name](target);
+      return ok(declared[call.name](target));
   }
+}
+
+async function run(json: string): Promise<Result<Json, Error>> {
+  const res = validate("start", pluginSchema, plugin);
+  if (res.isErr()) {
+    return err(res.error);
+  }
+  const call = readJson("start", callSchema, json);
+  return call.isErr()
+    ? err(call.error)
+    : runCall(res.value, call.value);
 }
 
 function errorCode(err: unknown) {
@@ -222,12 +269,15 @@ function errorCode(err: unknown) {
 }
 
 async function answer(json: string, id: number) {
-  const sent = run(json).then((val) => {
-    if (id === callId) {
-      send({ type: "done", value: val });
+  const sent = run(json).then((res) => {
+    if (id === callId && res.isOk()) {
+      send({ type: "done", value: res.value });
     }
+    return res;
   });
-  const res = await ResultAsync.fromPromise(sent, (err) => err);
+  const res = await ResultAsync.fromPromise(sent, (err) => err).andThen(
+    (val) => val,
+  );
   if (id === callId && res.isErr()) {
     const { error: err } = res;
     const code = errorCode(err);
@@ -252,7 +302,9 @@ Object.assign(globalThis, {
       const require = createRequire(settings);
       settings = undefined;
       evaluate(require, module, module.exports);
-      plugin = pluginSchema.parse(module.exports.default);
+      plugin = unwrapBridgeResult(
+        validate("load", pluginSchema, module.exports.default),
+      );
       return plugin.id;
     },
     start: (json: string) => {

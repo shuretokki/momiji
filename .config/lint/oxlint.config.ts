@@ -18,6 +18,17 @@ export default defineConfig({
         "**/{src,test,tools}/**/*.{js,jsx,mjs,cjs,ts,tsx,mts,cts}",
       ],
       rules: {
+        "eslint/no-restricted-imports": [
+          "error",
+          {
+            patterns: [
+              {
+                group: ["../*", "../**"],
+                message: "Use #src/ or #shared/ for parent imports.",
+              },
+            ],
+          },
+        ],
         "typescript/no-unnecessary-condition": "error",
         "typescript/restrict-template-expressions": [
           "error",
@@ -74,7 +85,11 @@ export default defineConfig({
       },
     },
     {
-      files: ["**/src/boundary/plugin-host/modules.ts"],
+      files: [
+        "**/src/boundary/plugin-host/modules.ts",
+        "**/src/boundary/plugin-host/host.ts",
+      ],
+      // synchronous APIs -- Android and plugins expect exceptions.
       rules: { "strict-typescript/prefer-result": "off" },
     },
   ],
