@@ -1,5 +1,6 @@
 package io.github.shuretokki.sonnet.gallery
 
+import android.graphics.Bitmap
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
@@ -10,6 +11,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -19,9 +21,13 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalDensity
 import io.github.shuretokki.sonnet.design.FadeMark
 import io.github.shuretokki.sonnet.design.FoldRow
+import io.github.shuretokki.sonnet.design.PictureFade
 import io.github.shuretokki.sonnet.design.SonnetButton
 import io.github.shuretokki.sonnet.design.SonnetTheme
 import io.github.shuretokki.sonnet.design.Timing
@@ -34,6 +40,7 @@ import io.github.shuretokki.sonnet.design.menuFadeSpring
 import io.github.shuretokki.sonnet.design.pageFadeSpring
 import io.github.shuretokki.sonnet.design.pageSlideSpring
 import io.github.shuretokki.sonnet.design.pulse
+import io.github.shuretokki.sonnet.design.shapeHeight
 import io.github.shuretokki.sonnet.design.timedFade
 import io.github.shuretokki.sonnet.shared.Dimens
 
@@ -98,6 +105,21 @@ internal val motionSamples = listOf(
     Sample("FadeMark", "Fade a small mark when its state changes.") {
         MotionToggle { shown ->
             FadeMark(Unit.takeIf { shown }) { MotionSwatch() }
+        }
+    },
+    Sample("PictureFade", "Fade a picture edge below its bounds.") {
+        val edge = remember {
+            val argb = intArrayOf(
+                Color.Blue.toArgb(),
+                Color.Red.toArgb()
+            )
+            Bitmap.createBitmap(argb, 2, 1, Bitmap.Config.ARGB_8888)
+                .asImageBitmap()
+        }
+        MotionToggle { shown ->
+            val mod = Modifier.fillMaxWidth()
+                .shapeHeight(Dimens.spaceXl)
+            Box(mod) { PictureFade(edge.takeIf { shown }, mod) }
         }
     },
     Sample("TurnCaret", "Turn a caret when a row opens.") {

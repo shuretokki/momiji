@@ -38,12 +38,14 @@ internal enum class SpinnerSize(val width: Dp, val line: Dp) {
 @Composable
 internal fun ProgressRing(
     share: () -> Float,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    color: Color = SonnetTheme.colors.action,
+    trackColor: Color = SonnetTheme.colors.raised
 ) = CircularProgressIndicator(
     share,
     modifier,
-    SonnetTheme.colors.action,
-    trackColor = SonnetTheme.colors.raised
+    color,
+    trackColor = trackColor
 )
 
 @Composable

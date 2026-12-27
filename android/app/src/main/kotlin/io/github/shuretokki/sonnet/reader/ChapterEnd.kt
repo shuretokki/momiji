@@ -5,8 +5,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.IntrinsicSize
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
@@ -15,7 +13,6 @@ import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
@@ -26,22 +23,15 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.github.shuretokki.sonnet.R
 import io.github.shuretokki.sonnet.design.ButtonLook
 import io.github.shuretokki.sonnet.design.ButtonSize
 import io.github.shuretokki.sonnet.design.IconSize
-import io.github.shuretokki.sonnet.design.PressRow
-import io.github.shuretokki.sonnet.design.PressRowLayout
-import io.github.shuretokki.sonnet.design.ProgressRing
-import io.github.shuretokki.sonnet.design.RowPress
 import io.github.shuretokki.sonnet.design.SonnetButton
 import io.github.shuretokki.sonnet.design.SonnetDivider
 import io.github.shuretokki.sonnet.design.SonnetTheme
@@ -51,10 +41,10 @@ import io.github.shuretokki.sonnet.design.pressQuiet
 import io.github.shuretokki.sonnet.design.surface
 import io.github.shuretokki.sonnet.shared.Dimens
 
-private val RING_SIZE = 64.dp
 private val ARROW_SIZE = 40.dp
 private val NEXT_INSET = 20.dp
 private val END_GAP = 48.dp
+private val COMIC_END_GAP_DP = 32.dp
 private val JOIN_GAP = 104.dp
 
 /**
@@ -79,37 +69,44 @@ internal fun ChapterEnd(
     callbacks: EndCallbacks,
     modifier: Modifier = Modifier
 ) = Column(
-    modifier.then(
-        if (chapter.isComic) {
-            val inset = WindowInsets.safeDrawing.only(
-                WindowInsetsSides.Horizontal
-            )
-            Modifier.windowInsetsPadding(inset)
-        } else {
-            Modifier
-        }
-    ).fillMaxWidth()
-        .padding(start = NEXT_INSET, end = Dimens.spaceMd)
-        .padding(top = END_GAP),
+    modifier.endPadding(chapter.isComic),
     horizontalAlignment = Alignment.CenterHorizontally
 ) {
     val next = ways.next?.chapterName()
-    val links = @Composable { color: Color ->
-        EndLinks(ways, callbacks, color)
+    if (next != null && pull == null) {
+        NextCard(next, { callbacks.onMove(1) }, chapter.isComic) {
+            EndLinks(ways, callbacks, SonnetTheme.colors.onHero)
+        }
+    } else {
+        EndOptions(chapter, ways, next, pull, callbacks)
     }
-    val soft = SonnetTheme.colors.textSoft
-    when {
-        next == null -> {
-            EndNote(chapter.endLabel())
-            links(soft)
-        }
+}
 
-        pull == null -> NextCard(next, { callbacks.onMove(1) }, links)
-
-        else -> {
-            PullRing(next, pull) { callbacks.onMove(1) }
-            links(soft)
+@Composable
+private fun EndOptions(
+    chapter: ReadyChapter,
+    ways: Ways,
+    next: ChapterName?,
+    pull: PullState?,
+    callbacks: EndCallbacks
+) {
+    val comic = chapter.isComic
+    val mod = if (comic) {
+        Modifier.surface(SonnetTheme.shapes.large, comicEndSurface)
+            .padding(horizontal = Dimens.spaceSm)
+            .padding(top = Dimens.spaceSm)
+    } else {
+        Modifier
+    }
+    val c = SonnetTheme.colors
+    val ink = if (comic) c.onHero else c.textSoft
+    Column(mod, horizontalAlignment = Alignment.CenterHorizontally) {
+        if (next != null && pull != null) {
+            PullRing(next, pull, comic) { callbacks.onMove(1) }
+        } else {
+            EndNote(chapter.endLabel(), ink)
         }
+        EndLinks(ways, callbacks, ink)
     }
 }
 
@@ -143,9 +140,12 @@ private fun EndLink(@StringRes label: Int, onClick: () -> Unit) =
     )
 
 @Composable
-private fun EndNote(text: String) = Text(
+internal fun EndNote(
+    text: String,
+    color: Color = SonnetTheme.colors.textSoft
+) = Text(
     text,
-    color = SonnetTheme.colors.textSoft,
+    color = color,
     style = SonnetTheme.text.label
 )
 
@@ -156,22 +156,7 @@ private fun ChapterName.label() = number?.let {
 }
 
 @Composable
-private fun NextCard(
-    next: ChapterName,
-    onClick: () -> Unit,
-    links: @Composable (Color) -> Unit
-) = Column(
-    Modifier.fillMaxWidth()
-        .surface(SonnetTheme.shapes.large, SonnetTheme.colors.hero)
-) {
-    NextRow(next, onClick)
-    Box(Modifier.padding(start = Dimens.spaceSm)) {
-        links(SonnetTheme.colors.onHero)
-    }
-}
-
-@Composable
-private fun NextRow(next: ChapterName, onClick: () -> Unit) = Row(
+internal fun NextRow(next: ChapterName, onClick: () -> Unit) = Row(
     Modifier.fillMaxWidth()
         .pressQuiet(SonnetTheme.shapes.large, onClick = onClick)
         .pressFeedback().padding(
@@ -213,46 +198,17 @@ private fun NextRow(next: ChapterName, onClick: () -> Unit) = Row(
 }
 
 @Composable
-private fun PullRing(
-    next: ChapterName,
-    pull: PullState,
-    onClick: () -> Unit
-) = PressRow(
-    onClick,
-    Modifier.width(IntrinsicSize.Max).clip(SonnetTheme.shapes.large),
-    PressRowLayout(PaddingValues(Dimens.spaceMd)),
-    RowPress(stringResource(R.string.next_chapter))
-) {
-    PullContent(next, pull)
-}
-
-@Composable
-private fun PullContent(next: ChapterName, pull: PullState) = Column(
-    verticalArrangement = Arrangement.spacedBy(Dimens.spaceXs),
-    horizontalAlignment = Alignment.CenterHorizontally
-) {
-    val c = SonnetTheme.colors
-    Box(contentAlignment = Alignment.Center) {
-        ProgressRing({ pull.share }, Modifier.size(RING_SIZE))
-        Icon(
-            painterResource(R.drawable.ph_caret_down),
-            null,
-            Modifier.size(IconSize.large).scale(1f, -1f),
-            c.action
+private fun Modifier.endPadding(comic: Boolean): Modifier {
+    val side = if (comic) {
+        windowInsetsPadding(
+            WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)
         )
+    } else {
+        this
     }
-    val ready = pull.share == 1f
-    EndNote(
-        stringResource(
-            if (ready) R.string.release_for else R.string.pull_for
-        )
-    )
-    Text(
-        next.name.ifEmpty { stringResource(R.string.next_chapter) },
-        color = c.text,
-        textAlign = TextAlign.Center,
-        style = SonnetTheme.text.heading
-    )
+    return side.fillMaxWidth()
+        .padding(start = NEXT_INSET, end = Dimens.spaceMd)
+        .padding(top = if (comic) COMIC_END_GAP_DP else END_GAP)
 }
 
 /** Mark where one chapter runs into a next one. */
