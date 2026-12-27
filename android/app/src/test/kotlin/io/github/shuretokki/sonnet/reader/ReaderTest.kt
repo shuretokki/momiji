@@ -4,7 +4,7 @@ import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
-import io.github.shuretokki.sonnet.appearance.Scheme
+import io.github.shuretokki.sonnet.appearance.Appearance
 import io.github.shuretokki.sonnet.appearance.Style
 import io.github.shuretokki.sonnet.design.sonnetColors
 import io.github.shuretokki.sonnet.plugin.ChapterContent
@@ -53,7 +53,7 @@ class ReaderTest {
     fun readerBackgroundsMeetWcagAa() {
         for (style in Style.entries) {
             for (dark in listOf(false, true)) {
-                val app = sonnetColors(style, Scheme.Green, dark)
+                val app = sonnetColors(Appearance(style = style), dark)
                 for (background in ReaderBackground.entries) {
                     val colors = ReaderSettings(background).colors(app)
                     val a = colors.page.luminance() + 0.05f

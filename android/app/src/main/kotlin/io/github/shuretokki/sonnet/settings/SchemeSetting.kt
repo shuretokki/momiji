@@ -52,10 +52,9 @@ internal fun SchemeSetting(
         for (scheme in Scheme.entries) {
             if (scheme == Scheme.Wallpaper && accent == null) continue
             val fill = sonnetColors(
-                appearance.style,
-                scheme,
+                appearance.copy(scheme = scheme),
                 dark,
-                wallpaperAccent = accent
+                accent
             ).heroStart
             Dot(
                 fill,

@@ -56,7 +56,7 @@ fun SonnetTheme(
         (mode == Mode.System && isSystemInDarkTheme())
     val accent = if (scheme == Wallpaper) wallpaperAccent() else null
     val colors = remember(appearance, dark, accent) {
-        sonnetColors(style, scheme, dark, appearance.black, accent)
+        sonnetColors(appearance, dark, accent)
     }
     val family = rememberFontFamily(appearance.typeface)
     val text = remember(family, appearance) {

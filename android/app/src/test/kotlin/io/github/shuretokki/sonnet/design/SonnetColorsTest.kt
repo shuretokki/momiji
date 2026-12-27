@@ -2,8 +2,11 @@ package io.github.shuretokki.sonnet.design
 
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
+import io.github.shuretokki.sonnet.appearance.Appearance
 import io.github.shuretokki.sonnet.appearance.Scheme
 import io.github.shuretokki.sonnet.appearance.Style
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -16,7 +19,14 @@ class SonnetColorsTest {
             for (style in Style.entries) {
                 for (dark in flags) {
                     for (black in flags) {
-                        val c = sonnetColors(style, s, dark, black)
+                        val c = sonnetColors(
+                            Appearance(
+                                style = style,
+                                scheme = s,
+                                black = black
+                            ),
+                            dark
+                        )
                         val case = "$s $style dark=$dark black=$black"
                         assertContrast(
                             c.text,
@@ -50,6 +60,24 @@ class SonnetColorsTest {
                                 }
                         assertContrast(c.onHero, fill, "$case hero")
                     }
+                }
+            }
+        }
+    }
+
+    @Test
+    fun flatChangesOnlyCrispDark() {
+        for (style in Style.entries) {
+            for (dark in listOf(false, true)) {
+                val look = Appearance(style = style)
+                val plain = sonnetColors(look, dark)
+                val flat = sonnetColors(look.copy(flat = true), dark)
+                if (style == Style.Crisp && dark) {
+                    assertNull(flat.shine)
+                    assertEquals(flat.outline.top, flat.outline.bottom)
+                    assertTrue(flat.hasEdge)
+                } else {
+                    assertEquals(plain, flat)
                 }
             }
         }

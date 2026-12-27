@@ -66,9 +66,16 @@ private fun Look(appearance: Appearance, onChange: Edit) {
     SchemeSetting(appearance) { picked ->
         onChange { it.copy(scheme = picked) }
     }
+    val dark = SonnetTheme.colors.dark
     val soft = appearance.style == Style.Soft
-    val black = soft && SonnetTheme.colors.dark
-    FoldRow(Unit.takeIf { black }) {
+    FoldRow(Unit.takeIf { dark && !soft }) {
+        SwitchSetting(
+            stringResource(R.string.flat_surfaces),
+            appearance.flat,
+            onChange = { on -> onChange { it.copy(flat = on) } }
+        )
+    }
+    FoldRow(Unit.takeIf { dark && soft }) {
         SwitchSetting(
             stringResource(R.string.black_background),
             appearance.black,

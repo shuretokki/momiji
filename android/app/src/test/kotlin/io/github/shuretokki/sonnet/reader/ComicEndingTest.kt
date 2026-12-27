@@ -3,7 +3,7 @@ package io.github.shuretokki.sonnet.reader
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.unit.IntRect
-import io.github.shuretokki.sonnet.appearance.Scheme
+import io.github.shuretokki.sonnet.appearance.Appearance
 import io.github.shuretokki.sonnet.appearance.Style
 import io.github.shuretokki.sonnet.design.sonnetColors
 import io.github.shuretokki.sonnet.plugin.ChapterPath
@@ -42,10 +42,9 @@ class ComicEndingTest {
     @Test
     fun comicEndSurface_keepsTextReadableOverWhite() {
         val base = comicEndSurface.compositeOver(Color.White)
-        val scheme = Scheme.entries.first()
         for (style in Style.entries) {
             for (dark in listOf(false, true)) {
-                val c = sonnetColors(style, scheme, dark)
+                val c = sonnetColors(Appearance(style = style), dark)
                 val shine = if (c.shine == null) 0f else 0x17 / 255f
                 val fill = Color.White.copy(alpha = shine)
                     .compositeOver(base)

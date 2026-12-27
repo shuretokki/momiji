@@ -5,6 +5,7 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
+import io.github.shuretokki.sonnet.appearance.Appearance
 import io.github.shuretokki.sonnet.appearance.Scheme
 import io.github.shuretokki.sonnet.appearance.Style
 import io.github.shuretokki.sonnet.shared.DarkColors
@@ -103,6 +104,11 @@ private val CrispDark = Palette(
     )
 )
 
+private val CrispFlatDark = CrispDark.copy(
+    edge = { Edge(Color(color = 0x1FFFFFFF)) },
+    shine = null
+)
+
 private val CrispLight = Palette(
     neutrals = Neutrals(
         page = LightColors.colorPage.fixed(),
@@ -154,9 +160,11 @@ private val SoftLight = Palette(
     edge = { Edge(Color.Transparent) }
 )
 
-internal fun paletteFor(style: Style, dark: Boolean): Palette =
-    when (style) {
-        Style.Crisp -> if (dark) CrispDark else CrispLight
+internal fun paletteFor(look: Appearance, dark: Boolean): Palette =
+    when (look.style) {
+        Style.Crisp if !dark -> CrispLight
+        Style.Crisp if look.flat -> CrispFlatDark
+        Style.Crisp -> CrispDark
         Style.Soft -> if (dark) SoftDark else SoftLight
     }
 

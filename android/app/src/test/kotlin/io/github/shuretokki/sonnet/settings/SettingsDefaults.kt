@@ -84,6 +84,7 @@ private fun appearanceDefaults(
             corners.ordinal
         ),
         R.string.colour to choice("appearance_schemes", scheme.ordinal),
+        R.string.flat_surfaces to flat.onOff(),
         R.string.black_background to black.onOff(),
         R.string.font to typeface.title(text),
         R.string.text_size to "$textPercent%",
