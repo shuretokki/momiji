@@ -199,6 +199,8 @@ drift:
         package = re.split(r"[/:]", key)[-1]
         options = {"version": tool} if isinstance(tool, str) else tool
         pin = options["version"]
+        number = re.search(r"\d+\.\d+\.\d+", pin)
+        wanted = number[0] if number else pin
         name = options.get("bin", executable_names.get(package, package))
         executable = shutil.which(name, path=path)
         if executable is None:
@@ -215,10 +217,10 @@ drift:
             failed = True
             continue
         installed = version[0]
-        if installed.rsplit(".", 1)[0] != pin.rsplit(".", 1)[0]:
+        if installed.rsplit(".", 1)[0] != wanted.rsplit(".", 1)[0]:
             print(f"drift: {name} is {installed}, {config.as_posix()} pins {pin}")
             failed = True
-        elif installed != pin:
+        elif installed != wanted:
             print(f"warn: {name} is {installed}, {config.as_posix()} pins {pin}")
     raise SystemExit(failed)
 
@@ -269,6 +271,11 @@ ast-grep:
 semgrep:
     {{ require("semgrep") }} scan --config .config/rules/.semgrep.yml --metrics=off --disable-version-check --disable-nosem --strict --error src test
 
+avd := env("SONNET_AVD", "sonnet")
+sdk := env("ANDROID_HOME", "")
+debug_app := "io.github.shuretokki.sonnet.debug"
+ANDROID_SERIAL := env("ANDROID_SERIAL", "emulator-5554")
+MAESTRO_CLI_NO_ANALYTICS := "1"
 gradle := if os_family() == "windows" { "./gradlew.bat" } else { "./gradlew" }
 
 # Bundle JavaScript that runs plugins inside Android.
@@ -293,6 +300,23 @@ android: plugin-host
 [working-directory("android")]
 android-release: plugin-host
     {{ gradle }} --quiet assembleRelease
+
+# Start an Android emulator. SONNET_AVD names its device.
+[group("app")]
+emulator:
+    {{ sdk }}/emulator/emulator -avd {{ avd }} -no-boot-anim
+
+# Install a debug build on an emulator, or on ANDROID_SERIAL, and open it.
+[group("app")]
+[working-directory("android")]
+try: plugin-host
+    {{ gradle }} --quiet installDebug
+    {{ sdk }}/platform-tools/adb shell am start -W -n {{ debug_app }}/io.github.shuretokki.sonnet.MainActivity
+
+# Walk through a debug build with Maestro. This clears its data on that device.
+[group("app")]
+walk flow="android/walks" device="emulator-5554":
+    maestro --device "{{ device }}" test "{{ flow }}"
 
 # Record new pictures of each gallery sample after a wanted change.
 [group("fixes")]

@@ -1,0 +1,11 @@
+appId: io.github.shuretokki.sonnet.debug
+---
+- launchApp:
+    clearState: true
+- assertVisible: "Good .*"
+- tapOn: "Browse"
+- tapOn: "Library"
+- tapOn: "Settings"
+- assertVisible: "Search settings"
+- tapOn: "Home"
+- assertVisible: "Good .*"

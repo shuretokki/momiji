@@ -148,6 +148,7 @@ Never edit generated files by hand. Run `just sync-check` to catch stale output.
 Install JDK 21 and Android SDK Platform 37.2. Set `ANDROID_HOME` to your Android SDK directory.
 Edit app code under `android/app/src/main/` and tests under `android/app/src/test/`.
 Run `just quick` after each edit. It checks Kotlin style and runs unit tests.
+Tap through your change on a device. `just emulator` starts one, `just try` installs a debug build, and `just walk` runs each test in `android/walks`. A walk clears that debug build's data.
 Run `just android` to check Kotlin formatting, run Android lint and unit tests, and build a debug APK.
 Run `just lint-kt` to check Kotlin formatting on its own. Run `just format-kt` to apply formatting.
 

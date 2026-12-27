@@ -1,0 +1,22 @@
+appId: io.github.shuretokki.sonnet.debug
+---
+- launchApp:
+    clearState: true
+- assertVisible: "Good .*"
+- tapOn: "Settings"
+- tapOn: "Search settings"
+- inputText: "motion"
+- tapOn: "Less motion"
+- assertVisible: "Vibration"
+- tapOn: "Less motion"
+- stopApp
+- launchApp
+- assertVisible: "Good .*"
+- tapOn: "Settings"
+- tapOn: "Appearance"
+- scrollUntilVisible:
+    element: "Less motion"
+- assertVisible:
+    checked: true
+    containsChild:
+      text: "Less motion"
