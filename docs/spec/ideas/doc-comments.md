@@ -29,6 +29,7 @@ Many functions that other files call have no comment, or a comment that skips pa
 - Turn on Detekt's `OutdatedDocumentation`, which compares parameter names with code.
 - Run ast-grep in `just quick`.
 - Add comments one group of folders at a time. Checks now cover our whole Kotlin tree.
+- Remind authors before each push to reread unchanged doc comments above Kotlin functions whose code changed.
 
 ## Alternatives Considered
 
@@ -50,6 +51,7 @@ Checks and comments for nine small folders first, then larger folders in separat
 | Tier | Assumption | How to validate |
 |------|------------|-----------------|
 | Must-be-true | Rules report a missing part | Run `just ast-grep`, which tests bad examples |
+| Must-be-true | Reminder lists a changed function with an unchanged doc comment | Change a documented Kotlin function's code, then run `just stale` |
 | Must-be-true | Only comments change | Compare Kotlin files with comments removed |
 
 ## SpecScore Integration

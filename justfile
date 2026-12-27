@@ -266,6 +266,11 @@ ast-grep:
     bunx --no-install ast-grep scan --config .config/rules/ast-grep/sgconfig.yml host android/app/src/main/kotlin
     bunx --no-install ast-grep test --config .config/rules/ast-grep/sgconfig.yml --skip-snapshot-tests
 
+# List Kotlin functions whose code changed below an unchanged doc comment.
+[group("checks")]
+stale:
+    bun tools/stale.ts
+
 # Scan plugin host code and tests with the Semgrep rules.
 [group("checks")]
 semgrep:
