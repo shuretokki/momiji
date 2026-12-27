@@ -165,13 +165,8 @@ class HomeViewModelTest {
         val vm = HomeViewModel(
             flowOf(listOf(a, b)),
             {
-                if (it.id ==
-                    "a"
-                ) {
-                    throw SiteFailed("Down")
-                } else {
-                    links("b", 1)
-                }
+                if (it.id == "a") throw SiteFailed("Down")
+                links("b", 1)
             },
             {},
             this

@@ -32,7 +32,6 @@ import io.github.shuretokki.sonnet.R
 import io.github.shuretokki.sonnet.design.ButtonLook
 import io.github.shuretokki.sonnet.design.ButtonSize
 import io.github.shuretokki.sonnet.design.CoverSize
-import io.github.shuretokki.sonnet.design.Hold
 import io.github.shuretokki.sonnet.design.IconSize
 import io.github.shuretokki.sonnet.design.PageSize
 import io.github.shuretokki.sonnet.design.PlainIconButton
@@ -43,6 +42,7 @@ import io.github.shuretokki.sonnet.design.RowPress
 import io.github.shuretokki.sonnet.design.SonnetButton
 import io.github.shuretokki.sonnet.design.SonnetTheme
 import io.github.shuretokki.sonnet.design.onPage
+import io.github.shuretokki.sonnet.design.options
 import io.github.shuretokki.sonnet.design.pressFeedback
 import io.github.shuretokki.sonnet.design.surface
 import io.github.shuretokki.sonnet.library.CoverOrigin
@@ -101,9 +101,7 @@ internal fun ContinueCard(
 private fun novelPress(novel: NovelRecord, callbacks: ShelfCallbacks) =
     RowPress(
         stringResource(R.string.resume),
-        hold = Hold(stringResource(R.string.options)) {
-            callbacks.onHold(novel)
-        }
+        hold = options { callbacks.onHold(novel) }
     )
 
 @Composable
@@ -174,24 +172,24 @@ internal fun LazyListScope.alsoReading(
             val gap = if (i == 0) 0.dp else Dimens.spaceSm
             val mod = Modifier.animateItem().padding(top = gap)
                 .padding(horizontal = Dimens.spaceMd)
-            TilePair(Started(pair), callbacks, mod)
+            TilePair(pair.first(), pair.getOrNull(1), callbacks, mod)
         }
     }
 }
 
-/** Started novels, in ranked order. */
-internal data class Started(val novels: List<NovelRecord>)
-
 @Composable
 private fun TilePair(
-    pair: Started,
+    first: NovelRecord,
+    second: NovelRecord?,
     callbacks: ShelfCallbacks,
     modifier: Modifier = Modifier
 ) = Row(modifier, Arrangement.spacedBy(Dimens.spaceSm)) {
-    for (novel in pair.novels) {
-        ReadingTile(novel, callbacks, Modifier.weight(1f))
+    ReadingTile(first, callbacks, Modifier.weight(1f))
+    if (second == null) {
+        Spacer(Modifier.weight(1f))
+    } else {
+        ReadingTile(second, callbacks, Modifier.weight(1f))
     }
-    if (pair.novels.size == 1) Spacer(Modifier.weight(1f))
 }
 
 @Composable

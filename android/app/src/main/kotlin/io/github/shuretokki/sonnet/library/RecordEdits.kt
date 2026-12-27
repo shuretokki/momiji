@@ -30,12 +30,11 @@ internal suspend fun NovelLibrary.editAloud(
             old = shelf.find(seed.key)
             shelf.edit(seed) { change(it).also { next -> new = next } }
         }
-        val news = newsBetween(old, new) {
+        newsBetween(old, new) {
             old?.let {
                 restoreAloud(notices, listOf(RecordUndo(it, new)))
             }
-        }
-        if (news != null) notices.show(news)
+        }?.let(notices::show)
     } catch (_: IOException) {
         notices.show(
             saveFailed { editAloud(seed, notices, change) }

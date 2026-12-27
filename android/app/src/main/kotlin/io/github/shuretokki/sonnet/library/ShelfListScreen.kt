@@ -16,7 +16,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import io.github.shuretokki.sonnet.R
 import io.github.shuretokki.sonnet.design.CoverSize
 import io.github.shuretokki.sonnet.design.EmptyNotice
-import io.github.shuretokki.sonnet.design.Hold
 import io.github.shuretokki.sonnet.design.PageTitle
 import io.github.shuretokki.sonnet.design.PinnedPage
 import io.github.shuretokki.sonnet.design.PressRow
@@ -25,6 +24,7 @@ import io.github.shuretokki.sonnet.design.RowPress
 import io.github.shuretokki.sonnet.design.SonnetTheme
 import io.github.shuretokki.sonnet.design.headerOffset
 import io.github.shuretokki.sonnet.design.keyedItems
+import io.github.shuretokki.sonnet.design.options
 import io.github.shuretokki.sonnet.plugin.picture
 import io.github.shuretokki.sonnet.shared.Dimens
 import io.github.shuretokki.sonnet.sourceui.Cover
@@ -79,11 +79,7 @@ internal fun NovelRow(
     onClick,
     modifier,
     PressRowLayout(gap = Dimens.spaceTile),
-    RowPress(
-        hold = Hold(stringResource(R.string.options)) {
-            callbacks.onHold(novel)
-        }
-    )
+    RowPress(hold = options { callbacks.onHold(novel) })
 ) {
     val source = novel.key.source
     Cover(

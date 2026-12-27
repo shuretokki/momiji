@@ -37,10 +37,10 @@ internal data class HomeCache(
 
     fun hide(novel: HiddenNovel): HomeCache {
         if (hidden.any { it.key == novel.key }) return this
-        val rows = (listOf(novel) + hidden).sortedByDescending {
-            it.hiddenAtMs
-        }
-        return copy(hidden = rows)
+        return copy(
+            hidden = (listOf(novel) + hidden)
+                .sortedByDescending(HiddenNovel::hiddenAtMs)
+        )
     }
 
     fun restore(novel: HiddenNovel) = copy(hidden = hidden - novel)

@@ -25,13 +25,9 @@ internal class HomeFeed(
 ) {
     val cacheState get() = store?.homeCacheState ?: flowOf(HomeCache())
 
-    suspend fun save(edit: (HomeCache) -> HomeCache) {
-        val _ = store?.updateData { edit(it) }
-    }
-
     suspend fun saveCacheIfAvailable(edit: (HomeCache) -> HomeCache) {
         try {
-            save(edit)
+            val _ = store?.updateData { edit(it) }
         } catch (_: IOException) {
             // offers reach Home before this cache write.
         }

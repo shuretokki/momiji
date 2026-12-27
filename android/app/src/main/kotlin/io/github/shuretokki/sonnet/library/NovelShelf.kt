@@ -133,8 +133,7 @@ internal data class NovelRecord(
         tracksFinished = tracksFinished || place?.sample != false,
         learnedKind = when (learned) {
             TitleKind.Comic -> learned
-            TitleKind.Novel -> learnedKind ?: learned
-            null -> learnedKind
+            TitleKind.Novel, null -> learnedKind ?: learned
         }
     )
 

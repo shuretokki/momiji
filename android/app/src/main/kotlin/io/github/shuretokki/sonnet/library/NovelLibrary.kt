@@ -52,9 +52,8 @@ internal class NovelLibrary(
             } ?: novel
         }
 
-    suspend fun checkEvery(rate: CheckRate) {
-        val _ = store.updateData { it.copy(checks = rate) }
-    }
+    suspend fun checkEvery(rate: CheckRate) =
+        updateShelf { it.copy(checks = rate) }
 
     suspend fun updateShelf(change: (NovelShelf) -> NovelShelf) {
         val _ = store.updateData { change(it) }

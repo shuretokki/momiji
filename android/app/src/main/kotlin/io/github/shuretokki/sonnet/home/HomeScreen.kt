@@ -174,11 +174,7 @@ private fun LazyListScope.suggestions(
     for ((i, rail) in picks.rails.withIndex()) {
         val gap = afterContent || picks.mixed.isNotEmpty() || i > 0
         if (rail.novels.none { it.hasCover }) {
-            titleShelf(
-                rail,
-                callbacks,
-                if (gap) PageSize.shelf else 0.dp
-            )
+            titleShelf(rail, callbacks, gap)
         } else {
             item(rail.plugin.source.toString()) {
                 val mod = Modifier.animateItem().shelfGap(gap)

@@ -42,8 +42,8 @@ class HomeFeedTest {
         }.map { it.path.text }
         assertEquals(listOf("/book/1", "/book/2"), paths)
         assertTrue(asked.none { it.source == blocked.source })
-        val bySrc = asked.groupBy { it.source }
-        assertTrue(bySrc.values.all { it.size <= 2 })
+        val tally = asked.groupingBy { it.source }.eachCount()
+        assertTrue(tally.values.all { it <= 2 })
     }
 
     @Test

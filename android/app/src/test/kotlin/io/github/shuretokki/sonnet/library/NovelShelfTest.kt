@@ -34,12 +34,9 @@ class NovelShelfTest {
     fun edit_keepsCoverWhenSourceSendsNone() {
         val start = shelf(novel("a").copy(saved = true, cover = "c"))
         val next = start.edit(novel("a").copy(name = "New")) { it }
-        assertEquals(
-            "New" to "c",
-            next.novels.single().run {
-                name to cover
-            }
-        )
+        val kept = next.novels.single()
+        assertEquals("New", kept.name)
+        assertEquals("c", kept.cover)
     }
 
     @Test
