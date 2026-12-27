@@ -104,10 +104,10 @@ Each row describes a visible change or groups changes with matching motion. When
 | Author or facts arrive late (V7–V8) | Text fades in | Snaps | done |
 | Fetched title, or Quick Look description and genres arrive (V6, V10) | Text and placeholders swap or content inserts | Same | gap |
 | Full novel description and genres arrive (V9) | Content fades in | Snaps | done |
-| Description expands or contracts (V11) | Height springs | Snaps | done |
+| Description expands or contracts (V11) | `foldHeight` springs its height. Tags and chapters below follow in each frame | Snaps | done |
 | Description toggle label changes (V12) | Label swaps | Same | instant — height already shows expansion |
-| Genres switch between strip and wrapped rows (V13) | Layout swaps | Same | gap |
-| Description caret turns and bottom fade changes (V14) | `TurnCaret` rotates with `menuSpring`. Bottom text mask switches at once | Caret snaps | done |
+| Genres switch between strip and wrapped rows (V13) | Wrapped rows fold with `foldHeight`. A strip replaces them once closed | Snaps | done |
+| Description caret turns and bottom fade changes (V14) | `TurnCaret` rotates with `menuSpring`. Bottom text mask fades with its description | Snaps | done |
 | Read or Save becomes usable while present (V15) | Opacity changes with `dimUnless` | Snaps | done |
 | Read or Save disappears, chapter label resolves, or Save icon changes (V16–V18) | Control, label, or icon swaps | Same | gap |
 | Banner image resolves, arrives late, or falls back to title coloring (V19–V20, V25) | Image or background swaps outside its initial reveal | Same | gap |

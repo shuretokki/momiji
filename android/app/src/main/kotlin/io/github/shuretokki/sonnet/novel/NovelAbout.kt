@@ -1,6 +1,5 @@
 package io.github.shuretokki.sonnet.novel
 
-import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -14,8 +13,12 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.State
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -27,17 +30,24 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.util.lerp
 import io.github.shuretokki.sonnet.R
 import io.github.shuretokki.sonnet.design.Fade
 import io.github.shuretokki.sonnet.design.IconSize
 import io.github.shuretokki.sonnet.design.SonnetTheme
 import io.github.shuretokki.sonnet.design.TurnCaret
+import io.github.shuretokki.sonnet.design.foldHeight
+import io.github.shuretokki.sonnet.design.foldProgress
 import io.github.shuretokki.sonnet.design.pressQuiet
 import io.github.shuretokki.sonnet.design.surface
 import io.github.shuretokki.sonnet.plugin.SourceNovel
 import io.github.shuretokki.sonnet.shared.Dimens
+import kotlin.math.roundToInt
 
 private const val SUMMARY_LINES = 3
 private const val FADE_START = 0.25f
@@ -50,35 +60,43 @@ internal fun About(novel: SourceNovel) = Column(
     Arrangement.spacedBy(Dimens.spaceTile)
 ) {
     var open by rememberSaveable { mutableStateOf(false) }
+    val fold = foldProgress(open)
     val summary = novel.summary
     if (!summary.isNullOrBlank()) {
-        Summary(summary, open) { open = !open }
+        Summary(summary, open, fold) { open = !open }
     }
-    Genres(novel, open)
+    Genres(novel, open, fold)
 }
 
 @Composable
-private fun Genres(novel: SourceNovel, open: Boolean) {
+private fun Genres(
+    novel: SourceNovel,
+    open: Boolean,
+    fold: State<Float>
+) {
     val side = Modifier.padding(horizontal = Dimens.spaceMd)
     val gap = Arrangement.spacedBy(Dimens.spaceSm)
-    if (open) {
-        FlowRow(side, gap, gap) {
-            for (genre in novel.genreNames()) Genre(genre)
+    var rowPx by remember { mutableIntStateOf(Int.MAX_VALUE) }
+    val moving by remember(fold) { derivedStateOf { fold.value > 0f } }
+    val mod = Modifier.onSizeChanged { rowPx = it.height }
+    if (open || moving) {
+        FlowRow(side.foldHeight({ rowPx }, fold), gap, gap) {
+            for (genre in novel.genreNames()) Genre(genre, mod)
         }
     } else {
         Row(
             Modifier.horizontalScroll(rememberScrollState()).then(side),
             gap
-        ) { for (genre in novel.genreNames()) Genre(genre) }
+        ) { for (genre in novel.genreNames()) Genre(genre, mod) }
     }
 }
 
 @Composable
-private fun Genre(name: String) {
+private fun Genre(name: String, modifier: Modifier = Modifier) {
     val shape = SonnetTheme.shapes.small
     Text(
         name,
-        Modifier.surface(shape, SonnetTheme.colors.card)
+        modifier.surface(shape, SonnetTheme.colors.card)
             .padding(Dimens.spaceTile, Dimens.spaceXs),
         color = SonnetTheme.colors.text,
         maxLines = 1,
@@ -87,50 +105,57 @@ private fun Genre(name: String) {
 }
 
 @Composable
-private fun Summary(text: String, open: Boolean, onToggle: () -> Unit) {
+private fun Summary(
+    text: String,
+    open: Boolean,
+    fold: State<Float>,
+    onToggle: () -> Unit
+) {
     var long by rememberSaveable { mutableStateOf(false) }
-    val closed = long && !open
+    var shortPx by remember { mutableIntStateOf(Int.MAX_VALUE) }
+    val mod = if (long) Modifier.fadeDown(fold) else Modifier
     Column(
         Modifier.fillMaxWidth()
             .pressQuiet(enabled = long, onClick = onToggle)
-            .padding(horizontal = Dimens.spaceMd).animateContentSize(),
-        Arrangement.spacedBy(
-            if (closed) TOGGLE_OVERLAP else Dimens.spaceTile
-        ),
-        Alignment.CenterHorizontally
+            .padding(horizontal = Dimens.spaceMd),
+        horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        SummaryText(
+        Text(
             text,
-            open,
-            { long = true },
-            if (closed) Modifier.fadeDown() else Modifier
+            mod.foldHeight({ shortPx }, fold).fillMaxWidth(),
+            color = SonnetTheme.colors.text,
+            onTextLayout = {
+                long = it.lineCount > SUMMARY_LINES
+                shortPx = it.shortHeightPx()
+            },
+            style = SonnetTheme.text.body
         )
-        if (long) Toggle(open)
+        if (long) Toggle(open, Modifier.toggleGap(fold))
     }
 }
 
-@Composable
-private fun SummaryText(
-    text: String,
-    open: Boolean,
-    onLong: () -> Unit,
-    modifier: Modifier = Modifier
-) = Text(
-    text,
-    modifier.fillMaxWidth(),
-    color = SonnetTheme.colors.text,
-    maxLines = if (open) Int.MAX_VALUE else SUMMARY_LINES,
-    onTextLayout = { if (it.hasVisualOverflow) onLong() },
-    style = SonnetTheme.text.body
-)
+private fun TextLayoutResult.shortHeightPx() =
+    if (lineCount > SUMMARY_LINES) {
+        getLineBottom(SUMMARY_LINES - 1).roundToInt()
+    } else {
+        size.height
+    }
+
+private fun Modifier.toggleGap(fold: State<Float>) =
+    layout { measurable, limits ->
+        val part = measurable.measure(limits)
+        val open = Dimens.spaceTile.roundToPx()
+        val gap = lerp(TOGGLE_OVERLAP.roundToPx(), open, fold.value)
+        layout(part.width, part.height + gap) { part.place(0, gap) }
+    }
 
 /** Tinted, because grey capsules below it are genres. */
 @Composable
-private fun Toggle(open: Boolean) {
+private fun Toggle(open: Boolean, modifier: Modifier = Modifier) {
     val c = SonnetTheme.colors
     val fill = c.action.copy(alpha = Fade.TINT).compositeOver(c.page)
     Row(
-        Modifier.background(fill, SonnetTheme.shapes.small)
+        modifier.background(fill, SonnetTheme.shapes.small)
             .padding(start = Dimens.spaceTile, end = Dimens.spaceSm)
             .heightIn(min = TOGGLE_HEIGHT),
         Arrangement.spacedBy(Dimens.spaceXs),
@@ -147,14 +172,14 @@ private fun Toggle(open: Boolean) {
     }
 }
 
-private fun Modifier.fadeDown() = graphicsLayer {
+private fun Modifier.fadeDown(fold: State<Float>) = graphicsLayer {
     compositingStrategy = CompositingStrategy.Offscreen
 }.drawWithContent {
     drawContent()
     drawRect(
         Brush.verticalGradient(
             FADE_START to Color.Black,
-            1f to Color.Transparent
+            1f to Color.Black.copy(alpha = fold.value.coerceIn(0f, 1f))
         ),
         blendMode = BlendMode.DstIn
     )

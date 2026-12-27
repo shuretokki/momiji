@@ -19,6 +19,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import io.github.shuretokki.sonnet.design.FadeMark
 import io.github.shuretokki.sonnet.design.FoldRow
 import io.github.shuretokki.sonnet.design.SonnetButton
@@ -26,6 +27,8 @@ import io.github.shuretokki.sonnet.design.SonnetTheme
 import io.github.shuretokki.sonnet.design.Timing
 import io.github.shuretokki.sonnet.design.TurnCaret
 import io.github.shuretokki.sonnet.design.dockFadeSpring
+import io.github.shuretokki.sonnet.design.foldHeight
+import io.github.shuretokki.sonnet.design.foldProgress
 import io.github.shuretokki.sonnet.design.foldSpring
 import io.github.shuretokki.sonnet.design.menuFadeSpring
 import io.github.shuretokki.sonnet.design.pageFadeSpring
@@ -77,6 +80,19 @@ internal val motionSamples = listOf(
             FoldRow("Optional row".takeIf { shown }) {
                 Text(it, color = SonnetTheme.colors.text)
             }
+        }
+    },
+    Sample(
+        "foldHeight",
+        "Shorten a tall part with foldProgress. Rows below follow."
+    ) {
+        MotionToggle { shown ->
+            val short = with(LocalDensity.current) {
+                Dimens.spaceLg.roundToPx()
+            }
+            val fold = foldProgress(shown)
+            MotionSwatch(Modifier.foldHeight({ short }, fold))
+            Text("Row below", color = SonnetTheme.colors.text)
         }
     },
     Sample("FadeMark", "Fade a small mark when its state changes.") {
