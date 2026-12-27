@@ -201,7 +201,7 @@ internal fun chapterEdge(
     count: Int,
     newestFirst: Boolean,
     last: Boolean
-): Int = if (last.xor(newestFirst)) count - 1 else 0
+): Int = if (last.xor(newestFirst)) maxOf(0, count - 1) else 0
 
 @Immutable
 internal data class ChapterLinks(

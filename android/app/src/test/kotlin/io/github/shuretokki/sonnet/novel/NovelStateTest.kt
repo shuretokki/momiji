@@ -33,6 +33,7 @@ class NovelStateTest {
         assertEquals(9, chapterEdge(10, false, true))
         assertEquals(9, chapterEdge(10, true, false))
         assertEquals(0, chapterEdge(10, true, true))
+        assertEquals(0, chapterEdge(0, false, true))
     }
 
     @Test
