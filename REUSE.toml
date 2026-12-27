@@ -87,6 +87,12 @@ SPDX-FileCopyrightText = [
 SPDX-License-Identifier = "Apache-2.0"
 
 [[annotations]]
+path = ["android/speed/**", "android/app/src/speed/**"]
+precedence = "override"
+SPDX-FileCopyrightText = "Tri Rianto Utomo"
+SPDX-License-Identifier = "Apache-2.0"
+
+[[annotations]]
 path = ["android/app/src/main/res/font/inter.ttf"]
 precedence = "override"
 SPDX-FileCopyrightText = "2016 The Inter Project Authors"
