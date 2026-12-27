@@ -44,6 +44,12 @@ internal fun ReaderSettingsScreen(
     ReaderSample(settings, top, peek, onBack)
     PersistentSheet(
         stringResource(R.string.reader),
+        arrayOf(
+            stringResource(R.string.reading_text),
+            stringResource(R.string.spacing),
+            stringResource(R.string.reading_page),
+            stringResource(R.string.reading_screen)
+        ),
         top,
         Modifier.align(Alignment.BottomCenter)
             .windowInsetsPadding(
@@ -51,22 +57,20 @@ internal fun ReaderSettingsScreen(
                     WindowInsetsSides.Horizontal
                 )
             )
-    ) { SettingsGroups(settings, onEdit) }
+    ) { tab -> SettingsGroup(tab, settings, onEdit) }
 }
 
 @Composable
-private fun SettingsGroups(settings: ReaderSettings, onEdit: Edit) {
-    SettingGroup(stringResource(R.string.reading_text)) {
-        TextSettings(settings, onEdit)
-    }
-    SettingGroup(stringResource(R.string.spacing)) {
-        Spacing(settings, onEdit)
-    }
-    SettingGroup(stringResource(R.string.reading_page)) {
-        PageSettings(settings, onEdit)
-    }
-    SettingGroup(stringResource(R.string.behaviour)) {
-        Behaviour(settings, onEdit)
+private fun SettingsGroup(
+    tab: Int,
+    settings: ReaderSettings,
+    onEdit: Edit
+) = SettingGroup(null) {
+    when (tab) {
+        0 -> TextSettings(settings, onEdit)
+        1 -> Spacing(settings, onEdit)
+        2 -> PageSettings(settings, onEdit)
+        else -> Behaviour(settings, onEdit)
     }
 }
 

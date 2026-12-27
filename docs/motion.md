@@ -181,7 +181,8 @@ Each row describes a visible change or groups changes with matching motion. When
 | Pure black option comes and goes (T14) | `FoldRow` folds and fades | Snaps | done |
 | Toggle Pure black, Less motion, Vibration, or reader switches (T15–T16, T28) | Material switch slides and changes tint | Snaps once preference takes effect | done |
 | Reader settings sheet settles (T22) | `PersistentSheet` springs to a stop | Snaps expected | done |
-| Drag reader settings sheet (T23) | `PersistentSheet` resizes under your finger | Direct. Settling should snap | done |
+| Drag reader settings sheet by its handle (T23) | `PersistentSheet` resizes under your finger | Direct. Settling should snap | done |
+| Pick another group in reader settings | `PersistentSheet` fades between groups with `menuFadeSpring` | Snaps | done |
 | Reader background selection ring changes (T29) | Ring swaps. `pressFeedback` shrinks a pressed swatch | Press off | gap |
 | Custom background mixer comes and goes (T30) | Fades and expands or shrinks | Snaps | done |
 | Adjust hue, strength, or brightness (T31) | Slider, gradient, and colors follow input | Direct | instant — reflect each adjustment immediately |
