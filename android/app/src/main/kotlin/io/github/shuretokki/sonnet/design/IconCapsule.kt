@@ -11,6 +11,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 
+/**
+ * Group icon controls on one rounded background.
+ *
+ * @param content Controls to arrange side by side.
+ */
 @Composable
 internal fun IconCapsule(content: @Composable RowScope.() -> Unit) =
     Box(contentAlignment = Alignment.Center) {

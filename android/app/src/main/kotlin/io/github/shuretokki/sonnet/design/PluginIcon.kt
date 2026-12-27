@@ -14,6 +14,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import coil3.compose.AsyncImage
 
+/**
+ * Show a plugin picture or its first character until a picture loads.
+ *
+ * @param name Plugin name used for a placeholder.
+ * @param url Location of this plugin's picture.
+ * @param modifier Layout for this icon.
+ */
 @Composable
 internal fun PluginIcon(
     name: String,

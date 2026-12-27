@@ -14,6 +14,12 @@ import androidx.compose.ui.semantics.text
 import androidx.compose.ui.text.AnnotatedString
 import io.github.shuretokki.sonnet.R
 
+/**
+ * Announce status changes without drawing visible text.
+ *
+ * @param text Message for a polite live region. Empty text gives no
+ *     message.
+ */
 @Composable
 internal fun SpokenStatus(text: String) = Box(
     Modifier.size(LineSize.thin).semantics {
@@ -22,6 +28,12 @@ internal fun SpokenStatus(text: String) = Box(
     }
 )
 
+/**
+ * Describe search results for a screen reader in its current locale.
+ *
+ * @param count Number of matches, zero or more.
+ * @return Localized message for zero matches or a pluralized count.
+ */
 @Composable
 @ReadOnlyComposable
 internal fun searchResultText(count: Int) = if (count == 0) {

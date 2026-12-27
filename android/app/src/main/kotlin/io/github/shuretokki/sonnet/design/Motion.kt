@@ -31,6 +31,13 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 
+/**
+ * Slide a page over an underlying page that shifts and fades.
+ *
+ * @param endSign Direction of layout end, +1 for right or -1 for left.
+ * @param isPop Whether navigation returns to an underlying page.
+ * @return Paired enter and exit transitions for this page change.
+ */
 internal fun pageSlide(endSign: Int, isPop: Boolean): ContentTransform {
     val below: (Int) -> Int = {
         (-endSign * it * UNDERLAY_SHIFT_FRACTION).roundToInt()
@@ -104,10 +111,12 @@ private fun stiffness(durationMs: Int): Float {
 }
 
 /**
- * Shrink a little while pressed.
+ * Shrink a control briefly on tap and during a sustained press.
  *
  * Put this before a clip and a click, because a highlight must shrink
  * with its button.
+ *
+ * @return Modifier that scales a control when motion is enabled.
  */
 @Composable
 internal fun Modifier.pressFeedback(): Modifier {

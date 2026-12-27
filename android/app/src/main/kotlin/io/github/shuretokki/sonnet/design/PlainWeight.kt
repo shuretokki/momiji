@@ -15,12 +15,13 @@ import androidx.compose.ui.text.font.createFontFamilyResolver
 private const val BOLD_TEXT = 300
 
 /**
- * Draw text at its own weight, without a phone's extra boldness.
+ * Keep supported phones from adding unwanted weight to text.
  *
  * Fonts with only two weights turn fully bold when a phone adds some.
  *
  * @param keepBoldText Whether text still follows a phone's bold text
- *   option, which helps people who cannot read thin letters.
+ *     option, which helps people who cannot read thin letters.
+ * @param content Text and other content to draw with this font policy.
  */
 @Composable
 internal fun PlainWeight(
@@ -53,7 +54,11 @@ private fun Context.withoutExtraWeight(
     return PlainContext(createConfigurationContext(plain))
 }
 
-/** Font loaders read an app context, which ignores a changed setting. */
+/**
+ * Keep a font weight override when loaders ask for app context.
+ *
+ * @param base Android context with an adjusted font weight setting.
+ */
 private class PlainContext(base: Context) : ContextWrapper(base) {
     override fun getApplicationContext(): Context = this
 }

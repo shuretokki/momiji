@@ -17,6 +17,15 @@ import androidx.compose.ui.semantics.error
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 
+/**
+ * Show a single-line entry with a label and an optional error below.
+ *
+ * @param field Editable text, cursor, and selection.
+ * @param label Visible and accessible name of this field.
+ * @param modifier Layout for this field and its messages.
+ * @param keyboard Keyboard options and action handler.
+ * @param state Whether entry is enabled and what error to show.
+ */
 @Composable
 fun EntryField(
     field: TextFieldState,
@@ -59,6 +68,14 @@ data class FieldState(
     val enabled: Boolean = true
 )
 
+/**
+ * Show a single-line entry with a hint only while empty.
+ *
+ * @param field Editable text, cursor, and selection.
+ * @param label Hint text and accessible name of this field.
+ * @param modifier Layout for this field.
+ * @param keyboard Keyboard options and action handler.
+ */
 @Composable
 internal fun PlainField(
     field: TextFieldState,

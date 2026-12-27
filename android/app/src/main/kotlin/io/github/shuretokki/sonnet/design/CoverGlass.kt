@@ -17,6 +17,15 @@ import androidx.compose.ui.unit.dp
 
 private val FALLBACK_RIM_DP = 1.dp
 
+/**
+ * Add a glass edge to cover art in themes with lit edges.
+ *
+ * Android versions without runtime shaders get a shaded border.
+ *
+ * @param shape Shape of this cover's corners.
+ * @return Modifier with a glass edge or border, or its receiver if
+ *     this theme has flat edges.
+ */
 @Composable
 internal fun Modifier.glassRim(shape: CornerBasedShape): Modifier =
     if (!SonnetTheme.colors.hasEdge) {

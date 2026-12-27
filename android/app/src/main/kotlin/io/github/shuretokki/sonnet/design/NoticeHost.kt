@@ -68,6 +68,9 @@ import kotlinx.coroutines.launch
 /**
  * Show messages in one capsule, which changes in place for a new one.
  *
+ * Draws nothing without a notice bar. An open sheet hides this
+ * host's capsule.
+ *
  * @param notices Messages to show.
  */
 @Composable
@@ -86,7 +89,7 @@ private const val SMALL_SCALE = 0.9f
 private val SWIPE_AWAY = 40.dp
 
 /**
- * One capsule on screen. Its last message stays while it leaves.
+ * Keep a capsule's last message visible during its exit animation.
  *
  * @property scope Runs actions, even after a page or sheet closed.
  * @property open Opens a page from a message.
@@ -104,12 +107,20 @@ internal class NoticeBar(
     var held by mutableStateOf(false)
     val drag = Animatable(Offset.Zero, Offset.VectorConverter)
 
+    /**
+     * Replace a displayed message within its existing capsule.
+     *
+     * If nobody holds this capsule, reset its swipe offset.
+     *
+     * @param next Message to display in this capsule.
+     */
     suspend fun show(next: Notice) {
         notice = next
         shown = true
         if (!held) drag.snapTo(Offset.Zero)
     }
 
+    /** Hide this capsule and retain its message during exit. */
     fun close() {
         shown = false
     }
@@ -120,6 +131,8 @@ internal val LocalNoticeBar =
 
 /**
  * Show messages above an open sheet, whose window hides those below.
+ *
+ * Shows messages only on a topmost sheet with a notice bar available.
  *
  * @param onLeave Action that closes this sheet before a page opens.
  */
@@ -173,7 +186,13 @@ private fun MovingCapsule(
     }
 }
 
-/** Close a message after a while, but never under a finger. */
+/**
+ * Close a message after an accessibility-adjusted delay.
+ *
+ * A held capsule stays open. On release, its delay starts again.
+ *
+ * @param bar Capsule state to watch and close.
+ */
 @Composable
 private fun CloseLater(bar: NoticeBar) {
     val access = LocalAccessibilityManager.current
@@ -192,7 +211,14 @@ private fun CloseLater(bar: NoticeBar) {
     }
 }
 
-/** Follow a finger down or sideways, and leave after a short way. */
+/**
+ * Dismiss a message after a drag passes [SWIPE_AWAY].
+ *
+ * Shorter drags return this capsule to its original position.
+ *
+ * @param bar Capsule state to move and close.
+ * @return Modifier that handles swipe gestures and moves this capsule.
+ */
 private fun Modifier.swipeAway(bar: NoticeBar) = pointerInput(bar) {
     coroutineScope {
         val end: () -> Unit = {

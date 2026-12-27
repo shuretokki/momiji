@@ -22,13 +22,13 @@ import io.github.shuretokki.sonnet.R
 import io.github.shuretokki.sonnet.shared.Dimens
 
 /**
- * Show one line of a menu.
+ * Show a menu action or put a check beside an active choice.
  *
  * @param label Text of this line.
  * @param onClick Action that this line starts.
  * @param selected Whether this choice is active. Null marks an action.
- * @param family Letters for this line, or null for page letters.
- * @param note Soft text at the end of this line.
+ * @param note Trailing text, or null to leave out this text.
+ * @param family Font for this label, or null to use its text style.
  */
 @Composable
 internal fun MenuRow(

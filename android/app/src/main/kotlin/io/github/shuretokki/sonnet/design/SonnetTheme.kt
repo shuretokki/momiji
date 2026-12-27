@@ -46,6 +46,15 @@ object SonnetTheme {
         get() = checkNotNull(LocalText.current)
 }
 
+/**
+ * Apply Sonnet's appearance, typography, and vibration preferences.
+ *
+ * Also match system bar icons to this appearance's light or dark mode
+ * when an activity is available.
+ *
+ * @param appearance User preferences for this part of Sonnet.
+ * @param content Content that uses this theme.
+ */
 @Composable
 fun SonnetTheme(
     appearance: Appearance = Appearance(),
@@ -93,7 +102,13 @@ private fun Corners.shapes(): Shapes {
     )
 }
 
-/** Keep clock and battery readable on a page. */
+/**
+ * Keep system bar icons readable against a page.
+ *
+ * Changes system bar icons only when an activity is available.
+ *
+ * @param dark Whether this page needs icons for a dark background.
+ */
 @Composable
 private fun BarColors(dark: Boolean) {
     val win = LocalActivity.current?.window ?: return
@@ -105,7 +120,7 @@ private fun BarColors(dark: Boolean) {
 }
 
 /**
- * Show part of this app in other colors.
+ * Show part of this app in other colors within an existing theme.
  *
  * @param colors Colors for content.
  * @param content Part that uses these colors.
@@ -124,6 +139,11 @@ internal fun RecoloredTheme(
     )
 }
 
+/**
+ * Read Android's current system accent for a wallpaper scheme.
+ *
+ * @return System accent, or null on Android without dynamic colors.
+ */
 @Composable
 @ReadOnlyComposable
 internal fun wallpaperAccent(): Color? =

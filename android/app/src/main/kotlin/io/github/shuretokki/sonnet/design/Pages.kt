@@ -25,6 +25,15 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import io.github.shuretokki.sonnet.shared.Dimens
 
+/**
+ * Show a main tab with a title inside a single scrollable column.
+ *
+ * @param title String resource for this tab's heading.
+ * @param modifier Layout for this page.
+ * @param frame Bottom padding and repeat taps that return to top.
+ * @param action Pinned control at top end, or null for no control.
+ * @param content Sections that scroll below this heading.
+ */
 @Composable
 internal fun MainPage(
     @StringRes title: Int,
@@ -51,7 +60,13 @@ internal fun MainPage(
     }
 }
 
-/** Show a page that opens from another, with a way back. */
+/**
+ * Show a scrolling subpage with a pinned Back button and title.
+ *
+ * @param title Heading that fades to a compact version on scroll.
+ * @param onBack Action for Back.
+ * @param content Sections that scroll below this heading.
+ */
 @Composable
 internal fun SubPage(
     title: String,
@@ -75,6 +90,15 @@ internal fun SubPage(
     }
 }
 
+/**
+ * Explain why a page has no content and offer a next step.
+ *
+ * @param icon Drawable resource for a decorative icon.
+ * @param title Short heading for this empty state.
+ * @param note Explanation below this heading.
+ * @param modifier Layout for this notice.
+ * @param action Control below this note, or null for a notice alone.
+ */
 @Composable
 fun EmptyNotice(
     @DrawableRes icon: Int,

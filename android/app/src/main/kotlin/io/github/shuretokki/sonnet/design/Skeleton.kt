@@ -25,7 +25,12 @@ private const val PULSE_LOW = 0.45f
 private const val LINE_HEIGHT_EM = 1.25f
 private const val LINE_GAP_EM = 0.3f
 
-/** Fade slowly in and out. It rests at full strength without motion. */
+/**
+ * Repeat an opacity fade for a loading placeholder.
+ *
+ * @return Modifier that animates opacity and uses full opacity
+ *     when animation is disabled.
+ */
 @Composable
 internal fun Modifier.pulse(): Modifier {
     val alpha by rememberInfiniteTransition("pulse").animateFloat(
@@ -40,8 +45,8 @@ internal fun Modifier.pulse(): Modifier {
 /**
  * Stand in for one line of text that still loads.
  *
- * @param style Style of that text. This shape grows with it.
- * @param modifier Must set a width.
+ * @param style Text style with a font size for this placeholder.
+ * @param modifier Supplies a width for this one-line shape.
  */
 @Composable
 internal fun TextBone(style: TextStyle, modifier: Modifier = Modifier) {
@@ -54,7 +59,11 @@ internal fun TextBone(style: TextStyle, modifier: Modifier = Modifier) {
     )
 }
 
-/** Stand in for a capsule that holds one line of text. */
+/**
+ * Stand in for a capsule that holds one line of text.
+ *
+ * @param modifier Supplies a width for this placeholder.
+ */
 @Composable
 internal fun CapsuleBone(modifier: Modifier = Modifier) {
     val density = LocalDensity.current
@@ -66,9 +75,9 @@ internal fun CapsuleBone(modifier: Modifier = Modifier) {
 }
 
 /**
- * Stand in for one cover.
+ * Stand in for a missing cover at its normal aspect ratio.
  *
- * @param modifier Must set a width.
+ * @param modifier Layout that gives this cover bounded space.
  */
 @Composable
 internal fun CoverBone(modifier: Modifier = Modifier) = Box(

@@ -42,7 +42,14 @@ private val LINE_AFTER_ICON =
     Dimens.spaceMd + IconSize.medium + Dimens.spaceTile
 private const val SWITCH_SCALE = 0.8f
 
-/** Hold related settings under a small name. */
+/**
+ * Hold related settings in a shared card under a small heading.
+ *
+ * @param title Group heading, or null to omit its label and spacing.
+ * @param modifier Layout for this group and heading.
+ * @param afterTitle Whether to omit space above this group heading.
+ * @param content Setting rows in display order.
+ */
 @Composable
 internal fun SettingGroup(
     title: String?,
@@ -73,11 +80,12 @@ internal fun SettingGroup(
 }
 
 /**
- * Show a setting name with its control beside or below it.
+ * Show a setting name with a control that can wrap to another line.
  *
  * @param label Name of this setting.
- * @param icon Picture before that name, or null.
- * @param line Whether a divider above separates it from others.
+ * @param modifier Layout and optional interactions for this row.
+ * @param icon Drawable resource before this name, or null for no icon.
+ * @param line Whether to separate this row with a divider above.
  * @param content Control that ends this row.
  */
 @Composable
@@ -94,6 +102,14 @@ internal fun SettingRow(
     content
 )
 
+/**
+ * Make a whole setting row pressable while keeping room for controls.
+ *
+ * @param label Name of this setting.
+ * @param onClick Action for a press on this row.
+ * @param icon Drawable resource before this name.
+ * @param content Control or value that ends this row.
+ */
 @Composable
 internal fun SettingRow(
     label: String,
@@ -163,7 +179,11 @@ private fun SettingRowContent(
     }
 }
 
-/** Show what a setting holds now. */
+/**
+ * Show a setting's value in softer text on one line.
+ *
+ * @param text Value to display, with an ellipsis if too long.
+ */
 @Composable
 internal fun SettingNote(text: String) = Text(
     text,
@@ -173,7 +193,14 @@ internal fun SettingNote(text: String) = Text(
     style = SonnetTheme.text.note
 )
 
-/** Open another page from a list of settings. */
+/**
+ * Open another page from a list of settings.
+ *
+ * @param label Visible name of this destination.
+ * @param onClick Opens this destination, or null to dim and disable.
+ * @param icon Drawable resource before this name, or null for no icon.
+ * @param note Value beside this name, or null for no value text.
+ */
 @Composable
 internal fun LinkSetting(
     label: String,
@@ -199,6 +226,17 @@ internal fun LinkSetting(
     )
 }
 
+/**
+ * Toggle a setting with a press anywhere on its row.
+ *
+ * An enabled press requests vibration feedback for its new state.
+ *
+ * @param label Visible name of this setting.
+ * @param checked Whether this setting is on.
+ * @param onChange Receives a new state, or null to dim and disable.
+ * @param modifier Layout for this row.
+ * @param line Whether to draw a divider above this row.
+ */
 @Composable
 internal fun SwitchSetting(
     label: String,
@@ -235,8 +273,10 @@ internal fun SwitchSetting(
 /**
  * Show a setting whose choices open in a menu.
  *
+ * @param label Visible name of this setting.
  * @param picked Choice in use.
- * @param content Menu rows. They receive a close function.
+ * @param icon Drawable resource before this name, or null for no icon.
+ * @param content Menu rows that receive a function to close this menu.
  */
 @Composable
 internal fun MenuSetting(

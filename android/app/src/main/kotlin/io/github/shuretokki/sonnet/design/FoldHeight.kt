@@ -8,17 +8,20 @@ import androidx.compose.ui.layout.layout
 import androidx.compose.ui.util.lerp
 
 /**
- * Cut a part to its short height, and grow it to its full height.
+ * Reveal content between its collapsed and full measured heights.
  *
- * @param shortPx Height when closed. A lower full height wins.
- * @param progress Value from [foldProgress].
- * @returns Modifier that reports its real height in each frame.
+ * Neighboring content follows each height change without jumping to
+ * its final position at animation start.
+ *
+ * @param shortPx Collapsed height in pixels, capped at measured height.
+ * @param progress Fraction from 0 (collapsed) to 1 (fully open).
+ * @return Modifier that clips content and reports each animated height.
  */
 internal fun Modifier.foldHeight(
     shortPx: () -> Int,
     progress: () -> Float
 ) = clipToBounds().layout { measurable, limits ->
-    // animateContentSize reports its final height first. rows below then jump.
+    // animateContentSize reports its final height first. rows jump.
     val part = measurable.measure(limits)
     val short = minOf(shortPx(), part.height)
     val height = lerp(short, part.height, progress())
@@ -26,10 +29,11 @@ internal fun Modifier.foldHeight(
 }
 
 /**
- * Follow a part as it opens and closes.
+ * Animate a fraction for content that opens and closes.
  *
  * @param open Whether this part shows in full.
- * @returns Progress from 0 when short to 1 when full.
+ * @return Function that reads progress from 0 when short to 1 when
+ *     full.
  */
 @Composable
 internal fun foldProgress(open: Boolean): () -> Float {

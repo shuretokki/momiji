@@ -10,7 +10,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import io.github.shuretokki.sonnet.R
 
-/** Name a page to open, with a note below its name. */
+/**
+ * Name a page to open, with a note below its name.
+ *
+ * @param icon Drawable resource for a decorative leading icon.
+ * @param title Visible name of this destination.
+ * @param note Supporting text below this name.
+ * @param onClick Opens this destination.
+ */
 @Composable
 internal fun LinkRow(
     @DrawableRes icon: Int,

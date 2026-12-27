@@ -4,8 +4,9 @@ import androidx.compose.animation.SharedTransitionScope
 import androidx.compose.runtime.Stable
 
 /**
- * Space that covers travel in.
+ * Share transition space across pages that move covers.
  *
+ * @param scope Shared space for covers on both pages.
  * @param moves Whether a page change now in progress may move covers.
  */
 @Stable

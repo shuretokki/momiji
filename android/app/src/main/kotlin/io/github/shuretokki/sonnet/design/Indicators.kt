@@ -13,6 +13,13 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
+/**
+ * Show activity when a task has no known progress fraction.
+ *
+ * @param modifier Layout for this indicator.
+ * @param size Preset for use beside text or on its own.
+ * @param color Color of this spinning stroke.
+ */
 @Composable
 internal fun Spinner(
     modifier: Modifier = Modifier,
@@ -34,6 +41,10 @@ internal enum class SpinnerSize(val width: Dp, val line: Dp) {
  * Show how much of a task is done as a ring.
  *
  * @param share Finished part, from 0 to 1.
+ * @param modifier Layout for this ring.
+ * @param strokeWidth Width of its stroke in dp.
+ * @param color Color of its completed arc.
+ * @param trackColor Color behind its completed arc.
  */
 @Composable
 internal fun ProgressRing(
@@ -50,6 +61,12 @@ internal fun ProgressRing(
     trackColor = trackColor
 )
 
+/**
+ * Show activity across available width while waiting for content.
+ *
+ * @param modifier Layout for this bar.
+ * @param track Color behind this moving indicator.
+ */
 @Composable
 internal fun LoadingBar(
     modifier: Modifier = Modifier,
@@ -59,6 +76,12 @@ internal fun LoadingBar(
     trackColor = track
 )
 
+/**
+ * Separate neighboring content with a horizontal line.
+ *
+ * @param modifier Layout for this line.
+ * @param color Color of this line.
+ */
 @Composable
 internal fun SonnetDivider(
     modifier: Modifier = Modifier,

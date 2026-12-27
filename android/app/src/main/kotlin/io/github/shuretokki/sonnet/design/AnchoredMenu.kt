@@ -45,14 +45,14 @@ private val MENU_MAX_HEIGHT = 360.dp
 private const val CLOSED_SCALE = 0.92f
 
 /**
- * Show a menu beside its button, and never on top of that button.
+ * Show a menu above or below its button.
  *
- * The menu opens below. If there is less room below than above, the menu
- * opens above. A long menu scrolls inside the room that is left.
+ * If there is more room above, this menu opens above. Otherwise, this
+ * menu opens below. A long menu scrolls within its available height.
  *
- * @param anchor Button that opens the menu. It receives an open function.
- * @param width Preferred width. Narrow windows constrain this width.
- * @param content Menu rows. They receive a close function.
+ * @param anchor Button content that receives a function to open a menu.
+ * @param width Preferred width in dp, limited by window width.
+ * @param content Menu rows that receive a function to close a menu.
  */
 @Composable
 internal fun AnchoredMenu(
@@ -90,7 +90,14 @@ internal fun AnchoredMenu(
     }
 }
 
-/** Room around a button, and which of its sides a menu follows. */
+/**
+ * Record space inside safe window insets for placing a menu.
+ *
+ * @property abovePx Room above an anchor in pixels.
+ * @property belowPx Room below an anchor in pixels.
+ * @property alignsRight Whether to align an anchor's and menu's
+ *     right edges before fitting a menu to window bounds.
+ */
 private data class Room(
     val abovePx: Int,
     val belowPx: Int,
@@ -100,7 +107,14 @@ private data class Room(
     val largestPx get() = maxOf(abovePx, belowPx)
 }
 
-/** Follow a button's end, or its start when no menu fits before it. */
+/**
+ * Prefer a button's end edge when a menu fits within that window.
+ *
+ * @param ltr Whether layout runs left to right.
+ * @param menu Preferred menu width in pixels.
+ * @param window Window width in pixels.
+ * @return True to align right edges, or false to align left edges.
+ */
 private fun Rect.alignsRight(ltr: Boolean, menu: Float, window: Int) =
     if (ltr) right >= menu else left + menu > window
 

@@ -20,6 +20,14 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.Density
 import androidx.navigation3.ui.LocalNavAnimatedContentScope
 
+/**
+ * Match covers by path across pages and animate between their shapes.
+ *
+ * @param path Shared key for this cover, or null to use clipping only.
+ * @param tile Whether this cover has rounded corners at rest.
+ * @return Modifier for shared cover travel, or plain clipping when
+ *     there is no key or shared transition scope.
+ */
 @Composable
 internal fun Modifier.sharedCover(
     path: String?,
@@ -73,8 +81,9 @@ internal fun coverTravel(): () -> Float {
 /**
  * Draw content above a traveling cover.
  *
- * @param fadeOnEnter Use false when content has its own entrance fade.
- * @return A modifier that preserves fading during exit.
+ * @param fadeOnEnter If content has its own entrance fade, use false.
+ * @return Modifier that overlays a cover and preserves fading during
+ *     exit, or its receiver outside a shared transition scope.
  */
 @Composable
 internal fun Modifier.overCover(fadeOnEnter: Boolean = true): Modifier {

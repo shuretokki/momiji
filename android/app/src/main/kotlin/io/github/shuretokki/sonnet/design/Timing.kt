@@ -23,10 +23,11 @@ internal val tabTintSpring = sonnetMotion.defaultEffectsSpec<Color>()
 /**
  * Fade over a fixed time.
  *
- * @param durationMs One of the lengths in [Timing].
- * @param delayMs Wait before it starts.
- * @param easing Change of speed on its way.
- * @returns Animation for an opacity.
+ * @param durationMs Fade duration in milliseconds. See [Timing] for
+ *     shared durations.
+ * @param delayMs Time in milliseconds before this fade begins.
+ * @param easing Curve that sets how fast opacity changes.
+ * @return Animation spec for timing changes in opacity.
  */
 internal fun timedFade(
     durationMs: Int,

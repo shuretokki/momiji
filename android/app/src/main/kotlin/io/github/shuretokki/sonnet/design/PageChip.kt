@@ -15,7 +15,14 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import io.github.shuretokki.sonnet.shared.Dimens
 
-/** Pick one page out of many in a row that scrolls sideways. */
+/**
+ * Show a page choice for a row that scrolls sideways.
+ *
+ * @param label Visible name of this page.
+ * @param active Whether this is a selected page.
+ * @param onClick Opens this page when pressed.
+ * @param modifier Layout for this chip.
+ */
 @Composable
 internal fun PageChip(
     label: String,

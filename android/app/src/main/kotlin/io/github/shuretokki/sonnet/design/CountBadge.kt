@@ -20,11 +20,13 @@ private val BADGE_SIZE = 16.dp
 private const val MAX_COUNT = 9
 
 /**
- * Show a small number on a button, and nothing for zero.
+ * Show a small number on a button only for positive counts.
  *
- * A screen reader skips this number. Name it in that button's label.
+ * A screen reader skips this number. Include this count in your
+ * button's accessible label.
  *
- * @param count Number to show. Above nine it reads "9+".
+ * @param count Number to show. Counts above [MAX_COUNT] show that
+ *     limit with a plus sign.
  * @param modifier Place on its button.
  */
 @Composable

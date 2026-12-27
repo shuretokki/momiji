@@ -46,7 +46,15 @@ private val TRACK_RADIUS = 10.dp
 private val PILL_SHAPE = RoundedCornerShape(8.dp)
 private val pillInset = PaddingValues(vertical = TRACK_INSET + 2.dp)
 
-/** Pick one of a few short choices beside a setting name. */
+/**
+ * Pick one of a few short choices beside a setting name.
+ *
+ * @param label String resource for this setting's name.
+ * @param names String array resource with one name per enum value, in
+ *     enum order.
+ * @param selected Choice currently shown as active.
+ * @param onSelect Receives a choice when pressed, even if active.
+ */
 @Composable
 internal inline fun <reified T : Enum<T>> ChoiceSetting(
     @StringRes label: Int,
@@ -66,7 +74,12 @@ internal inline fun <reified T : Enum<T>> ChoiceSetting(
     }
 }
 
-/** Draw a low track that still takes touches at full row height. */
+/**
+ * Draw a low track for controls that take touches at full row height.
+ *
+ * @param modifier Layout and semantics for this track.
+ * @param content Controls arranged side by side within this track.
+ */
 @Composable
 internal fun Track(
     modifier: Modifier = Modifier,
@@ -89,6 +102,14 @@ internal fun Track(
     )
 }
 
+/**
+ * Show one radio choice in a shared track.
+ *
+ * @param label Short visible name that fits on one line.
+ * @param selected Whether this choice is active.
+ * @param onClick Action for every press. Only an inactive choice
+ *     requests vibration.
+ */
 @Composable
 internal fun Segment(
     label: String,
@@ -126,7 +147,15 @@ internal fun Segment(
     }
 }
 
-/** Change a number with a minus and a plus button. */
+/**
+ * Change a number with a minus and a plus button.
+ *
+ * Each button is disabled if its next value falls outside its range.
+ *
+ * @param label Visible setting name used in accessible action labels.
+ * @param steps Value, allowed range, step size, and display text.
+ * @param onChange Receives an allowed value after a press.
+ */
 @Composable
 internal fun StepSetting(
     label: String,
@@ -150,6 +179,9 @@ internal fun StepSetting(
 /**
  * Whole number that moves in steps.
  *
+ * @property value Current whole number.
+ * @property range Inclusive bounds for proposed values.
+ * @property size Amount added or removed per press.
  * @property shown Text for a number.
  */
 internal class Steps(

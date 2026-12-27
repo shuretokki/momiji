@@ -27,11 +27,12 @@ import io.github.shuretokki.sonnet.shared.Dimens
  * Pick one of a few lists that share a page, by its large name.
  *
  * @param labels Short names, in order.
- * @param selected Index of an active name.
+ * @param selected Zero-based index of an active name.
  * @param onSelect Action for a newly picked index. A press on an active
- *   name does nothing.
+ *     name does nothing.
+ * @param modifier Layout for this group of tabs.
  * @param hasLast Use true to show a final tab or false to omit.
- *   If tab availability is unknown, use null to show a stand-in.
+ *     If tab availability is unknown, use null to show a stand-in.
  */
 @Composable
 internal fun WordTabs(
