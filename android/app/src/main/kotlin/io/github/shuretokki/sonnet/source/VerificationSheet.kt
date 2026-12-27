@@ -30,12 +30,13 @@ import okhttp3.HttpUrl
 private const val SHEET_HEIGHT_FRACTION = 0.60f
 
 /**
- * Let a person pass a site's browser check, and close once it passes.
+ * Let a person complete a site's browser check in a sheet.
  *
  * @param url Page that asked for a check.
- * @param profile Web view profile to use. Null uses a shared one.
- * @param onCancel Call when a person leaves.
- * @param onDone Call once when a check passes or a person presses Done.
+ * @param profile WebView profile to use when supported. Null uses
+ *     a shared profile.
+ * @param onCancel Action on dismissal or loss of a browser renderer.
+ * @param onDone Action once when a check passes or someone taps Done.
  */
 @Composable
 internal fun VerificationSheet(

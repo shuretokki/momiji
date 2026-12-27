@@ -24,6 +24,14 @@ import io.github.shuretokki.sonnet.design.surface
 import io.github.shuretokki.sonnet.plugin.HostApprovalNeeded
 import io.github.shuretokki.sonnet.shared.Dimens
 
+/**
+ * Ask whether a plugin may contact its requested hosts.
+ *
+ * @param sourceName Plugin name shown alongside these hosts.
+ * @param request Host access request, with all hosts shown together.
+ * @param onAnswer Action that receives true for Allow, false for Deny.
+ * @param modifier Layout for this dialog's surface.
+ */
 @Composable
 fun HostApprovalDialog(
     sourceName: String,

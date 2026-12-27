@@ -47,6 +47,13 @@ import io.github.shuretokki.sonnet.plugin.SourceNovel
 import io.github.shuretokki.sonnet.shared.Dimens
 import kotlin.math.roundToInt
 
+/**
+ * Show genres below a summary that expands when too long to preview.
+ *
+ * Skip a blank or missing summary. Genres wrap when a summary opens.
+ *
+ * @param novel Novel whose summary and genre names appear here.
+ */
 @Composable
 internal fun About(novel: SourceNovel) = Column(
     Modifier.padding(vertical = Dimens.spaceSm),
@@ -116,7 +123,14 @@ private fun Modifier.fadeDown(fold: () -> Float) = graphicsLayer {
 private val TOGGLE_OVERLAP = -Dimens.spaceTile
 private val TOGGLE_HEIGHT = 28.dp
 
-/** Tinted, because grey capsules below it are genres. */
+/**
+ * Expand or shorten a summary.
+ *
+ * Its tint sets it apart from grey genre capsules below.
+ *
+ * @param open Whether to show Read less and point its caret up.
+ * @param modifier Layout for this control.
+ */
 @Composable
 private fun Toggle(open: Boolean, modifier: Modifier = Modifier) {
     val c = SonnetTheme.colors

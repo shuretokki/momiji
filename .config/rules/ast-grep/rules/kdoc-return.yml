@@ -1,0 +1,19 @@
+id: kdoc-return
+language: kotlin
+severity: error
+message: Describe what this returns with @return.
+rule:
+  kind: function_declaration
+  follows:
+    kind: multiline_comment
+    regex: ^/\*\*
+    not:
+      regex: '@return'
+  has:
+    any:
+      - kind: user_type
+      - kind: nullable_type
+      - kind: function_type
+    not:
+      regex: ^Unit$
+    stopBy: neighbor

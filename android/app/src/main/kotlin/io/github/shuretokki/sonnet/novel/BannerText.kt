@@ -29,6 +29,14 @@ import io.github.shuretokki.sonnet.design.pressArea
 import io.github.shuretokki.sonnet.design.pulse
 import io.github.shuretokki.sonnet.shared.Dimens
 
+/**
+ * Show a novel title over its cover and place author details below.
+ *
+ * @param state Novel title, author, and facts available for display.
+ * @param opening Elapsed entrance time in milliseconds, or null for
+ *     immediate display.
+ * @param onAuthor Action that receives a tapped author's name.
+ */
 @Composable
 internal fun ColumnScope.BannerText(
     state: NovelState,
@@ -52,11 +60,15 @@ private val AUTHOR_BONE = 92.dp
 private val authorInset = PaddingValues(vertical = Dimens.spaceXs)
 
 /**
- * Show an author and facts. Hold space for an author during loading.
+ * Show a tappable author name and facts about a novel.
+ *
+ * Hold space for an author during loading. Omit a missing or blank
+ * author name once loading ends. Show a chapter count only for a
+ * nonempty list on a single page.
  *
  * @param state Novel details and loading state.
  * @param onAuthor Open novels by a selected author.
- * @param modifier Modifier for both rows.
+ * @param modifier Layout for both rows.
  * @param enter Transition for details that arrive after composition.
  */
 @Composable

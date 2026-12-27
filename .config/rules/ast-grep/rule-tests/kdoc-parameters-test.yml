@@ -1,0 +1,22 @@
+id: kdoc-parameters
+valid:
+  - |
+    /**
+     * Open a page.
+     *
+     * @param page Page to open.
+     */
+    fun open(page: Int) {}
+  - |
+    /** Open a page. */
+    fun open() {}
+  - |
+    fun open(page: Int) {}
+invalid:
+  - |
+    /** Open a page. */
+    fun open(page: Int) {}
+  - |
+    /** Draw a card. */
+    @Composable
+    private fun Card(name: String) {}

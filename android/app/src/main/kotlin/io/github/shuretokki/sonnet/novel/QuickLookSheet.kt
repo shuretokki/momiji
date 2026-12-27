@@ -31,10 +31,12 @@ import io.github.shuretokki.sonnet.source.Cover
 /**
  * Show what a novel is about without leaving a page.
  *
- * @param state Novel that a person held.
- * @param actions Ways to load it again.
- * @param callbacks Buttons. Back closes this sheet.
- * @param onHide Optional action to hide a novel from Home.
+ * @param state Novel details, loading state, and reading history.
+ * @param actions Actions to retry loading or answer host requests.
+ * @param callbacks Actions for closing, reading, saving, and opening
+ *     an author's novels.
+ * @param onHide Action to hide a novel from Home, or null to omit
+ *     this option.
  * @param onOpen Action that opens its full page.
  */
 @Composable

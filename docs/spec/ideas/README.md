@@ -24,6 +24,7 @@ Pre-spec one-pagers. Each Idea is a lint-clean problem-direction-MVP one-pager t
 | [title-kind](title-kind.md) | Draft | 2026-12-28 | shuretokki | — |
 | [typescript-order](typescript-order.md) | Draft | 2026-12-28 | shuretokki | — |
 | [folder-names](folder-names.md) | Draft | 2026-12-28 | shuretokki | — |
+| [doc-comments](doc-comments.md) | Draft | 2026-12-28 | shuretokki | — |
 
 ## Open Questions
 

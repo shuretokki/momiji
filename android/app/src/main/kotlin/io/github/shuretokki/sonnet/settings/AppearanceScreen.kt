@@ -16,6 +16,15 @@ import io.github.shuretokki.sonnet.design.Steps
 import io.github.shuretokki.sonnet.design.SubPage
 import io.github.shuretokki.sonnet.design.SwitchSetting
 
+/**
+ * Customize this app's theme, text, navigation, motion, and vibration.
+ *
+ * Show extra surface options in dark mode, according to theme style.
+ *
+ * @param appearance App display preferences to show.
+ * @param onChange Action that receives an edit to one preference.
+ * @param onBack Action when a person taps Back.
+ */
 @Composable
 fun AppearanceScreen(
     appearance: Appearance,

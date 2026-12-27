@@ -40,6 +40,17 @@ import io.github.shuretokki.sonnet.plugin.picture
 import io.github.shuretokki.sonnet.source.LoadState
 import io.github.shuretokki.sonnet.source.ProblemNotice
 
+/**
+ * Show novel details above searchable, paged chapter links.
+ *
+ * Use route details while source details load. Show a chapter count
+ * only when a nonempty chapter list fits on one page.
+ *
+ * @param state Route, source details, chapters, and reading history.
+ * @param actions Actions for loading a page or answering host requests.
+ * @param callbacks Actions for navigation, reading, and saving.
+ * @param modifier Layout for this full-size page.
+ */
 @Composable
 internal fun NovelScreen(
     state: NovelState,
@@ -147,6 +158,17 @@ private fun LazyListScope.novelDetails(
     }
 }
 
+/**
+ * Reserve space while novel details load or offer a way to retry.
+ *
+ * Omit summary placeholders when novel details are present. Leave
+ * this area empty after a successful load.
+ *
+ * @param state Novel details and their load status.
+ * @param actions Actions to retry or answer a request for host access.
+ * @param modifier Layout for placeholders or an inline notice.
+ * @param chapters Whether to reserve space for a chapter list.
+ */
 @Composable
 internal fun Loading(
     state: NovelState,

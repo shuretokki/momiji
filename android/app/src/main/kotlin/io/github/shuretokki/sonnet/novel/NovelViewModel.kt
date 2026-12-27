@@ -112,6 +112,15 @@ private fun NovelState.failed(cause: Exception) = copy(
     load = LoadState.Failed(SourceBroken("Novel request failed", cause))
 )
 
+/**
+ * Prepare a novel page and start loading its first chapter page.
+ *
+ * @param route Novel identity and details available before loading.
+ * @param plugin Installed plugin for display details, or null to use
+ *     its source ID and resolve only absolute website links.
+ * @param gateway Source access for loading and saving host decisions.
+ * @return View model that owns novel and chapter loading state.
+ */
 internal fun novelViewModel(
     route: NovelPage,
     plugin: InstalledPlugin?,
@@ -130,9 +139,23 @@ internal fun novelViewModel(
 )
 
 internal interface NovelActions {
+    /** Start loading this novel's selected chapter page again. */
     fun retry()
 
+    /**
+     * Load a different page and clear previously shown chapters.
+     *
+     * @param page One-based chapter page. Ignore values outside
+     *     available pages, or a page already selected.
+     */
     fun selectPage(page: Int)
 
+    /**
+     * Record a pending host decision and retry this chapter page.
+     *
+     * If no host approval is pending, do nothing.
+     *
+     * @param allowed Whether to grant each requested host access.
+     */
     fun answerHosts(allowed: Boolean)
 }

@@ -46,19 +46,19 @@ import io.github.shuretokki.sonnet.plugin.SourcePicture
 import io.github.shuretokki.sonnet.shared.Dimens
 
 /**
- * Show a novel cover, with its title behind it until a picture loads.
+ * Show a novel's title while its cover picture loads.
  *
- * Without a picture, a novel gets a cover drawn from its title.
+ * With a missing or failed picture, draw a cover from its title.
  *
- * Screen readers skip it because each caller names its novel.
+ * Name this novel outside this cover for screen readers.
  *
  * @param picture Source picture, or null when a source has none.
  * @param title Novel name.
- * @param modifier Must set a width.
+ * @param modifier Layout that sets a cover width.
  * @param shareKey Name from [SourceKey.coverKey] when this cover grows
- *   into a novel page, or null.
- * @param glass Whether its edge bends and catches light in a style with
- *   edges. Covers inside a card or a row stay flat.
+ *     into a novel page, or null for a standalone cover.
+ * @param glass Whether its edge bends and catches light in a style
+ *     with edges. Covers inside a card or a row stay flat.
  */
 @Composable
 internal fun Cover(
@@ -150,6 +150,15 @@ private fun CoverImage(
     )
 }
 
+/**
+ * Open a novel from a tile with its cover and title.
+ *
+ * @param picture Cover picture, or null to draw one from its title.
+ * @param title Novel name below this cover.
+ * @param onClick Action when a person taps this tile.
+ * @param shareKey Cover transition key, or null for a standalone tile.
+ * @param onQuickLook Action on a long press, or null to skip previews.
+ */
 @Composable
 internal fun NovelTile(
     picture: SourcePicture?,

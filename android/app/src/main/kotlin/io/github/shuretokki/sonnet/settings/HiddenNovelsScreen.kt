@@ -26,6 +26,14 @@ import io.github.shuretokki.sonnet.design.keyedItems
 import io.github.shuretokki.sonnet.library.NovelKey
 import io.github.shuretokki.sonnet.shared.Dimens
 
+/**
+ * List novels hidden from Home and offer to show each again.
+ *
+ * Show an empty message when there are no hidden novels.
+ *
+ * @param state Hidden novels and an action to restore each one.
+ * @param onBack Action when a person taps Back.
+ */
 @Composable
 internal fun HiddenNovelsScreen(
     state: HiddenNovelsState,

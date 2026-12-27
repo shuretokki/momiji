@@ -16,7 +16,16 @@ import io.github.shuretokki.sonnet.design.SpokenStatus
 import io.github.shuretokki.sonnet.design.searchResultText
 import io.github.shuretokki.sonnet.shared.Dimens
 
-/** List settings whose name holds a search term, by their page. */
+/**
+ * Group search results by settings page, matching names or page titles.
+ *
+ * Match without regard to letter case. Announce how many results
+ * appear, and show a message if none match.
+ *
+ * @param term Search text. An empty term matches every indexed setting.
+ * @param onOpen Action that receives a result's settings topic.
+ * @param onShowSettings Action for a result on Settings itself.
+ */
 @Composable
 internal fun SettingsMatches(
     term: String,
