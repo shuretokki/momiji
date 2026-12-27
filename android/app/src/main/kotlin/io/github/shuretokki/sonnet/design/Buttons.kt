@@ -97,11 +97,12 @@ private fun ButtonBody(
     val text = SonnetTheme.text
     val style =
         if (size == ButtonSize.Compact) text.label else text.setting
+    val ready = onClick != null
     Row(
-        modifier.pressWhen(onClick != null).pressArea(
+        modifier.pressWhen(ready).pressArea(
             shape,
             PaddingValues(vertical = size.inset),
-            onClick != null,
+            ready,
             onClick ?: {}
         ).fill(look, shape).heightIn(min = size.height)
             .padding(horizontal = size.side),

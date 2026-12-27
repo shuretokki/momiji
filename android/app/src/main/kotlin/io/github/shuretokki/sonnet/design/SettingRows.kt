@@ -1,7 +1,6 @@
 package io.github.shuretokki.sonnet.design
 
 import androidx.annotation.DrawableRes
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -22,7 +21,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.geometry.Offset
@@ -65,10 +63,9 @@ internal fun SettingGroup(
             style = SonnetTheme.text.label
         )
     }
-    val shape = SonnetTheme.shapes.large
     Column(
-        Modifier.fillMaxWidth().clip(shape)
-            .background(SonnetTheme.colors.card).outlined(shape)
+        Modifier.fillMaxWidth()
+            .surface(SonnetTheme.shapes.large, SonnetTheme.colors.card)
     ) {
         // each row draws a line on top. this clips a first one away.
         Column(Modifier.offset(y = (-1).dp), content = content)
