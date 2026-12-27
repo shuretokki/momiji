@@ -42,18 +42,8 @@ internal val overlaySamples = listOf(
     Sample(
         "PersistentSheet",
         "Settings that change a page while you look at it. Drag its " +
-            "handle between three heights."
-    ) {
-        Box(Modifier.shapeHeight(SHEET_ROOM), Alignment.BottomCenter) {
-            PersistentSheet(
-                "Reader",
-                arrayOf("Text", "Spacing"),
-                Dimens.spaceMd
-            ) { tab ->
-                LinkSetting(if (tab == 0) "Font" else "Margins", {})
-            }
-        }
-    },
+            "handle or group names to resize. Tap a name to jump."
+    ) { ReaderSheetSample() },
     Sample(
         "SonnetDialog",
         "One question that needs an answer. If an action can be " +
@@ -70,6 +60,25 @@ internal val overlaySamples = listOf(
             "or three short ones."
     ) { SortMenu() }
 )
+
+@Composable
+private fun ReaderSheetSample() {
+    val rows = arrayOf(
+        arrayOf("Font", "Text size", "Alignment"),
+        arrayOf("Line spacing", "Letter spacing", "Margins"),
+        arrayOf("Background", "Layout", "Next chapter"),
+        arrayOf("Full screen", "Keep screen on")
+    )
+    Box(Modifier.shapeHeight(SHEET_ROOM), Alignment.BottomCenter) {
+        PersistentSheet(
+            "Reader",
+            arrayOf("Text", "Spacing", "Page", "Screen"),
+            Dimens.spaceMd
+        ) { idx ->
+            for (label in rows[idx]) LinkSetting(label, {})
+        }
+    }
+}
 
 @Composable
 private fun SheetButton(label: String, clear: Boolean) {

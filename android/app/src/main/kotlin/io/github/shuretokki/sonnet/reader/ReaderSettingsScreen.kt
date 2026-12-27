@@ -18,7 +18,6 @@ import io.github.shuretokki.sonnet.R
 import io.github.shuretokki.sonnet.design.ChoiceSetting
 import io.github.shuretokki.sonnet.design.FontSetting
 import io.github.shuretokki.sonnet.design.PersistentSheet
-import io.github.shuretokki.sonnet.design.SettingGroup
 import io.github.shuretokki.sonnet.design.SonnetTheme
 import io.github.shuretokki.sonnet.design.StepSetting
 import io.github.shuretokki.sonnet.design.Steps
@@ -65,7 +64,7 @@ private fun SettingsGroup(
     tab: Int,
     settings: ReaderSettings,
     onEdit: Edit
-) = SettingGroup(null) {
+) {
     when (tab) {
         0 -> TextSettings(settings, onEdit)
         1 -> Spacing(settings, onEdit)

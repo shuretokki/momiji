@@ -39,7 +39,10 @@ Pick a part here, then read its note in "Sonnet gallery". Add a state when a pag
 | `SearchField` | yes | no | no | later | later | no |
 | `EntryField` | yes | no | no | yes | no | yes |
 | `PlainField` | yes | no | no | later | no | later |
-| `PersistentSheet` | yes | no | no | no | no | no |
+| `PersistentSheet` | yes | yes | yes | no | no | no |
+
+`PersistentSheet` keeps groups in one scroll. Group names show which
+group is active and jump to it. Drag its handle or names to resize.
 
 Hover comes with our desktop version. Read-only fields come with a page that needs one.
 

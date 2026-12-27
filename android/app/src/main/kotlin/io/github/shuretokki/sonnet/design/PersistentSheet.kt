@@ -1,9 +1,5 @@
 package io.github.shuretokki.sonnet.design
 
-import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.gestures.AnchoredDraggableDefaults
 import androidx.compose.foundation.gestures.AnchoredDraggableState
@@ -19,8 +15,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
@@ -30,7 +24,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -40,13 +33,14 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.collapse
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.expand
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
-import io.github.shuretokki.sonnet.shared.Dimens
 import kotlin.math.roundToInt
 import kotlinx.coroutines.launch
 
@@ -60,13 +54,14 @@ internal val sheetPeekHeight = RowSize.touch * 2
 /**
  * Keep a sheet open at one of three heights over a page.
  *
- * Only its handle moves it. Rows scroll while its height stays, which
- * keeps a page behind it in view.
+ * Drag a handle or group name to resize this sheet. Scroll settings
+ * rows to keep this sheet at its current height.
  *
- * @param title Name that a screen reader gives its handle.
- * @param tabs Short names of its groups, in order.
- * @param topInset Space above it at its full height.
- * @param content Rows of one group. It receives an index in [tabs].
+ * @param title Accessible name for this sheet's handle.
+ * @param tabs Short group names in display order.
+ * @param topInset Space above this sheet at full height.
+ * @param modifier Placement and insets for this sheet.
+ * @param content Rows for a group index in [tabs].
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -79,70 +74,41 @@ internal fun PersistentSheet(
 ) {
     val state = remember { AnchoredDraggableState(Stop.Low) }
     val spec = MaterialTheme.motionScheme.defaultSpatialSpec<Float>()
-    val fling = AnchoredDraggableDefaults
-        .flingBehavior(state, animationSpec = spec)
     val bottom = WindowInsets.navigationBars.asPaddingValues()
         .calculateBottomPadding()
     val scope = rememberCoroutineScope()
+    var rowHeight by remember { mutableIntStateOf(0) } // px
+    val h = with(LocalDensity.current) { rowHeight.toDp() }
+    val peek = RowSize.touch + maxOf(RowSize.touch, h) + bottom
+    val drag = Modifier.anchoredDraggable(
+        state,
+        Orientation.Vertical,
+        flingBehavior = AnchoredDraggableDefaults.flingBehavior(
+            state,
+            animationSpec = spec
+        )
+    )
     Surface(
         modifier.widthIn(max = BottomSheetDefaults.SheetMaxWidth)
             .fillMaxWidth()
-            .sheetHeight(state, topInset, sheetPeekHeight + bottom),
+            .sheetHeight(state, topInset, peek),
         BottomSheetDefaults.ExpandedShape,
         SonnetTheme.colors.card
     ) {
-        Column {
+        Column(Modifier.padding(bottom = bottom)) {
             val move = { stop: Stop ->
                 val _ = scope.launch { state.animateTo(stop, spec) }
                 true
             }
-            SheetHandle(
-                title,
-                state.settledValue,
-                Modifier.height(RowSize.touch).anchoredDraggable(
-                    state,
-                    Orientation.Vertical,
-                    flingBehavior = fling
-                ),
-                move
-            )
-            val open = {
-                if (state.settledValue == Stop.Peek) {
+            SheetHandle(title, state.settledValue, drag, move)
+            val words = drag.onSizeChanged { rowHeight = it.height }
+            val raise = {
+                if (state.targetValue == Stop.Peek) {
                     val _ = move(Stop.Low)
                 }
             }
-            SheetGroups(tabs, bottom, open, content)
+            SheetGroups(tabs, raise, words, content)
         }
-    }
-}
-
-@Composable
-private fun SheetGroups(
-    tabs: Array<String>,
-    bottom: Dp,
-    onPick: () -> Unit,
-    content: @Composable (Int) -> Unit
-) {
-    var picked by rememberSaveable { mutableIntStateOf(0) }
-    WordTabs(
-        tabs,
-        picked,
-        Modifier.padding(horizontal = Dimens.spaceMd)
-    ) {
-        picked = it
-        onPick()
-    }
-    AnimatedContent(
-        picked,
-        transitionSpec = {
-            fadeIn(menuFadeSpring) togetherWith fadeOut(menuFadeSpring)
-        }
-    ) { group ->
-        Column(
-            Modifier.verticalScroll(rememberScrollState())
-                .padding(horizontal = Dimens.spaceMd)
-                .padding(top = Dimens.spaceSm, bottom = bottom)
-        ) { content(group) }
     }
 }
 
@@ -154,7 +120,7 @@ private fun SheetHandle(
     modifier: Modifier = Modifier,
     move: (Stop) -> Boolean
 ) = Column(
-    modifier.fillMaxWidth()
+    modifier.fillMaxWidth().height(RowSize.touch)
         .focusRing()
         .onKeyEvent {
             if (it.type == KeyEventType.KeyUp &&

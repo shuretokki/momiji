@@ -13,6 +13,8 @@ private val part = Regex(
 /** Parts that have nothing to show, with a reason. */
 private val unseen = mapOf(
     "NoticeAboveSheet" to "SonnetSheet draws it",
+    "SheetGroups" to "PersistentSheet draws it",
+    "activeSheetGroup" to "selects a sheet group from scroll position",
     "PlainWeight" to "SonnetTheme applies it",
     "RecoloredTheme" to "only changes colors",
     "SonnetTheme" to "wraps every sample",
