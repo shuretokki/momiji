@@ -13,7 +13,7 @@ Each row describes a visible change or groups changes with matching motion. When
 | Tap a floating dock tab (N3) | No press motion | Same | gap |
 | Selected tab changes icon (N5) | Icon swaps | Same | instant — tint already marks selection |
 | Dock tint changes, pill moves, tabs resize, or selected label comes and goes (N4, N6–N8) | Tint uses `tabTintSpring`, pill slides with `dockSpring`, widths use `tabSizeSpring`, label folds and fades | Snaps | done |
-| Dock hides on subpages and comes back (N9) | Slides by its height with `pageMoveSpring` | Snaps | done |
+| Dock hides on subpages and comes back (N9) | Slides away with its fade by `pageMoveSpring` | Snaps | done |
 | Open or close a standard page (N10) | `pageSlide` slides an incoming page and shifts its underlay | Snaps | done |
 | Open or close an eligible novel or reader page (N11) | Page fades with `timedFade`. A page behind a novel also blurs softly and fades | Snaps, blur off | done |
 | Tap a tab that is already open (N14) | Page scrolls to its top. Search then focuses its field | Scroll snaps | done |
