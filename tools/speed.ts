@@ -112,7 +112,7 @@ async function runSpeed(dry: boolean) {
     sdk === undefined ? cli : join(sdk, "platform-tools", cli);
   const id = requireDeviceSerial(adb, dry);
   const gradle = windows
-    ? ["cmd.exe", "/d", "/c", "gradlew.bat"]
+    ? ["cmd.exe", "/d", "/c", String.raw`.\gradlew.bat`]
     : ["./gradlew"];
   const arg = "-Pandroid.testInstrumentationRunnerArguments.";
   const flags = dry
