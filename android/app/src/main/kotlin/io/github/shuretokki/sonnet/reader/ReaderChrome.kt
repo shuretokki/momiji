@@ -1,5 +1,6 @@
 package io.github.shuretokki.sonnet.reader
 
+import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
@@ -7,18 +8,30 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import kotlinx.coroutines.launch
+
+private const val SCREEN_SHARE = 0.85f
 
 internal data class ReaderChrome(
     val chapter: ReadyChapter?,
     val controlsVisible: Boolean,
     val hideSystemBars: Boolean,
     val comicHint: ComicHint,
-    val toggleControls: () -> Unit
+    val showControls: (Boolean) -> Unit
 ) {
     val isComic get() = chapter?.isComic == true
+    val canZoom get() = chapter?.hasComicPictures == true
+
+    fun toggleControls() = showControls(!controlsVisible)
 }
 
 internal data class ComicHint(
@@ -53,11 +66,11 @@ internal fun rememberReaderChrome(
     ) {
         actions.edit { it.copy(knowsControls = true) }
     }
-    return ReaderChrome(chapter, visible, hide, hint) {
+    return ReaderChrome(chapter, visible, hide, hint) { show ->
         when {
             strip == null -> Unit
-            comic -> comicControls = !comicControls
-            else -> textControls = !textControls
+            comic -> comicControls = show
+            else -> textControls = show
         }
     }
 }
@@ -80,4 +93,46 @@ private fun rememberComicHint(
         }
     }
     return ComicHint(visible) { showing = false }
+}
+
+/** Scroll almost one screen per volume key, and hide controls while reading down. */
+@Composable
+internal fun Modifier.readingInput(
+    settings: ReaderSettings,
+    place: LazyListState,
+    chrome: ReaderChrome
+): Modifier {
+    val scope = rememberCoroutineScope()
+    val hide = { chrome.showControls(false) }
+    return volumeKeys(settings.volumeKeys) { sign ->
+        if (sign > 0) hide()
+        val page = place.layoutInfo.viewportSize.height
+        val _ = scope.launch {
+            val _ = place.animateScrollBy(sign * page * SCREEN_SHARE)
+        }
+    }.onScrollDown(hide)
+}
+
+/**
+ * Tell when a finger scrolls down, even once a page is at its end.
+ *
+ * @param action Step to take on each such movement.
+ * @return Modifier that leaves scrolling itself unchanged.
+ */
+@Composable
+private fun Modifier.onScrollDown(action: () -> Unit): Modifier {
+    val act by rememberUpdatedState(action)
+    val connection = remember {
+        object : NestedScrollConnection {
+            override fun onPreScroll(
+                available: Offset,
+                source: NestedScrollSource
+            ): Offset {
+                val byHand = source == NestedScrollSource.UserInput
+                if (byHand && available.y < 0) act()
+                return Offset.Zero
+            }
+        }
+    }
+    return nestedScroll(connection)
 }

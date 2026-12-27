@@ -7,7 +7,6 @@ appId: io.github.shuretokki.sonnet.speed
 - tapOn: "A Long Novel"
 - tapOn: "Read.*"
 - assertVisible: "Sample paragraph 1\\..*"
-- tapOn: "Sample paragraph 5\\..*"
 - scrollUntilVisible:
     element: "Up next.*"
     speed: 90

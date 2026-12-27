@@ -146,7 +146,7 @@ Each row describes a visible change or groups changes with matching motion. When
 | Change | Moves by | Less motion | State |
 |---|---|---|---|
 | Reader first receives settings and plugin data (R1) | None | Same | instant — initial reading setup |
-| Top and bottom controls, first-use hint, and footer come and go (R2–R5) | Slide by their height and fade with `pageSlideSpring` and `pageFadeSpring`. Hint stays briefly | Snaps. Hint still stays briefly | done |
+| Tap shows or hides top and bottom controls, and scrolling down hides them. First-use hint and footer come and go (R2–R5) | Slide by their height and fade with `pageSlideSpring` and `pageFadeSpring`. Hint stays briefly | Snaps. Hint still stays briefly | done |
 | Android status and navigation bars hide or return (R6) | Android controls window insets | Check device behavior | check |
 | Restore saved chapter position or append a chapter during continuous reading (R7, R28) | List starts at saved offset or extends in place with a divider | Same | instant — keep reading position steady |
 | Open another chapter, arrive at ready text, or see failure or retry (R8–R10) | `menuFadeSpring` crossfades chapter states. Previous content can stay during a short spinner delay | Fade snaps. Spinner still waits | done |

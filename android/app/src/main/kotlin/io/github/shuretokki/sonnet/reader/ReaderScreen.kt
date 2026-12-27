@@ -73,7 +73,7 @@ internal fun ReaderScreen(
     val place = rememberPlace(state)
     val chrome = rememberReaderChrome(state, place, settings, actions)
     val gestures =
-        rememberComicGestures(state.opened, chrome.toggleControls)
+        rememberComicGestures(state.opened, chrome::toggleControls)
     val label = stringResource(R.string.toggle_controls)
     if (state.allowsChapterPrefetch) LoadAhead(state, place, actions)
     SystemBars(
@@ -86,13 +86,12 @@ internal fun ReaderScreen(
         Box(
             modifier.fillMaxSize().background(colors.page)
                 .awake(settings.keepScreenOn)
-                .volumeKeys(settings.volumeKeys, place)
+                .readingInput(settings, place, chrome)
                 .pressPage(label, gestures.onTap),
             Alignment.Center
         ) {
             PlainWeight {
-                val zooms = chrome.chapter?.hasComicPictures == true
-                val frame = ChapterFrame(state, place, zooms)
+                val frame = ChapterFrame(state, place, chrome.canZoom)
                 Chapter(frame, settings, actions, gestures)
             }
             Footer(chrome, state, settings, place, actions)
