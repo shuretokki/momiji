@@ -97,11 +97,18 @@ internal fun HomeScreen(
     ) {
         item { HomeTop(state, callbacks) }
         current?.let {
-            item { ContinueCard(it, callbacks.shelf, origin) }
+            item("continue:${it.key}") {
+                ContinueCard(
+                    it,
+                    callbacks.shelf,
+                    origin,
+                    Modifier.animateItem()
+                )
+            }
         }
         if (also.isNotEmpty()) {
-            item {
-                val gap = Modifier.padding(top = PageSize.shelf)
+            item("also-reading") {
+                val gap = Modifier.animateItem().shelfGap(true)
                 AlsoReading(Started(also), callbacks.shelf, gap)
             }
         }

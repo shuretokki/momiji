@@ -2,7 +2,6 @@ package io.github.shuretokki.sonnet.design
 
 import androidx.compose.animation.core.Easing
 import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.IntSize
@@ -17,18 +16,9 @@ internal object Timing {
 }
 
 /** Size of a part that folds open. */
-internal val foldSpring = spring<IntSize>(
-    dampingRatio = menuSpring.dampingRatio,
-    stiffness = menuSpring.stiffness
-)
-internal val tabSizeSpring = spring<IntSize>(
-    dampingRatio = dockSpring.dampingRatio,
-    stiffness = dockSpring.stiffness
-)
-internal val tabTintSpring = spring<Color>(
-    dampingRatio = dockSpring.dampingRatio,
-    stiffness = dockSpring.stiffness
-)
+internal val foldSpring = sonnetMotion.fastSpatialSpec<IntSize>()
+internal val tabSizeSpring = sonnetMotion.defaultSpatialSpec<IntSize>()
+internal val tabTintSpring = sonnetMotion.defaultEffectsSpec<Color>()
 
 /**
  * Fade over a fixed time.

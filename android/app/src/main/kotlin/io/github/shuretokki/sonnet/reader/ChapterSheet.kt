@@ -2,6 +2,8 @@ package io.github.shuretokki.sonnet.reader
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import io.github.shuretokki.sonnet.chapters.ChapterBones
@@ -18,7 +20,24 @@ internal fun ChapterSheet(
     state: ReaderState,
     actions: ReaderActions,
     onDismiss: () -> Unit
-) = SonnetSheet(onDismiss) {
+) {
+    var closing by remember { mutableStateOf(false) }
+    SonnetSheet(onDismiss, closing = closing) {
+        ChapterChoices(state, actions) { path ->
+            if (!closing) {
+                closing = true
+                actions.open(path)
+            }
+        }
+    }
+}
+
+@Composable
+private fun ChapterChoices(
+    state: ReaderState,
+    actions: ReaderActions,
+    onOpen: (String) -> Unit
+) {
     ChapterPages(
         state.list.page,
         state.list.totalPages,
@@ -40,9 +59,6 @@ internal fun ChapterSheet(
                 state.finished,
                 state.path
             )
-        ) { link ->
-            actions.open(link.path)
-            onDismiss()
-        }
+        ) { onOpen(it.path) }
     }
 }
