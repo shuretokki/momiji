@@ -41,13 +41,16 @@ internal val overlaySamples = listOf(
     },
     Sample(
         "PersistentSheet",
-        "Settings that change a page while you look at it. Drag it " +
-            "between three heights."
+        "Settings that change a page while you look at it. Drag its " +
+            "handle between three heights."
     ) {
         Box(Modifier.shapeHeight(SHEET_ROOM), Alignment.BottomCenter) {
-            PersistentSheet("Reader", Dimens.spaceMd) {
-                LinkSetting("Margins", {})
-                LinkSetting("Line spacing", {})
+            PersistentSheet(
+                "Reader",
+                arrayOf("Text", "Spacing"),
+                Dimens.spaceMd
+            ) { tab ->
+                LinkSetting(if (tab == 0) "Font" else "Margins", {})
             }
         }
     },

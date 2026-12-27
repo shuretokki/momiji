@@ -180,7 +180,7 @@
     <string name="reading_text">Text</string>
     <string name="reading_page">Page</string>
     <string name="spacing">Spacing</string>
-    <string name="behaviour">Behaviour</string>
+    <string name="reading_screen">Screen</string>
     <string name="paragraph_spacing">Paragraph spacing</string>
     <string name="letter_spacing">Letter spacing</string>
     <string name="place_and_time">Place and time left</string>
