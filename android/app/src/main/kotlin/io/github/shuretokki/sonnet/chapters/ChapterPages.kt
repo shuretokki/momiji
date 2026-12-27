@@ -21,9 +21,6 @@ import io.github.shuretokki.sonnet.design.SonnetTheme
 import io.github.shuretokki.sonnet.design.TextBone
 import io.github.shuretokki.sonnet.shared.Dimens
 
-private val HEADING_BONE = 150.dp
-private val NOTE_BONE = 84.dp
-
 @Composable
 internal fun ChapterPages(
     selectedPage: Int,
@@ -46,6 +43,8 @@ internal fun ChapterPages(
     }
 }
 
+private val HEADING_BONE = 150.dp
+private val NOTE_BONE = 84.dp
 private val chapterShares = listOf(0.6f, 0.5f, 0.55f, 0.42f, 0.6f)
 
 /** Hold a place for a chapter list. */

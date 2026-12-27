@@ -29,10 +29,6 @@ import io.github.shuretokki.sonnet.design.pressArea
 import io.github.shuretokki.sonnet.design.pulse
 import io.github.shuretokki.sonnet.shared.Dimens
 
-private val AUTHOR_BONE = 92.dp
-private const val FACT_SEPARATOR = " · "
-private val authorInset = PaddingValues(vertical = Dimens.spaceXs)
-
 @Composable
 internal fun ColumnScope.BannerText(
     state: NovelState,
@@ -51,6 +47,9 @@ internal fun ColumnScope.BannerText(
     val fade = Modifier.reveal(opening, Reveal.Facts)
     AuthorAndFacts(state, onAuthor, fade, fadeIn(menuFadeSpring))
 }
+
+private val AUTHOR_BONE = 92.dp
+private val authorInset = PaddingValues(vertical = Dimens.spaceXs)
 
 /**
  * Show an author and facts. Hold space for an author during loading.
@@ -95,6 +94,8 @@ internal fun AuthorAndFacts(
     }
     Facts(state, enter)
 }
+
+private const val FACT_SEPARATOR = " · "
 
 @Composable
 private fun Facts(state: NovelState, enter: EnterTransition) {

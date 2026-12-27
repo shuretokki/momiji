@@ -28,14 +28,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-internal interface NovelActions {
-    fun retry()
-
-    fun selectPage(page: Int)
-
-    fun answerHosts(allowed: Boolean)
-}
-
 internal class NovelViewModel(
     initial: NovelState,
     private val fetchNovel: suspend () -> SourceNovel,
@@ -136,3 +128,11 @@ internal fun novelViewModel(
     },
     saveHost = gateway::saveHost
 )
+
+internal interface NovelActions {
+    fun retry()
+
+    fun selectPage(page: Int)
+
+    fun answerHosts(allowed: Boolean)
+}

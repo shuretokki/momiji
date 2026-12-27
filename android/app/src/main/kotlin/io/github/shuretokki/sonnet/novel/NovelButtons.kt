@@ -35,9 +35,6 @@ import io.github.shuretokki.sonnet.design.TextBone
 import io.github.shuretokki.sonnet.design.pulse
 import io.github.shuretokki.sonnet.shared.Dimens
 
-private val ICON_BUTTON_WIDTH = 56.dp
-private val CHAPTER_BONE = 96.dp
-
 /**
  * Show what a person can do with a novel.
  *
@@ -63,29 +60,6 @@ internal fun BannerButtons(
             size
         ) { browser.openUri(website) }
     }
-}
-
-@Composable
-private fun SaveButton(
-    state: NovelState,
-    size: ButtonSize,
-    onSave: () -> Unit
-) {
-    val known = state.novel != null || state.record != null
-    if (!known && !state.waiting) return
-    val saved = state.record?.saved == true
-    val icon = if (saved) {
-        R.drawable.ph_bookmark_simple_fill
-    } else {
-        R.drawable.ph_bookmark_simple
-    }
-    val label = if (saved) R.string.unsave else R.string.save
-    IconCapsule(
-        icon,
-        stringResource(label),
-        size,
-        onSave.takeIf { known }
-    )
 }
 
 @Composable
@@ -125,6 +99,9 @@ private fun PlayIcon(size: Dp) = Icon(
     Modifier.size(size)
 )
 
+private val ICON_BUTTON_WIDTH = 56.dp
+private val CHAPTER_BONE = 96.dp
+
 /** Name an action, with its chapter below and an arrow after it. */
 @Composable
 private fun RowScope.WhereTo(label: String, chapter: String?) {
@@ -159,6 +136,29 @@ private fun RowScope.WhereTo(label: String, chapter: String?) {
             Modifier.size(IconSize.medium).scale(-1f, 1f)
         )
     }
+}
+
+@Composable
+private fun SaveButton(
+    state: NovelState,
+    size: ButtonSize,
+    onSave: () -> Unit
+) {
+    val known = state.novel != null || state.record != null
+    if (!known && !state.waiting) return
+    val saved = state.record?.saved == true
+    val icon = if (saved) {
+        R.drawable.ph_bookmark_simple_fill
+    } else {
+        R.drawable.ph_bookmark_simple
+    }
+    val label = if (saved) R.string.unsave else R.string.save
+    IconCapsule(
+        icon,
+        stringResource(label),
+        size,
+        onSave.takeIf { known }
+    )
 }
 
 @Composable

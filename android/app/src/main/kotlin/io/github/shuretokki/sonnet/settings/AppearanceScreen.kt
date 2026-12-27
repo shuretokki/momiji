@@ -16,10 +16,6 @@ import io.github.shuretokki.sonnet.design.Steps
 import io.github.shuretokki.sonnet.design.SubPage
 import io.github.shuretokki.sonnet.design.SwitchSetting
 
-private const val TEXT_SCALE_STEP = 5
-
-private typealias Edit = ((Appearance) -> Appearance) -> Unit
-
 @Composable
 fun AppearanceScreen(
     appearance: Appearance,
@@ -45,6 +41,8 @@ fun AppearanceScreen(
         )
     }
 }
+
+private typealias Edit = ((Appearance) -> Appearance) -> Unit
 
 @Composable
 private fun Look(appearance: Appearance, onChange: Edit) {
@@ -83,6 +81,8 @@ private fun Look(appearance: Appearance, onChange: Edit) {
         )
     }
 }
+
+private const val TEXT_SCALE_STEP = 5
 
 @Composable
 private fun TextAndNavigation(appearance: Appearance, onChange: Edit) {

@@ -24,35 +24,6 @@ import io.github.shuretokki.sonnet.design.LocalSharedCover
 import io.github.shuretokki.sonnet.design.Timing
 import io.github.shuretokki.sonnet.design.timedFade
 
-private val REVEAL_RADIUS = 12.dp
-private const val FACTS_DELAY_MS = 70
-private const val TITLE_DELAY_MS = 250
-private const val ACTIONS_DELAY_MS = 330
-private const val DETAILS_DELAY_MS =
-    ACTIONS_DELAY_MS + Timing.REVEAL_STEP_MS
-private const val OPENING_DURATION_MS =
-    DETAILS_DELAY_MS + Timing.REVEAL_MS
-
-internal enum class Reveal(val delayMs: Int) {
-    Backdrop(0),
-    Facts(FACTS_DELAY_MS),
-    Title(TITLE_DELAY_MS),
-    Actions(ACTIONS_DELAY_MS),
-    Details(DETAILS_DELAY_MS)
-}
-
-@Composable
-internal fun novelOpening(): Boolean {
-    if (LocalSharedCover.current == null) return false
-    val nav = LocalNavAnimatedContentScope.current.transition
-    var seen by rememberSaveable { mutableStateOf(false) }
-    val enter = remember {
-        !seen && nav.currentState == EnterExitState.PreEnter
-    }
-    SideEffect { seen = true }
-    return enter
-}
-
 /**
  * Start a clock for a novel page's first entrance.
  *
@@ -71,6 +42,20 @@ internal fun rememberNovelReveal(): (() -> Float)? {
     return { clock.value }
 }
 
+@Composable
+internal fun novelOpening(): Boolean {
+    if (LocalSharedCover.current == null) return false
+    val nav = LocalNavAnimatedContentScope.current.transition
+    var seen by rememberSaveable { mutableStateOf(false) }
+    val enter = remember {
+        !seen && nav.currentState == EnterExitState.PreEnter
+    }
+    SideEffect { seen = true }
+    return enter
+}
+
+private val REVEAL_RADIUS = 12.dp
+
 internal fun Modifier.reveal(
     opening: (() -> Float)?,
     part: Reveal
@@ -88,9 +73,6 @@ internal fun Modifier.reveal(
     }
 }
 
-internal val supportsBlurEffect
-    get() = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
-
 internal fun transitionBlur(
     radiusPx: Float,
     edgeTreatment: TileMode = TileMode.Decal
@@ -98,4 +80,23 @@ internal fun transitionBlur(
     BlurEffect(radiusPx, radiusPx, edgeTreatment)
 } else {
     null
+}
+
+internal val supportsBlurEffect
+    get() = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
+
+private const val FACTS_DELAY_MS = 70
+private const val TITLE_DELAY_MS = 250
+private const val ACTIONS_DELAY_MS = 330
+private const val DETAILS_DELAY_MS =
+    ACTIONS_DELAY_MS + Timing.REVEAL_STEP_MS
+private const val OPENING_DURATION_MS =
+    DETAILS_DELAY_MS + Timing.REVEAL_MS
+
+internal enum class Reveal(val delayMs: Int) {
+    Backdrop(0),
+    Facts(FACTS_DELAY_MS),
+    Title(TITLE_DELAY_MS),
+    Actions(ACTIONS_DELAY_MS),
+    Details(DETAILS_DELAY_MS)
 }

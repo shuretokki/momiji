@@ -16,15 +16,38 @@ import io.github.shuretokki.sonnet.design.SpokenStatus
 import io.github.shuretokki.sonnet.design.searchResultText
 import io.github.shuretokki.sonnet.shared.Dimens
 
-@get:StringRes
-internal val SettingsTopic?.label
-    get() = when (this) {
-        SettingsTopic.Reader -> R.string.reader
-        SettingsTopic.Appearance -> R.string.appearance
-        SettingsTopic.Plugins -> R.string.plugins
-        SettingsTopic.HiddenNovels -> R.string.hidden_novels
-        null -> R.string.settings
+/** List settings whose name holds a search term, by their page. */
+@Composable
+internal fun SettingsMatches(
+    term: String,
+    onOpen: (SettingsTopic) -> Unit,
+    onShowSettings: () -> Unit
+) {
+    val matches = topicSettings.mapNotNull { (topic, ids) ->
+        val page = stringResource(topic.label)
+        val names = ids.map { stringResource(it) }.filter {
+            it.contains(term, true) || page.contains(term, true)
+        }
+        if (names.isEmpty()) null else Triple(topic, page, names)
     }
+    for ((topic, page, names) in matches) {
+        val open = topic?.let { { onOpen(it) } } ?: onShowSettings
+        SettingGroup(page) {
+            for (name in names) LinkSetting(name, open)
+        }
+    }
+    val found = matches.sumOf { (_, _, names) -> names.size }
+    SpokenStatus(searchResultText(found))
+    if (found == 0) {
+        Text(
+            stringResource(R.string.search_misses),
+            Modifier.fillMaxWidth().padding(Dimens.spaceXl),
+            color = SonnetTheme.colors.textSoft,
+            textAlign = TextAlign.Center,
+            style = SonnetTheme.text.note
+        )
+    }
+}
 
 internal val topicSettings = mapOf<SettingsTopic?, List<Int>>(
     SettingsTopic.Reader to listOf(
@@ -72,35 +95,12 @@ internal val topicSettings = mapOf<SettingsTopic?, List<Int>>(
     )
 )
 
-/** List settings whose name holds a search term, by their page. */
-@Composable
-internal fun SettingsMatches(
-    term: String,
-    onOpen: (SettingsTopic) -> Unit,
-    onShowSettings: () -> Unit
-) {
-    val matches = topicSettings.mapNotNull { (topic, ids) ->
-        val page = stringResource(topic.label)
-        val names = ids.map { stringResource(it) }.filter {
-            it.contains(term, true) || page.contains(term, true)
-        }
-        if (names.isEmpty()) null else Triple(topic, page, names)
+@get:StringRes
+internal val SettingsTopic?.label
+    get() = when (this) {
+        SettingsTopic.Reader -> R.string.reader
+        SettingsTopic.Appearance -> R.string.appearance
+        SettingsTopic.Plugins -> R.string.plugins
+        SettingsTopic.HiddenNovels -> R.string.hidden_novels
+        null -> R.string.settings
     }
-    for ((topic, page, names) in matches) {
-        val open = topic?.let { { onOpen(it) } } ?: onShowSettings
-        SettingGroup(page) {
-            for (name in names) LinkSetting(name, open)
-        }
-    }
-    val found = matches.sumOf { (_, _, names) -> names.size }
-    SpokenStatus(searchResultText(found))
-    if (found == 0) {
-        Text(
-            stringResource(R.string.search_misses),
-            Modifier.fillMaxWidth().padding(Dimens.spaceXl),
-            color = SonnetTheme.colors.textSoft,
-            textAlign = TextAlign.Center,
-            style = SonnetTheme.text.note
-        )
-    }
-}

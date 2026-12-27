@@ -84,42 +84,8 @@ internal fun NovelScreen(
     }
 }
 
-private fun LazyListScope.novelDetails(
-    state: NovelState,
-    actions: NovelActions,
-    modifier: Modifier
-) {
-    item {
-        AnimatedVisibility(
-            state.novel != null,
-            modifier,
-            enter = fadeIn(menuFadeSpring),
-            exit = ExitTransition.None
-        ) {
-            state.novel?.let { About(it) }
-        }
-    }
-    item { Loading(state, actions, modifier) }
-    item {
-        Box(modifier) {
-            ChapterPages(
-                state.page,
-                state.totalPages,
-                actions::selectPage
-            )
-        }
-    }
-}
-
-internal class NovelCallbacks(
-    val onBack: () -> Unit,
-    val onRead: (ChapterLink) -> Unit,
-    val onContinue: (ReadingPlace) -> Unit,
-    val onSave: () -> Unit,
-    val onAuthor: (String) -> Unit
-)
-
 private const val NOVEL_HEADER_COUNT = 4
+
 private const val BACKDROP_DECODE_SIZE_PX = 32
 private const val BACKDROP_BLUR_DP = 32
 private const val BACKDROP_ALPHA = 0.35f
@@ -154,6 +120,33 @@ private fun NovelBackdrop(
     }
 }
 
+private fun LazyListScope.novelDetails(
+    state: NovelState,
+    actions: NovelActions,
+    modifier: Modifier
+) {
+    item {
+        AnimatedVisibility(
+            state.novel != null,
+            modifier,
+            enter = fadeIn(menuFadeSpring),
+            exit = ExitTransition.None
+        ) {
+            state.novel?.let { About(it) }
+        }
+    }
+    item { Loading(state, actions, modifier) }
+    item {
+        Box(modifier) {
+            ChapterPages(
+                state.page,
+                state.totalPages,
+                actions::selectPage
+            )
+        }
+    }
+}
+
 @Composable
 internal fun Loading(
     state: NovelState,
@@ -181,3 +174,11 @@ internal fun Loading(
         is LoadState.Ready -> Unit
     }
 }
+
+internal class NovelCallbacks(
+    val onBack: () -> Unit,
+    val onRead: (ChapterLink) -> Unit,
+    val onContinue: (ReadingPlace) -> Unit,
+    val onSave: () -> Unit,
+    val onAuthor: (String) -> Unit
+)

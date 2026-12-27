@@ -56,6 +56,14 @@ internal fun EntryProviderScope<NavKey>.searchEntry(
     }
 }
 
+private fun searchModel(app: SonnetApplication) = SearchViewModel(
+    "",
+    { app.pluginStore.data.first().installed },
+    { p, term ->
+        app.gateway(p.source).use { it.search(term, page = 1) }
+    }
+)
+
 private fun searchActions(
     stack: NavBackStack<NavKey>,
     model: SearchViewModel,
@@ -76,11 +84,3 @@ private fun searchActions(
         back.takeIf { stack.last() == Search }
     )
 }
-
-private fun searchModel(app: SonnetApplication) = SearchViewModel(
-    "",
-    { app.pluginStore.data.first().installed },
-    { p, term ->
-        app.gateway(p.source).use { it.search(term, page = 1) }
-    }
-)

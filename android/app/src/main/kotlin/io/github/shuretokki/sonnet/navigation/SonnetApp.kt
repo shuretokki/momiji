@@ -50,10 +50,6 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.launch
 
-private val tabs = setOf<NavKey>(Home, Browse, Library, Search)
-private val tabContentKeys =
-    tabs.map { NavEntry(it) { }.contentKey }.toSet()
-
 @Composable
 fun SonnetApp(modifier: Modifier = Modifier) {
     val store = LocalContext.current.appearanceStore
@@ -116,6 +112,21 @@ private fun AppShell(
     }
 }
 
+/** Open a chosen page first, with Home behind it. */
+@Composable
+private fun rememberStack(start: StartPage): NavBackStack<NavKey> {
+    val first = rememberSaveable { start }
+    return when (first) {
+        StartPage.Home -> rememberNavBackStack(Home)
+        StartPage.Browse -> rememberNavBackStack(Home, Browse)
+        StartPage.Library -> rememberNavBackStack(Home, Library)
+    }
+}
+
+private val tabs = setOf<NavKey>(Home, Browse, Library, Search)
+private val tabContentKeys =
+    tabs.map { NavEntry(it) { }.contentKey }.toSet()
+
 @Composable
 private fun TabNavigation(
     stack: NavBackStack<NavKey>,
@@ -132,15 +143,24 @@ private fun TabNavigation(
     }.focusProperties { canFocus = stack.last() in tabs }
 )
 
-/** Open a chosen page first, with Home behind it. */
-@Composable
-private fun rememberStack(start: StartPage): NavBackStack<NavKey> {
-    val first = rememberSaveable { start }
-    return when (first) {
-        StartPage.Home -> rememberNavBackStack(Home)
-        StartPage.Browse -> rememberNavBackStack(Home, Browse)
-        StartPage.Library -> rememberNavBackStack(Home, Library)
+private fun NavBackStack<NavKey>.screenEntries(
+    appearance: State<Appearance>,
+    frame: State<TabFrame>,
+    scope: CoroutineScope,
+    onChange: ((Appearance) -> Appearance) -> Unit
+): (NavKey) -> NavEntry<NavKey> = entryProvider {
+    shelfEntries(this@screenEntries, frame) {
+        selectTab(Browse)
     }
+    pluginEntries(this@screenEntries, frame)
+    searchEntry(this@screenEntries, frame, scope)
+    novelEntries(this@screenEntries)
+    readerEntry(this@screenEntries)
+    settingsEntries(
+        this@screenEntries,
+        appearance,
+        onChange
+    )
 }
 
 @Composable
@@ -196,26 +216,6 @@ private fun AnimatedContentTransitionScope<Scene<NavKey>>.pageMotion(
 
         else -> pageSlide(endSign, isPop)
     }
-}
-
-private fun NavBackStack<NavKey>.screenEntries(
-    appearance: State<Appearance>,
-    frame: State<TabFrame>,
-    scope: CoroutineScope,
-    onChange: ((Appearance) -> Appearance) -> Unit
-): (NavKey) -> NavEntry<NavKey> = entryProvider {
-    shelfEntries(this@screenEntries, frame) {
-        selectTab(Browse)
-    }
-    pluginEntries(this@screenEntries, frame)
-    searchEntry(this@screenEntries, frame, scope)
-    novelEntries(this@screenEntries)
-    readerEntry(this@screenEntries)
-    settingsEntries(
-        this@screenEntries,
-        appearance,
-        onChange
-    )
 }
 
 internal fun NavBackStack<NavKey>.open(page: NavKey) {

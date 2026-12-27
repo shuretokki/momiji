@@ -60,6 +60,18 @@ import io.github.shuretokki.sonnet.design.tabSizeSpring
 import io.github.shuretokki.sonnet.design.tabTintSpring
 import io.github.shuretokki.sonnet.shared.Dimens
 
+@Composable
+fun SonnetNavigationBar(
+    selected: NavKey,
+    style: NavigationStyle,
+    onSelect: (NavKey) -> Unit,
+    modifier: Modifier = Modifier
+) = when (style) {
+    NavigationStyle.Bar -> TabBar(selected, onSelect, modifier)
+    NavigationStyle.Dock -> Dock(selected, false, onSelect, modifier)
+    NavigationStyle.Label -> Dock(selected, true, onSelect, modifier)
+}
+
 private val DOCK_WIDTH = 320.dp
 internal val DOCK_FADE_RISE = 24.dp
 private const val DOCK_FADE_END = 0.4f
@@ -101,18 +113,6 @@ private val navigationTabs = listOf(
 )
 
 @Composable
-fun SonnetNavigationBar(
-    selected: NavKey,
-    style: NavigationStyle,
-    onSelect: (NavKey) -> Unit,
-    modifier: Modifier = Modifier
-) = when (style) {
-    NavigationStyle.Bar -> TabBar(selected, onSelect, modifier)
-    NavigationStyle.Dock -> Dock(selected, false, onSelect, modifier)
-    NavigationStyle.Label -> Dock(selected, true, onSelect, modifier)
-}
-
-@Composable
 private fun TabBar(
     selected: NavKey,
     onSelect: (NavKey) -> Unit,
@@ -128,6 +128,37 @@ private fun TabBar(
             onClick = { onSelect(tab.key) },
             modifier = Modifier.weight(1f)
         )
+    }
+}
+
+private val barInsets
+    @Composable get() = WindowInsets.safeDrawing.only(
+        WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom
+    )
+
+@Composable
+private fun BarTab(
+    tab: Tab,
+    selected: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val colors = SonnetTheme.colors
+    val tint = tabTint(selected, colors.action)
+    Column(
+        modifier.heightIn(min = TAB_HEIGHT).clip(
+            SonnetTheme.shapes.small
+        )
+            .pickRow(selected, Role.Tab, onClick)
+            .padding(Dimens.spaceXs),
+        Arrangement.spacedBy(
+            Dimens.spaceXs,
+            Alignment.CenterVertically
+        ),
+        Alignment.CenterHorizontally
+    ) {
+        TabIcon(tab, selected, labelled = true, tint)
+        TabLabel(tab, tint)
     }
 }
 
@@ -208,11 +239,6 @@ private fun Modifier.dockHighlight(
     }
 }
 
-private val barInsets
-    @Composable get() = WindowInsets.safeDrawing.only(
-        WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom
-    )
-
 @Composable
 private fun DockTab(
     tab: Tab,
@@ -246,32 +272,6 @@ private fun DockTab(
                 Modifier.padding(start = Dimens.spaceXs)
             )
         }
-    }
-}
-
-@Composable
-private fun BarTab(
-    tab: Tab,
-    selected: Boolean,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    val colors = SonnetTheme.colors
-    val tint = tabTint(selected, colors.action)
-    Column(
-        modifier.heightIn(min = TAB_HEIGHT).clip(
-            SonnetTheme.shapes.small
-        )
-            .pickRow(selected, Role.Tab, onClick)
-            .padding(Dimens.spaceXs),
-        Arrangement.spacedBy(
-            Dimens.spaceXs,
-            Alignment.CenterVertically
-        ),
-        Alignment.CenterHorizontally
-    ) {
-        TabIcon(tab, selected, labelled = true, tint)
-        TabLabel(tab, tint)
     }
 }
 

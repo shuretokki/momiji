@@ -33,8 +33,6 @@ import io.github.shuretokki.sonnet.design.sonnetColors
 import io.github.shuretokki.sonnet.design.wallpaperAccent
 import io.github.shuretokki.sonnet.shared.Dimens
 
-private val DOT_SIZE = 28.dp
-
 @Composable
 internal fun SchemeSetting(
     appearance: Appearance,
@@ -67,6 +65,8 @@ internal fun SchemeSetting(
         }
     }
 }
+
+private val DOT_SIZE = 28.dp
 
 @Composable
 private fun Dot(

@@ -41,9 +41,6 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 
-@Serializable
-private data object HiddenNovelsPage : NavKey
-
 internal fun EntryProviderScope<NavKey>.settingsEntries(
     stack: NavBackStack<NavKey>,
     appearance: State<Appearance>,
@@ -75,26 +72,8 @@ internal fun EntryProviderScope<NavKey>.settingsEntries(
     }
 }
 
-@Composable
-private fun HiddenNovelsEntry(onBack: () -> Unit) {
-    val app = sonnetApp()
-    val scope = rememberCoroutineScope()
-    val store = app.homeCache
-    val flow = remember(store) { store.homeCacheState }
-    val cache by flow.collectAsStateWithLifecycle(null)
-    val hidden = cache?.hidden ?: return
-    val state = remember(hidden, app, scope) {
-        val rows = hidden.map { n ->
-            HiddenNovelAction(n.key, n.name, n.sourceName) {
-                val _ = scope.launch {
-                    store.setHiddenAloud(n, app.notices, hide = false)
-                }
-            }
-        }
-        HiddenNovelsState(rows)
-    }
-    HiddenNovelsScreen(state, onBack)
-}
+@Serializable
+private data object HiddenNovelsPage : NavKey
 
 @Composable
 private fun SettingsList(
@@ -131,6 +110,14 @@ private fun SettingsList(
         ),
         onBack = { val _ = stack.remove(Settings) }
     )
+}
+
+@Composable
+private fun rememberPictures(): KeptPictures {
+    val app = sonnetApp()
+    val pictures = remember(app) { KeptPictures(app) }
+    LaunchedEffect(pictures) { pictures.measure() }
+    return pictures
 }
 
 /** Gather stored values, or null while they load. */
@@ -204,9 +191,22 @@ private class KeptPictures(
 }
 
 @Composable
-private fun rememberPictures(): KeptPictures {
+private fun HiddenNovelsEntry(onBack: () -> Unit) {
     val app = sonnetApp()
-    val pictures = remember(app) { KeptPictures(app) }
-    LaunchedEffect(pictures) { pictures.measure() }
-    return pictures
+    val scope = rememberCoroutineScope()
+    val store = app.homeCache
+    val flow = remember(store) { store.homeCacheState }
+    val cache by flow.collectAsStateWithLifecycle(null)
+    val hidden = cache?.hidden ?: return
+    val state = remember(hidden, app, scope) {
+        val rows = hidden.map { n ->
+            HiddenNovelAction(n.key, n.name, n.sourceName) {
+                val _ = scope.launch {
+                    store.setHiddenAloud(n, app.notices, hide = false)
+                }
+            }
+        }
+        HiddenNovelsState(rows)
+    }
+    HiddenNovelsScreen(state, onBack)
 }
