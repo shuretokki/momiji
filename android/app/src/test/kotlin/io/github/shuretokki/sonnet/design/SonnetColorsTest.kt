@@ -28,6 +28,7 @@ class SonnetColorsTest {
                             c.card,
                             "$case card text"
                         )
+                        assertContrast(c.action, c.page, "$case action")
                         assertContrast(
                             c.textSoft,
                             c.page,

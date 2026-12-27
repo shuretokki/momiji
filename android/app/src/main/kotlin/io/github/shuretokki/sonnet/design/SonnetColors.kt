@@ -92,10 +92,7 @@ fun sonnetColors(
     wallpaperAccent: Color? = null
 ): SonnetColors {
     val palette = paletteFor(style, dark)
-    val raw = paletteSeed(scheme, wallpaperAccent)
-    val seed = raw.copy(
-        depth = raw.depth.coerceAtMost(palette.depthLimit)
-    )
+    val seed = paletteSeed(scheme, wallpaperAccent)
     val black = blackPage && palette.supportsBlackPage
     val neutrals = palette.neutrals
     val page = if (black) Color.Black else neutrals.page.resolve(seed)
@@ -110,22 +107,19 @@ fun sonnetColors(
         action = palette.action.resolve(seed),
         outline = palette.edge(seed),
         shine = palette.shine,
-        heroStart = heroColor(
-            seed.hue,
-            stops.start.saturation * seed.depth,
-            stops.start.lightness
-        ),
+        heroStart = heroColor(seed, stops.start),
         heroEnd = stops.end?.resolve(seed),
         heroMiddle = stops.middle?.resolve(seed)
     )
 }
 
-private fun heroColor(hue: Float, sat: Float, lightness: Float): Color {
-    var light = lightness
-    var fill = Color.hsl(hue, sat, light)
+private fun heroColor(seed: PaletteSeed, tone: Tone): Color {
+    val sat = (tone.saturation * seed.depth).coerceAtMost(1f)
+    var light = tone.lightness.lifted(seed)
+    var fill = Color.hsl(seed.hue, sat, light)
     while (fill.luminance() > MAX_LUMINANCE_WITH_WHITE_TEXT) {
         light -= FILL_LIGHTNESS_STEP
-        fill = Color.hsl(hue, sat, light)
+        fill = Color.hsl(seed.hue, sat, light)
     }
     return fill
 }
