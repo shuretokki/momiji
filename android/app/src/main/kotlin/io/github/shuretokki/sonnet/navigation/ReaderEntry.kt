@@ -10,6 +10,11 @@ import io.github.shuretokki.sonnet.reader.ReaderLinks
 import io.github.shuretokki.sonnet.reader.ReaderScreen
 import io.github.shuretokki.sonnet.routes.NovelPage
 
+/**
+ * Register chapter reader pages that open from a stored reading place.
+ *
+ * @param stack Back stack for reader settings, novel links, and Back.
+ */
 internal fun EntryProviderScope<NavKey>.readerEntry(
     stack: NavBackStack<NavKey>
 ) {
@@ -37,7 +42,11 @@ internal fun EntryProviderScope<NavKey>.readerEntry(
     }
 }
 
-/** Close a reader and show its novel page, once, behind it. */
+/**
+ * Close a reader and reuse an underlying page for its novel if present.
+ *
+ * @param reader Top reader route on a stack with an earlier page.
+ */
 private fun NavBackStack<NavKey>.leaveFor(reader: ReadPage) {
     val novel = reader.novel
     val _ = remove(reader)

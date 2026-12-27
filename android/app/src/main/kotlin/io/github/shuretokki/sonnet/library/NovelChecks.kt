@@ -5,6 +5,15 @@ import io.github.shuretokki.sonnet.plugin.TitleKind
 
 private const val MAX_CHECKS = 20
 
+/**
+ * Check which saved novels are due, most recently read first.
+ *
+ * Finished or less recently read novels may wait longer between checks.
+ *
+ * @param now Time in Unix milliseconds for measuring time since checks.
+ * @return Up to [MAX_CHECKS] records, or none if checks are off or no
+ *     novels are due.
+ */
 internal fun NovelShelf.due(now: Long): List<NovelRecord> {
     val rate = checks.intervalMs ?: return emptyList()
     return novels.filter { it.saved && it.due(now, rate) }
@@ -25,6 +34,12 @@ private fun NovelRecord.due(now: Long, rate: Long): Boolean {
 
 private const val MAX_GENRES = 12
 
+/**
+ * Prepare chapter counts and source labels for a shelf update.
+ *
+ * @return Details with a distinct chapter count, or a null count for a
+ *     list with multiple pages. Genres are empty if no labels arrive.
+ */
 internal fun SourceNovel.details() = NovelDetails(
     chapters.distinctBy { it.path }.size.takeIf {
         (totalPages ?: 1) <= 1
@@ -36,6 +51,13 @@ internal fun SourceNovel.details() = NovelDetails(
     kind
 )
 
+/**
+ * Recognize common source labels for a finished novel.
+ *
+ * @param status Source status, or null when omitted.
+ * @return True for `completed`, `complete`, or `finished`, ignoring
+ *     case and surrounding space. False for any other label or null.
+ */
 internal fun isCompletedStatus(status: String?): Boolean = when (
     status?.trim()?.lowercase()
 ) {

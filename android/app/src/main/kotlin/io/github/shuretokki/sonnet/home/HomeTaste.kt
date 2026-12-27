@@ -2,6 +2,16 @@ package io.github.shuretokki.sonnet.home
 
 import io.github.shuretokki.sonnet.library.NovelShelf
 
+/**
+ * Weigh genres by recent reading to guide Home recommendations.
+ *
+ * Each novel splits its weight across its distinct nonblank genres.
+ *
+ * @param shelf Reading records with genre tags.
+ * @param today Local date as days since January 1, 1970.
+ * @return Lowercase, trimmed genres with positive weights up to 1,
+ *     or an empty map if no genre has any reading weight.
+ */
 internal fun genreWeights(
     shelf: NovelShelf,
     today: Long
@@ -25,6 +35,17 @@ private fun genreKey(genre: String) = genre.trim().lowercase()
 private const val EXPLORATION_INTERVAL_PICKS = 5
 private const val MAX_SOURCE_STREAK = 2
 
+/**
+ * Rank Home picks by taste and make room for unfamiliar genres.
+ *
+ * When alternatives remain, limit consecutive picks from one source.
+ *
+ * @param rows Candidate novels grouped by source.
+ * @param taste Weights from [genreWeights], or empty for unknown taste.
+ * @param cache Genre lookups for candidates.
+ * @param limit Maximum number of picks. Use zero to return none.
+ * @return Picks with reasons in display order, empty when none fit.
+ */
 internal fun rankPicks(
     rows: List<List<Offer>>,
     taste: Map<String, Double>,

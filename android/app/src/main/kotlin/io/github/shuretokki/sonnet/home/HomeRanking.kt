@@ -10,13 +10,15 @@ private const val MAX_SOURCES = 4
 /**
  * Choose sources that Home asks for novels.
  *
- * Sources that a person reads most come first. One place goes to
- * another source, which changes each day.
+ * Sources that a person reads most come first. When candidates exceed
+ * [MAX_SOURCES], one place goes to another source, which changes each
+ * day.
  *
  * @param installed Every installed source.
  * @param shelf Reading history on this phone.
- * @param today Days since 1970.
- * @return At most four sources. Broken ones appear only when all are.
+ * @param today Local date as days since January 1, 1970.
+ * @return Up to [MAX_SOURCES] sources, or none if none are installed.
+ *     Sources marked failed qualify only if all sources have failed.
  */
 internal fun homeSources(
     installed: List<InstalledPlugin>,
@@ -37,14 +39,17 @@ private const val MIXED_PER_SOURCE = 4
 private const val MIXED_FROM_ONE_SOURCE = 8
 
 /**
- * Pick novels that a person has not started or saved.
+ * Pick novels outside a person's shelf and hidden list.
+ *
+ * Without reading history, alternate sources for cover picks. With
+ * history, rank by taste and show at most one popular row per day.
  *
  * @param offers Popular novels by source.
  * @param shelf Novels to leave out, and reading history for order.
- * @param today Days since 1970.
+ * @param today Local date as days since January 1, 1970.
  * @param cache Learned genres and hidden novels.
- * @return Ranked picks and popular rows. A novel appears once. A source
- *   without covers contributes only a short list.
+ * @return Cover picks and popular rows, empty when no offers qualify.
+ *     A source without covers contributes only a short title list.
  */
 internal fun suggest(
     offers: List<Popular>,

@@ -30,6 +30,11 @@ import io.github.shuretokki.sonnet.routes.SourcePage
 import io.github.shuretokki.sonnet.runtime.SonnetApplication
 import kotlinx.coroutines.launch
 
+/**
+ * Register full novel pages that mark chapter lists as seen on visits.
+ *
+ * @param stack Back stack for leaving this novel or opening its links.
+ */
 internal fun EntryProviderScope<NavKey>.novelEntry(
     stack: NavBackStack<NavKey>
 ) = entry<NovelPage>(
@@ -51,7 +56,7 @@ internal fun EntryProviderScope<NavKey>.novelEntry(
  * Let a page show a novel in a sheet above itself.
  *
  * @param stack Pages that this sheet can open.
- * @param onHide Optional action to hide a novel from Home.
+ * @param onHide Hide action for Home, or null to omit that option.
  * @param content Page that receives a function to show a novel.
  */
 @Composable
@@ -73,7 +78,14 @@ internal fun WithQuickLook(
     }
 }
 
-/** Load one novel, with what this phone keeps of it. */
+/**
+ * Load one novel and include its local shelf record if available.
+ *
+ * Wait for installed plugins before loading this novel.
+ *
+ * @param route Source and path of this novel, with its display data.
+ * @param content Receives novel state, any shelf record, and actions.
+ */
 @Composable
 private fun WithNovel(
     route: NovelPage,
@@ -107,7 +119,11 @@ private fun LoadedNovel(
     }
 }
 
-/** Mark listed chapters as seen once a person opens this novel. */
+/**
+ * Mark listed chapters as seen when a kept novel's full list loads.
+ *
+ * @param state Novel state with a source reply and shelf record.
+ */
 @Composable
 private fun NoteVisit(state: NovelState) {
     val novels = sonnetApp().novels

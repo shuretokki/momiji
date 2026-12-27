@@ -47,7 +47,13 @@ internal fun WaitingShelf() = Column {
     }
 }
 
-/** Name sources that failed, and offer to ask them again. */
+/**
+ * Name failed sources and offer one action to retry those sources.
+ *
+ * @param names Joined display names of failed sources.
+ * @param count Number of failed sources for plural wording.
+ * @param onRetry Action to run when a reader presses Retry.
+ */
 @Composable
 internal fun MissingSources(
     names: String,
@@ -78,7 +84,13 @@ internal fun MissingSources(
     )
 }
 
-/** List popular novels of a source that has no covers. */
+/**
+ * List popular novels of a source that has no covers.
+ *
+ * @param rail Source and links to show, in display order.
+ * @param callbacks Source link and actions to open or preview novels.
+ * @param afterContent Whether to add space above this section.
+ */
 internal fun LazyListScope.titleShelf(
     rail: Popular,
     callbacks: HomeCallbacks,

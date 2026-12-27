@@ -11,8 +11,10 @@ import java.io.IOException
 /**
  * Change one novel, and say what happened.
  *
- * A removal offers to undo itself. A failed write leaves this novel as
- * it was, says so and offers to try again.
+ * A removal offers undo. If a write fails, keep this record as before
+ * and offer a retry in a failure notice.
+ *
+ * Only bookmark changes and removal of a reading place get a notice.
  *
  * @param seed Record to start from when this novel is unknown.
  * @param notices Where a message goes.
@@ -42,7 +44,13 @@ internal suspend fun NovelLibrary.editAloud(
     }
 }
 
-/** Forget every reading place, and offer to bring them back. */
+/**
+ * Forget all reading places and offer to restore that history.
+ *
+ * If saving fails, show a notice with a retry action.
+ *
+ * @param notices Where to offer undo or report a save failure.
+ */
 internal suspend fun NovelLibrary.clearHistoryAloud(notices: Notices) {
     try {
         var edits = emptyList<RecordUndo>()
@@ -63,7 +71,14 @@ internal suspend fun NovelLibrary.clearHistoryAloud(notices: Notices) {
     }
 }
 
-/** Say what changed between two records, or return null. */
+/**
+ * Choose a notice for a bookmark change or removal of a reading place.
+ *
+ * @param old Record before editing, or null if previously unknown.
+ * @param new Record after editing, even if removed from a shelf.
+ * @param back Action to undo a removal.
+ * @return Notice for this change, or null for other edits.
+ */
 private fun newsBetween(
     old: NovelRecord?,
     new: NovelRecord,

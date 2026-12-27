@@ -41,13 +41,14 @@ import io.github.shuretokki.sonnet.shared.Dimens
 import io.github.shuretokki.sonnet.source.Cover
 
 /**
- * Show one novel in a shelf.
+ * Show a novel's cover and title as a pressable shelf tile.
  *
  * @param novel Page that this tile opens.
+ * @param onClick Action to run when a person presses this tile.
  * @param shares Whether its cover grows into that page. Only one tile
- *   on a screen may share a cover.
- * @param hold Action for a long press, or null.
- * @param note Line below its name.
+ *     per novel on a screen should share its cover.
+ * @param hold Long-press action, or null to ignore a long press.
+ * @param note Optional content below its title.
  */
 @Composable
 internal fun ShelfTile(
@@ -80,7 +81,14 @@ internal fun ShelfTile(
     note()
 }
 
-/** Show a named row of tiles. */
+/**
+ * Show a named row of tiles that scrolls sideways.
+ *
+ * @param title Section heading above these tiles.
+ * @param modifier Layout for this heading and row together.
+ * @param onMore Action for View all, or null to hide that action.
+ * @param tiles Tile content in display order.
+ */
 @Composable
 internal fun Shelf(
     title: String,
@@ -92,7 +100,13 @@ internal fun Shelf(
     ShelfRow(tiles)
 }
 
-/** Name a section, with an optional way to its full list. */
+/**
+ * Name a section, with an optional way to its full list.
+ *
+ * @param title Heading to display and identify to screen readers.
+ * @param modifier Layout for this heading row.
+ * @param onMore Action for View all, or null to hide that action.
+ */
 @Composable
 internal fun ShelfHeading(
     title: String,
@@ -146,6 +160,12 @@ private fun LazyListState.holdStart() {
     }
 }
 
+/**
+ * Show secondary text on one line with an ellipsis if needed.
+ *
+ * @param text Short label to show beneath a title or cover.
+ * @param modifier Layout or accessibility information for this label.
+ */
 @Composable
 internal fun SoftNote(text: String, modifier: Modifier = Modifier) =
     Text(
@@ -157,7 +177,13 @@ internal fun SoftNote(text: String, modifier: Modifier = Modifier) =
         style = SonnetTheme.text.label
     )
 
-/** Say how many chapters are new, or where reading stopped. */
+/**
+ * Say how many chapters are new, or where reading stopped.
+ *
+ * With no new chapters or reading place, show this novel's source name.
+ *
+ * @param novel Record whose reading or source details supply this note.
+ */
 @Composable
 internal fun RecordNote(novel: NovelRecord) {
     val count = novel.newCount
@@ -173,6 +199,12 @@ internal fun RecordNote(novel: NovelRecord) {
     )
 }
 
+/**
+ * Mark a pinned novel with a pushpin that fades out when unpinned.
+ *
+ * @param modifier Position and padding for this mark.
+ * @param pinned Whether this novel has a visible pin.
+ */
 @Composable
 internal fun PinMark(
     modifier: Modifier = Modifier,

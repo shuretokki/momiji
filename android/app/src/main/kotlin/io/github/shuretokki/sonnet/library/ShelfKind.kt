@@ -3,7 +3,11 @@ package io.github.shuretokki.sonnet.library
 import androidx.annotation.StringRes
 import io.github.shuretokki.sonnet.R
 
-/** Full list that a shelf or a library row opens. */
+/**
+ * Identify a full list that a shelf or a library row opens.
+ *
+ * @property title String resource for this shelf and its full list.
+ */
 internal enum class ShelfKind(@StringRes val title: Int) {
     All(R.string.all_novels),
     Reading(R.string.reading_now),
@@ -11,6 +15,15 @@ internal enum class ShelfKind(@StringRes val title: Int) {
     Unread(R.string.up_next),
     History(R.string.history);
 
+    /**
+     * Choose records for this shelf's full list.
+     *
+     * Up next excludes novels with new chapters.
+     *
+     * @param shelf Library snapshot to filter.
+     * @param today Date in days since January 1, 1970, to rank reading.
+     * @return Records in this list's display order, or none if empty.
+     */
     fun pick(shelf: NovelShelf, today: Long): List<NovelRecord> =
         when (this) {
             All -> shelf.saved

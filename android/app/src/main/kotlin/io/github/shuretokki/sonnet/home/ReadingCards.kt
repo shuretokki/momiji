@@ -59,7 +59,14 @@ import io.github.shuretokki.sonnet.source.Cover
 
 private const val CARD = "continue"
 
-/** Offer to go on with a novel that was read last. */
+/**
+ * Offer to go on with a novel that was read last.
+ *
+ * @param novel Record with its last chapter and cover.
+ * @param callbacks Actions for resuming, opening chapters, and options.
+ * @param origin Tracks whether this card supplies a cover transition.
+ * @param modifier Layout for this card.
+ */
 @Composable
 internal fun ContinueCard(
     novel: NovelRecord,
@@ -151,6 +158,13 @@ private fun CardButtons(onRead: () -> Unit, onNovel: () -> Unit) = Row(
     )
 }
 
+/**
+ * Add paired shortcuts to other novels in progress if any are supplied.
+ *
+ * @param novels Reading records in display order.
+ * @param callbacks Actions for resuming, showing options, or opening
+ *     a full reading list.
+ */
 internal fun LazyListScope.alsoReading(
     novels: List<NovelRecord>,
     callbacks: ShelfCallbacks
