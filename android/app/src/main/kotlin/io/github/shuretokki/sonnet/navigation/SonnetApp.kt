@@ -61,7 +61,7 @@ fun SonnetApp(modifier: Modifier = Modifier) {
             appearance,
             onChange = { edit ->
                 val _ = scope.launch {
-                    val _ = store.updateData { edit(it) }
+                    val _ = store.updateData(edit)
                 }
             },
             modifier = modifier

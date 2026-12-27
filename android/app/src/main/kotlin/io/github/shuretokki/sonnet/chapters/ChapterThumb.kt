@@ -84,8 +84,7 @@ internal fun BoxScope.ChapterThumb(
         }
         Box(
             Modifier.offset {
-                val y = span * pos.row() / pos.lastIndex
-                IntOffset(0, y.roundToInt())
+                IntOffset(0, pos.offset(span).roundToInt())
             }
                 .size(THUMB_SIZE).drawThumb(color)
                 .dragThumb(pos, span)
@@ -104,11 +103,13 @@ private class ThumbPosition(
 ) {
     private var dragIndex by mutableIntStateOf(-1)
     private val scroll = state.scroll
-    val lastIndex get() = chapters.links.lastIndex
+    private val lastIndex get() = chapters.links.lastIndex
     val label get() = chapters.links.getOrNull(dragIndex)?.name
     val busy get() = scroll.isScrollInProgress || dragIndex >= 0
 
-    fun row(): Int = when {
+    fun offset(span: Float) = span * row() / lastIndex
+
+    private fun row(): Int = when {
         dragIndex >= 0 -> dragIndex
 
         !scroll.canScrollForward -> lastIndex
@@ -148,7 +149,7 @@ private fun Modifier.dragThumb(
     var y = 0f
     var due = 0L
     detectVerticalDragGestures(
-        onDragStart = { y = span * pos.row() / pos.lastIndex },
+        onDragStart = { y = pos.offset(span) },
         onDragEnd = pos::release,
         onDragCancel = pos::release
     ) { e, dy ->

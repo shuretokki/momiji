@@ -76,8 +76,7 @@ internal fun enlargeCover(
     for (i in pixels.indices) {
         alpha[i] = (pixels[i] ushr ALPHA_SHIFT_BITS).toFloat()
     }
-    filterAndTranspose(alpha, scratch, height, x, checkActive)
-    filterAndTranspose(scratch, alpha, targetWidth, y, checkActive)
+    filterPlane(alpha, scratch, x, y, checkActive)
     for (i in cover.indices) {
         cover[i] = clampByte(alpha[i].roundToInt()) shl ALPHA_SHIFT_BITS
         alpha[i] = 1f / alpha[i].coerceAtLeast(HALF.toFloat())
@@ -88,8 +87,7 @@ internal fun enlargeCover(
             val a = px ushr ALPHA_SHIFT_BITS
             plane[i] = (channel(px, bits) * a).toFloat()
         }
-        filterAndTranspose(plane, scratch, height, x, checkActive)
-        filterAndTranspose(scratch, plane, targetWidth, y, checkActive)
+        filterPlane(plane, scratch, x, y, checkActive)
         for (i in cover.indices) {
             val c = clampByte((plane[i] * alpha[i]).roundToInt())
             cover[i] = cover[i] or (c shl bits)
@@ -128,6 +126,17 @@ private fun lanczos(d: Double): Double {
     val x = PI * d
     val lobe = x / LANCZOS_RADIUS_PX
     return sin(x) / x * (sin(lobe) / lobe)
+}
+
+private fun filterPlane(
+    plane: FloatArray,
+    buf: FloatArray,
+    x: Kernel,
+    y: Kernel,
+    check: () -> Unit
+) {
+    filterAndTranspose(plane, buf, y.src, x, check)
+    filterAndTranspose(buf, plane, x.dst, y, check)
 }
 
 private fun filterAndTranspose(
@@ -173,8 +182,7 @@ private fun unsharp(
     for (i in cover.indices) plane[i] = luma(cover[i])
     val x = Kernel(w, w, GAUSSIAN_TAPS, gauss)
     val y = Kernel(h, h, GAUSSIAN_TAPS, gauss)
-    filterAndTranspose(plane, scratch, h, x, checkActive)
-    filterAndTranspose(scratch, plane, w, y, checkActive)
+    filterPlane(plane, scratch, x, y, checkActive)
     for (row in 0 until h) {
         checkActive()
         for (i in row * w until (row + 1) * w) {

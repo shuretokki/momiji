@@ -32,7 +32,6 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.lerp
 import io.github.shuretokki.sonnet.R
@@ -85,8 +84,13 @@ private fun Summary(
             mod.foldHeight({ shortPx }, fold).fillMaxWidth(),
             color = SonnetTheme.colors.text,
             onTextLayout = {
-                long = it.lineCount > SUMMARY_LINES
-                shortPx = it.shortHeightPx()
+                val extra = it.lineCount > SUMMARY_LINES
+                long = extra
+                shortPx = if (extra) {
+                    it.getLineBottom(SUMMARY_LINES - 1).roundToInt()
+                } else {
+                    it.size.height
+                }
             },
             style = SonnetTheme.text.body
         )
@@ -108,13 +112,6 @@ private fun Modifier.fadeDown(fold: () -> Float) = graphicsLayer {
         blendMode = BlendMode.DstIn
     )
 }
-
-private fun TextLayoutResult.shortHeightPx() =
-    if (lineCount > SUMMARY_LINES) {
-        getLineBottom(SUMMARY_LINES - 1).roundToInt()
-    } else {
-        size.height
-    }
 
 private val TOGGLE_OVERLAP = -Dimens.spaceTile
 private val TOGGLE_HEIGHT = 28.dp

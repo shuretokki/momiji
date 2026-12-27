@@ -18,15 +18,12 @@ internal fun EntryProviderScope<NavKey>.readerEntry(
     ) { route ->
         val app = sonnetApp()
         val plugins = installedPlugins() ?: return@entry
+        val p = plugins.find(route.novel.source)
         val model = viewModel {
-            readerViewModel(
-                route,
-                plugins.find(route.novel.source),
-                app
-            )
+            readerViewModel(route, p, app)
         }
         val state by model.state.collectAsStateWithLifecycle()
-        WithSourceIcon(plugins.find(route.novel.source)) {
+        WithSourceIcon(p) {
             ReaderScreen(
                 state,
                 model,

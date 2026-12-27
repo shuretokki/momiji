@@ -63,11 +63,10 @@ internal fun EntryProviderScope<NavKey>.pluginEntries(
             )
         }
         val state by model.state.collectAsStateWithLifecycle()
-        val onBack = { val _ = stack.remove(PluginsPage) }
         PluginsScreen(
             state,
             model,
-            onBack,
+            { val _ = stack.remove(PluginsPage) },
             { plugin -> stack.open(plugin.page()) }
         )
     }
