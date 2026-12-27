@@ -25,10 +25,17 @@ internal fun comicDemand(
     entries: List<ComicEntry>,
     visible: IntRange,
     attempts: Map<Int, Int>,
-    metered: Boolean
+    metered: Boolean,
+    endingPictureIndex: Int? = null
 ): List<ComicLoad> {
-    val first = entries.indexOfFirst { it.listIndex in visible }
-    val last = entries.indexOfLast { it.listIndex in visible }
+    val idx = endingPictureIndex
+    val range = if (idx != null && idx + 1 in visible) {
+        minOf(visible.first, idx)..visible.last
+    } else {
+        visible
+    }
+    val first = entries.indexOfFirst { it.listIndex in range }
+    val last = entries.indexOfLast { it.listIndex in range }
     val order = comicLoadOrder(first, entries.size, metered, last)
     return order.mapNotNull {
         val entry = entries[it]
@@ -40,6 +47,11 @@ internal fun comicDemand(
         }
     }
 }
+
+internal fun Strip.endingPictureIndex(): Int? =
+    chapters.last().takeIf { it.isComic }?.let {
+        chapters.sumOf(ReadyChapter::itemCount) - 2
+    }
 
 internal fun Strip.comicEntries(): List<ComicEntry> = buildList {
     var first = 0

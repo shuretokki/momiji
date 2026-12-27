@@ -36,7 +36,13 @@ internal data class ComicPage(
     val entry: ComicEntry,
     val image: Image?,
     val attempt: Int
-)
+) {
+    val shownImage: Image?
+        get() = image.takeUnless {
+            it is ComicImage &&
+                (it.tileDecodeFailed || !it.hasDecodedAnyTile)
+        }
+}
 
 internal data class ComicPages(
     val readPictureSizes: () -> Map<SourcePicture, ComicSize>,
@@ -55,6 +61,7 @@ internal fun rememberComicPages(
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     val entries = remember(strip) { strip.comicEntries() }
     val liveEntries = rememberUpdatedState(entries)
+    val pictureIndex = rememberUpdatedState(strip.endingPictureIndex())
     val hasPictures = entries.isNotEmpty()
     val path = strip.chapters.first().path
     val work = remember(ctx, path) { ComicLoads(ctx) }
@@ -72,7 +79,9 @@ internal fun rememberComicPages(
         if (active && hasPictures) {
             lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
                 val _ = launch { work.keepTiles(layout, gestures) }
-                work.load({ liveEntries.value }, layout)
+                work.load({ liveEntries.value }, layout) {
+                    pictureIndex.value
+                }
             }
         }
     }
@@ -90,7 +99,8 @@ internal fun rememberComicPages(
 private data class ComicWindow(
     val entries: List<ComicEntry>,
     val visible: IntRange,
-    val attempts: Map<Int, Int>
+    val attempts: Map<Int, Int>,
+    val endingPictureIndex: Int?
 )
 
 private class ComicLoads(
@@ -127,17 +137,32 @@ private class ComicLoads(
 
     suspend fun load(
         entries: () -> List<ComicEntry>,
-        layout: () -> LazyListLayoutInfo
+        layout: () -> LazyListLayoutInfo,
+        endingPictureIndex: () -> Int?
     ) {
         val demand = snapshotFlow {
             val items = layout().visibleItemsInfo
             val first = items.firstOrNull()?.index ?: 0
             val last = items.lastOrNull()?.index ?: -1
-            ComicWindow(entries(), first..last, attempts.toMap())
+            ComicWindow(
+                entries(),
+                first..last,
+                attempts.toMap(),
+                endingPictureIndex()
+            )
         }.combine(net.observeMetering()) { win, metered ->
-            comicDemand(win.entries, win.visible, win.attempts, metered)
+            comicDemand(
+                win.entries,
+                win.visible,
+                win.attempts,
+                metered,
+                win.endingPictureIndex
+            )
         }.onEach(::retainOpenPages)
-        runComicQueue(demand, ::needsLoad, ::loadPicture)
+        runComicQueue(demand, ::needsLoad) { req ->
+            val idx = endingPictureIndex()
+            loadPicture(req, allowHardware = req.entry.listIndex != idx)
+        }
     }
 
     private fun retainOpenPages(loads: List<ComicLoad>) {
@@ -156,7 +181,10 @@ private class ComicLoads(
             page.attempt != req.attempt
     }
 
-    private suspend fun loadPicture(req: ComicLoad) {
+    private suspend fun loadPicture(
+        req: ComicLoad,
+        allowHardware: Boolean
+    ) {
         val (entry, open, attempt) = req
         val pic = entry.picture
         if (!open) {
@@ -167,7 +195,11 @@ private class ComicLoads(
         val idx = entry.listIndex
         drop(idx)
         val retry = attempt > (completedAttempts[entry] ?: 0)
-        val res = ctx.loadComicPicture(pic, retry = retry)
+        val res = ctx.loadComicPicture(
+            pic,
+            retry = retry,
+            allowHardware = allowHardware
+        )
         val _ = warmed.add(pic)
         val image = res?.image?.takeIf { it.width > 0 && it.height > 0 }
         if (retry) completedAttempts[entry] = attempt
