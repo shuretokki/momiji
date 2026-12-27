@@ -10,7 +10,7 @@ status: Draft
 **Owner:** shuretokki
 **Promotes To:** —
 **Supersedes:** —
-**Related Ideas:** Quick checks
+**Related Ideas:** Quick checks, Earlier warnings
 
 ## Problem Statement
 
@@ -22,7 +22,9 @@ Unit tests and pictures miss problems between pages. One preview crashed on a ph
 
 ## Recommended Direction
 
-Keep short Maestro files in `android/walks`. Add `just emulator`, `just try` and `just walk`. Each walk clears a debug build first, which gives every run one starting point. Because clearing deletes a library, `just walk` uses an emulator unless a command names another device.
+Keep short Maestro files in `android/walks`. Use `just emulator` to start an emulator and `just try` to install and open a debug build. Use `just walk` to install debug and Speed builds and run all flows. Each flow clears its app's data. `just walk` defaults to `emulator-5554`. Use `just walk <flow> <device>` to select a flow and device.
+
+`just walk` fails if Maestro fails or Android records a Sonnet crash or ANR during a run. Use `just lint-app` before a push to run Kotlin style checks, Detekt, Android lint and TypeScript lint.
 
 Mark our main page as an INFO activity in builds that carry our gallery. Tools then open Sonnet first.
 
@@ -39,12 +41,11 @@ Mark our main page as an INFO activity in builds that carry our gallery. Tools t
 
 ## MVP Scope
 
-Three recipes, one pinned tool and two walks: main tabs, and a setting that is found, changed and kept.
+Walk through main tabs, find and change a setting, and verify that its value persists. Use offline samples in Sonnet Speed to read a chapter of text and a comic, then open a second chapter from a chapter ending.
 
 ## Not Doing (and Why)
 
 - Walks inside `just check` — they need a running device
-- Walks that read a novel — they need test content, which comes with our first own plugin
 - Maestro Cloud and its usage tracking — recipes turn tracking off
 
 ## Key Assumptions to Validate
@@ -53,7 +54,7 @@ Three recipes, one pinned tool and two walks: main tabs, and a setting that is f
 |------|------------|-----------------|
 | Must-be-true | A walk opens Sonnet and skips our gallery | Confirmed. Three of three runs passed on an emulator |
 | Must-be-true | A broken page fails a walk | Confirmed. A wrong text and a switch left off each failed |
-| Should-be-true | Both walks end within a minute | Confirmed for walks alone: 47 to 58 s. `just walk` takes 65 to 74 s with Maestro starting up |
+| Should-be-true | Main tabs and settings walks end within a minute | Measured before adding a reading walk: 47 to 58 s for both flows |
 
 ## SpecScore Integration
 

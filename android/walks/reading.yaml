@@ -1,0 +1,34 @@
+appId: io.github.shuretokki.sonnet.speed
+---
+- launchApp:
+    clearState: true
+- tapOn: "Library"
+- tapOn: "All novels"
+- tapOn: "A Long Novel"
+- tapOn: "Read.*"
+- assertVisible: "Sample paragraph 1\\..*"
+- tapOn: "Sample paragraph 5\\..*"
+- scrollUntilVisible:
+    element: "Up next.*"
+    speed: 90
+    timeout: 60000
+- tapOn: "Up next.*"
+- assertVisible: "Sample paragraph 1\\..*"
+- back
+- assertVisible: "Continue.*"
+- back
+- tapOn: "B Sample Comic"
+- tapOn: "Read.*"
+- extendedWaitUntil:
+    visible: "Chapter picture"
+    timeout: 10000
+- scrollUntilVisible:
+    element: "End of chapter.*"
+    speed: 90
+    timeout: 60000
+- back
+- assertVisible: "Continue.*"
+- back
+- back
+- tapOn: "Home"
+- assertVisible: "Good .*"

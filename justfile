@@ -243,7 +243,7 @@ format mode="--write":
 # Run the Bun unit tests.
 [group("checks")]
 test:
-    bun test
+    bun test ./test/unit ./tools
 
 # Run the unit tests and enforce line and function coverage thresholds.
 [group("checks")]
@@ -289,6 +289,15 @@ plugin-host:
 quick: plugin-host
     {{ gradle }} --quiet --continue ktlintCheck detektDebug testDebugUnitTest
 
+# Find style and lint errors in Kotlin, Android and TypeScript code before a push.
+[group("checks")]
+[parallel]
+lint-app: lint-ts _lint-android
+
+[working-directory("android")]
+_lint-android: plugin-host
+    {{ gradle }} --continue ktlintCheck detektDebug lintDebug
+
 # Check Kotlin formatting, Android lint, unit tests, pictures, libraries and a debug build.
 [group("checks")]
 [working-directory("android")]
@@ -313,10 +322,10 @@ try: plugin-host
     {{ gradle }} --quiet installDebug
     {{ sdk }}/platform-tools/adb shell am start -W -n {{ debug_app }}/io.github.shuretokki.sonnet.MainActivity
 
-# Walk through a debug build with Maestro. This clears its data on that device.
+# Walk through debug and Speed builds with Maestro. This clears their data on that device.
 [group("app")]
-walk flow="android/walks" device="emulator-5554":
-    maestro --device "{{ device }}" test "{{ flow }}"
+walk flow="android/walks" device="emulator-5554": plugin-host
+    bun tools/walk.ts "{{ flow }}" "{{ device }}"
 
 # Measure journeys on one phone, or try each journey in dry mode.
 [arg("mode", pattern="measure|dry")]
