@@ -231,3 +231,17 @@ style:
     forbiddenImports:
       - value: 'io.github.shuretokki.sonnet.MainActivity'
         reason: 'Only Android opens our activity.'
+comments:
+  OutdatedDocumentation:
+    active: true
+    includes:
+      - '**/main/**/sonnet/chapters/**'
+      - '**/main/**/sonnet/content/**'
+      - '**/main/**/sonnet/novel/**'
+      - '**/main/**/sonnet/routes/**'
+      - '**/main/**/sonnet/runtime/**'
+      - '**/main/**/sonnet/settings/**'
+      - '**/main/**/sonnet/source/**'
+      - '**/main/**/sonnet/storage/**'
+      - '**/main/**/sonnet/verify/**'
+    matchTypeParameters: false

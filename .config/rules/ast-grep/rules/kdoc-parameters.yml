@@ -1,0 +1,15 @@
+id: kdoc-parameters
+language: kotlin
+severity: error
+message: Describe each parameter with @param.
+rule:
+  kind: function_declaration
+  follows:
+    kind: multiline_comment
+    regex: ^/\*\*
+    not:
+      regex: '@param'
+  has:
+    kind: function_value_parameters
+    has:
+      kind: parameter

@@ -1,0 +1,25 @@
+id: kdoc-missing
+valid:
+  - |
+    /** Open a page. */
+    fun open() {}
+  - |
+    private fun open(page: Int) {}
+  - |
+    private class Box {
+        fun open() {}
+    }
+  - |
+    class Box : Base {
+        override fun open() {}
+    }
+invalid:
+  - |
+    fun open() {}
+  - |
+    @Composable
+    internal fun Card(name: String) {}
+  - |
+    class Box {
+        fun open() {}
+    }

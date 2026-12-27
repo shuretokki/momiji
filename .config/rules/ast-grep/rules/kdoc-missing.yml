@@ -1,0 +1,35 @@
+id: kdoc-missing
+language: kotlin
+severity: error
+message: Write a doc comment for this shared function. An editor shows it on hover.
+rule:
+  kind: function_declaration
+  not:
+    any:
+      - follows:
+          kind: multiline_comment
+          regex: ^/\*\*
+      - has:
+          kind: modifiers
+          regex: \b(override|private)\b
+      - inside:
+          kind: function_body
+          stopBy: end
+      - inside:
+          kind: lambda_literal
+          stopBy: end
+      - inside:
+          kind: control_structure_body
+          stopBy: end
+      - inside:
+          kind: class_declaration
+          has:
+            kind: modifiers
+            regex: \bprivate\b
+          stopBy: end
+      - inside:
+          kind: object_declaration
+          has:
+            kind: modifiers
+            regex: \bprivate\b
+          stopBy: end

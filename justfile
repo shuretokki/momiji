@@ -260,10 +260,14 @@ knip:
 depcruise:
     bunx --bun --no-install depcruise --config .config/lint/.dependency-cruiser.cjs --output-type 'plugin:file:///{{ replace(root, "\\", "/") }}/.config/lint/.dependency-cruiser-reporter.mjs' host test
 
-# Scan plugin host code and test the ast-grep rules.
+# folders whose Kotlin doc comments are complete.
+documented := "chapters content novel routes runtime settings source storage verify"
+kotlin := "android/app/src/main/kotlin/io/github/shuretokki/sonnet/"
+
+# Scan plugin host and Kotlin code, then test the ast-grep rules.
 [group("checks")]
 ast-grep:
-    bunx --no-install ast-grep scan --config .config/rules/ast-grep/sgconfig.yml host
+    bunx --no-install ast-grep scan --config .config/rules/ast-grep/sgconfig.yml host {{ prepend(kotlin, documented) }}
     bunx --no-install ast-grep test --config .config/rules/ast-grep/sgconfig.yml --skip-snapshot-tests
 
 # Scan plugin host code and tests with the Semgrep rules.
@@ -286,7 +290,7 @@ plugin-host:
 # Check Kotlin style and run unit tests, for use after each edit.
 [group("checks")]
 [working-directory("android")]
-quick: plugin-host
+quick: plugin-host ast-grep
     {{ gradle }} --quiet --continue ktlintCheck detektDebug testDebugUnitTest
 
 # Find style and lint errors in Kotlin, Android and TypeScript code before a push.

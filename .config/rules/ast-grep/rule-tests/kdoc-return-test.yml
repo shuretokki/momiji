@@ -1,0 +1,22 @@
+id: kdoc-return
+valid:
+  - |
+    /**
+     * Count pages.
+     *
+     * @return Pages, or zero when empty.
+     */
+    fun count(): Int = 0
+  - |
+    /** Open a page. */
+    fun open() {}
+  - |
+    /** Open a page. */
+    fun open(): Unit {}
+invalid:
+  - |
+    /** Count pages. */
+    fun count(): Int = 0
+  - |
+    /** Find a page. */
+    fun find(): Page? = null
