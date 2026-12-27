@@ -10,6 +10,7 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import io.github.shuretokki.sonnet.R
@@ -86,30 +87,31 @@ internal class HomePageActions(
 internal fun HomeScreen(
     state: HomeState,
     callbacks: HomeCallbacks,
+    refresh: HomeRefreshState,
     modifier: Modifier = Modifier,
     frame: TabFrame = TabFrame()
 ) {
     val origin = rememberCoverOrigin()
     val list = rememberLazyListState()
+    val busy = refresh is HomeRefreshState.Checking
+    val pull = rememberHomePull(busy, callbacks.requests.refresh)
     TabPage(
         remember(list) { list.tabScroll() },
         modifier,
         frame,
-        { HomeNews(state, callbacks) }
+        { HomeBar(state, callbacks, refreshPill(refresh, pull)) }
     ) {
-        HomeRefresh(
-            state.offers.waiting > 0,
-            callbacks.requests.refresh
+        LazyColumn(
+            Modifier.fillMaxSize()
+                .homeRefresh(pull, busy, callbacks.requests.refresh)
+                .graphicsLayer { translationY = pull.offset },
+            list,
+            contentPadding = PaddingValues(
+                bottom = frame.bottomPadding + Dimens.spaceSm
+            )
         ) {
-            LazyColumn(
-                Modifier.fillMaxSize(),
-                list,
-                contentPadding = PaddingValues(
-                    bottom = frame.bottomPadding + Dimens.spaceSm
-                )
-            ) {
-                homeRows(state, callbacks, origin)
-            }
+            val check = refresh as? HomeRefreshState.Checking
+            homeRows(state, callbacks, origin, check?.manual != true)
         }
     }
 }
@@ -117,7 +119,8 @@ internal fun HomeScreen(
 private fun LazyListScope.homeRows(
     state: HomeState,
     callbacks: HomeCallbacks,
-    origin: CoverOrigin
+    origin: CoverOrigin,
+    showWaiting: Boolean
 ) {
     val shelf = state.shelf
     val current = shelf.current
@@ -138,7 +141,7 @@ private fun LazyListScope.homeRows(
     alsoReading(also, callbacks.shelf)
     val prior = recordShelves(state, callbacks.shelf, origin)
     suggestions(state.suggestions, callbacks, origin, prior)
-    sourceStatus(state, callbacks.requests.retry, prior)
+    sourceStatus(state, callbacks.requests.retry, prior, showWaiting)
     state.step?.let { step ->
         item("first-step:$step") {
             NextStep(
@@ -154,10 +157,13 @@ private fun LazyListScope.homeRows(
 private fun LazyListScope.sourceStatus(
     state: HomeState,
     onRetry: () -> Unit,
-    afterContent: Boolean
+    afterContent: Boolean,
+    showWaiting: Boolean
 ) {
     val offers = state.offers
-    if (offers.waiting > 0 && state.suggestions == Suggestions()) {
+    if (showWaiting && offers.waiting > 0 &&
+        state.suggestions == Suggestions()
+    ) {
         item("waiting-for-picks") {
             val mod = Modifier.animateItem(
                 fadeInSpec = menuFadeSpring,

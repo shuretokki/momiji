@@ -31,7 +31,8 @@ Each row describes a visible change or groups changes with matching motion. When
 | New Chapters, Unread, Picked for You, and popular shelves or their tiles change (H7–H13) | Keyed shelves, tiles, and coverless rows fade and move | Snaps | done |
 | Recommendation placeholders come and go (H14) | Static placeholders fade with `menuFadeSpring` | Snaps | done |
 | Hide a pick or undo a hide | Keyed tiles and rows fade and move. `NoticeHost` offers Undo | Snaps | done |
-| Pull to refresh picks | `ProgressRing` fills on pull. `LoadingBar` shows work above stored rows | Direct pull. Check bar | check |
+| Pull to refresh Home | Rows follow a resisted pull and spring back on release. `StatusPill` fades and slides into its fixed strip. Its ring follows pull distance | Rows follow touch, then snap back. Pill snaps | done |
+| Home refresh checks and finishes | `StatusPill` changes width with its label. Automatic checks show after 1 s. A manual result stays for 2.5 s | Text swaps at once. Ring stays still | done |
 | Missing source warning, Retry, No News, fresh chapters, and update rows come and go (H15, H19–H21) | `FoldRow` folds and fades | Snaps | done |
 | Missing source names and count change (H16) | Text swaps | Same | instant — source replies come in quick succession |
 | News menu opens or closes (H18) | `AnchoredMenu` fades and scales from its anchor | Snaps expected in popup | done |

@@ -87,9 +87,12 @@ class HomeCacheTest {
         assertEquals(row.novels, shown.popular.single().novels)
         assertFalse(asked.isCompleted)
         vm.refresh()
-        asked.await()
         assertEquals(1, checks)
+        assertFalse(asked.isCompleted)
         val _ = release.complete(Unit)
+        val _ = vm.refreshState.first { it == HomeRefreshState.Idle }
+        vm.refresh()
+        asked.await()
         coroutineContext.cancelChildren()
     }
 
@@ -125,6 +128,7 @@ class HomeCacheTest {
             shown.popular.map { it.novels }
         )
         assertFalse(fast.isCompleted)
+        val _ = vm.refreshState.first { it == HomeRefreshState.Idle }
         vm.refresh()
         fast.await()
         assertEquals(shown.popular, vm.offers.value.popular)

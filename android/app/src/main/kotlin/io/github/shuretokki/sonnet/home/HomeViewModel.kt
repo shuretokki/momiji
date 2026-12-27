@@ -7,6 +7,7 @@ import io.github.shuretokki.sonnet.library.NovelKey
 import io.github.shuretokki.sonnet.plugin.ChallengeNeeded
 import io.github.shuretokki.sonnet.plugin.InstalledPlugin
 import io.github.shuretokki.sonnet.plugin.NovelLink
+import io.github.shuretokki.sonnet.plugin.SourceKey
 import io.github.shuretokki.sonnet.plugin.source
 import io.github.shuretokki.sonnet.sourceui.LoadState
 import io.github.shuretokki.sonnet.sourceui.loadState
@@ -69,18 +70,23 @@ internal data class Offers(
 internal class HomeViewModel(
     plugins: Flow<List<InstalledPlugin>>,
     private val popular: suspend (InstalledPlugin) -> List<NovelLink>,
-    private val checkNovels: suspend () -> Unit,
+    private val checkNovels: suspend ((NovelKey) -> Unit) -> Unit,
     scope: CoroutineScope = screenScope(),
     private val feed: HomeFeed = HomeFeed()
 ) : ViewModel(scope) {
     private val mutableOffers = MutableStateFlow(Offers())
     val offers = mutableOffers.asStateFlow()
-    private var check: Job? = null
+    private val phase = MutableStateFlow<HomeRefreshState>(
+        HomeRefreshState.Idle
+    )
+    val refreshState = phase.asStateFlow()
     private var again: Job? = null
+    private var genreJob: Job? = null
     private val ready = CompletableDeferred<Unit>()
     private val requests = Mutex()
     private var selected = emptyList<InstalledPlugin>()
     private var shown = false
+    private var visit = 0
 
     init {
         val _ = viewModelScope.launch {
@@ -106,9 +112,8 @@ internal class HomeViewModel(
 
     /** Reuse stored lists when returning to Home within six hours. */
     fun onOpen() {
-        checkChapters()
         if (shown) {
-            askAgain { old ->
+            askAgain(manual = false, chapters = true) { old ->
                 val now = feed.now()
                 val fresh = old.cache.popular.filter { it.isFresh(now) }
                     .mapTo(mutableSetOf()) { it.source }
@@ -120,28 +125,39 @@ internal class HomeViewModel(
 
     /** Ask selected sites again, and look for new chapters. */
     fun refresh() {
-        checkChapters()
-        askAgain { selected }
+        if (phase.value is HomeRefreshState.Checking) return
+        askAgain(manual = true, chapters = true) { selected }
     }
 
-    private fun checkChapters() {
-        if (check?.isActive != true) {
-            check = viewModelScope.launch { checkNovels() }
+    fun onClose() {
+        visit++
+        if (phase.value is HomeRefreshState.Finished) {
+            phase.value = HomeRefreshState.Idle
         }
     }
 
     /** Ask only those sources again that failed. */
-    fun retry() = askAgain { it.missing }
+    fun retry() = askAgain(manual = false, chapters = false) {
+        it.missing
+    }
 
-    private fun askAgain(pick: (Offers) -> List<InstalledPlugin>) {
+    private fun askAgain(
+        manual: Boolean,
+        chapters: Boolean,
+        pick: (Offers) -> List<InstalledPlugin>
+    ) {
         if (again?.isActive == true) return
+        val id = visit
         again = viewModelScope.launch {
             ready.await()
-            requests.withLock { ask(pick(offers.value)) }
+            requests.withLock {
+                runRefresh(pick(offers.value), manual, chapters, id)
+            }
         }
     }
 
     private suspend fun load(plugins: List<InstalledPlugin>) {
+        genreJob?.cancel()
         selected = plugins
         val now = feed.now()
         val cached = offers.value.cache.popular.associateBy {
@@ -157,29 +173,76 @@ internal class HomeViewModel(
                 cache = old.cache.keepGenres(now, emptyList())
             )
         }
-        val _ = ready.complete(Unit)
-        ask(plugins.filter { cached[it.source]?.isFresh(now) != true })
+        val first = ready.complete(Unit)
+        val stale = plugins.filter {
+            cached[it.source]?.isFresh(now) != true
+        }
+        runRefresh(stale, false, first, visit)
     }
 
-    private suspend fun ask(plugins: List<InstalledPlugin>) {
+    private suspend fun runRefresh(
+        plugins: List<InstalledPlugin>,
+        manual: Boolean,
+        chapters: Boolean,
+        visitId: Int
+    ) = coroutineScope {
+        phase.value = HomeRefreshState.Checking(manual)
+        try {
+            val prev = feed.shelf.first()
+            val sites = prev.refreshSiteCount(
+                plugins,
+                chapters,
+                feed.now()
+            )
+            val timer = showChecking(phase, sites, manual)
+            val check = async {
+                val fails = mutableSetOf<SourceKey>()
+                if (chapters) checkNovels { fails += it.source }
+                fails
+            }
+            val fails = ask(plugins) + check.await()
+            timer?.cancel()
+            if (!manual) return@coroutineScope
+            val after = feed.shelf.first()
+            if (visitId == visit) {
+                val added = after.chaptersAddedSince(prev)
+                viewModelScope.showResult(phase, added, fails.size)
+            }
+        } finally {
+            if (phase.value is HomeRefreshState.Checking) {
+                phase.value = HomeRefreshState.Idle
+            }
+        }
+    }
+
+    private suspend fun ask(
+        plugins: List<InstalledPlugin>
+    ): Set<SourceKey> {
         val now = feed.now()
         if (plugins.isEmpty()) {
             mutableOffers.update {
                 it.copy(cache = it.cache.keepGenres(now, emptyList()))
             }
-            return
+            return emptySet()
         }
         mutableOffers.update { it.copy(waiting = plugins.size) }
-        try {
+        return try {
+            genreJob?.cancel()
             val rows = fetchPopular(plugins)
             publishPopular(rows, now)
-            val tags = feed.learnGenres(offers.value, rows, now)
-            if (tags.isNotEmpty()) {
-                mutableOffers.update {
-                    it.copy(cache = it.cache.keepGenres(now, tags))
+            genreJob = viewModelScope.launch {
+                val tags = feed.learnGenres(offers.value, rows, now)
+                if (tags.isNotEmpty()) {
+                    mutableOffers.update {
+                        it.copy(cache = it.cache.keepGenres(now, tags))
+                    }
+                    feed.saveCacheIfAvailable {
+                        it.keepGenres(now, tags)
+                    }
                 }
-                feed.saveCacheIfAvailable { it.keepGenres(now, tags) }
             }
+            plugins.map { it.source }.toSet() -
+                rows.map { it.plugin.source }.toSet()
         } finally {
             mutableOffers.update { it.copy(waiting = 0) }
         }

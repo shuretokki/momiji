@@ -113,6 +113,7 @@ class HomeViewModelTest {
         )
         val asked = vm.offers.first { it.needsCheck.isNotEmpty() }
         assertTrue(asked.missing.isEmpty())
+        val _ = vm.refreshState.first { it == HomeRefreshState.Idle }
         checked = true
         vm.refresh()
         val done = vm.offers.first { it.popular.isNotEmpty() }
