@@ -29,6 +29,7 @@ import io.github.shuretokki.sonnet.design.PlainField
 import io.github.shuretokki.sonnet.design.PlainIconButton
 import io.github.shuretokki.sonnet.design.SearchField
 import io.github.shuretokki.sonnet.design.Segment
+import io.github.shuretokki.sonnet.design.SettingsGear
 import io.github.shuretokki.sonnet.design.SliderScale
 import io.github.shuretokki.sonnet.design.SonnetButton
 import io.github.shuretokki.sonnet.design.SonnetIconButton
@@ -75,6 +76,15 @@ internal val controlSamples = listOf(
         IconCapsule {
             PlainIconButton(drawable.ph_bell, "News", {})
             PlainIconButton(drawable.ph_magnifying_glass, "Search", {})
+        }
+    },
+    Sample("SettingsGear", "Open Settings from a tab's top strip.") {
+        Row(Modifier, Arrangement.spacedBy(Dimens.spaceSm)) {
+            SettingsGear({})
+            IconCapsule {
+                PlainIconButton(drawable.ph_bell, "News", {})
+                SettingsGear({}, inCapsule = true)
+            }
         }
     },
     Sample(

@@ -14,7 +14,6 @@ import androidx.compose.ui.res.stringResource
 import io.github.shuretokki.sonnet.R
 import io.github.shuretokki.sonnet.appearance.Scheme
 import io.github.shuretokki.sonnet.design.LinkSetting
-import io.github.shuretokki.sonnet.design.MainPage
 import io.github.shuretokki.sonnet.design.MenuRow
 import io.github.shuretokki.sonnet.design.MenuSetting
 import io.github.shuretokki.sonnet.design.SearchField
@@ -22,7 +21,7 @@ import io.github.shuretokki.sonnet.design.SettingGroup
 import io.github.shuretokki.sonnet.design.SettingNote
 import io.github.shuretokki.sonnet.design.SettingRow
 import io.github.shuretokki.sonnet.design.SonnetTheme
-import io.github.shuretokki.sonnet.design.TabFrame
+import io.github.shuretokki.sonnet.design.SubPage
 import io.github.shuretokki.sonnet.library.CheckRate
 import io.github.shuretokki.sonnet.reader.ReaderSettings
 import io.github.shuretokki.sonnet.shared.Dimens
@@ -55,9 +54,8 @@ internal class SettingsCallbacks(
 internal fun SettingsScreen(
     state: SettingsState,
     callbacks: SettingsCallbacks,
-    modifier: Modifier = Modifier,
-    frame: TabFrame = TabFrame()
-) = MainPage(R.string.settings, modifier, frame) {
+    onBack: () -> Unit
+) = SubPage(stringResource(R.string.settings), onBack) {
     val field = rememberTextFieldState()
     val focus = LocalFocusManager.current
     SearchField(field, stringResource(R.string.search_settings))

@@ -23,6 +23,7 @@ import io.github.shuretokki.sonnet.design.FoldRow
 import io.github.shuretokki.sonnet.design.IconCapsule
 import io.github.shuretokki.sonnet.design.LinkRow
 import io.github.shuretokki.sonnet.design.PlainIconButton
+import io.github.shuretokki.sonnet.design.SettingsGear
 import io.github.shuretokki.sonnet.design.SonnetTheme
 import io.github.shuretokki.sonnet.design.WelcomeTop
 import io.github.shuretokki.sonnet.library.ShelfKind
@@ -69,11 +70,7 @@ internal fun HomeNews(state: HomeState, callbacks: HomeCallbacks) {
     AnchoredMenu(anchor = { open ->
         IconCapsule {
             NewsBell(count, open)
-            PlainIconButton(
-                R.drawable.ph_magnifying_glass,
-                stringResource(R.string.search_novels),
-                callbacks.onSearch
-            )
+            SettingsGear(callbacks.onSettings, inCapsule = true)
         }
     }, width = NEWS_WIDTH) { close ->
         FoldRow(Unit.takeIf { count == 0 }) { NoNews() }

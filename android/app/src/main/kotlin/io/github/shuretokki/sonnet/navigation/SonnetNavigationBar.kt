@@ -89,10 +89,10 @@ private val navigationTabs = listOf(
         R.drawable.ph_books_fill
     ),
     Tab(
-        Settings,
-        R.string.settings,
-        R.drawable.ph_gear_six,
-        R.drawable.ph_gear_six_fill
+        Search,
+        R.string.search,
+        R.drawable.ph_magnifying_glass,
+        R.drawable.ph_magnifying_glass_fill
     )
 )
 

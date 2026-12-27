@@ -4,6 +4,8 @@ import io.github.shuretokki.sonnet.plugin.NovelLink
 import io.github.shuretokki.sonnet.plugin.NovelPath
 import io.github.shuretokki.sonnet.plugin.SiteFailed
 import io.github.shuretokki.sonnet.plugin.healthTestPlugin
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -47,6 +49,30 @@ class SearchViewModelTest {
             { _, _ -> error("No search expected") },
             this
         )
+        assertEquals(SearchState(), vm.state.value)
+    }
+
+    @Test(timeout = 5000)
+    fun edit_clearCancelsRunningSearch() = runBlocking {
+        val start = CompletableDeferred<Unit>()
+        val stop = CompletableDeferred<Unit>()
+        val vm = SearchViewModel(
+            "novel",
+            { listOf(good) },
+            { _, _ ->
+                val _ = start.complete(Unit)
+                try {
+                    awaitCancellation()
+                } finally {
+                    val _ = stop.complete(Unit)
+                }
+            },
+            this
+        )
+        start.await()
+        assertEquals(1, vm.state.value.waiting)
+        vm.edit("")
+        stop.await()
         assertEquals(SearchState(), vm.state.value)
     }
 

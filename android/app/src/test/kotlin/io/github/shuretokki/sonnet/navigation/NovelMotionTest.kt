@@ -36,9 +36,8 @@ class NovelMotionTest {
 
     @Test
     fun isFadeMotion_opensNovelFromSearch() {
-        val search = SearchPage("term")
-        assertTrue(isFadeMotion(search, novel, pop = false))
-        assertTrue(isFadeMotion(novel, search, pop = true))
+        assertTrue(isFadeMotion(Search, novel, pop = false))
+        assertTrue(isFadeMotion(novel, Search, pop = true))
     }
 
     @Test
