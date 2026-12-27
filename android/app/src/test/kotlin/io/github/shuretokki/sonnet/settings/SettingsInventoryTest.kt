@@ -55,7 +55,7 @@ class SettingsInventoryTest {
 
     @Test
     fun reference_matchesSettingsAndDefaults() {
-        val rows = File("../../docs/settings.md").readLines()
+        val rows = File("../../docs/android/settings.md").readLines()
             .filter { it.startsWith("| ") }.drop(1).map { row ->
                 row.removeSurrounding("|").split('|').map { it.trim() }
             }

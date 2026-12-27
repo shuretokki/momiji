@@ -10,7 +10,7 @@ private const val DIVIDER = "|---|---|---|---|"
 private const val COLUMN_COUNT = 4
 
 class MotionPageTest {
-    private val page = File("../../docs/motion.md").readText()
+    private val page = File("../../docs/android/motion.md").readText()
 
     @Test
     fun motionPage_rowsHaveKnownStatesAndReasons() {

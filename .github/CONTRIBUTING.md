@@ -16,7 +16,7 @@ Run `just check` from the project root after [setting up the tools](#tools).
 | Add a recipe | `justfile`, or `.config/just/pm.just` for management recipes |
 | Add a tool or package | `nix/packages.nix` and `.config/mise.toml` |
 | Change a check | `justfile` and `.github/workflows/checks.yml` |
-| Change a page or a design part | `docs/design.md` first, then `android/app/src/main/kotlin/io/github/shuretokki/sonnet/design/` and its sample in `android/app/src/gallery/` |
+| Change a page or a design part | `docs/android/design.md` first, then `android/app/src/main/kotlin/io/github/shuretokki/sonnet/design/` and its sample in `android/app/src/gallery/` |
 | Change a spec | `docs/spec/` |
 
 Edit the source files for generated output. Update lockfiles through their tools.
