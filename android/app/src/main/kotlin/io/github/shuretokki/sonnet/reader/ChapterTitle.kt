@@ -25,7 +25,14 @@ private val TITLE_INSET = 28.dp
 private const val TITLE_SCALE = 1.45f
 private const val TITLE_LINE_HEIGHT = 1.2f
 
-/** Name a chapter in the way its layout wants. */
+/**
+ * Show a centered book title or a web title with reading details.
+ *
+ * @param chapter Chapter name, number, and content for a time estimate.
+ * @param novel Novel name for web layout, empty to hide that label.
+ * @param settings Reader layout and side margins.
+ * @param style Base text style for this chapter's title.
+ */
 @Composable
 internal fun ChapterTitle(
     chapter: ReadyChapter,

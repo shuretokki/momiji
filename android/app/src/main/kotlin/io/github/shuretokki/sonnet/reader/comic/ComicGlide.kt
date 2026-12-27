@@ -18,6 +18,12 @@ internal data class ComicGlide(
 ) {
     val endScale get() = start.doubleTapScale()
 
+    /**
+     * Anchor horizontal zoom at a double-tap point during a glide.
+     *
+     * @param scale Target scale relative to base size.
+     * @return Zoom with horizontal offset bounded to this viewport.
+     */
     fun zoomAt(scale: Float) = start.move(
         scale / start.scale,
         tap.x,
@@ -25,6 +31,12 @@ internal data class ComicGlide(
         viewport.width.toFloat()
     )
 
+    /**
+     * Keep a double-tap point vertically anchored during a glide.
+     *
+     * @param scale Target scale relative to base size.
+     * @return Signed scroll offset for this anchor item in pixels.
+     */
     fun scrollOffsetAt(scale: Float) = zoomedScrollOffset(
         anchorScrollOffset.toFloat(),
         tap.y,
@@ -33,6 +45,15 @@ internal data class ComicGlide(
     ).roundToInt()
 }
 
+/**
+ * Choose a visible comic picture to anchor a double-tap zoom.
+ *
+ * @param strip Loaded chapters used to locate comic pictures.
+ * @param zoom Zoom and horizontal offset before this tap.
+ * @param tap Tap position in viewport pixels.
+ * @return Glide anchored to a picture at or above this tap, using a
+ *     first visible picture as fallback, or null with none visible.
+ */
 internal fun LazyListState.planComicGlide(
     strip: Strip,
     zoom: ComicZoom,
@@ -49,6 +70,15 @@ internal fun LazyListState.planComicGlide(
     return ComicGlide(zoom, pt, view, row.index, -row.offset)
 }
 
+/**
+ * Run a double-tap zoom around its selected picture anchor.
+ *
+ * If motion is disabled, jump to a final scale. An animated glide
+ * clears its active state on completion or cancellation.
+ *
+ * @param glide Starting view and anchor for this zoom change.
+ * @param gestures Receives changes to zoom and active glide state.
+ */
 internal suspend fun LazyListState.runComicGlide(
     glide: ComicGlide,
     gestures: ComicGestures

@@ -16,6 +16,16 @@ internal data class ComicLoad(
     val attempt: Int = 0
 )
 
+/**
+ * Run a bounded queue of comic picture loads until cancelled.
+ *
+ * Cancel loads for pictures that leave demand. Limit concurrent work
+ * to [MAX_CONCURRENT_LOADS].
+ *
+ * @param demand Ordered picture requests for each loading window.
+ * @param needsLoad Checks whether a request still needs work.
+ * @param load Fetches or opens a requested picture.
+ */
 internal suspend fun runComicQueue(
     demand: Flow<List<ComicLoad>>,
     needsLoad: (ComicLoad) -> Boolean,

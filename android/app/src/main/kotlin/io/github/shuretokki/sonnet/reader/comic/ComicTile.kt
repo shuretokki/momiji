@@ -14,6 +14,16 @@ internal data class ComicTileRequest(
     val keepDuringGlide: Set<ComicTile> = emptySet()
 )
 
+/**
+ * Plan tiles for open comic pictures and a zoom destination.
+ *
+ * @param pages Loaded or failed pages by zero-based list index.
+ * @param viewport Display bounds used to locate each picture.
+ * @param zoom Scale and horizontal offset when no glide is active.
+ * @param glide Active zoom transition, or null for a fixed view.
+ * @return Requests by tiled image, empty if no tiled images are open.
+ *     An empty request for an image lets its decoded tiles drop.
+ */
 internal fun comicTileDemand(
     pages: Map<Int, ComicPage>,
     viewport: ComicViewport,
@@ -60,6 +70,16 @@ private fun tileRequest(
     return ComicTileRequest(wanted, preserve)
 }
 
+/**
+ * Request fine tiles plus base-scale coverage when zoomed in.
+ *
+ * @param size Source image dimensions in pixels.
+ * @param view Viewport in scaled picture pixels, with origin at a
+ *     picture's upper left.
+ * @param zoom Scale relative to fit-width size.
+ * @return Tiles needed around this view, or an empty set if none
+ *     intersects a requested region.
+ */
 internal fun comicTilesAtZoom(
     size: ComicSize,
     view: Rect,
@@ -73,6 +93,14 @@ internal fun comicTilesAtZoom(
     return comicTileBounds(size, wide, base) + detail
 }
 
+/**
+ * Keep decoded tiles that still cover a view or a pending replacement.
+ *
+ * @param decoded Tiles already available for drawing.
+ * @param request Wanted tiles and extra coverage for a zoom glide.
+ * @return Subset of decoded tiles to retain, possibly empty if none
+ *     matches or covers a pending tile.
+ */
 internal fun retainedComicTiles(
     decoded: Set<ComicTile>,
     request: ComicTileRequest
@@ -89,9 +117,26 @@ internal fun retainedComicTiles(
     }
 }
 
+/**
+ * Order tiles with fine detail above coarse coverage.
+ *
+ * @param tiles Tiles available for this picture.
+ * @return Tiles in descending sample size, or an empty list if no
+ *     tiles are available.
+ */
 internal fun comicDrawOrder(tiles: Set<ComicTile>) =
     tiles.sortedByDescending { it.sampleSize }
 
+/**
+ * Select aligned decode tiles around a viewport and its scroll buffer.
+ *
+ * @param size Source image dimensions in pixels.
+ * @param viewport Visible rectangle relative to this scaled picture,
+ *     in display pixels.
+ * @param scale Display pixels per source pixel.
+ * @return Tiles clipped to source dimensions, or an empty set for a
+ *     nonpositive scale, empty view, or missing overlap.
+ */
 internal fun comicTileBounds(
     size: ComicSize,
     viewport: Rect,

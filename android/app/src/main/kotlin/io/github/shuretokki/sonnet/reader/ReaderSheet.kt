@@ -22,7 +22,14 @@ import io.github.shuretokki.sonnet.design.ValueSlider
 import io.github.shuretokki.sonnet.shared.Dimens
 import kotlin.math.roundToInt
 
-/** Change what readers change most, with a chapter still in view. */
+/**
+ * Change what readers change most, with a chapter still in view.
+ *
+ * @param settings Selected text size, font, and page background.
+ * @param app Theme colors used for App background preview.
+ * @param callbacks Applies edits, opens full settings, or closes this
+ *     sheet.
+ */
 @Composable
 internal fun ReaderSheet(
     settings: ReaderSettings,
@@ -75,4 +82,10 @@ private fun SizeMark(style: TextStyle) = Text(
     style = style
 )
 
+/**
+ * Use integer limits as endpoints for a continuous slider.
+ *
+ * @return Inclusive floating-point interval with converted endpoints,
+ *     empty if its converted start exceeds its end.
+ */
 internal fun IntRange.floats() = first.toFloat()..last.toFloat()

@@ -24,7 +24,16 @@ import io.github.shuretokki.sonnet.shared.Dimens
 private val FADE_INSET = 28.dp
 private const val SOLID_STOP = 0.55f
 
-/** Say quietly where a reader is while controls are hidden. */
+/**
+ * Say quietly where a reader is while controls are hidden.
+ *
+ * Skip this footer until chapter content loads. Omit a time estimate
+ * for chapters without words.
+ *
+ * @param state Loaded chapters and book position, when available.
+ * @param layout Whether to show book position or web chapter name.
+ * @param place List position used to estimate reading time left.
+ */
 @Composable
 internal fun ReaderFooter(
     state: ReaderState,

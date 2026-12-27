@@ -17,9 +17,9 @@ import io.github.shuretokki.sonnet.plugin.ChapterPath
 private val PULL_LIMIT = 150.dp
 
 /**
- * Count how far a finger pulls past the end of a list.
+ * Count how far a finger pulls past a list's end.
  *
- * @param limitPx Distance that fills a ring.
+ * @param limitPx Positive distance in pixels that fills a ring.
  * @param onPulled Action after a finger lets go of a full ring.
  */
 internal class PullState(
@@ -63,6 +63,13 @@ internal class PullState(
     }
 }
 
+/**
+ * Track progress toward opening another chapter with a pull.
+ *
+ * @param path Chapter whose pull progress resets on a change.
+ * @param onPull Action when a release follows a full pull.
+ * @return Pull state with its distance limit set for display density.
+ */
 @Composable
 internal fun rememberPull(
     path: ChapterPath,

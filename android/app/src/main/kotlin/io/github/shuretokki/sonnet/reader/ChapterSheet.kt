@@ -12,6 +12,13 @@ import io.github.shuretokki.sonnet.plugin.ChapterPath
 import io.github.shuretokki.sonnet.source.LoadState
 import io.github.shuretokki.sonnet.source.ProblemNotice
 
+/**
+ * Offer a paged chapter list that closes before opening a choice.
+ *
+ * @param state Loaded list, active chapter, and finished chapters.
+ * @param actions Loads list pages, handles errors, and opens choices.
+ * @param onDismiss Closes this sheet when dismissed.
+ */
 @Composable
 internal fun ChapterSheet(
     state: ReaderState,

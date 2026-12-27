@@ -56,6 +56,17 @@ import kotlinx.coroutines.delay
 private const val SPINNER_DELAY_MS = 300L
 private const val LOAD_AHEAD_SHARE = 0.8f
 
+/**
+ * Show a chapter reader with navigation and controls over its content.
+ *
+ * Draw nothing until settings are available. Apply reader colors and
+ * system bar visibility while this page is displayed.
+ *
+ * @param state Chapter content, loading status, and preferences.
+ * @param actions Changes chapters, settings, and saved progress.
+ * @param links Navigation out of this reader to other screens.
+ * @param modifier Layout for this reading surface.
+ */
 @Composable
 internal fun ReaderScreen(
     state: ReaderState,
@@ -331,6 +342,18 @@ private fun LoadAhead(
     }
 }
 
+/**
+ * Set system bar visibility and contrast for a reading surface.
+ *
+ * Show bars again when this composition leaves. If no activity window
+ * is available, skip this change.
+ *
+ * @param hidden Whether to hide status and navigation bars.
+ * @param dark Whether this surface needs light system bar icons.
+ * @param darkAfter Whether a restored surface needs light icons.
+ * @param revealBarsOnSwipe Whether a swipe reveals hidden bars
+ *     temporarily.
+ */
 @Composable
 internal fun SystemBars(
     hidden: Boolean,

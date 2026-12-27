@@ -33,6 +33,14 @@ import io.github.shuretokki.sonnet.design.SpokenStatus
 import io.github.shuretokki.sonnet.reader.PictureRetry
 import kotlin.math.roundToInt
 
+/**
+ * Reserve a zoomed picture slot and draw pixels as they arrive.
+ *
+ * Show a spinner during loading or a retry button after failure.
+ *
+ * @param frame Picture, known dimensions, load state, and zoom.
+ * @param onRetry Requests another load for this picture.
+ */
 @Composable
 internal fun ComicPicture(frame: ComicFrame, onRetry: () -> Unit) {
     val image = frame.page?.image

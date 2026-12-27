@@ -38,6 +38,13 @@ internal class ComicGestures(
     val zoom get() = readZoom()
 }
 
+/**
+ * Retain zoom and active glide state while a chapter stays open.
+ *
+ * @param path Opened chapter that starts with base zoom on a change.
+ * @param onTap Action for a single tap that does not stop a glide.
+ * @return Gesture state with access to updated tap and zoom actions.
+ */
 @Composable
 internal fun rememberComicGestures(
     path: ChapterPath,
@@ -57,6 +64,17 @@ internal fun rememberComicGestures(
     }
 }
 
+/**
+ * Handle taps, pinch zoom, and horizontal panning for a comic strip.
+ *
+ * A touch stops any active zoom glide. A single finger can pan
+ * horizontally when zoomed in and a drag begins horizontally.
+ *
+ * @param gestures Zoom state and tap action for this strip.
+ * @param place List state used to anchor zoom and vertical movement.
+ * @param strip Loaded chapters used to locate comic pictures.
+ * @return Modifier with gesture handling for this reader surface.
+ */
 @Composable
 internal fun Modifier.comicGestures(
     gestures: ComicGestures,
@@ -177,6 +195,17 @@ internal data class ComicTransform(
     val factor: Float
 )
 
+/**
+ * Apply a gesture's zoom and pan around a point in this list.
+ *
+ * Update zoom even with no visible item. Request a vertical scroll
+ * only when scale or vertical pan changes and an anchor exists.
+ *
+ * @param strip Loaded chapters used to identify a comic anchor.
+ * @param gestures Zoom state to update.
+ * @param transform Pivot, pan, and viewport width in pixels, plus a
+ *     scale multiplier.
+ */
 internal fun LazyListState.transformComic(
     strip: Strip,
     gestures: ComicGestures,

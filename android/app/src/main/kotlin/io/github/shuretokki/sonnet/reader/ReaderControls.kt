@@ -52,6 +52,17 @@ import io.github.shuretokki.sonnet.shared.Dimens
 import kotlin.math.roundToInt
 import kotlinx.coroutines.launch
 
+/**
+ * Offer position, chapter navigation, and settings above a chapter.
+ *
+ * Show a return action when a different saved place takes priority.
+ *
+ * @param state Chapter navigation, settings, and saved place.
+ * @param app App colors for a background choice in quick settings.
+ * @param place List position to display and adjust with a slider.
+ * @param actions Opens chapters and applies reader preferences.
+ * @param links Routes from this reader to its full settings page.
+ */
 @Composable
 internal fun ReaderControls(
     state: ReaderState,
@@ -104,7 +115,12 @@ internal class SheetCallbacks(
     val onDismiss: () -> Unit
 )
 
-/** Offer a way back to a place that Continue still uses. */
+/**
+ * Offer a way back to a place that Continue still uses.
+ *
+ * @param at Saved place whose chapter labels this action.
+ * @param onClick Opens that chapter when selected.
+ */
 @Composable
 private fun BackToPlace(at: ReadingPlace, onClick: () -> Unit) =
     SonnetButton(onClick) {
@@ -223,6 +239,13 @@ private fun SheetButton(
     )
 }
 
+/**
+ * Identify a chapter and offer links back or to its novel page.
+ *
+ * @param chapter Chapter title to show under its novel name.
+ * @param novel Novel name to show in this bar.
+ * @param links Actions for leaving this reader or opening its novel.
+ */
 @Composable
 internal fun ReaderTopBar(
     chapter: String,
@@ -239,7 +262,15 @@ internal fun ReaderTopBar(
     NovelLink(chapter, novel, links.onNovel)
 }
 
-/** Name what a person reads. A press opens its novel page. */
+/**
+ * Name what a person reads.
+ *
+ * A press opens its novel page.
+ *
+ * @param chapter Current chapter title.
+ * @param novel Novel name above this title.
+ * @param onClick Opens this novel page when selected.
+ */
 @Composable
 private fun NovelLink(
     chapter: String,

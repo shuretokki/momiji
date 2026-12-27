@@ -17,6 +17,15 @@ import org.jsoup.nodes.Element
 import org.jsoup.nodes.Node
 import org.jsoup.nodes.TextNode
 
+/**
+ * Read visible chapter content from HTML as styled reader blocks.
+ *
+ * @param html Chapter markup to parse.
+ * @param picture Resolves a picture address, or returns null to skip
+ *     that picture.
+ * @return Blocks in document order, or an empty list if no displayable
+ *     blocks remain.
+ */
 internal fun parseChapterText(
     html: String,
     picture: (String) -> SourcePicture?
@@ -129,6 +138,15 @@ private class ChapterText(
     }
 }
 
+/**
+ * Resolve a picture link against a chapter page or plugin site.
+ *
+ * @param address Raw picture address, including embedded image data.
+ * @param chapter Chapter used as a base for relative links.
+ * @param site Plugin site used as a base, or null if unavailable.
+ * @return Web address or unchanged image data address, or null if
+ *     blank or unresolved.
+ */
 internal fun chapterPictureAddress(
     address: String,
     chapter: ChapterPath,

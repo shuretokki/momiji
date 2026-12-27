@@ -15,8 +15,15 @@ private val numbered = Regex(
 )
 private val spaces = Regex("""\s+""")
 
-/** Chapters that follow each other in one scrolling list. */
+/** Hold at least one loaded chapter in a single scrolling list. */
 internal data class Strip(val chapters: List<ReadyChapter>) {
+    /**
+     * Locate a chapter and its item from a scrolling list index.
+     *
+     * @param index Zero-based list index, including titles and endings.
+     * @return Chapter and local index, using a final chapter for an
+     *     index past its end.
+     */
     fun spot(index: Int): Spot {
         var first = 0
         for (chapter in chapters) {
@@ -30,16 +37,22 @@ internal data class Strip(val chapters: List<ReadyChapter>) {
     }
 }
 
-/** Chapter name split into its number and what follows. */
+/** Keep a chapter title with its number separate, when present. */
 internal data class ChapterName(val number: String?, val name: String)
 
+/**
+ * Split a numbered title at its chapter or episode delimiter.
+ *
+ * @return Number and remaining title, or a null number and unchanged
+ *     title if no numbered prefix matches.
+ */
 internal fun String.chapterName(): ChapterName {
     val parts = numbered.find(trim())?.groupValues
         ?: return ChapterName(null, this)
     return ChapterName(parts[1], parts[2])
 }
 
-/** Chapter whose text is loaded. */
+/** Hold loaded text or pictures for one chapter in a scrolling list. */
 internal data class ReadyChapter(
     val path: ChapterPath,
     val title: String,
@@ -62,6 +75,13 @@ internal data class ReadyChapter(
         }
     }
 
+    /**
+     * Check whether every comic picture has known dimensions.
+     *
+     * @param sizes Known dimensions by source picture.
+     * @return True when no comic picture lacks dimensions, including
+     *     chapters without comic pictures.
+     */
     fun hasAllComicSizes(sizes: Map<SourcePicture, ComicSize>) =
         !hasComicPictures || blocks.none {
             it is ChapterBlock.Picture && it.isComic &&
@@ -69,9 +89,9 @@ internal data class ReadyChapter(
         }
 
     /**
-     * Estimate reading time.
+     * Estimate reading time from words still below a reading position.
      *
-     * @param item Index of a first visible item in this chapter.
+     * @param item Zero-based index of a first visible chapter item.
      * @return Minutes until its end, at least 1. Null without words.
      */
     fun minutesLeft(item: Int = 0): Int? {
@@ -93,8 +113,9 @@ private fun ChapterBlock.wordCount(): Int {
 }
 
 /**
- * Where a list position falls.
+ * Locate a list position within one chapter.
  *
+ * @property chapter Chapter at this list position.
  * @property first List index where this chapter starts.
  * @property item Index within this chapter.
  */
@@ -117,6 +138,14 @@ internal data class Spot(
 
     val isComicPicture get() = comicPicture != null
 
+    /**
+     * Check whether visible items qualify this chapter as read.
+     *
+     * @param lastVisibleIndex Zero-based index of a final visible item.
+     * @param sizes Known dimensions by source picture.
+     * @return True if visibility reaches this chapter's last item and
+     *     every comic picture has known dimensions.
+     */
     fun canFinishChapter(
         lastVisibleIndex: Int,
         sizes: Map<SourcePicture, ComicSize>

@@ -30,6 +30,14 @@ import io.github.shuretokki.sonnet.design.SonnetTheme
 import io.github.shuretokki.sonnet.reader.comic.PICTURE_MIN_HEIGHT_DP
 import io.github.shuretokki.sonnet.shared.Dimens
 
+/**
+ * Load a chapter image with a placeholder and an option to retry.
+ *
+ * Retry without reading a prior disk cache entry.
+ *
+ * @param block Picture source and optional accessibility text.
+ * @param modifier Layout for this image or its retry row.
+ */
 @Composable
 internal fun ChapterPicture(
     block: ChapterBlock.Picture,
@@ -73,6 +81,12 @@ internal fun ChapterPicture(
     }
 }
 
+/**
+ * Replace a failed image with an explanation and a retry button.
+ *
+ * @param onRetry Requests another load when a reader presses Retry.
+ * @param modifier Layout for this replacement row.
+ */
 @Composable
 internal fun PictureRetry(
     onRetry: () -> Unit,

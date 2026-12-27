@@ -30,6 +30,13 @@ private const val TENTHS = 10
 private const val PARAGRAPH_STEP = 2
 private const val MARGIN_STEP = 4
 
+/**
+ * Edit reading preferences over a scrollable chapter preview.
+ *
+ * @param settings Preferences shown by controls and this preview.
+ * @param onEdit Applies a change from a settings control.
+ * @param onBack Leaves this settings screen.
+ */
 @Composable
 internal fun ReaderSettingsScreen(
     settings: ReaderSettings,
