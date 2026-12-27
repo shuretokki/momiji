@@ -48,11 +48,6 @@ class SonnetColorsTest {
                                     it.luminance()
                                 }
                         assertContrast(c.onHero, fill, "$case hero")
-                        assertContrast(
-                            c.onPicked,
-                            c.pick ?: fill,
-                            "$case picked"
-                        )
                     }
                 }
             }

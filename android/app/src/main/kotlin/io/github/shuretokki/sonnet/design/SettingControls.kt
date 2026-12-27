@@ -98,7 +98,7 @@ internal fun Segment(
     val haptic = LocalHapticFeedback.current
     val c = SonnetTheme.colors
     val fill =
-        if (selected) Modifier.background(c.picked) else Modifier
+        if (selected) Modifier.background(c.hero) else Modifier
     Box(
         Modifier.fillMaxHeight().focusRing(PILL_SHAPE).selectable(
             selected,
@@ -118,7 +118,7 @@ internal fun Segment(
     ) {
         Text(
             label,
-            color = if (selected) c.onPicked else c.textSoft,
+            color = if (selected) c.onHero else c.textSoft,
             fontWeight = if (selected) FontWeight.SemiBold else null,
             maxLines = 1,
             style = SonnetTheme.text.label

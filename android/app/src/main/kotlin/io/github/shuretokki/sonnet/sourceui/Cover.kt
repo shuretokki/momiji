@@ -81,8 +81,8 @@ internal fun NovelTile(
  * @param modifier Must set a width.
  * @param shareKey Name from [SourceKey.coverKey] when this cover grows
  *   into a novel page, or null.
- * @param glass Whether its edge bends and catches light. Covers inside
- *   a card or a row stay flat.
+ * @param glass Whether its edge bends and catches light in a style with
+ *   edges. Covers inside a card or a row stay flat.
  */
 @Composable
 internal fun Cover(

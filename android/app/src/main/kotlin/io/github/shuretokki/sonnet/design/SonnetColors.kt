@@ -36,8 +36,7 @@ data class SonnetColors internal constructor(
     val shine: Brush?,
     val heroStart: Color,
     val heroMiddle: Color? = null,
-    val heroEnd: Color? = null,
-    val pick: Color? = null
+    val heroEnd: Color? = null
 ) {
     val onHero = Color.White
 
@@ -46,7 +45,9 @@ data class SonnetColors internal constructor(
 
     /** Something failed, or an action that cannot be taken back. */
     val error = if (dark) ERROR_ON_DARK else ERROR_ON_LIGHT
-    val onPicked = if (pick == null) onHero else text
+
+    /** Whether this style draws edges that catch light. */
+    val hasEdge = outline.top != Color.Transparent
     val edge = Brush.verticalGradient(
         listOf(outline.top, outline.bottom)
     )
@@ -55,9 +56,6 @@ data class SonnetColors internal constructor(
     } else {
         Glow(heroStart, heroMiddle, heroEnd)
     }
-
-    /** Fill behind a selected choice. */
-    val picked = pick?.let(::SolidColor) ?: hero
 }
 
 internal fun SonnetColors.onPage(
@@ -77,13 +75,12 @@ internal fun SonnetColors.onPage(
             page
         ),
         action = lerp(heroStart, text, ACCENT_TEXT_SHARE),
-        outline = if (pick == null) {
+        outline = if (hasEdge) {
             Edge(text.copy(alpha = EDGE_ALPHA))
         } else {
             outline
         },
-        shine = null,
-        pick = pick?.let { if (isDark) raised else page }
+        shine = null
     )
 }
 
@@ -113,7 +110,6 @@ fun sonnetColors(
         action = palette.action.resolve(seed),
         outline = palette.edge(seed),
         shine = palette.shine,
-        pick = palette.pick?.resolve(seed),
         heroStart = heroColor(
             seed.hue,
             stops.start.saturation * seed.depth,
