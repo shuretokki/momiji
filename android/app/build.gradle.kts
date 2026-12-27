@@ -34,6 +34,12 @@ android {
             applicationIdSuffix = ".preview"
             isDebuggable = false
         }
+        create("speed") {
+            initWith(getByName("release"))
+            signingConfig = signingConfigs.getByName("debug")
+            applicationIdSuffix = ".speed"
+            isDebuggable = false
+        }
     }
     compileOptions {
         isCoreLibraryDesugaringEnabled = true
@@ -189,6 +195,11 @@ tasks.matching { it.name == "testDebugScreenshotTestDefaultTestSuite" }
 detekt {
     buildUponDefaultConfig = true
     config.setFrom(file("detekt.yml"))
+}
+
+tasks.matching { it.name == "lintDebug" }.configureEach {
+    dependsOn("compileSpeedKotlin", "detektSpeed")
+    dependsOn(":speed:assembleSpeed", ":speed:detektSpeed")
 }
 
 // okhttp's android build reads its domain list from app assets, which

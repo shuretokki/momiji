@@ -33,4 +33,4 @@ plugins {
 
 rootProject.name = "Sonnet"
 
-include(":app")
+include(":app", ":speed")

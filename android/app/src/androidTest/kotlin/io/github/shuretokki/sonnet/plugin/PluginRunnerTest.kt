@@ -49,7 +49,7 @@ class PluginRunnerTest {
             };
         """.trimIndent()
         val rules = HostRules(PluginSite("https://example.org"))
-        val pages = PageLoader("Test")
+        val pages = PageLoader({ "Test" })
         PluginSandbox.connect(test.targetContext, pages).use {
             it.open(js, rules).use { src ->
                 val urls = listOf(img, "https://example.org/two.png")
@@ -80,7 +80,7 @@ class PluginRunnerTest {
         val sandbox =
             PluginSandbox.connect(
                 test.targetContext,
-                PageLoader(agent, Dispatchers.IO)
+                PageLoader({ agent }, Dispatchers.IO)
             )
         val passed =
             sandbox.use {
