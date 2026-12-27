@@ -6,6 +6,9 @@
     "#src/*": "./src/*",
     "#shared/*": "./shared/*"
   },
+  "scripts": {
+    "build:pepper-carrot": "bun build plugins/pepper-carrot/index.ts --target browser --format cjs --external @libs/fetch --external cheerio --outfile dist/plugins/pepper-carrot.cjs"
+  },
   "dependencies": {
     "@noble/ciphers": "2.5.0",
     "cheerio": "1.2.0",

@@ -15,7 +15,7 @@ export default defineConfig({
   overrides: [
     {
       files: [
-        "**/{src,test,tools}/**/*.{js,jsx,mjs,cjs,ts,tsx,mts,cts}",
+        "**/{src,test,tools,plugins}/**/*.{js,jsx,mjs,cjs,ts,tsx,mts,cts}",
       ],
       rules: {
         "eslint/no-restricted-imports": [
