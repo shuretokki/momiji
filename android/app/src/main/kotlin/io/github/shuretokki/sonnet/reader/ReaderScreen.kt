@@ -46,8 +46,11 @@ import io.github.shuretokki.sonnet.design.pageFadeSpring
 import io.github.shuretokki.sonnet.design.pageSlideSpring
 import io.github.shuretokki.sonnet.design.pressPage
 import io.github.shuretokki.sonnet.plugin.ChapterPath
-import io.github.shuretokki.sonnet.sourceui.LoadState
-import io.github.shuretokki.sonnet.sourceui.ProblemNotice
+import io.github.shuretokki.sonnet.reader.comic.ComicGestures
+import io.github.shuretokki.sonnet.reader.comic.rememberComicGestures
+import io.github.shuretokki.sonnet.reader.comic.rememberComicPages
+import io.github.shuretokki.sonnet.source.LoadState
+import io.github.shuretokki.sonnet.source.ProblemNotice
 import kotlinx.coroutines.delay
 
 private const val SPINNER_DELAY_MS = 300L

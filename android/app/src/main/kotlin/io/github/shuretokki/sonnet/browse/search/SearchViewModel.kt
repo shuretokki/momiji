@@ -6,9 +6,9 @@ import io.github.shuretokki.sonnet.content.novelText
 import io.github.shuretokki.sonnet.plugin.InstalledPlugin
 import io.github.shuretokki.sonnet.plugin.NovelLink
 import io.github.shuretokki.sonnet.plugin.PluginException
-import io.github.shuretokki.sonnet.sourceui.LoadState
-import io.github.shuretokki.sonnet.sourceui.loadState
-import io.github.shuretokki.sonnet.sourceui.screenScope
+import io.github.shuretokki.sonnet.source.LoadState
+import io.github.shuretokki.sonnet.source.loadState
+import io.github.shuretokki.sonnet.source.screenScope
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.ensureActive

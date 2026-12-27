@@ -8,6 +8,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import io.github.shuretokki.sonnet.design.SonnetTheme
 import io.github.shuretokki.sonnet.design.surface
+import io.github.shuretokki.sonnet.reader.comic.comicEndSurface
 import io.github.shuretokki.sonnet.shared.Dimens
 
 @Composable

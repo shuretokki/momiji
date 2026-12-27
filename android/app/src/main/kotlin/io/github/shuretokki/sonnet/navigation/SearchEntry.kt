@@ -20,7 +20,7 @@ import io.github.shuretokki.sonnet.plugin.pluginStore
 import io.github.shuretokki.sonnet.plugin.source
 import io.github.shuretokki.sonnet.routes.page
 import io.github.shuretokki.sonnet.runtime.SonnetApplication
-import io.github.shuretokki.sonnet.sourceui.firstStep
+import io.github.shuretokki.sonnet.source.firstStep
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch

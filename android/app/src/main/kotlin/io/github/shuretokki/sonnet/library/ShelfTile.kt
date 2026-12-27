@@ -38,7 +38,7 @@ import io.github.shuretokki.sonnet.design.pressQuiet
 import io.github.shuretokki.sonnet.plugin.picture
 import io.github.shuretokki.sonnet.routes.NovelPage
 import io.github.shuretokki.sonnet.shared.Dimens
-import io.github.shuretokki.sonnet.sourceui.Cover
+import io.github.shuretokki.sonnet.source.Cover
 
 /**
  * Show one novel in a shelf.

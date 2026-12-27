@@ -27,6 +27,7 @@ import io.github.shuretokki.sonnet.design.ButtonLook
 import io.github.shuretokki.sonnet.design.ButtonSize
 import io.github.shuretokki.sonnet.design.SonnetButton
 import io.github.shuretokki.sonnet.design.SonnetTheme
+import io.github.shuretokki.sonnet.reader.comic.PICTURE_MIN_HEIGHT_DP
 import io.github.shuretokki.sonnet.shared.Dimens
 
 @Composable

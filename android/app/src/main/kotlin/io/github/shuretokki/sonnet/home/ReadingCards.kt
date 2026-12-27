@@ -55,7 +55,7 @@ import io.github.shuretokki.sonnet.library.ShelfKind
 import io.github.shuretokki.sonnet.library.page
 import io.github.shuretokki.sonnet.plugin.picture
 import io.github.shuretokki.sonnet.shared.Dimens
-import io.github.shuretokki.sonnet.sourceui.Cover
+import io.github.shuretokki.sonnet.source.Cover
 
 private const val CARD = "continue"
 

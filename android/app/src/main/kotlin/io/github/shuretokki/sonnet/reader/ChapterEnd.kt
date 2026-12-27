@@ -39,6 +39,7 @@ import io.github.shuretokki.sonnet.design.mirrorInRtl
 import io.github.shuretokki.sonnet.design.pressFeedback
 import io.github.shuretokki.sonnet.design.pressQuiet
 import io.github.shuretokki.sonnet.design.surface
+import io.github.shuretokki.sonnet.reader.comic.comicEndSurface
 import io.github.shuretokki.sonnet.shared.Dimens
 
 private val ARROW_SIZE = 40.dp

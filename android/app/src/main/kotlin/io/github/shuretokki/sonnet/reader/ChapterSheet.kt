@@ -9,8 +9,8 @@ import io.github.shuretokki.sonnet.chapters.ReaderChapters
 import io.github.shuretokki.sonnet.design.SonnetSheet
 import io.github.shuretokki.sonnet.design.pulse
 import io.github.shuretokki.sonnet.plugin.ChapterPath
-import io.github.shuretokki.sonnet.sourceui.LoadState
-import io.github.shuretokki.sonnet.sourceui.ProblemNotice
+import io.github.shuretokki.sonnet.source.LoadState
+import io.github.shuretokki.sonnet.source.ProblemNotice
 
 @Composable
 internal fun ChapterSheet(

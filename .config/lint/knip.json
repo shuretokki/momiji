@@ -4,13 +4,12 @@
     "test/**/*.{test,spec}.{ts,tsx,mts,cts}",
     "tools/*.ts",
     "plugins/*/index.ts",
-    "src/boundary/plugin-host/host.ts",
+    "host/host.ts",
     ".config/lint/oxlint.config.ts",
     ".config/lint/oxlint-plugin.mjs"
   ],
   "project": [
-    "{src,test,tools,plugins}/**/*.{ts,tsx,mts,cts}",
-    "!src/generated/**",
+    "{host,test,tools,plugins}/**/*.{ts,tsx,mts,cts}",
     ".config/lint/oxlint*"
   ],
   "commitlint": { "config": [".config/text/commitlint.config.ts"] },
@@ -19,7 +18,6 @@
     "@ast-grep/cli",
     "@commitlint/cli",
     "dependency-cruiser",
-    "oxfmt",
-    "quicktype"
+    "oxfmt"
   ]
 }

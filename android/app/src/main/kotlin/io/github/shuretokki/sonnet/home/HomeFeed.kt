@@ -5,8 +5,8 @@ import io.github.shuretokki.sonnet.library.NovelKey
 import io.github.shuretokki.sonnet.library.NovelShelf
 import io.github.shuretokki.sonnet.plugin.ChallengeNeeded
 import io.github.shuretokki.sonnet.plugin.source
-import io.github.shuretokki.sonnet.sourceui.LoadState
-import io.github.shuretokki.sonnet.sourceui.loadState
+import io.github.shuretokki.sonnet.source.LoadState
+import io.github.shuretokki.sonnet.source.loadState
 import java.io.IOException
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll

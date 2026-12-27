@@ -41,6 +41,15 @@ import io.github.shuretokki.sonnet.design.SonnetDivider
 import io.github.shuretokki.sonnet.design.SonnetTheme
 import io.github.shuretokki.sonnet.design.keyedItemsIndexed
 import io.github.shuretokki.sonnet.design.rememberFontFamily
+import io.github.shuretokki.sonnet.reader.comic.ComicEnding
+import io.github.shuretokki.sonnet.reader.comic.ComicFrame
+import io.github.shuretokki.sonnet.reader.comic.ComicGestures
+import io.github.shuretokki.sonnet.reader.comic.ComicPages
+import io.github.shuretokki.sonnet.reader.comic.ComicPicture
+import io.github.shuretokki.sonnet.reader.comic.ComicZoom
+import io.github.shuretokki.sonnet.reader.comic.comicGestures
+import io.github.shuretokki.sonnet.reader.comic.endingPictureIndex
+import io.github.shuretokki.sonnet.reader.comic.rememberComicEdge
 import io.github.shuretokki.sonnet.shared.Dimens
 
 private val FIRST_LINE_INSET = 116.dp

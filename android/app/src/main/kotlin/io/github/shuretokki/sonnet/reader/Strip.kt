@@ -3,6 +3,7 @@ package io.github.shuretokki.sonnet.reader
 import androidx.compose.ui.text.AnnotatedString
 import io.github.shuretokki.sonnet.plugin.ChapterPath
 import io.github.shuretokki.sonnet.plugin.SourcePicture
+import io.github.shuretokki.sonnet.reader.comic.ComicSize
 
 private const val WORDS_PER_MIN = 230
 internal const val FIRST_CHAPTER_BLOCK_INDEX = 1

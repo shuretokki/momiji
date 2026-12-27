@@ -48,9 +48,9 @@ import io.github.shuretokki.sonnet.plugin.pluginStore
 import io.github.shuretokki.sonnet.routes.NovelPage
 import io.github.shuretokki.sonnet.routes.page
 import io.github.shuretokki.sonnet.runtime.SonnetApplication
-import io.github.shuretokki.sonnet.sourceui.LoadState
-import io.github.shuretokki.sonnet.sourceui.firstStep
-import io.github.shuretokki.sonnet.sourceui.loadState
+import io.github.shuretokki.sonnet.source.LoadState
+import io.github.shuretokki.sonnet.source.firstStep
+import io.github.shuretokki.sonnet.source.loadState
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 

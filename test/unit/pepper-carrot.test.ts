@@ -1,11 +1,8 @@
 import { afterAll, beforeAll, expect, test } from "bun:test";
 import { compileFunction } from "node:vm";
 import { z } from "zod";
-import { next, reply } from "#src/boundary/plugin-host/channel.ts";
-import type {
-  Evaluate,
-  PluginCall,
-} from "#src/boundary/plugin-host/host.ts";
+import { next, reply } from "#host/channel.ts";
+import type { Evaluate, PluginCall } from "#host/host.ts";
 
 const site = "https://www.peppercarrot.com";
 const indexPath = "/en/webcomics/peppercarrot.html";
@@ -64,7 +61,7 @@ beforeAll(async () => {
     "exports",
   ]);
   const run = z.custom<Evaluate>().parse(fn);
-  await import("#src/boundary/plugin-host/host.ts");
+  await import("#host/host.ts");
   expect(hostSchema.parse(globalThis).sonnet.load(run)).toBe(
     "pepper-carrot",
   );

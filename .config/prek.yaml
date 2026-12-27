@@ -59,7 +59,7 @@ repos:
         name: Shared sources
         language: system
         entry: just sync-check
-        files: '^(shared|src/generated|android/app/src/generated|tools)/'
+        files: '^(shared|web/generated|android/app/src/generated|tools)/'
         pass_filenames: false
       - id: commitlint
         name: Conventional Commits

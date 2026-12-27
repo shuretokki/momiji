@@ -13,7 +13,7 @@ import io.github.shuretokki.sonnet.plugin.TitleKind
 import io.github.shuretokki.sonnet.plugin.healthTestPlugin
 import io.github.shuretokki.sonnet.plugin.source
 import io.github.shuretokki.sonnet.routes.NovelPage
-import io.github.shuretokki.sonnet.sourceui.LoadState
+import io.github.shuretokki.sonnet.source.LoadState
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.cancelChildren
 import kotlinx.coroutines.flow.first

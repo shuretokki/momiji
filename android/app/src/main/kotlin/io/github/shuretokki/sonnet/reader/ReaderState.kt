@@ -9,7 +9,8 @@ import io.github.shuretokki.sonnet.plugin.PluginSite
 import io.github.shuretokki.sonnet.plugin.SourceKey
 import io.github.shuretokki.sonnet.plugin.SourcePicture
 import io.github.shuretokki.sonnet.plugin.picture
-import io.github.shuretokki.sonnet.sourceui.LoadState
+import io.github.shuretokki.sonnet.reader.comic.ComicSize
+import io.github.shuretokki.sonnet.source.LoadState
 import kotlin.math.abs
 
 /**

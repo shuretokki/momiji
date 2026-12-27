@@ -29,7 +29,7 @@ Put `mise exec --` before each `just` command below, unless your shell already a
 | A page or its behavior | `android/app/src/main/kotlin/io/github/shuretokki/sonnet/`, in that page's folder |
 | A shared design part | [Design rules](../docs/android/design.md) first, then `design/` in that same folder and its sample in `android/app/src/gallery/` |
 | Text on screen | `android/app/src/main/res/values/strings.xml` |
-| How plugins run | `src/boundary/plugin-host/` |
+| How plugins run | `host/` |
 | A plugin | `plugins/` |
 | Colors and sizes | `shared/tokens/`, then run `just sync` |
 | Kotlin tests | `android/app/src/test/` |
@@ -39,7 +39,7 @@ Put `mise exec --` before each `just` command below, unless your shell already a
 | A tool | `.config/mise.toml` and `nix/packages.nix` |
 | A check | `justfile` and `.github/workflows/checks.yml` |
 
-Leave generated files alone. `just sync` writes `src/generated/` and `android/app/src/generated/`.
+Leave generated files alone. `just sync` writes `web/generated/` and `android/app/src/generated/`.
 
 ## Work on Android
 
@@ -67,7 +67,7 @@ Put a file's main operation near its top. Private helpers follow their first cal
 
 ## Work on plugins
 
-Plugins are JavaScript files. Our host in `src/boundary/plugin-host/` gives them page requests, an HTML parser and storage, and checks what they return. `plugins/pepper-carrot/` is a full example.
+Plugins are JavaScript files. Our host in `host/` gives them page requests, an HTML parser and storage, and checks what they return. `plugins/pepper-carrot/` is a full example.
 
 | Command | Use |
 | --- | --- |

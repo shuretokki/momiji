@@ -21,7 +21,7 @@
     "isolatedModules": true
   },
   "include": [
-    "src/**/*.ts",
+    "host/**/*.ts",
     "test/**/*.ts",
     "tools/**/*.ts",
     "plugins/**/*.ts",

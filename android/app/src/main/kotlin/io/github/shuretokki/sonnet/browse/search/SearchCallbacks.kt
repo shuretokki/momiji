@@ -4,7 +4,7 @@ import io.github.shuretokki.sonnet.library.NovelShelf
 import io.github.shuretokki.sonnet.library.ShelfCallbacks
 import io.github.shuretokki.sonnet.plugin.InstalledPlugin
 import io.github.shuretokki.sonnet.routes.NovelPage
-import io.github.shuretokki.sonnet.sourceui.FirstStep
+import io.github.shuretokki.sonnet.source.FirstStep
 
 internal class SearchCallbacks(
     val shelf: ShelfCallbacks,
