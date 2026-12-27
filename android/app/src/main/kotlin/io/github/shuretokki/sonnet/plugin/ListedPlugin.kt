@@ -20,18 +20,23 @@ data class ListedPlugin(
 internal const val PLUGIN_LIMIT_BYTES = 5_000_000
 private val json = Json { ignoreUnknownKeys = true }
 
-fun parsePluginList(text: String) = runCatching {
+fun parsePluginList(text: String): Result<List<ListedPlugin>> = try {
     require(text.encodeToByteArray().size <= PLUGIN_LIMIT_BYTES) {
         "Plugin list exceeds 5 MB"
     }
     val arr = json.parseToJsonElement(text)
     require(arr is JsonArray) { "Expected a plugin list array" }
-    arr.mapNotNull { entry ->
-        val p = runCatching {
+    val list = arr.mapNotNull { entry ->
+        val p = try {
             json.decodeFromJsonElement<ListedPlugin>(entry)
-        }.getOrNull()
+        } catch (_: IllegalArgumentException) {
+            null
+        }
         p?.takeIf { isHttps(it.url) && isHttps(it.iconUrl) }
     }
+    Result.success(list)
+} catch (e: IllegalArgumentException) {
+    Result.failure(e)
 }
 
 internal fun isHttps(address: String): Boolean {
