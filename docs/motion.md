@@ -16,6 +16,8 @@ Each row describes a visible change or groups changes with matching motion. When
 | Dock hides on subpages and comes back (N9) | Slides by its height with `pageMoveSpring` | Snaps | done |
 | Open or close a standard page (N10) | `pageSlide` slides an incoming page and shifts its underlay | Snaps | done |
 | Open or close an eligible novel or reader page (N11) | Page fades with `timedFade`. A page behind a novel also blurs softly and fades | Snaps, blur off | done |
+| Tap a tab that is already open (N14) | Page scrolls to its top | Snaps | done |
+| Content slides below a tab's buttons (N15) | `softTopEdge` shading grows with scroll distance | Follows scroll | done |
 | A matching cover travels with its text (N12–N13) | `sharedCover` moves and rounds a cover. `overCover` fades text | Off | done |
 
 ## Home
@@ -125,7 +127,7 @@ Each row describes a visible change or groups changes with matching motion. When
 | Edit chapter query, remove rows, or reset list position during search (C5, C11–C12) | Text updates, unmatched rows leave, and list resets directly | Same | instant — keep matches visible as you type |
 | Reverse chapter sort (C6) | List reverses. Position stays or resets according to pinned controls | Same | gap |
 | Jump to first or last chapter (C7) | List moves directly to target | Same | instant — skip travel through a long list |
-| Pinned chapter bar comes and goes (C8) | Fades in and out | Snaps | done |
+| Pinned chapter bar comes and goes (C8) | Bar and its shading fade together with `menuFadeSpring`. Back stays in place | Snaps | done |
 | Tools move between pinned and inline positions (C9) | Controls and focus move at scroll boundary | Follows scroll | instant — keep controls with their scroll position |
 | Search and Cancel replace title and actions, or No Chapters comes and goes (C10, C15) | Controls or text swap | Same | gap |
 | Reader chooser locates an open chapter (C13) | List jumps to its reading position | Same | instant — restore reading position |

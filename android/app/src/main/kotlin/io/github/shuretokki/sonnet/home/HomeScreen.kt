@@ -2,29 +2,28 @@ package io.github.shuretokki.sonnet.home
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawing
-import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.shuretokki.sonnet.R
 import io.github.shuretokki.sonnet.design.EmptyNotice
 import io.github.shuretokki.sonnet.design.FoldRow
 import io.github.shuretokki.sonnet.design.PageSize
 import io.github.shuretokki.sonnet.design.SonnetButton
+import io.github.shuretokki.sonnet.design.TabFrame
+import io.github.shuretokki.sonnet.design.TabPage
 import io.github.shuretokki.sonnet.design.keyedItems
 import io.github.shuretokki.sonnet.design.menuFadeSpring
 import io.github.shuretokki.sonnet.design.options
 import io.github.shuretokki.sonnet.design.quickLook
+import io.github.shuretokki.sonnet.design.tabScroll
 import io.github.shuretokki.sonnet.library.CoverOrigin
 import io.github.shuretokki.sonnet.library.NovelRecord
 import io.github.shuretokki.sonnet.library.NovelShelf
@@ -81,44 +80,61 @@ internal fun HomeScreen(
     state: HomeState,
     callbacks: HomeCallbacks,
     modifier: Modifier = Modifier,
-    bottomPadding: Dp = 0.dp
+    frame: TabFrame = TabFrame()
 ) {
-    val edges = WindowInsetsSides.Top + WindowInsetsSides.Horizontal
+    val origin = rememberCoverOrigin()
+    val list = rememberLazyListState()
+    TabPage(
+        remember(list) { list.tabScroll() },
+        modifier,
+        frame,
+        { HomeNews(state, callbacks) }
+    ) {
+        LazyColumn(
+            Modifier.fillMaxSize(),
+            list,
+            contentPadding =
+                PaddingValues(
+                    bottom = frame.bottomPadding + Dimens.spaceSm
+                )
+        ) {
+            homeRows(state, callbacks, origin)
+        }
+    }
+}
+
+private fun LazyListScope.homeRows(
+    state: HomeState,
+    callbacks: HomeCallbacks,
+    origin: CoverOrigin
+) {
     val shelf = state.shelf
     val current = shelf.current
     val also = shelf.reading(state.today)
         .filter { it.key != current?.key }
         .distinctBy { it.key }.take(ALSO_READING_COUNT)
-    val origin = rememberCoverOrigin()
-    LazyColumn(
-        modifier.fillMaxSize()
-            .windowInsetsPadding(WindowInsets.safeDrawing.only(edges)),
-        contentPadding =
-            PaddingValues(bottom = bottomPadding + Dimens.spaceSm)
-    ) {
-        item { HomeTop(state, callbacks) }
-        current?.let {
-            item("continue:${it.key}") {
-                ContinueCard(
-                    it,
-                    callbacks.shelf,
-                    origin,
-                    Modifier.animateItem()
-                )
-            }
+    item { HomeTop(state) }
+    current?.let {
+        item("continue:${it.key}") {
+            ContinueCard(
+                it,
+                callbacks.shelf,
+                origin,
+                Modifier.animateItem()
+            )
         }
-        alsoReading(also, callbacks.shelf)
-        val prior = recordShelves(state, callbacks.shelf, origin)
-        suggestions(state.suggestions, callbacks, origin, prior)
-        sourceStatus(state, callbacks.onRetry, prior)
-        state.step?.let { step ->
-            item("first-step:$step") {
-                NextStep(
-                    step,
-                    callbacks.onPlugins,
-                    Modifier.animateItem()
-                )
-            }
+    }
+    alsoReading(also, callbacks.shelf)
+    val prior = recordShelves(state, callbacks.shelf, origin)
+    suggestions(state.suggestions, callbacks, origin, prior)
+    sourceStatus(state, callbacks.onRetry, prior)
+    state.step?.let { step ->
+        item("first-step:$step") {
+            NextStep(
+                step,
+                callbacks.onPlugins,
+                Modifier.animateItem()
+            )
         }
     }
 }

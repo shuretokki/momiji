@@ -25,7 +25,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
@@ -38,13 +37,16 @@ import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.scene.Scene
 import androidx.navigation3.ui.NavDisplay
 import io.github.shuretokki.sonnet.appearance.Appearance
+import io.github.shuretokki.sonnet.appearance.NavigationStyle
 import io.github.shuretokki.sonnet.appearance.StartPage
 import io.github.shuretokki.sonnet.appearance.appearanceStore
 import io.github.shuretokki.sonnet.design.LocalNoticeBar
 import io.github.shuretokki.sonnet.design.NoticeBar
 import io.github.shuretokki.sonnet.design.NoticeHost
 import io.github.shuretokki.sonnet.design.SonnetTheme
+import io.github.shuretokki.sonnet.design.TabFrame
 import io.github.shuretokki.sonnet.design.pageSlide
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.launch
 
 private val tabs = setOf<NavKey>(Home, Browse, Library, Settings)
@@ -76,6 +78,9 @@ private fun AppShell(
     val notices = sonnetApp().notices
     val prefs = rememberUpdatedState(appearance)
     val bar = remember { BarMotion() }
+    val taps = remember {
+        MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+    }
     // a page change must not stop an undo that already began.
     val scope = rememberCoroutineScope()
     val capsule = remember(stack, scope) {
@@ -88,27 +93,37 @@ private fun AppShell(
             contentWindowInsets = WindowInsets(0, 0, 0, 0),
             snackbarHost = { NoticeHost(notices) },
             bottomBar = {
-                SonnetNavigationBar(
-                    stack.last { it in tabs },
-                    appearance.navigation,
-                    stack::selectTab,
-                    Modifier.graphicsLayer {
-                        translationY = (1f - bar.shown()) * size.height
-                    }.focusProperties {
-                        canFocus = stack.last() in tabs
-                    }
-                )
+                TabNavigation(stack, appearance.navigation, bar) {
+                    stack.tapTab(it, taps)
+                }
             }
         ) { pad ->
-            val space =
-                rememberUpdatedState(pad.calculateBottomPadding())
-            val pages = stack.screenEntries(prefs, space, onChange)
+            val space = pad.calculateBottomPadding()
+            val frame = rememberUpdatedState(
+                remember(space, taps) { TabFrame(space, taps) }
+            )
+            val pages = stack.screenEntries(prefs, frame, onChange)
             CoverTransitions(stack.last()) {
                 AppDisplay(stack, bar, pages)
             }
         }
     }
 }
+
+@Composable
+private fun TabNavigation(
+    stack: NavBackStack<NavKey>,
+    style: NavigationStyle,
+    bar: BarMotion,
+    onSelect: (NavKey) -> Unit
+) = SonnetNavigationBar(
+    stack.last { it in tabs },
+    style,
+    onSelect,
+    Modifier.graphicsLayer {
+        translationY = (1f - bar.shown()) * size.height
+    }.focusProperties { canFocus = stack.last() in tabs }
+)
 
 /** Open a chosen page first, with Home behind it. */
 @Composable
@@ -176,19 +191,19 @@ private fun AnimatedContentTransitionScope<Scene<NavKey>>.pageMotion(
 
 private fun NavBackStack<NavKey>.screenEntries(
     appearance: State<Appearance>,
-    bottomPadding: State<Dp>,
+    frame: State<TabFrame>,
     onChange: ((Appearance) -> Appearance) -> Unit
 ): (NavKey) -> NavEntry<NavKey> = entryProvider {
-    shelfEntries(this@screenEntries, bottomPadding) {
+    shelfEntries(this@screenEntries, frame) {
         selectTab(Browse)
     }
-    pluginEntries(this@screenEntries, bottomPadding)
+    pluginEntries(this@screenEntries, frame)
     novelEntries(this@screenEntries)
     readerEntry(this@screenEntries)
     settingsEntries(
         this@screenEntries,
         appearance,
-        bottomPadding,
+        frame,
         onChange
     )
 }
@@ -196,6 +211,17 @@ private fun NavBackStack<NavKey>.screenEntries(
 internal fun NavBackStack<NavKey>.open(page: NavKey) {
     if (last() != page) {
         val _ = add(page)
+    }
+}
+
+private fun NavBackStack<NavKey>.tapTab(
+    tab: NavKey,
+    again: MutableSharedFlow<Unit>
+) {
+    if (last() == tab) {
+        val _ = again.tryEmit(Unit)
+    } else {
+        selectTab(tab)
     }
 }
 

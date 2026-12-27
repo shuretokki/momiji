@@ -37,7 +37,7 @@ private val BADGE_TOP = 7.dp
 private val NEWS_WIDTH = 318.dp
 
 @Composable
-internal fun HomeTop(state: HomeState, callbacks: HomeCallbacks) {
+internal fun HomeTop(state: HomeState) {
     var hour by remember { mutableIntStateOf(LocalTime.now().hour) }
     LifecycleResumeEffect(Unit) {
         hour = LocalTime.now().hour
@@ -53,7 +53,7 @@ internal fun HomeTop(state: HomeState, callbacks: HomeCallbacks) {
         stringResource(greeting(hour)),
         news.takeIf { chapters > 0 },
         Modifier.padding(horizontal = Dimens.spaceMd)
-    ) { HomeNews(state, callbacks) }
+    )
 }
 
 @StringRes
@@ -64,7 +64,7 @@ internal fun greeting(hour: Int) = when (hour) {
 }
 
 @Composable
-private fun HomeNews(state: HomeState, callbacks: HomeCallbacks) {
+internal fun HomeNews(state: HomeState, callbacks: HomeCallbacks) {
     val count = state.newsCount
     AnchoredMenu(anchor = { open ->
         IconCapsule {

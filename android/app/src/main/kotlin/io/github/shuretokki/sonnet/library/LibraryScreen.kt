@@ -3,20 +3,15 @@ package io.github.shuretokki.sonnet.library
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawing
-import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.dp
 import io.github.shuretokki.sonnet.R
 import io.github.shuretokki.sonnet.design.EmptyNotice
 import io.github.shuretokki.sonnet.design.LinkSetting
@@ -24,8 +19,11 @@ import io.github.shuretokki.sonnet.design.PageSize
 import io.github.shuretokki.sonnet.design.PageTop
 import io.github.shuretokki.sonnet.design.SettingGroup
 import io.github.shuretokki.sonnet.design.SonnetButton
+import io.github.shuretokki.sonnet.design.TabFrame
+import io.github.shuretokki.sonnet.design.TabPage
 import io.github.shuretokki.sonnet.design.keyedItems
 import io.github.shuretokki.sonnet.design.options
+import io.github.shuretokki.sonnet.design.tabScroll
 import io.github.shuretokki.sonnet.shared.Dimens
 
 private const val SHELF_SIZE = 12
@@ -38,32 +36,49 @@ internal fun LibraryScreen(
     today: Long,
     callbacks: ShelfCallbacks,
     onBrowse: () -> Unit,
-    bottomPadding: Dp = 0.dp
+    frame: TabFrame = TabFrame()
 ) {
-    val edges = WindowInsetsSides.Top + WindowInsetsSides.Horizontal
     val origin = rememberCoverOrigin()
-    LazyColumn(
-        Modifier.fillMaxSize()
-            .windowInsetsPadding(WindowInsets.safeDrawing.only(edges)),
-        contentPadding =
-            PaddingValues(bottom = bottomPadding + Dimens.spaceSm)
+    val list = rememberLazyListState()
+    TabPage(
+        remember(list) { list.tabScroll() },
+        frame = frame
     ) {
-        item {
-            PageTop(
-                stringResource(R.string.library),
-                Modifier.padding(horizontal = Dimens.spaceMd)
-            )
+        LazyColumn(
+            Modifier.fillMaxSize(),
+            list,
+            contentPadding =
+                PaddingValues(
+                    bottom = frame.bottomPadding + Dimens.spaceSm
+                )
+        ) {
+            libraryRows(shelf, today, callbacks, origin, onBrowse)
         }
-        if (shelf.novels.isEmpty()) {
-            item { EmptyLibrary(onBrowse) }
-        } else {
-            item { LibraryLists(shelf, callbacks) }
-        }
-        for (kind in shelfKinds) {
-            val novels = kind.pick(shelf, today).take(SHELF_SIZE)
-            if (novels.isNotEmpty()) {
-                libraryShelf(kind, novels, callbacks, origin)
-            }
+    }
+}
+
+private fun LazyListScope.libraryRows(
+    shelf: NovelShelf,
+    today: Long,
+    callbacks: ShelfCallbacks,
+    origin: CoverOrigin,
+    onBrowse: () -> Unit
+) {
+    item {
+        PageTop(
+            stringResource(R.string.library),
+            Modifier.padding(horizontal = Dimens.spaceMd)
+        )
+    }
+    if (shelf.novels.isEmpty()) {
+        item { EmptyLibrary(onBrowse) }
+    } else {
+        item { LibraryLists(shelf, callbacks) }
+    }
+    for (kind in shelfKinds) {
+        val novels = kind.pick(shelf, today).take(SHELF_SIZE)
+        if (novels.isNotEmpty()) {
+            libraryShelf(kind, novels, callbacks, origin)
         }
     }
 }

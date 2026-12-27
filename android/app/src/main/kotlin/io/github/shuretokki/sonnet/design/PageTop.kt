@@ -20,9 +20,6 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawWithCache
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.res.painterResource
@@ -54,26 +51,24 @@ private fun headerOffset(index: Int, offset: Int) =
 
 /** Start a main tab with room for a button, then its title. */
 @Composable
-internal fun PageTop(
-    title: String,
-    modifier: Modifier = Modifier,
-    action: (@Composable () -> Unit)? = null
-) = Column(modifier) {
-    TopStrip(action)
-    PageTitle(title)
-}
+internal fun PageTop(title: String, modifier: Modifier = Modifier) =
+    Column(
+        modifier
+    ) {
+        TopStrip()
+        PageTitle(title)
+    }
 
 /** Start Home with our mark, then a small greeting. */
 @Composable
 internal fun WelcomeTop(
     greeting: String,
     note: String?,
-    modifier: Modifier = Modifier,
-    action: (@Composable () -> Unit)? = null
+    modifier: Modifier = Modifier
 ) = Column(modifier) {
     val c = SonnetTheme.colors
     val text = SonnetTheme.text
-    TopStrip(action, navigation = {
+    TopStrip(navigation = {
         Icon(
             painterResource(R.drawable.sonnet_mark),
             null,
@@ -134,8 +129,8 @@ internal fun PinnedPage(
 ) = Column(Modifier.fillMaxSize().safeDrawingPadding()) {
     val titleHeight = remember { mutableIntStateOf(0) }
     TopStrip(
-        action,
         Modifier.padding(horizontal = Dimens.spaceMd),
+        action,
         navigation = {
             SonnetIconButton(
                 R.drawable.ph_arrow_left,
@@ -192,8 +187,8 @@ private fun Density.titleEnd(titleHeight: IntState) =
 
 @Composable
 private fun TopStrip(
-    action: (@Composable () -> Unit)?,
     modifier: Modifier = Modifier,
+    action: (@Composable () -> Unit)? = null,
     navigation: (@Composable () -> Unit)? = null,
     title: (@Composable () -> Unit)? = null
 ) = Box(
@@ -216,19 +211,20 @@ private fun TopStrip(
     }
 }
 
-/** Fade content out where it slides below a strip. */
+/** Show Back at one place on each page that draws its own bar. */
 @Composable
-private fun Modifier.softTopEdge(scrollOffset: () -> Float): Modifier {
-    val page = SonnetTheme.colors.page
-    return drawWithCache {
-        val edge = Size(size.width, Dimens.spaceSm.toPx())
-        val fade = Brush.verticalGradient(
-            listOf(page, page.copy(alpha = 0f)),
-            endY = edge.height
-        )
-        onDrawWithContent {
-            drawContent()
-            if (scrollOffset() > 0f) drawRect(fade, size = edge)
-        }
-    }
+internal fun PageBack(
+    onBack: () -> Unit,
+    modifier: Modifier = Modifier
+) = Box(
+    modifier.padding(start = Dimens.spaceMd).height(PageSize.strip),
+    Alignment.Center
+) {
+    SonnetIconButton(
+        R.drawable.ph_arrow_left,
+        stringResource(R.string.back),
+        onBack,
+        Modifier.size(PageSize.button),
+        mirrorInRtl = true
+    )
 }

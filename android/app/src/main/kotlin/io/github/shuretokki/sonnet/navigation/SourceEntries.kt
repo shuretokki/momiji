@@ -4,7 +4,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.Dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation3.runtime.EntryProviderScope
@@ -30,6 +29,7 @@ import io.github.shuretokki.sonnet.browse.search.SearchScreen
 import io.github.shuretokki.sonnet.browse.search.SearchViewModel
 import io.github.shuretokki.sonnet.design.FoldRow
 import io.github.shuretokki.sonnet.design.SonnetButton
+import io.github.shuretokki.sonnet.design.TabFrame
 import io.github.shuretokki.sonnet.library.page
 import io.github.shuretokki.sonnet.plugin.HealthOutcome
 import io.github.shuretokki.sonnet.plugin.HealthStep
@@ -42,7 +42,7 @@ import kotlinx.coroutines.flow.first
 
 internal fun EntryProviderScope<NavKey>.pluginEntries(
     stack: NavBackStack<NavKey>,
-    bottomPadding: State<Dp>
+    frame: State<TabFrame>
 ) {
     entry<Browse> {
         BrowseScreen(
@@ -52,7 +52,7 @@ internal fun EntryProviderScope<NavKey>.pluginEntries(
                 onSearch = { term -> stack.open(SearchPage(term)) },
                 onPlugins = { stack.open(PluginsPage) }
             ),
-            bottomPadding = bottomPadding.value
+            frame = frame.value
         )
     }
     entry<PluginsPage> {
