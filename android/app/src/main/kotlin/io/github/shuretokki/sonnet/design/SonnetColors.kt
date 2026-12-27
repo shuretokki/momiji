@@ -7,8 +7,7 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
-import io.github.shuretokki.sonnet.appearance.Scheme
-import io.github.shuretokki.sonnet.appearance.Style
+import io.github.shuretokki.sonnet.appearance.Appearance
 
 private const val MAX_LUMINANCE_WITH_WHITE_TEXT = 1.05f / 4.5f - 0.05f
 private val ERROR_ON_DARK = Color(color = 0xFFF2B8B5)
@@ -85,15 +84,13 @@ internal fun SonnetColors.onPage(
 }
 
 fun sonnetColors(
-    style: Style,
-    scheme: Scheme,
+    look: Appearance,
     dark: Boolean,
-    blackPage: Boolean = false,
     wallpaperAccent: Color? = null
 ): SonnetColors {
-    val palette = paletteFor(style, dark)
-    val seed = paletteSeed(scheme, wallpaperAccent)
-    val black = blackPage && palette.supportsBlackPage
+    val palette = paletteFor(look, dark)
+    val seed = paletteSeed(look.scheme, wallpaperAccent)
+    val black = look.black && palette.supportsBlackPage
     val neutrals = palette.neutrals
     val page = if (black) Color.Black else neutrals.page.resolve(seed)
     val stops = palette.hero

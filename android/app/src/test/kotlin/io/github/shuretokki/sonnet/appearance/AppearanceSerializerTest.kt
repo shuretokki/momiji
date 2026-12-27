@@ -16,6 +16,7 @@ class AppearanceSerializerTest {
             scheme = Scheme.Purple,
             navigation = NavigationStyle.Bar,
             black = true,
+            flat = true,
             font = Typeface.Outfit,
             textPercent = 120,
             start = StartPage.Library,
@@ -66,7 +67,7 @@ class AppearanceSerializerTest {
         val text = """
             {"mode":"Future","style":"Future","corners":"Future",
              "scheme":"Future","navigation":"Future","font":"Future",
-             "start":"Future","black":null,"textPercent":null,
+             "start":"Future","black":null,"flat":null,"textPercent":null,
              "lessMotion":null,"vibration":null}
         """.trimIndent()
         val got = AppearanceSerializer.readFrom(text.byteInputStream())
