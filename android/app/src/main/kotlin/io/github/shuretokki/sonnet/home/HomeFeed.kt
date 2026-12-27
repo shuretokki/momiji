@@ -15,9 +15,6 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 
-private const val MAX_GENRE_REQUESTS = 8
-private const val MAX_GENRE_REQUESTS_PER_SOURCE = 2
-
 internal class HomeFeed(
     val shelf: Flow<NovelShelf> = flowOf(NovelShelf()),
     val now: () -> Long = System::currentTimeMillis,
@@ -40,6 +37,9 @@ internal class HomeFeed(
         }
     }
 }
+
+private const val MAX_GENRE_REQUESTS = 8
+private const val MAX_GENRE_REQUESTS_PER_SOURCE = 2
 
 internal suspend fun HomeFeed.learnGenres(
     offers: Offers,

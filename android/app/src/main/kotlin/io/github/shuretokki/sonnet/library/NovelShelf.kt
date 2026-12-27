@@ -8,31 +8,75 @@ import io.github.shuretokki.sonnet.plugin.TitleKind
 import kotlin.math.pow
 import kotlinx.serialization.Serializable
 
+@Serializable
+internal data class NovelShelf(
+    val novels: List<NovelRecord> = emptyList(),
+    val checks: CheckRate = CheckRate.Hourly
+) {
+    val history get() = novels.filter { it.place != null }
+        .sortedByDescending { it.readAtMs }
+    val current get() = history.firstOrNull()
+    val saved get() = novels.filter { it.saved }
+        .sortedWith(
+            compareByDescending<NovelRecord> { it.pinned }
+                .thenBy { it.name.lowercase() }
+        )
+    val fresh get() = saved.filter { it.newCount > 0 }
+    val unread get() = saved.filter { it.place == null }
+
+    /** Weigh how much a person reads from one source. */
+    fun use(source: SourceKey, today: Long): Double =
+        history.filter { it.key.source == source }
+            .sumOf { it.habit(today) }
+
+    fun find(key: NovelKey) = novels.find { it.key == key }
+
+    /** Forget all reading, and keep saved novels. */
+    fun withoutHistory() =
+        copy(novels = novels.map { it.forgotten() }.filter { it.kept })
+
+    /** Rank started novels by pins, then by recent and frequent use. */
+    fun reading(today: Long): List<NovelRecord> = history.sortedWith(
+        compareByDescending<NovelRecord> { it.pinned }
+            .thenByDescending { it.habit(today) }
+    )
+
+    /**
+     * Change one novel, and drop it once nothing keeps it.
+     *
+     * @param seed Record to start from when this novel is unknown.
+     * @param change New record from an old one.
+     * @return Shelf with that change.
+     */
+    fun edit(
+        seed: NovelRecord,
+        change: (NovelRecord) -> NovelRecord
+    ): NovelShelf {
+        val old = find(seed.key)
+        val base = old?.copy(
+            name = seed.name,
+            sourceName = seed.sourceName,
+            cover = seed.cover ?: old.cover
+        ) ?: seed
+        val rest = novels.filter { it.key != seed.key }
+        val next = change(base)
+        return copy(novels = if (next.kept) rest + next else rest)
+    }
+}
+
+private const val HOUR_MS = 3_600_000L
+internal const val DAY_MS = 86_400_000L
+
+/** How often saved novels are checked for new chapters. */
+@Serializable
+internal enum class CheckRate(val intervalMs: Long?) {
+    Off(null),
+    Hourly(HOUR_MS),
+    Daily(DAY_MS)
+}
+
 private const val HALF_LIFE_DAYS = 7.0
 private const val MAX_READ_DAYS = 30
-
-@Serializable
-internal data class NovelKey(val source: SourceKey, val path: NovelPath)
-
-/**
- * Point where reading stopped.
- *
- * @property path Chapter address within its source.
- * @property listPage Page of a chapter list that holds this chapter.
- * @property item Index of a first visible paragraph.
- * @property offsetPx Distance scrolled into that paragraph.
- * @property sample Whether a person only looked into this chapter,
- *   before really starting its novel.
- */
-@Serializable
-internal data class ReadingPlace(
-    val path: ChapterPath,
-    val name: String,
-    val listPage: Int,
-    val item: Int = 0,
-    val offsetPx: Int = 0,
-    val sample: Boolean = false
-)
 
 /**
  * Novel that a person saved or started.
@@ -134,69 +178,25 @@ internal fun NovelRecord.withLegacyFinished(
     }
 }
 
-private const val HOUR_MS = 3_600_000L
-internal const val DAY_MS = 86_400_000L
-
-/** How often saved novels are checked for new chapters. */
 @Serializable
-internal enum class CheckRate(val intervalMs: Long?) {
-    Off(null),
-    Hourly(HOUR_MS),
-    Daily(DAY_MS)
-}
+internal data class NovelKey(val source: SourceKey, val path: NovelPath)
 
+/**
+ * Point where reading stopped.
+ *
+ * @property path Chapter address within its source.
+ * @property listPage Page of a chapter list that holds this chapter.
+ * @property item Index of a first visible paragraph.
+ * @property offsetPx Distance scrolled into that paragraph.
+ * @property sample Whether a person only looked into this chapter,
+ *   before really starting its novel.
+ */
 @Serializable
-internal data class NovelShelf(
-    val novels: List<NovelRecord> = emptyList(),
-    val checks: CheckRate = CheckRate.Hourly
-) {
-    val history get() = novels.filter { it.place != null }
-        .sortedByDescending { it.readAtMs }
-    val current get() = history.firstOrNull()
-    val saved get() = novels.filter { it.saved }
-        .sortedWith(
-            compareByDescending<NovelRecord> { it.pinned }
-                .thenBy { it.name.lowercase() }
-        )
-    val fresh get() = saved.filter { it.newCount > 0 }
-    val unread get() = saved.filter { it.place == null }
-
-    /** Weigh how much a person reads from one source. */
-    fun use(source: SourceKey, today: Long): Double =
-        history.filter { it.key.source == source }
-            .sumOf { it.habit(today) }
-
-    fun find(key: NovelKey) = novels.find { it.key == key }
-
-    /** Forget all reading, and keep saved novels. */
-    fun withoutHistory() =
-        copy(novels = novels.map { it.forgotten() }.filter { it.kept })
-
-    /** Rank started novels by pins, then by recent and frequent use. */
-    fun reading(today: Long): List<NovelRecord> = history.sortedWith(
-        compareByDescending<NovelRecord> { it.pinned }
-            .thenByDescending { it.habit(today) }
-    )
-
-    /**
-     * Change one novel, and drop it once nothing keeps it.
-     *
-     * @param seed Record to start from when this novel is unknown.
-     * @param change New record from an old one.
-     * @return Shelf with that change.
-     */
-    fun edit(
-        seed: NovelRecord,
-        change: (NovelRecord) -> NovelRecord
-    ): NovelShelf {
-        val old = find(seed.key)
-        val base = old?.copy(
-            name = seed.name,
-            sourceName = seed.sourceName,
-            cover = seed.cover ?: old.cover
-        ) ?: seed
-        val rest = novels.filter { it.key != seed.key }
-        val next = change(base)
-        return copy(novels = if (next.kept) rest + next else rest)
-    }
-}
+internal data class ReadingPlace(
+    val path: ChapterPath,
+    val name: String,
+    val listPage: Int,
+    val item: Int = 0,
+    val offsetPx: Int = 0,
+    val sample: Boolean = false
+)

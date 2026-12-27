@@ -14,34 +14,6 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-internal fun homeHistory() = NovelShelf(listOf(homeRead()))
-
-private fun homeRead() = NovelRecord(
-    NovelKey(healthTestPlugin.source, NovelPath("/read")),
-    "Read",
-    "Site",
-    place = ReadingPlace(ChapterPath("/chapter"), "Chapter", 1),
-    genres = listOf(" Fantasy ", "FANTASY", "Mystery"),
-    readDays = listOf(0)
-)
-
-internal fun homePopular(id: String, count: Int = 6) = Popular(
-    healthTestPlugin.copy(id = id),
-    List(count) { i ->
-        NovelLink("Book $i", NovelPath("/book/$i"), "/pic")
-    }
-)
-
-internal fun homeHidden(
-    row: Popular,
-    index: Int = 0,
-    hiddenAtMs: Long = 0
-): HiddenNovel {
-    val link = row.novels[index]
-    val key = Offer(row.plugin, link).key
-    return HiddenNovel(key, link.name, row.plugin.name, hiddenAtMs)
-}
-
 class HomeTasteTest {
     @Test
     fun genreWeights_sharesFadesAndScalesGenres() {
@@ -120,4 +92,32 @@ class HomeTasteTest {
         val back = suggest(rows, NovelShelf(), 0, cache.restore(first))
         assertTrue(back.mixed.any { it.key == first.key })
     }
+}
+
+internal fun homeHistory() = NovelShelf(listOf(homeRead()))
+
+private fun homeRead() = NovelRecord(
+    NovelKey(healthTestPlugin.source, NovelPath("/read")),
+    "Read",
+    "Site",
+    place = ReadingPlace(ChapterPath("/chapter"), "Chapter", 1),
+    genres = listOf(" Fantasy ", "FANTASY", "Mystery"),
+    readDays = listOf(0)
+)
+
+internal fun homePopular(id: String, count: Int = 6) = Popular(
+    healthTestPlugin.copy(id = id),
+    List(count) { i ->
+        NovelLink("Book $i", NovelPath("/book/$i"), "/pic")
+    }
+)
+
+internal fun homeHidden(
+    row: Popular,
+    index: Int = 0,
+    hiddenAtMs: Long = 0
+): HiddenNovel {
+    val link = row.novels[index]
+    val key = Offer(row.plugin, link).key
+    return HiddenNovel(key, link.name, row.plugin.name, hiddenAtMs)
 }

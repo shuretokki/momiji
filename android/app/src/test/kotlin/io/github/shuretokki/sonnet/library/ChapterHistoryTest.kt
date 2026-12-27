@@ -127,9 +127,6 @@ class ChapterHistoryTest {
         )
     }
 
-    private fun paths(vararg raw: String) =
-        raw.map(::ChapterPath).toSet()
-
     @Test
     fun recover_preservesDamageAndUsesReadableBackup() = runBlocking {
         val file = dir.newFile("novels.json")
@@ -151,4 +148,7 @@ class ChapterHistoryTest {
         val damaged = file.resolveSibling("novels.json.damaged")
         assertEquals("{", damaged.readText())
     }
+
+    private fun paths(vararg raw: String) =
+        raw.map(::ChapterPath).toSet()
 }

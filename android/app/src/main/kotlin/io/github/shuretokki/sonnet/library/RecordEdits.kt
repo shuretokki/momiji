@@ -64,6 +64,38 @@ internal suspend fun NovelLibrary.clearHistoryAloud(notices: Notices) {
     }
 }
 
+/** Say what changed between two records, or return null. */
+private fun newsBetween(
+    old: NovelRecord?,
+    new: NovelRecord,
+    back: suspend () -> Unit
+): Notice? {
+    val was = old?.saved == true
+    val now = new.saved
+    return when {
+        now && !was -> Notice(
+            R.string.added_saved,
+            R.drawable.ph_bookmark_simple_fill
+        )
+
+        was && !now -> Notice(
+            R.string.removed_saved,
+            R.drawable.ph_bookmark_simple,
+            News.Removed,
+            action = undo(back)
+        )
+
+        old?.place != null && new.place == null -> Notice(
+            R.string.removed_history,
+            R.drawable.ph_clock_counter_clockwise,
+            News.Removed,
+            action = undo(back)
+        )
+
+        else -> null
+    }
+}
+
 private suspend fun NovelLibrary.restoreAloud(
     notices: Notices,
     edits: List<RecordUndo>
@@ -121,35 +153,3 @@ private fun saveFailed(again: suspend () -> Unit) = Notice(
     News.Failed,
     action = NoticeAction(R.string.retry, run = again)
 )
-
-/** Say what changed between two records, or return null. */
-private fun newsBetween(
-    old: NovelRecord?,
-    new: NovelRecord,
-    back: suspend () -> Unit
-): Notice? {
-    val was = old?.saved == true
-    val now = new.saved
-    return when {
-        now && !was -> Notice(
-            R.string.added_saved,
-            R.drawable.ph_bookmark_simple_fill
-        )
-
-        was && !now -> Notice(
-            R.string.removed_saved,
-            R.drawable.ph_bookmark_simple,
-            News.Removed,
-            action = undo(back)
-        )
-
-        old?.place != null && new.place == null -> Notice(
-            R.string.removed_history,
-            R.drawable.ph_clock_counter_clockwise,
-            News.Removed,
-            action = undo(back)
-        )
-
-        else -> null
-    }
-}

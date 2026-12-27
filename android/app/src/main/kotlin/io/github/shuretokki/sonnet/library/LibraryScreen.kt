@@ -27,15 +27,6 @@ import io.github.shuretokki.sonnet.design.options
 import io.github.shuretokki.sonnet.design.tabScroll
 import io.github.shuretokki.sonnet.shared.Dimens
 
-private const val SHELF_SIZE = 12
-private val shelfKinds =
-    listOf(ShelfKind.Reading, ShelfKind.New, ShelfKind.Unread)
-
-internal class LibraryActions(
-    val onBrowse: () -> Unit,
-    val onSettings: () -> Unit
-)
-
 @Composable
 internal fun LibraryScreen(
     shelf: NovelShelf,
@@ -70,6 +61,10 @@ internal fun LibraryScreen(
     }
 }
 
+private const val SHELF_SIZE = 12
+private val shelfKinds =
+    listOf(ShelfKind.Reading, ShelfKind.New, ShelfKind.Unread)
+
 private fun LazyListScope.libraryRows(
     shelf: NovelShelf,
     today: Long,
@@ -94,6 +89,15 @@ private fun LazyListScope.libraryRows(
             libraryShelf(kind, novels, callbacks, origin)
         }
     }
+}
+
+@Composable
+private fun EmptyLibrary(onBrowse: () -> Unit) = EmptyNotice(
+    R.drawable.ph_books,
+    stringResource(R.string.library_empty),
+    stringResource(R.string.library_empty_note)
+) {
+    SonnetButton(stringResource(R.string.browse_novels), onBrowse)
 }
 
 @Composable
@@ -156,11 +160,7 @@ private fun LazyListScope.libraryShelf(
     }
 }
 
-@Composable
-private fun EmptyLibrary(onBrowse: () -> Unit) = EmptyNotice(
-    R.drawable.ph_books,
-    stringResource(R.string.library_empty),
-    stringResource(R.string.library_empty_note)
-) {
-    SonnetButton(stringResource(R.string.browse_novels), onBrowse)
-}
+internal class LibraryActions(
+    val onBrowse: () -> Unit,
+    val onSettings: () -> Unit
+)

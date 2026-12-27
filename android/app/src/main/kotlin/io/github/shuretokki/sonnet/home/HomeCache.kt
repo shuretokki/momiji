@@ -14,33 +14,8 @@ import java.io.IOException
 import kotlinx.coroutines.flow.catch
 import kotlinx.serialization.Serializable
 
-private const val POPULAR_AGE_MS = DAY_MS / 4
 private const val GENRE_AGE_MS = 30 * DAY_MS
 private const val MAX_LEARNED_NOVELS = 500
-
-@Serializable
-internal data class CachedPopular(
-    val source: SourceKey,
-    val novels: List<NovelLink>,
-    val atMs: Long
-) {
-    fun isFresh(now: Long) = now - atMs in 0..<POPULAR_AGE_MS
-}
-
-@Serializable
-internal data class LearnedGenres(
-    val key: NovelKey,
-    val genres: List<String>,
-    val atMs: Long
-)
-
-@Serializable
-internal data class HiddenNovel(
-    val key: NovelKey,
-    val name: String,
-    val sourceName: String,
-    val hiddenAtMs: Long
-)
 
 @Serializable
 internal data class HomeCache(
@@ -70,6 +45,32 @@ internal data class HomeCache(
 
     fun restore(novel: HiddenNovel) = copy(hidden = hidden - novel)
 }
+
+private const val POPULAR_AGE_MS = DAY_MS / 4
+
+@Serializable
+internal data class CachedPopular(
+    val source: SourceKey,
+    val novels: List<NovelLink>,
+    val atMs: Long
+) {
+    fun isFresh(now: Long) = now - atMs in 0..<POPULAR_AGE_MS
+}
+
+@Serializable
+internal data class LearnedGenres(
+    val key: NovelKey,
+    val genres: List<String>,
+    val atMs: Long
+)
+
+@Serializable
+internal data class HiddenNovel(
+    val key: NovelKey,
+    val name: String,
+    val sourceName: String,
+    val hiddenAtMs: Long
+)
 
 internal val DataStore<HomeCache>.homeCacheState
     get() = data.catch { err ->

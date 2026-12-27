@@ -18,16 +18,6 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.withContext
 
-internal const val SHELF_FILE = "novels.json"
-
-internal val Context.novelStore by recoveringDataStore(
-    SHELF_FILE,
-    NovelShelfSerializer
-)
-
-internal object NovelShelfSerializer : Serializer<NovelShelf> by
-JsonSerializer(NovelShelf(), NovelShelf.serializer(), "novels")
-
 /** Saved novels and reading places on this phone. */
 internal class NovelLibrary(
     private val store: DataStore<NovelShelf>,
@@ -94,6 +84,12 @@ internal class NovelLibrary(
     }
 }
 
+private fun NovelRecord.withDetails(info: NovelDetails) = copy(
+    genres = info.genres,
+    completed = info.completed,
+    saidKind = info.kind ?: saidKind
+)
+
 private fun NovelShelf.recordCheck(
     key: NovelKey,
     info: NovelDetails?,
@@ -108,11 +104,15 @@ private fun NovelShelf.recordCheck(
     }
 )
 
-private fun NovelRecord.withDetails(info: NovelDetails) = copy(
-    genres = info.genres,
-    completed = info.completed,
-    saidKind = info.kind ?: saidKind
+internal const val SHELF_FILE = "novels.json"
+
+internal val Context.novelStore by recoveringDataStore(
+    SHELF_FILE,
+    NovelShelfSerializer
 )
+
+internal object NovelShelfSerializer : Serializer<NovelShelf> by
+JsonSerializer(NovelShelf(), NovelShelf.serializer(), "novels")
 
 /** Describe this novel for a shelf that may not know it yet. */
 internal fun NovelPage.record(sourceName: String) =

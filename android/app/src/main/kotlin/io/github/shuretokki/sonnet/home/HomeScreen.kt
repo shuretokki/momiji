@@ -42,47 +42,6 @@ import io.github.shuretokki.sonnet.routes.page
 import io.github.shuretokki.sonnet.shared.Dimens
 import io.github.shuretokki.sonnet.sourceui.FirstStep
 
-private const val ALSO_READING_COUNT = 4
-private const val MAX_UNREAD_TILES = 15
-
-/**
- * What Home shows.
- *
- * @property today Days since 1970, for ranking.
- * @property step What a new person has to do next, or null.
- * @property offers What sources answered so far.
- * @property updates Plugins with a newer version in their list.
- */
-internal data class HomeState(
-    val shelf: NovelShelf,
-    val suggestions: Suggestions,
-    val today: Long,
-    val step: FirstStep?,
-    val offers: Offers,
-    val updates: List<InstalledPlugin>
-) {
-    val newsCount get() =
-        shelf.fresh.size + updates.size + offers.needsCheck.size
-}
-
-internal class HomeCallbacks(
-    val shelf: ShelfCallbacks,
-    val onSource: (InstalledPlugin) -> Unit,
-    val onPeek: (NovelPage, Boolean) -> Unit,
-    val requests: HomeRequests,
-    val pages: HomePageActions
-)
-
-internal class HomeRequests(
-    val refresh: () -> Unit,
-    val retry: () -> Unit
-)
-
-internal class HomePageActions(
-    val onPlugins: () -> Unit,
-    val onSettings: () -> Unit
-)
-
 @Composable
 internal fun HomeScreen(
     state: HomeState,
@@ -115,6 +74,8 @@ internal fun HomeScreen(
         }
     }
 }
+
+private const val ALSO_READING_COUNT = 4
 
 private fun LazyListScope.homeRows(
     state: HomeState,
@@ -153,39 +114,7 @@ private fun LazyListScope.homeRows(
     }
 }
 
-/** Say which sources still load, and which ones failed. */
-private fun LazyListScope.sourceStatus(
-    state: HomeState,
-    onRetry: () -> Unit,
-    afterContent: Boolean,
-    showWaiting: Boolean
-) {
-    val offers = state.offers
-    if (showWaiting && offers.waiting > 0 &&
-        state.suggestions == Suggestions()
-    ) {
-        item("waiting-for-picks") {
-            val mod = Modifier.animateItem(
-                fadeInSpec = menuFadeSpring,
-                placementSpec = null,
-                fadeOutSpec = menuFadeSpring
-            )
-            Box(mod.shelfGap(afterContent)) { WaitingShelf() }
-        }
-    }
-    item("missing-sources") {
-        FoldRow(offers.missing.takeIf { it.isNotEmpty() }) { rows ->
-            MissingSources(
-                rows.joinToString { it.name },
-                rows.size,
-                onRetry
-            )
-        }
-    }
-}
-
-/** Started novels, in ranked order. */
-internal data class Started(val novels: List<NovelRecord>)
+private const val MAX_UNREAD_TILES = 15
 
 private fun LazyListScope.recordShelves(
     state: HomeState,
@@ -259,9 +188,6 @@ private fun LazyListScope.suggestions(
     }
 }
 
-internal fun Modifier.shelfGap(shown: Boolean) =
-    padding(top = if (shown) PageSize.shelf else 0.dp)
-
 @Composable
 private fun PopularShelf(
     rail: Popular,
@@ -294,6 +220,37 @@ private fun PopularShelf(
     }
 }
 
+/** Say which sources still load, and which ones failed. */
+private fun LazyListScope.sourceStatus(
+    state: HomeState,
+    onRetry: () -> Unit,
+    afterContent: Boolean,
+    showWaiting: Boolean
+) {
+    val offers = state.offers
+    if (showWaiting && offers.waiting > 0 &&
+        state.suggestions == Suggestions()
+    ) {
+        item("waiting-for-picks") {
+            val mod = Modifier.animateItem(
+                fadeInSpec = menuFadeSpring,
+                placementSpec = null,
+                fadeOutSpec = menuFadeSpring
+            )
+            Box(mod.shelfGap(afterContent)) { WaitingShelf() }
+        }
+    }
+    item("missing-sources") {
+        FoldRow(offers.missing.takeIf { it.isNotEmpty() }) { rows ->
+            MissingSources(
+                rows.joinToString { it.name },
+                rows.size,
+                onRetry
+            )
+        }
+    }
+}
+
 @Composable
 private fun NextStep(
     step: FirstStep,
@@ -307,3 +264,44 @@ private fun NextStep(
 ) {
     SonnetButton(stringResource(step.action), onClick)
 }
+
+internal fun Modifier.shelfGap(shown: Boolean) =
+    padding(top = if (shown) PageSize.shelf else 0.dp)
+
+/**
+ * What Home shows.
+ *
+ * @property today Days since 1970, for ranking.
+ * @property step What a new person has to do next, or null.
+ * @property offers What sources answered so far.
+ * @property updates Plugins with a newer version in their list.
+ */
+internal data class HomeState(
+    val shelf: NovelShelf,
+    val suggestions: Suggestions,
+    val today: Long,
+    val step: FirstStep?,
+    val offers: Offers,
+    val updates: List<InstalledPlugin>
+) {
+    val newsCount get() =
+        shelf.fresh.size + updates.size + offers.needsCheck.size
+}
+
+internal class HomeCallbacks(
+    val shelf: ShelfCallbacks,
+    val onSource: (InstalledPlugin) -> Unit,
+    val onPeek: (NovelPage, Boolean) -> Unit,
+    val requests: HomeRequests,
+    val pages: HomePageActions
+)
+
+internal class HomeRequests(
+    val refresh: () -> Unit,
+    val retry: () -> Unit
+)
+
+internal class HomePageActions(
+    val onPlugins: () -> Unit,
+    val onSettings: () -> Unit
+)

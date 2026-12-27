@@ -57,18 +57,7 @@ import io.github.shuretokki.sonnet.plugin.picture
 import io.github.shuretokki.sonnet.shared.Dimens
 import io.github.shuretokki.sonnet.sourceui.Cover
 
-private const val SHADE_MIDDLE_ALPHA = 0.6f
-private const val SHADE_END_ALPHA = 0.88f
-private val TILE_HEIGHT = 112.dp
 private const val CARD = "continue"
-
-// faces and titles sit in an upper part of most covers.
-private val coverPart = BiasAlignment.Vertical(bias = -0.5f)
-private val tileShade = Brush.verticalGradient(
-    0f to Color.Transparent,
-    0.45f to Color.Black.copy(alpha = SHADE_MIDDLE_ALPHA),
-    1f to Color.Black.copy(alpha = SHADE_END_ALPHA)
-)
 
 /** Offer to go on with a novel that was read last. */
 @Composable
@@ -106,6 +95,16 @@ internal fun ContinueCard(
         }
     }
 }
+
+@Composable
+@ReadOnlyComposable
+private fun novelPress(novel: NovelRecord, callbacks: ShelfCallbacks) =
+    RowPress(
+        stringResource(R.string.resume),
+        hold = Hold(stringResource(R.string.options)) {
+            callbacks.onHold(novel)
+        }
+    )
 
 @Composable
 private fun CardNames(novel: NovelRecord) = Column {
@@ -180,6 +179,9 @@ internal fun LazyListScope.alsoReading(
     }
 }
 
+/** Started novels, in ranked order. */
+internal data class Started(val novels: List<NovelRecord>)
+
 @Composable
 private fun TilePair(
     pair: Started,
@@ -211,6 +213,11 @@ private fun ReadingTile(
     }
 }
 
+private val TILE_HEIGHT = 112.dp
+
+// faces and titles sit in an upper part of most covers.
+private val coverPart = BiasAlignment.Vertical(bias = -0.5f)
+
 @Composable
 private fun TileFace(novel: NovelRecord) =
     Box(Modifier.fillMaxWidth().heightIn(min = TILE_HEIGHT)) {
@@ -226,6 +233,14 @@ private fun TileFace(novel: NovelRecord) =
             pinned = novel.pinned
         )
     }
+
+private const val SHADE_MIDDLE_ALPHA = 0.6f
+private const val SHADE_END_ALPHA = 0.88f
+private val tileShade = Brush.verticalGradient(
+    0f to Color.Transparent,
+    0.45f to Color.Black.copy(alpha = SHADE_MIDDLE_ALPHA),
+    1f to Color.Black.copy(alpha = SHADE_END_ALPHA)
+)
 
 @Composable
 private fun TileText(
@@ -248,13 +263,3 @@ private fun TileText(
     )
     RecordNote(novel)
 }
-
-@Composable
-@ReadOnlyComposable
-private fun novelPress(novel: NovelRecord, callbacks: ShelfCallbacks) =
-    RowPress(
-        stringResource(R.string.resume),
-        hold = Hold(stringResource(R.string.options)) {
-            callbacks.onHold(novel)
-        }
-    )

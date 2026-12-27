@@ -2,18 +2,6 @@ package io.github.shuretokki.sonnet.home
 
 import io.github.shuretokki.sonnet.library.NovelShelf
 
-private const val POPULARITY_BONUS = 0.05
-private const val EXPLORATION_INTERVAL_PICKS = 5
-private const val MAX_SOURCE_STREAK = 2
-
-internal sealed interface PickReason {
-    data class Read(val genre: String) : PickReason
-
-    data object Different : PickReason
-
-    data object Popular : PickReason
-}
-
 internal fun genreWeights(
     shelf: NovelShelf,
     today: Long
@@ -34,29 +22,8 @@ internal fun genreWeights(
 
 private fun genreKey(genre: String) = genre.trim().lowercase()
 
-private data class ScoredPick(val offer: Offer, val score: Double)
-
-private fun Offer.score(
-    genres: List<String>,
-    taste: Map<String, Double>
-): ScoredPick {
-    val matches = genres.map(String::trim).filter(String::isNotEmpty)
-        .distinctBy(::genreKey)
-        .map { it to (taste[genreKey(it)] ?: 0.0) }
-        .sortedByDescending { it.second }.take(2)
-    val best = matches.firstOrNull()
-    val reason = when {
-        best == null || taste.isEmpty() -> PickReason.Popular
-        best.second > 0.0 -> PickReason.Read(best.first)
-        else -> PickReason.Different
-    }
-    val sum = matches.sumOf { it.second }
-    val mean = sum / matches.size.coerceAtLeast(1)
-    return ScoredPick(
-        copy(reason = reason),
-        mean + POPULARITY_BONUS / popularRank
-    )
-}
+private const val EXPLORATION_INTERVAL_PICKS = 5
+private const val MAX_SOURCE_STREAK = 2
 
 internal fun rankPicks(
     rows: List<List<Offer>>,
@@ -83,4 +50,38 @@ internal fun rankPicks(
             val _ = ranked.remove(next)
         }
     }
+}
+
+private const val POPULARITY_BONUS = 0.05
+
+private data class ScoredPick(val offer: Offer, val score: Double)
+
+private fun Offer.score(
+    genres: List<String>,
+    taste: Map<String, Double>
+): ScoredPick {
+    val matches = genres.map(String::trim).filter(String::isNotEmpty)
+        .distinctBy(::genreKey)
+        .map { it to (taste[genreKey(it)] ?: 0.0) }
+        .sortedByDescending { it.second }.take(2)
+    val best = matches.firstOrNull()
+    val reason = when {
+        best == null || taste.isEmpty() -> PickReason.Popular
+        best.second > 0.0 -> PickReason.Read(best.first)
+        else -> PickReason.Different
+    }
+    val sum = matches.sumOf { it.second }
+    val mean = sum / matches.size.coerceAtLeast(1)
+    return ScoredPick(
+        copy(reason = reason),
+        mean + POPULARITY_BONUS / popularRank
+    )
+}
+
+internal sealed interface PickReason {
+    data class Read(val genre: String) : PickReason
+
+    data object Different : PickReason
+
+    data object Popular : PickReason
 }
