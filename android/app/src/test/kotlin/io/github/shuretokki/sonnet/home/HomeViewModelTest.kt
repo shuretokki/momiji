@@ -5,8 +5,10 @@ import io.github.shuretokki.sonnet.library.NovelRecord
 import io.github.shuretokki.sonnet.library.NovelShelf
 import io.github.shuretokki.sonnet.library.ReadingPlace
 import io.github.shuretokki.sonnet.plugin.ChallengeNeeded
+import io.github.shuretokki.sonnet.plugin.ChapterPath
 import io.github.shuretokki.sonnet.plugin.InstalledPlugin
 import io.github.shuretokki.sonnet.plugin.NovelLink
+import io.github.shuretokki.sonnet.plugin.NovelPath
 import io.github.shuretokki.sonnet.plugin.SiteFailed
 import io.github.shuretokki.sonnet.plugin.healthTestPlugin
 import io.github.shuretokki.sonnet.plugin.source
@@ -24,8 +26,9 @@ class HomeViewModelTest {
     private val a = healthTestPlugin.copy(id = "a")
     private val b = healthTestPlugin.copy(id = "b")
 
-    private fun links(name: String, count: Int) =
-        List(count) { NovelLink("$name$it", "/$name$it", "/$it.jpg") }
+    private fun links(name: String, count: Int) = List(count) {
+        NovelLink("$name$it", NovelPath("/$name$it"), "/$it.jpg")
+    }
 
     @Test
     fun suggest_takesTurnsAndNeverRepeats() {
@@ -137,10 +140,10 @@ class HomeViewModelTest {
     private fun reader(plugin: InstalledPlugin) = NovelShelf(
         listOf(
             NovelRecord(
-                NovelKey(plugin.source, "/kept"),
+                NovelKey(plugin.source, NovelPath("/kept")),
                 "Kept",
                 "S",
-                place = ReadingPlace("/c", "", listPage = 1),
+                place = ReadingPlace(ChapterPath("/c"), "", 1),
                 readDays = listOf(7, 8)
             )
         )

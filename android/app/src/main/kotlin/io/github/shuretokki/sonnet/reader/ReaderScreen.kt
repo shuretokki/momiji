@@ -44,6 +44,7 @@ import io.github.shuretokki.sonnet.design.menuFadeSpring
 import io.github.shuretokki.sonnet.design.pageFadeSpring
 import io.github.shuretokki.sonnet.design.pageSlideSpring
 import io.github.shuretokki.sonnet.design.pressPage
+import io.github.shuretokki.sonnet.plugin.ChapterPath
 import io.github.shuretokki.sonnet.sourceui.LoadState
 import io.github.shuretokki.sonnet.sourceui.ProblemNotice
 import kotlinx.coroutines.delay
@@ -124,7 +125,7 @@ private fun LazyListState.showsLast() = layoutInfo.run {
 }
 
 @Composable
-private fun ChapterChangeFeedback(path: String) {
+private fun ChapterChangeFeedback(path: ChapterPath) {
     val touch = LocalHapticFeedback.current
     var prior by remember { mutableStateOf(path) }
     LaunchedEffect(path) {
@@ -190,7 +191,7 @@ private data class ChapterFrame(
     val key: Any get() = when (state.blocks) {
         LoadState.Loading -> LoadState.Loading
         is LoadState.Failed -> LoadState.Failed::class
-        is LoadState.Ready -> state.opened
+        is LoadState.Ready -> state.opened.text
     }
 }
 

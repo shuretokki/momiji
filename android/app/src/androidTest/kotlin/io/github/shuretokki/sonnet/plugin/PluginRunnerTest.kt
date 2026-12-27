@@ -28,7 +28,7 @@ private const val INDEX =
 private data class Entry(
     val id: String,
     val url: String,
-    val site: String
+    val site: PluginSite
 )
 
 @RunWith(AndroidJUnit4::class)
@@ -48,14 +48,14 @@ class PluginRunnerTest {
                 parseChapter: () => ({ pages: ["$img", "/two.png"] })
             };
         """.trimIndent()
-        val rules = HostRules("https://example.org")
+        val rules = HostRules(PluginSite("https://example.org"))
         val pages = PageLoader("Test")
         PluginSandbox.connect(test.targetContext, pages).use {
             it.open(js, rules).use { src ->
                 val urls = listOf(img, "https://example.org/two.png")
                 assertEquals(
                     ChapterContent.Pictures(urls),
-                    src.chapter("/")
+                    src.chapter(ChapterPath("/"))
                 )
                 assertArrayEquals(
                     byteArrayOf(0, -1, 43),

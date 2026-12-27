@@ -44,7 +44,7 @@ class HostRulesTest {
     @Test
     fun check_registrableDomains() {
         val rules = HostRules(
-            "https://www.example.co.uk",
+            PluginSite("https://www.example.co.uk"),
             allowed = setOf("example.org", "127.0.0.1", "[::1]"),
             denied = setOf("example.net")
         )
@@ -69,7 +69,8 @@ class HostRulesTest {
 
     @Test
     fun image_resolvesAndCollectsUnknownDomains() {
-        val hosts = CallHosts(HostRules("https://example.com/books/"))
+        val site = PluginSite("https://example.com/books/")
+        val hosts = CallHosts(HostRules(site))
         assertEquals(
             "https://example.com/books/cover.png",
             hosts.image("cover.png")
@@ -87,7 +88,8 @@ class HostRulesTest {
 
     @Test
     fun answered_keepsSignIn() {
-        val rules = HostRules("https://example.com", signedIn = true)
+        val site = PluginSite("https://example.com")
+        val rules = HostRules(site, signedIn = true)
         assertTrue(rules.answered("example.org", true).signedIn)
         assertTrue(rules.answered("example.org", false).signedIn)
     }

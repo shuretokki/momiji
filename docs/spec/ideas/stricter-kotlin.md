@@ -33,9 +33,14 @@ Keep Kotlin's compiler flag for unused results. Kotlin 2.5.0's Gradle setting al
 
 Use existing build and analysis tools. Check whether Detekt can catch a missing Compose modifier default with its installed rules.
 
+Use Kotlin value classes for plugin sites, novel paths, and chapter paths.
+Mixing up these types at a call site fails compilation. Saved data still
+uses JSON strings. Unit tests load literal JSON for `novels.json`,
+`plugins.json`, and saved routes. Each test checks that writing those values
+again produces equal JSON.
+
 ## Not Doing (and Why)
 
-- Value classes for site addresses and paths. A list of uses found 49 app files and saved library data, which is too much change for a mix-up we have not seen.
 - A check for a missing Compose modifier default. Installed Detekt rules have none, and Android lint still finds it.
 
 ## Key Assumptions to Validate
@@ -44,6 +49,8 @@ Use existing build and analysis tools. Check whether Detekt can catch a missing 
 | --- | --- | --- |
 | Must-be-true | Full mode still rejects a discarded result | Discard a result from an unannotated app function and compile debug Kotlin. |
 | Must-be-true | Detekt rejects `runCatching` | Add a temporary production call and run `detektDebug`. |
+| Must-be-true | Kotlin rejects a chapter path where a novel path is required | Pass a `ChapterPath` to `novel()`, compile debug Kotlin, and restore that call. |
+| Must-be-true | Saved addresses still use JSON strings | Run saved-data round-trip tests with `mise exec -- just quick`. |
 | Must-be-true | Existing checks pass after each step | Run `mise exec -- just quick` after each part. |
 
 ## SpecScore Integration

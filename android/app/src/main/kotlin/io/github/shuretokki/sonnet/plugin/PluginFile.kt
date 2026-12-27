@@ -11,7 +11,7 @@ internal const val OWN_FILES = "file"
 internal data class PluginFile(
     val id: String,
     val name: String,
-    val site: String,
+    val site: PluginSite,
     val lang: String,
     val version: String,
     val code: String,
@@ -36,7 +36,7 @@ internal fun parsePluginFile(text: String): PluginFile {
         "Expected a plugin name"
     }
     require(file.code.isNotBlank()) { "Expected code" }
-    require(isHttps(file.site)) { "Expected an HTTPS site" }
+    require(isHttps(file.site.text)) { "Expected an HTTPS site" }
     require(file.iconUrl.isEmpty() || isHttps(file.iconUrl)) {
         "Expected an HTTPS icon"
     }

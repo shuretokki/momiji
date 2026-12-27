@@ -87,7 +87,7 @@ private fun LoadedNovel(
     plugin: InstalledPlugin?,
     content: @Composable (NovelState, NovelActions) -> Unit,
     model: NovelViewModel =
-        viewModel(key = "${route.source} ${route.path}") {
+        viewModel(key = "${route.source} ${route.path.text}") {
             novelViewModel(route, plugin, app.gateway(route.source))
         }
 ) {

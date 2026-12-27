@@ -115,7 +115,7 @@ private fun HitRow(
         contentPadding = PaddingValues(horizontal = Dimens.spaceMd),
         horizontalArrangement = Arrangement.spacedBy(Dimens.spaceTile)
     ) {
-        keyedItems(hit.novels, { it.path }) { link ->
+        keyedItems(hit.novels, { it.path.text }) { link ->
             Box(Modifier.width(CoverSize.tile)) {
                 NovelTile(
                     link.cover.picture(key),

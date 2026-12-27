@@ -2,6 +2,7 @@ package io.github.shuretokki.sonnet.reader
 
 import io.github.shuretokki.sonnet.library.ReadingPlace
 import io.github.shuretokki.sonnet.plugin.ChapterLink
+import io.github.shuretokki.sonnet.plugin.ChapterPath
 import io.github.shuretokki.sonnet.plugin.SiteFailed
 import io.github.shuretokki.sonnet.sourceui.LoadState
 import kotlinx.coroutines.CoroutineScope
@@ -20,17 +21,20 @@ class ReaderViewModelTest {
     private val opened = mutableListOf<String>()
     private val broken = mutableSetOf<String>()
     private val pages = mapOf(
-        1 to listOf(ChapterLink("One", "/1"), ChapterLink("Two", "/2")),
+        1 to listOf(
+            ChapterLink("One", ChapterPath("/1")),
+            ChapterLink("Two", ChapterPath("/2"))
+        ),
         2 to
             listOf(
-                ChapterLink("Three", "/3"),
-                ChapterLink("Four", "/4")
+                ChapterLink("Three", ChapterPath("/3")),
+                ChapterLink("Four", ChapterPath("/4"))
             )
     )
     private val store = object : ReaderStore {
         override val settings = MutableStateFlow(ReaderSettings())
         var place: ReadingPlace? = null
-        var finished = emptySet<String>()
+        var finished = emptySet<ChapterPath>()
 
         override suspend fun edit(
             change: (ReaderSettings) -> ReaderSettings
@@ -43,7 +47,7 @@ class ReaderViewModelTest {
 
         override suspend fun keep(
             place: ReadingPlace,
-            finished: Set<String>
+            finished: Set<ChapterPath>
         ) {
             this.place = place
             this.finished += finished
@@ -74,11 +78,12 @@ class ReaderViewModelTest {
         val _ = vm.ready("/2")
         assertTrue(vm.state.value.finished.isEmpty())
         assertTrue(store.place == null)
-        val chapter = ReadyChapter("/2", "Two", emptyList())
+        val path = ChapterPath("/2")
+        val chapter = ReadyChapter(path, "Two", emptyList())
         vm.keepPlace(Spot(chapter, 9, 4), 20, finished = false)
         while (store.place == null) yield()
         assertEquals(
-            ReadingPlace("/2", "Two", 1, 4, 20, sample = true),
+            ReadingPlace(path, "Two", 1, 4, 20, sample = true),
             store.place
         )
         assertTrue(store.finished.isEmpty())
@@ -86,21 +91,24 @@ class ReaderViewModelTest {
 
     @Test(timeout = 5000)
     fun extend_addsNextChapterOnceAndKeepsReadingPlace() = readerTest {
-        store.finished = setOf("/4")
+        val one = ChapterPath("/1")
+        val four = ChapterPath("/4")
+        store.finished = setOf(four)
         val vm = reader("/1")
-        assertEquals(setOf("/4"), vm.ready("/1").finished)
+        assertEquals(setOf(four), vm.ready("/1").finished)
         vm.extend()
         vm.extend()
         val s = vm.state.first { it.later.isNotEmpty() }
-        assertEquals("/1", s.path)
+        assertEquals(one, s.path)
         val strip = checkNotNull(s.strip)
-        assertEquals(listOf("/1", "/2"), strip.chapters.map { it.path })
+        val paths = strip.chapters.map { it.path.text }
+        assertEquals(listOf("/1", "/2"), paths)
         assertEquals("", s.ways.next)
         vm.keepPlace(strip.spot(3), offsetPx = 0, finished = false)
         assertEquals("Two", vm.state.value.title)
-        assertEquals("/1", vm.state.value.opened)
+        assertEquals(one, vm.state.value.opened)
         assertEquals(listOf("/1", "/2"), opened)
-        assertEquals(setOf("/1", "/4"), vm.state.value.finished)
+        assertEquals(setOf(one, four), vm.state.value.finished)
     }
 
     @Test(timeout = 5000)
@@ -109,7 +117,7 @@ class ReaderViewModelTest {
         val _ = vm.ready("/1")
         vm.showListPage(2)
         val _ = vm.ready("/1")
-        vm.open("/3")
+        vm.open(ChapterPath("/3"))
         assertEquals(2, vm.ready("/3").openPage.page)
         vm.move(-1)
         assertEquals("Two", vm.ready("/2").title)
@@ -142,7 +150,7 @@ class ReaderViewModelTest {
         val _ = vm.state.first { it.settings != null }
         store.edit { it.copy(textSizeSp = 24) }
         val s = vm.state.first { it.settings?.textSizeSp == 24 }
-        assertEquals("/1", s.path)
+        assertEquals("/1", s.path.text)
     }
 
     @Test
@@ -171,10 +179,10 @@ class ReaderViewModelTest {
         }
 
     private fun CoroutineScope.reader(path: String) = ReaderViewModel(
-        ReaderState("Source", path, ChapterList(1)),
+        ReaderState("Source", ChapterPath(path), ChapterList(1)),
         fetchBlocks = {
-            val _ = opened.add(it)
-            if (it in broken) throw SiteFailed("Down")
+            val _ = opened.add(it.text)
+            if (it.text in broken) throw SiteFailed("Down")
             listOf(ChapterBlock.Separator)
         },
         fetchList = { ChapterList(it, 2, pages.getValue(it)) },
@@ -185,7 +193,7 @@ class ReaderViewModelTest {
 
     private suspend fun ReaderViewModel.ready(path: String) =
         state.first {
-            it.path == path && it.blocks is LoadState.Ready &&
+            it.path.text == path && it.blocks is LoadState.Ready &&
                 it.listLoad is LoadState.Ready
         }
 }

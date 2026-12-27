@@ -8,6 +8,8 @@ import io.github.shuretokki.sonnet.appearance.Scheme
 import io.github.shuretokki.sonnet.appearance.Style
 import io.github.shuretokki.sonnet.design.sonnetColors
 import io.github.shuretokki.sonnet.plugin.ChapterContent
+import io.github.shuretokki.sonnet.plugin.ChapterPath
+import io.github.shuretokki.sonnet.plugin.PluginSite
 import io.github.shuretokki.sonnet.plugin.SourceKey
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -15,13 +17,15 @@ import org.junit.Test
 
 class ReaderTest {
     private val sourceKey = SourceKey("https://example.org/list", "src")
+    private val path = ChapterPath("/chapter")
+    private val site = PluginSite("https://example.org")
 
     @Test
     fun parsesBrokenHtml() {
         val blocks = ChapterContent.Text(
             "<p hidden>skip<p onclick='bad()'>A &amp; B<br>line<br> " +
                 "<br><a href='/x'><b><i>next</i></b></a>"
-        ).blocks(sourceKey, "/chapter", "https://example.org")
+        ).blocks(sourceKey, path, site)
         assertEquals(2, blocks.size)
         val first = (blocks.first() as ChapterBlock.Paragraph).text
         assertEquals(AnnotatedString("A & B\nline"), first)
@@ -34,8 +38,6 @@ class ReaderTest {
 
     @Test
     fun parsesEmptyAndLargeChapters() {
-        val site = "https://example.org"
-        val path = "/chapter"
         val empty = ChapterContent.Text("")
             .blocks(sourceKey, path, site)
         assertTrue(empty.isEmpty())

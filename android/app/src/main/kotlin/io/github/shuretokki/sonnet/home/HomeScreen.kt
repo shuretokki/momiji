@@ -266,7 +266,7 @@ private fun PopularShelf(
         modifier,
         { callbacks.onSource(plugin) }
     ) {
-        keyedItems(rail.novels, { it.path }) {
+        keyedItems(rail.novels, { it.path.text }) {
             val novel = it.page(key)
             Box(Modifier.animateItem()) {
                 ShelfTile(

@@ -84,7 +84,7 @@ class SourcePictureTest {
 
     @Test
     fun checkPictureHost_allowsAllowedAndUnknownHttpsHosts() {
-        val rules = HostRules("https://example.org")
+        val rules = HostRules(PluginSite("https://example.org"))
         checkPictureHost("https://img.example.org/a".toHttpUrl(), rules)
         checkPictureHost("https://example.net/a".toHttpUrl(), rules)
     }
@@ -92,7 +92,7 @@ class SourcePictureTest {
     @Test
     fun checkPictureHost_rejectsDeniedAndHttpHosts() {
         val rules = HostRules(
-            "https://example.org",
+            PluginSite("https://example.org"),
             denied = setOf("example.net")
         )
         val urls = listOf(

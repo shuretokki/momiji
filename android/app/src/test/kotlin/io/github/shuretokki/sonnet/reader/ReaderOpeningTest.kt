@@ -4,6 +4,8 @@ import io.github.shuretokki.sonnet.library.ReadingPlace
 import io.github.shuretokki.sonnet.navigation.ReadPage
 import io.github.shuretokki.sonnet.navigation.readerState
 import io.github.shuretokki.sonnet.plugin.ChapterLink
+import io.github.shuretokki.sonnet.plugin.ChapterPath
+import io.github.shuretokki.sonnet.plugin.NovelPath
 import io.github.shuretokki.sonnet.plugin.PluginDetails
 import io.github.shuretokki.sonnet.plugin.healthTestPlugin
 import io.github.shuretokki.sonnet.plugin.source
@@ -24,11 +26,11 @@ private const val TEST_TIMEOUT_MS = 5_000L
 class ReaderOpeningTest {
     private val opened = mutableListOf<String>()
     private val links =
-        (1..3).map { ChapterLink("Chapter $it", "/$it") }
+        (1..3).map { ChapterLink("Chapter $it", ChapterPath("/$it")) }
     private var blocks: List<ChapterBlock> =
         listOf(ChapterBlock.Separator)
     private val kept = mutableListOf<ReadingPlace>()
-    private var finished = emptySet<String>()
+    private var finished = emptySet<ChapterPath>()
     private val store = object : ReaderStore {
         override val settings = flowOf(ReaderSettings())
 
@@ -40,7 +42,7 @@ class ReaderOpeningTest {
 
         override suspend fun keep(
             place: ReadingPlace,
-            finished: Set<String>
+            finished: Set<ChapterPath>
         ) {
             val _ = kept.add(place)
             this@ReaderOpeningTest.finished += finished
@@ -67,8 +69,8 @@ class ReaderOpeningTest {
             hosts = healthTestPlugin.hosts.copy(signedIn = true)
         )
         val route = ReadPage(
-            NovelPage(p.source, "/novel", "Novel", null),
-            ReadingPlace("/1", "Chapter 1", listPage = 1)
+            NovelPage(p.source, NovelPath("/novel"), "Novel", null),
+            ReadingPlace(ChapterPath("/1"), "Chapter 1", 1)
         )
         for (marks in listOf(null, false)) {
             val meta = marks?.let {
@@ -85,7 +87,7 @@ class ReaderOpeningTest {
 
     @Test(timeout = TEST_TIMEOUT_MS)
     fun chapterMissingFromList_keepsKnownNameAndPage() = readerTest {
-        val start = ReadingPlace("/9", "Chapter 9", listPage = 4)
+        val start = ReadingPlace(ChapterPath("/9"), "Chapter 9", 4)
         val vm = reader(state("/9").copy(start = start))
         val s = vm.ready("/9")
         val part = checkNotNull(s.strip).chapters.single()
@@ -111,13 +113,13 @@ class ReaderOpeningTest {
     }
 
     private fun state(path: String) =
-        ReaderState("Source", path, ChapterList(1))
+        ReaderState("Source", ChapterPath(path), ChapterList(1))
 
     private fun CoroutineScope.reader(state: ReaderState) =
         ReaderViewModel(
             state,
             fetchBlocks = {
-                val _ = opened.add(it)
+                val _ = opened.add(it.text)
                 blocks
             },
             fetchList = { ChapterList(it, chapters = links) },
@@ -134,7 +136,7 @@ class ReaderOpeningTest {
 
     private suspend fun ReaderViewModel.ready(path: String) =
         state.first {
-            it.path == path && it.blocks is LoadState.Ready &&
+            it.path.text == path && it.blocks is LoadState.Ready &&
                 it.listLoad is LoadState.Ready
         }
 }

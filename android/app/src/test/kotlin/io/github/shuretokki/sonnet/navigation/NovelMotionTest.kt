@@ -2,6 +2,8 @@ package io.github.shuretokki.sonnet.navigation
 
 import io.github.shuretokki.sonnet.library.ReadingPlace
 import io.github.shuretokki.sonnet.library.ShelfKind
+import io.github.shuretokki.sonnet.plugin.ChapterPath
+import io.github.shuretokki.sonnet.plugin.NovelPath
 import io.github.shuretokki.sonnet.plugin.SourceKey
 import io.github.shuretokki.sonnet.routes.NovelPage
 import io.github.shuretokki.sonnet.routes.SourcePage
@@ -12,7 +14,8 @@ import org.junit.Test
 class NovelMotionTest {
     private val source = SourceKey("https://example.test", "source")
     private val sourcePage = SourcePage(source, "Source")
-    private val novel = NovelPage(source, "/novel", "Novel", null)
+    private val novel =
+        NovelPage(source, NovelPath("/novel"), "Novel", null)
 
     @Test
     fun isFadeMotion_opensNovelFromItsSourceList() {
@@ -41,7 +44,7 @@ class NovelMotionTest {
     @Test
     fun isFadeMotion_opensFromShelves() {
         val read =
-            ReadPage(novel, ReadingPlace("/ch", "", listPage = 1))
+            ReadPage(novel, ReadingPlace(ChapterPath("/ch"), "", 1))
         val shelves = listOf(Home, Library, ShelfPage(ShelfKind.All))
         for (shelf in shelves) {
             assertTrue(isFadeMotion(shelf, novel, pop = false))
@@ -60,7 +63,7 @@ class NovelMotionTest {
     @Test
     fun isFadeMotion_opensAndClosesChapter() {
         val read =
-            ReadPage(novel, ReadingPlace("/ch", "", listPage = 1))
+            ReadPage(novel, ReadingPlace(ChapterPath("/ch"), "", 1))
         assertTrue(isFadeMotion(novel, read, pop = false))
         assertTrue(isFadeMotion(read, novel, pop = true))
         assertFalse(isFadeMotion(sourcePage, read, pop = false))

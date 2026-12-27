@@ -100,12 +100,12 @@ class SourcesTest {
         val p = InstalledPlugin(
             id = "id",
             name = "Name",
-            site = "https://example.test",
+            site = PluginSite("https://example.test"),
             lang = "English",
             iconUrl = "icon",
             listUrl = "url",
             current = Revision("1", "a"),
-            hosts = HostRules("web")
+            hosts = HostRules(PluginSite("web"))
         )
         val db = PluginStore(installed = listOf(p))
         val first = db.revisions().single()
@@ -127,10 +127,10 @@ class SourcesTest {
         val first = SourceRevision(
             SourceKey("url", "id"),
             Revision("1", "a"),
-            HostRules("web")
+            HostRules(PluginSite("web"))
         )
         val next = first.copy(revision = Revision("1", "b"))
-        val other = next.copy(hosts = HostRules("alt"))
+        val other = next.copy(hosts = HostRules(PluginSite("alt")))
         var count = 0
         val cache = mutableMapOf<SourceRevision, AutoCloseable>()
         for (rev in listOf(first, next, other)) {

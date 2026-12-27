@@ -6,9 +6,11 @@ import io.github.shuretokki.sonnet.content.novelText
 import io.github.shuretokki.sonnet.library.NovelRecord
 import io.github.shuretokki.sonnet.library.ReadingPlace
 import io.github.shuretokki.sonnet.library.record
+import io.github.shuretokki.sonnet.plugin.ChapterPath
 import io.github.shuretokki.sonnet.plugin.HealthOutcome
 import io.github.shuretokki.sonnet.plugin.HealthStep
 import io.github.shuretokki.sonnet.plugin.InstalledPlugin
+import io.github.shuretokki.sonnet.plugin.NovelPath
 import io.github.shuretokki.sonnet.plugin.SourceGateway
 import io.github.shuretokki.sonnet.reader.ChapterList
 import io.github.shuretokki.sonnet.reader.ReaderProgress
@@ -87,12 +89,12 @@ private class NovelReaderStore(
 
     override suspend fun keep(
         place: ReadingPlace,
-        finished: Set<String>
+        finished: Set<ChapterPath>
     ) = app.novels.read(seed, place, finished)
 }
 
 private suspend fun SourceGateway.chapterList(
-    novelPath: String,
+    novelPath: NovelPath,
     page: Int,
     compute: CoroutineDispatcher
 ): ChapterList {

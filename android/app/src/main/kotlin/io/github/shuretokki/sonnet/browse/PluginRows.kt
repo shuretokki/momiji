@@ -27,6 +27,7 @@ import io.github.shuretokki.sonnet.design.SonnetButton
 import io.github.shuretokki.sonnet.design.SonnetTheme
 import io.github.shuretokki.sonnet.design.mirrorInRtl
 import io.github.shuretokki.sonnet.plugin.InstalledPlugin
+import io.github.shuretokki.sonnet.plugin.PluginSite
 import io.github.shuretokki.sonnet.plugin.SourceKey
 import io.github.shuretokki.sonnet.plugin.hasUpdate
 import io.github.shuretokki.sonnet.shared.Dimens
@@ -148,5 +149,6 @@ internal fun PluginLanguage(language: String) = Text(
     style = SonnetTheme.text.note
 )
 
-internal fun String.siteName() =
-    substringAfter("://").substringBefore('/').removePrefix("www.")
+internal fun PluginSite.siteName() =
+    text.substringAfter("://").substringBefore('/')
+        .removePrefix("www.")

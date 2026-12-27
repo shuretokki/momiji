@@ -1,5 +1,7 @@
 package io.github.shuretokki.sonnet.library
 
+import io.github.shuretokki.sonnet.plugin.ChapterPath
+import io.github.shuretokki.sonnet.plugin.NovelPath
 import io.github.shuretokki.sonnet.plugin.SourceKey
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -9,10 +11,13 @@ import org.junit.Test
 private const val TODAY = 20_000L
 
 class NovelShelfTest {
-    private val place = ReadingPlace("/1", "One", listPage = 1)
+    private val place = ReadingPlace(ChapterPath("/1"), "One", 1)
 
     private fun novel(path: String) = NovelRecord(
-        NovelKey(SourceKey("https://list.example", "a"), path),
+        NovelKey(
+            SourceKey("https://list.example", "a"),
+            NovelPath(path)
+        ),
         path,
         "Source"
     )
@@ -20,7 +25,7 @@ class NovelShelfTest {
     private fun shelf(vararg novels: NovelRecord) =
         NovelShelf(novels.toList())
 
-    private fun List<NovelRecord>.paths() = map { it.key.path }
+    private fun List<NovelRecord>.paths() = map { it.key.path.text }
 
     @Test
     fun edit_dropsNovelThatNothingKeeps() {
@@ -77,7 +82,7 @@ class NovelShelfTest {
             listOf("pin", "often", "once"),
             all.reading(TODAY).paths()
         )
-        assertEquals("once", all.current?.key?.path)
+        assertEquals("once", all.current?.key?.path?.text)
     }
 
     @Test

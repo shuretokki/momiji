@@ -2,6 +2,8 @@ package io.github.shuretokki.sonnet.reader
 
 import io.github.shuretokki.sonnet.content.pictureAddress
 import io.github.shuretokki.sonnet.plugin.ChapterContent
+import io.github.shuretokki.sonnet.plugin.ChapterPath
+import io.github.shuretokki.sonnet.plugin.PluginSite
 import io.github.shuretokki.sonnet.plugin.SourceKey
 import io.github.shuretokki.sonnet.plugin.SourcePicture
 import org.jsoup.Jsoup
@@ -39,15 +41,16 @@ class ChapterPictureTest {
 
     @Test
     fun chapterPictureAddress_resolvesRelativeAndKeepsAbsolute() {
-        val site = "https://example.org"
-        val path = "/story/one"
+        val site = PluginSite("https://example.org")
+        val path = ChapterPath("/story/one")
         assertEquals(
-            "$site/story/a.png",
+            "${site.text}/story/a.png",
             chapterPictureAddress("a.png", path, site)
         )
+        val blank = ChapterPath("about:blank")
         assertEquals(
-            "$site/a.png",
-            chapterPictureAddress("a.png", "about:blank", site)
+            "${site.text}/a.png",
+            chapterPictureAddress("a.png", blank, site)
         )
         val url = "https://example.net/a.png"
         assertEquals(url, chapterPictureAddress(url, path, site))
@@ -57,18 +60,18 @@ class ChapterPictureTest {
 
     @Test
     fun blocks_carryPictureSourceAndAltText() {
-        val site = "https://example.org"
-        val key = SourceKey("$site/list", "source")
-        val pic = SourcePicture("$site/story/a.png", key)
+        val site = PluginSite("https://example.org")
+        val key = SourceKey("${site.text}/list", "source")
+        val pic = SourcePicture("${site.text}/story/a.png", key)
         val text = ChapterContent.Text("<img src='a.png' alt='Map'>")
         val pages = ChapterContent.Pictures(listOf(pic.address))
         assertEquals(
             listOf(ChapterBlock.Picture(pic, "Map")),
-            text.blocks(key, "/story/one", site)
+            text.blocks(key, ChapterPath("/story/one"), site)
         )
         assertEquals(
             listOf(ChapterBlock.Picture(pic)),
-            pages.blocks(key, "/story/one", site)
+            pages.blocks(key, ChapterPath("/story/one"), site)
         )
     }
 }

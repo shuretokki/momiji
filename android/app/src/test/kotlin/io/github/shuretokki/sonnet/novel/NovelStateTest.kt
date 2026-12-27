@@ -6,6 +6,8 @@ import io.github.shuretokki.sonnet.content.cleanChapters
 import io.github.shuretokki.sonnet.content.cleanNovel
 import io.github.shuretokki.sonnet.content.releaseDate
 import io.github.shuretokki.sonnet.plugin.ChapterLink
+import io.github.shuretokki.sonnet.plugin.ChapterPath
+import io.github.shuretokki.sonnet.plugin.NovelPath
 import io.github.shuretokki.sonnet.plugin.SourceKey
 import io.github.shuretokki.sonnet.plugin.SourceNovel
 import io.github.shuretokki.sonnet.routes.NovelPage
@@ -35,11 +37,11 @@ class NovelStateTest {
 
     @Test
     fun pageOf_findsFirstChapterFromLaterListPage() {
-        val first = ChapterLink("One", "/1")
-        val later = ChapterLink("Ninety", "/90")
+        val first = ChapterLink("One", ChapterPath("/1"))
+        val later = ChapterLink("Ninety", ChapterPath("/90"))
         val key = SourceKey("https://list.example", "a")
         val state = NovelState(
-            NovelPage(key, "/novel", "Novel", cover = null),
+            NovelPage(key, NovelPath("/novel"), "Novel", null),
             "Source",
             website = null,
             page = 4,
@@ -52,7 +54,8 @@ class NovelStateTest {
     @Test
     fun cleanNovel_dropsUnknownStatus() {
         fun status(text: String) =
-            SourceNovel("n", "p", status = text).cleanNovel().status
+            SourceNovel("n", NovelPath("p"), status = text)
+                .cleanNovel().status
         assertNull(status("Unknown"))
         assertEquals("Ongoing", status("Ongoing"))
     }
@@ -60,7 +63,10 @@ class NovelStateTest {
     @Test
     fun cleanChapters_numbersBlankNames() {
         val links =
-            listOf(ChapterLink("One", "/1"), ChapterLink(" ", "/2"))
+            listOf(
+                ChapterLink("One", ChapterPath("/1")),
+                ChapterLink(" ", ChapterPath("/2"))
+            )
         assertEquals(
             listOf("One", "#2"),
             links.cleanChapters().map { it.name }

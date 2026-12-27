@@ -40,7 +40,7 @@ internal fun SignInCard(
     preferences: PluginPreferences,
     modifier: Modifier = Modifier
 ) {
-    val url = parseVerificationUrl(plugin.site) ?: return
+    val url = parseVerificationUrl(plugin.site.text) ?: return
     val scope = rememberCoroutineScope()
     var open by rememberSaveable { mutableStateOf(false) }
     val ok by produceState(plugin.hosts.signedIn) {

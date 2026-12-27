@@ -3,6 +3,8 @@ package io.github.shuretokki.sonnet.library
 import androidx.datastore.core.DataStore
 import io.github.shuretokki.sonnet.R
 import io.github.shuretokki.sonnet.design.Notices
+import io.github.shuretokki.sonnet.plugin.ChapterPath
+import io.github.shuretokki.sonnet.plugin.NovelPath
 import io.github.shuretokki.sonnet.plugin.SourceKey
 import io.github.shuretokki.sonnet.plugin.SourceNovel
 import java.io.IOException
@@ -20,7 +22,10 @@ import org.junit.Test
 
 class RecordEditsTest {
     private val novel = NovelRecord(
-        NovelKey(SourceKey("https://example.test", "a"), "/n"),
+        NovelKey(
+            SourceKey("https://example.test", "a"),
+            NovelPath("/n")
+        ),
         "Novel",
         "Source",
         saved = true
@@ -70,9 +75,10 @@ class RecordEditsTest {
     fun clearHistoryAloud_undoesClearing() = runBlocking {
         val read = novel.copy(
             saved = false,
-            place = ReadingPlace("/1", "Chapter 1", listPage = 1)
+            place = ReadingPlace(ChapterPath("/1"), "Chapter 1", 1)
         )
-        val other = read.copy(key = read.key.copy(path = "/other"))
+        val key = read.key.copy(path = NovelPath("/other"))
+        val other = read.copy(key = key)
         val shelf = NovelShelf(listOf(read, other))
         val store = Memory(shelf)
         val library = NovelLibrary(store)
@@ -107,10 +113,10 @@ class RecordEditsTest {
         val msgs = Notices()
         lib.editAloud(novel, msgs) { it.copy(saved = false) }
         val newer = novel.copy(saved = false, pinned = true).read(
-            ReadingPlace("/2", "Two", 1),
+            ReadingPlace(ChapterPath("/2"), "Two", 1),
             1,
             1,
-            setOf("/1")
+            setOf(ChapterPath("/1"))
         )
         lib.edit(newer) { newer }
         msgs.all.first().action?.run()
@@ -120,23 +126,25 @@ class RecordEditsTest {
 
     @Test(timeout = 5000)
     fun clearHistoryAloud_undoJoinsOldAndNewReading() = runBlocking {
-        val old =
-            novel.read(ReadingPlace("/1", "One", 1), 1, 1, setOf("/1"))
+        val one = ChapterPath("/1")
+        val start = ReadingPlace(one, "One", 1)
+        val old = novel.read(start, 1, 1, setOf(one))
         val lib = NovelLibrary(Memory(NovelShelf(listOf(old))))
         val msgs = Notices()
         lib.clearHistoryAloud(msgs)
-        val at = ReadingPlace("/9", "Nine", 1)
-        lib.edit(novel) { it.read(at, 2, 2, setOf("/9")) }
+        val at = ReadingPlace(ChapterPath("/9"), "Nine", 1)
+        lib.edit(novel) { it.read(at, 2, 2, setOf(at.path)) }
         msgs.all.first().action?.run()
         val got = lib.shelf.first().novels.single()
         assertEquals(at, got.place)
-        assertEquals(setOf("/1", "/9"), got.finished)
+        assertEquals(setOf(one, at.path), got.finished)
         assertEquals(listOf(1L, 2L), got.readDays)
     }
 
     @Test(timeout = 5000)
     fun check_keepsPartialCountsAndSkipsOverlap() = runBlocking {
-        val other = novel.copy(key = novel.key.copy(path = "/other"))
+        val key = novel.key.copy(path = NovelPath("/other"))
+        val other = novel.copy(key = key)
         val shelf = NovelShelf(listOf(novel, other))
         val store = Memory(shelf)
         val lib = NovelLibrary(store)
@@ -169,13 +177,13 @@ class RecordEditsTest {
         val genres = (1..12).joinToString(",") { "Genre $it" }
         val info = SourceNovel(
             "Novel",
-            "/n",
+            novel.key.path,
             genres = " , Genre 1 , genre 1, $genres, Extra",
             status = "FiNiShEd",
             totalPages = 2
         )
         val other = novel.copy(
-            key = novel.key.copy(path = "/other"),
+            key = novel.key.copy(path = NovelPath("/other")),
             saved = false
         )
         lib.look(other, info)

@@ -64,22 +64,22 @@ class PluginSource internal constructor(
     suspend fun search(term: String, page: Int): List<NovelLink> =
         links(PluginCall.Search(term, page))
 
-    suspend fun novel(path: String): SourceNovel =
-        runner.run(PluginCall.Novel(path)) { json, hosts ->
+    suspend fun novel(path: NovelPath): SourceNovel =
+        runner.run(PluginCall.Novel(path.text)) { json, hosts ->
             val novel = decode<SourceNovel>(json)
             novel.copy(cover = hosts.image(novel.cover))
         }
 
     suspend fun chapters(
-        path: String,
+        path: NovelPath,
         page: String
     ): List<ChapterLink> =
-        runner.run(PluginCall.Chapters(path, page)) { json, _ ->
+        runner.run(PluginCall.Chapters(path.text, page)) { json, _ ->
             decode<ChapterPage>(json).chapters
         }
 
-    suspend fun chapter(path: String): ChapterContent =
-        runner.run(PluginCall.Chapter(path)) { json, hosts ->
+    suspend fun chapter(path: ChapterPath): ChapterContent =
+        runner.run(PluginCall.Chapter(path.text)) { json, hosts ->
             when (val body = decode<ChapterContent>(json)) {
                 is ChapterContent.Text -> body
 

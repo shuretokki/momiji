@@ -21,7 +21,7 @@ import org.junit.Test
 
 class VerificationCookiesTest {
     private val site = "https://example.com/books/one".toHttpUrl()
-    private val rules = HostRules(site.toString())
+    private val rules = HostRules(PluginSite(site.toString()))
 
     @Test
     fun intercept_usesCookiesOnlyForVerifiedOrigin() {

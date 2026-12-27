@@ -58,8 +58,9 @@ class PluginFileTest {
         }
         val other = file("one").replace("example.org", "example.com")
         val next = lib.addFile { other.byteInputStream() }
-        assertEquals("https://example.com", next.site)
-        assertEquals(HostRules("https://example.com"), next.hosts)
+        val site = PluginSite("https://example.com")
+        assertEquals(site, next.site)
+        assertEquals(HostRules(site), next.hosts)
         assertEquals(next, db.plugin)
         assertEquals(listOf(first.source.profile), wiped)
     }

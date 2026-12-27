@@ -2,6 +2,7 @@ package io.github.shuretokki.sonnet.browse
 
 import io.github.shuretokki.sonnet.plugin.HostApprovalNeeded
 import io.github.shuretokki.sonnet.plugin.NovelLink
+import io.github.shuretokki.sonnet.plugin.NovelPath
 import io.github.shuretokki.sonnet.plugin.PluginSource
 import io.github.shuretokki.sonnet.plugin.SiteFailed
 import io.github.shuretokki.sonnet.plugin.SourceFilter
@@ -37,8 +38,8 @@ class SourceViewModelTest {
 
     @Test(timeout = 5000)
     fun loadMore_stopsWhenPageRepeats() = runBlocking {
-        val a = NovelLink("A", "/a")
-        val b = NovelLink("B", "/b")
+        val a = NovelLink("A", NovelPath("/a"))
+        val b = NovelLink("B", NovelPath("/b"))
         val pages = listOf(listOf(a, a), listOf(a, b), listOf(b))
         val vm = SourceViewModel(
             "Source",
@@ -170,7 +171,7 @@ class SourceViewModelTest {
             val _ = asked.add(query)
             answer(query)
             val name = if (query.latest) "latest" else "popular"
-            listOf(NovelLink(name, "/$name"))
+            listOf(NovelLink(name, NovelPath("/$name")))
         },
         { SourceOptions(defaults, hasLatest = false) },
         this
@@ -179,7 +180,7 @@ class SourceViewModelTest {
     private val defaults =
         FilterChoices(mapOf("name" to SourceFilter.Text("Name", "")))
 
-    private fun SourceState.paths() = novels.map { it.path }
+    private fun SourceState.paths() = novels.map { it.path.text }
 
     private suspend fun SourceViewModel.ready() =
         state.first { it.load is LoadState.Ready }

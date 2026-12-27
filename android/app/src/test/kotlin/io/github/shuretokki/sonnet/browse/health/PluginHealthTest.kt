@@ -6,6 +6,7 @@ import io.github.shuretokki.sonnet.plugin.HealthStep
 import io.github.shuretokki.sonnet.plugin.HostApprovalNeeded
 import io.github.shuretokki.sonnet.plugin.MemoryPluginStore
 import io.github.shuretokki.sonnet.plugin.NovelLink
+import io.github.shuretokki.sonnet.plugin.NovelPath
 import io.github.shuretokki.sonnet.plugin.PluginDetails
 import io.github.shuretokki.sonnet.plugin.PluginStore
 import io.github.shuretokki.sonnet.plugin.SiteFailed
@@ -92,7 +93,7 @@ class PluginHealthTest {
 
     @Test
     fun step_mapsReportedFailures() = runBlocking {
-        val url = plugin.site.toHttpUrl()
+        val url = plugin.site.text.toHttpUrl()
         val cases = listOf(
             ChallengeNeeded("Verify", url) {} to
                 HealthOutcome.Verification,
@@ -109,7 +110,7 @@ class PluginHealthTest {
 
     @Test
     fun searchTerm_picksLongestWord() {
-        val link = NovelLink("Mother of Learning", "/mol")
+        val link = NovelLink("Mother of Learning", NovelPath("/mol"))
         assertEquals("Learning", searchTerm(link))
         assertEquals("the", searchTerm(null))
     }

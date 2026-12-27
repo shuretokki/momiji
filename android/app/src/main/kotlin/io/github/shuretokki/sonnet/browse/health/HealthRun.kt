@@ -1,8 +1,10 @@
 package io.github.shuretokki.sonnet.browse.health
 
+import io.github.shuretokki.sonnet.plugin.ChapterPath
 import io.github.shuretokki.sonnet.plugin.HealthOutcome
 import io.github.shuretokki.sonnet.plugin.HealthStep
 import io.github.shuretokki.sonnet.plugin.NovelLink
+import io.github.shuretokki.sonnet.plugin.NovelPath
 import io.github.shuretokki.sonnet.plugin.PluginDetails
 import io.github.shuretokki.sonnet.plugin.PluginException
 import io.github.shuretokki.sonnet.plugin.PluginSource
@@ -118,14 +120,14 @@ private fun checkCover(shown: Boolean) {
     if (!shown) throw SourceBroken("No cover")
 }
 
-private suspend fun PluginSource.titledNovel(path: String) =
+private suspend fun PluginSource.titledNovel(path: NovelPath) =
     novel(path).also {
         if (it.name.isBlank()) throw SourceBroken("No title")
     }
 
 private suspend fun PluginSource.readFirst(
     novel: SourceNovel,
-    novelPath: String
+    novelPath: NovelPath
 ) {
     val path = firstChapterPath(novel, novelPath)
     if (!chapter(path).hasSample()) {
@@ -134,7 +136,7 @@ private suspend fun PluginSource.readFirst(
 }
 
 private fun List<NovelLink>.sample(): NovelLink =
-    firstOrNull { it.name.isNotBlank() && it.path.isNotBlank() }
+    firstOrNull { it.name.isNotBlank() && it.path.text.isNotBlank() }
         ?: throw SourceBroken("No novels")
 
 // a word from a listed title should find at least that novel.
@@ -143,12 +145,14 @@ internal fun searchTerm(link: NovelLink?): String =
 
 private suspend fun PluginSource.firstChapterPath(
     novel: SourceNovel,
-    novelPath: String
-): String {
-    val path = novel.chapters.firstOrNull { it.path.isNotBlank() }?.path
+    novelPath: NovelPath
+): ChapterPath {
+    val path = novel.chapters.firstOrNull {
+        it.path.text.isNotBlank()
+    }?.path
     val next = if (path == null && (novel.totalPages ?: 1) > 1) {
         chapters(novelPath, "2")
-            .firstOrNull { it.path.isNotBlank() }?.path
+            .firstOrNull { it.path.text.isNotBlank() }?.path
     } else {
         null
     }
