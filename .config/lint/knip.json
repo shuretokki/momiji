@@ -3,17 +3,19 @@
   "entry": [
     "test/**/*.{test,spec}.{ts,tsx,mts,cts}",
     "tools/*.ts",
+    "plugins/*/index.ts",
     "src/boundary/plugin-host/host.ts",
     ".config/lint/oxlint.config.ts",
     ".config/lint/oxlint-plugin.mjs"
   ],
   "project": [
-    "{src,test,tools}/**/*.{ts,tsx,mts,cts}",
+    "{src,test,tools,plugins}/**/*.{ts,tsx,mts,cts}",
     "!src/generated/**",
     ".config/lint/oxlint*"
   ],
   "commitlint": { "config": [".config/text/commitlint.config.ts"] },
   "ignoreDependencies": [
+    "@libs/fetch",
     "@ast-grep/cli",
     "@commitlint/cli",
     "dependency-cruiser",

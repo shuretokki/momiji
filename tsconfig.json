@@ -24,6 +24,7 @@
     "src/**/*.ts",
     "test/**/*.ts",
     "tools/**/*.ts",
+    "plugins/**/*.ts",
     ".config/text/commitlint.config.ts",
     ".config/lint/oxlint.config.ts"
   ]
