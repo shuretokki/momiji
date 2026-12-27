@@ -237,6 +237,7 @@ comments:
     includes:
       - '**/main/**/sonnet/chapters/**'
       - '**/main/**/sonnet/content/**'
+      - '**/main/**/sonnet/design/**'
       - '**/main/**/sonnet/novel/**'
       - '**/main/**/sonnet/routes/**'
       - '**/main/**/sonnet/runtime/**'

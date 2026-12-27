@@ -15,5 +15,10 @@ rule:
       - kind: nullable_type
       - kind: function_type
     not:
-      regex: ^Unit$
+      any:
+        - regex: ^Unit$
+        # a parser error in parameters makes a type look returned.
+        - follows:
+            kind: ERROR
+            stopBy: end
     stopBy: neighbor
