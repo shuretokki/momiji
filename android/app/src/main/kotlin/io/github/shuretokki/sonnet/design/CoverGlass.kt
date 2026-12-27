@@ -19,7 +19,9 @@ private val FALLBACK_RIM_DP = 1.dp
 
 @Composable
 internal fun Modifier.glassRim(shape: CornerBasedShape): Modifier =
-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+    if (!SonnetTheme.colors.hasEdge) {
+        this
+    } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
         glassLayer(shape)
     } else {
         val edge = SonnetTheme.colors.outline

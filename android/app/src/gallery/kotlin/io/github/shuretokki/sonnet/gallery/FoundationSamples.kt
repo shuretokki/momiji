@@ -167,13 +167,10 @@ private fun Colors() {
         "heroStart" to SolidColor(c.heroStart),
         "heroMiddle" to c.heroMiddle?.let(::SolidColor),
         "heroEnd" to c.heroEnd?.let(::SolidColor),
-        "pick" to c.pick?.let(::SolidColor),
         "warning" to SolidColor(c.warning),
         "onHero" to SolidColor(c.onHero),
-        "onPicked" to SolidColor(c.onPicked),
         "edge" to c.edge,
-        "hero" to c.hero,
-        "picked" to c.picked
+        "hero" to c.hero
     )
     Column(verticalArrangement = Arrangement.spacedBy(Dimens.spaceSm)) {
         for ((name, fill) in swatches) Swatch(name, fill)
