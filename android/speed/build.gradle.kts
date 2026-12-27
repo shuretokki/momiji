@@ -1,6 +1,7 @@
 plugins {
     alias(libs.plugins.android.test)
     alias(libs.plugins.detekt)
+    alias(libs.plugins.dependency.analysis)
 }
 
 android {
@@ -43,6 +44,7 @@ kotlin {
 }
 
 dependencies {
+    detektPlugins(libs.compose.rules.detekt)
     implementation(libs.androidx.benchmark.macro)
     implementation(libs.androidx.test.ext.junit)
     implementation(libs.androidx.test.runner)

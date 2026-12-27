@@ -39,8 +39,9 @@ internal fun ChapterPages(
             val page = index + 1
             PageChip(
                 stringResource(R.string.chapter_page, page),
-                page == selectedPage
-            ) { onSelect(page) }
+                page == selectedPage,
+                onClick = { onSelect(page) }
+            )
         }
     }
 }

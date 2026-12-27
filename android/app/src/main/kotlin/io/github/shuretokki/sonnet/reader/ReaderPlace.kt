@@ -3,6 +3,7 @@ package io.github.shuretokki.sonnet.reader
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -36,8 +37,8 @@ internal fun rememberComicRestoreReady(
         place.correctedOffset(strip, readPictureSizes())
     }
     var settled by remember(place) { mutableStateOf(at == null) }
-    LaunchedEffect(place) {
-        if (at == null) return@LaunchedEffect
+    SideEffect(place) {
+        if (at == null) return@SideEffect
         place.requestScrollToItem(place.firstVisibleItemIndex, at)
         settled = true
     }

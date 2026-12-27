@@ -37,8 +37,8 @@ internal fun ReaderSheet(
         Backgrounds(
             settings,
             app,
-            Modifier.padding(Dimens.spaceMd, Dimens.spaceXs),
-            onEdit
+            onEdit,
+            Modifier.padding(Dimens.spaceMd, Dimens.spaceXs)
         )
         FontSetting(settings.font, forInterface = false) { picked ->
             onEdit { it.copy(font = picked) }

@@ -14,7 +14,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -131,7 +131,7 @@ private fun ChapterSearch(
     val req = remember { FocusRequester() }
     val shown = state.pinned == inBar
     var hadFocus by remember { mutableStateOf(false) }
-    LaunchedEffect(shown) {
+    SideEffect(shown) {
         if (shown && state.focused) {
             val _ = req.requestFocus()
         }

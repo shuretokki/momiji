@@ -206,9 +206,9 @@ internal fun LinkSetting(
 internal fun SwitchSetting(
     label: String,
     checked: Boolean,
+    onChange: ((Boolean) -> Unit)?,
     modifier: Modifier = Modifier,
-    line: Boolean = true,
-    onChange: ((Boolean) -> Unit)?
+    line: Boolean = true
 ) {
     val haptic = LocalHapticFeedback.current
     val mod = modifier.toggleable(

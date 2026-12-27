@@ -31,8 +31,8 @@ import io.github.shuretokki.sonnet.shared.Dimens
 internal fun FilterChip(
     label: String,
     pick: Pick,
-    modifier: Modifier = Modifier,
-    onClick: () -> Unit
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
 ) {
     val c = SonnetTheme.colors
     val tone = when (pick) {

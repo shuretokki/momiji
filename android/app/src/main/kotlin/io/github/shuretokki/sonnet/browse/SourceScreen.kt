@@ -80,6 +80,7 @@ internal fun SourceScreen(
 ) = Box(modifier.fillMaxSize()) {
     val grid = rememberLazyGridState()
     var filtering by rememberSaveable { mutableStateOf(false) }
+    val filter = { filtering = true }
     val seen = key(state.query) {
         animateFloatAsState(
             if (state.novels.isEmpty()) 0f else 1f,
@@ -104,11 +105,7 @@ internal fun SourceScreen(
                 Dimens.spaceTile
             )
         ) {
-            wide {
-                SourceTop(state, actions::show, top) {
-                    filtering = true
-                }
-            }
+            wide { SourceTop(state, actions::show, filter, top) }
             novels(state, actions, callbacks, seen)
         }
         SourceStatus(state)
@@ -122,8 +119,8 @@ internal fun SourceScreen(
 private fun SourceTop(
     state: SourceState,
     onShow: (SourceQuery) -> Unit,
-    modifier: Modifier = Modifier,
-    onFilter: () -> Unit
+    onFilter: () -> Unit,
+    modifier: Modifier = Modifier
 ) = Column {
     if (state.query.author.isEmpty()) {
         PageTitle(state.title, modifier, icon = {

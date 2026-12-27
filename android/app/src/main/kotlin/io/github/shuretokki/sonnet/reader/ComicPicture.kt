@@ -58,7 +58,7 @@ internal fun ComicPicture(frame: ComicFrame, onRetry: () -> Unit) {
         ) {
             val fill = Modifier.matchParentSize()
             if (shown == null) {
-                ComicPlaceholder(loading, fill, onRetry)
+                ComicPlaceholder(loading, onRetry, fill)
             } else {
                 ComicPixels(shown, frame.zoom, fill)
             }
@@ -69,8 +69,8 @@ internal fun ComicPicture(frame: ComicFrame, onRetry: () -> Unit) {
 @Composable
 private fun ComicPlaceholder(
     loading: Boolean,
-    modifier: Modifier = Modifier,
-    onRetry: () -> Unit
+    onRetry: () -> Unit,
+    modifier: Modifier = Modifier
 ) {
     var visible by remember { mutableStateOf(Rect.Zero) }
     Box(
@@ -92,7 +92,7 @@ private fun ComicPlaceholder(
         } else {
             val h = PICTURE_MIN_HEIGHT_DP.dp
             val center = Modifier.centerInVisibleBounds(h) { visible }
-            PictureRetry(center, onRetry)
+            PictureRetry(onRetry, center)
         }
     }
 }

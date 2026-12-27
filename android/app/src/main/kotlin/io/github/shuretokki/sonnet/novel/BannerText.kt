@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.State
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -37,7 +36,7 @@ private val authorInset = PaddingValues(vertical = Dimens.spaceXs)
 @Composable
 internal fun ColumnScope.BannerText(
     state: NovelState,
-    opening: State<Float>?,
+    opening: (() -> Float)?,
     onAuthor: (String) -> Unit
 ) {
     val c = SonnetTheme.colors

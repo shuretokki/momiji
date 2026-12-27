@@ -48,7 +48,7 @@ internal fun ChapterPicture(
             .diskCachePolicy(disk).build()
     }
     if (error) {
-        PictureRetry(modifier) { tries++ }
+        PictureRetry(onRetry = { tries++ }, modifier = modifier)
     } else {
         val fill = modifier.fillMaxWidth()
         val frame = if (ready) {
@@ -74,8 +74,8 @@ internal fun ChapterPicture(
 
 @Composable
 internal fun PictureRetry(
-    modifier: Modifier = Modifier,
-    onRetry: () -> Unit
+    onRetry: () -> Unit,
+    modifier: Modifier = Modifier
 ) {
     Row(
         modifier.fillMaxWidth()

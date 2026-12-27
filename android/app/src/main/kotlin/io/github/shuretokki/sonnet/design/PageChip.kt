@@ -20,8 +20,8 @@ import io.github.shuretokki.sonnet.shared.Dimens
 internal fun PageChip(
     label: String,
     active: Boolean,
-    modifier: Modifier = Modifier,
-    onClick: () -> Unit
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
 ) {
     val c = SonnetTheme.colors
     Box(

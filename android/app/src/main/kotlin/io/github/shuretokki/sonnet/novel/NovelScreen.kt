@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.State
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -59,6 +58,8 @@ internal fun NovelScreen(
         stringResource(R.string.chapters_title)
     }
     val coverText = remember { mutableIntStateOf(0) }
+    val height = { coverText.intValue }
+    val resize = { px: Int -> coverText.intValue = px }
     val record = state.record
     NovelChapters(
         ChapterLinks(
@@ -77,7 +78,7 @@ internal fun NovelScreen(
         callbacks.onRead,
         callbacks.onBack
     ) {
-        item { NovelBanner(state, callbacks, coverText, enter) }
+        item { NovelBanner(state, callbacks, height, resize, enter) }
         val mod = Modifier.reveal(enter, Reveal.Details)
         novelDetails(state, actions, mod)
     }
@@ -126,7 +127,7 @@ private const val BACKDROP_ALPHA = 0.35f
 @Composable
 private fun NovelBackdrop(
     picture: SourcePicture?,
-    opening: State<Float>?
+    opening: (() -> Float)?
 ) {
     if (picture == null) return
     val ctx = LocalContext.current

@@ -122,9 +122,12 @@ private fun TabBar(
         .windowInsetsPadding(barInsets).selectableGroup()
 ) {
     navigationTabs.forEach { tab ->
-        BarTab(tab, tab.key == selected, Modifier.weight(1f)) {
-            onSelect(tab.key)
-        }
+        BarTab(
+            tab,
+            tab.key == selected,
+            onClick = { onSelect(tab.key) },
+            modifier = Modifier.weight(1f)
+        )
     }
 }
 
@@ -154,9 +157,13 @@ private fun Dock(
                 if (label) 2f else 1f,
                 dockSpring
             )
-            DockTab(tab, on, label, Modifier.weight(share)) {
-                onSelect(tab.key)
-            }
+            DockTab(
+                tab,
+                on,
+                label,
+                onClick = { onSelect(tab.key) },
+                modifier = Modifier.weight(share)
+            )
         }
     }
 }
@@ -211,8 +218,8 @@ private fun DockTab(
     tab: Tab,
     selected: Boolean,
     showLabel: Boolean,
-    modifier: Modifier = Modifier,
-    onClick: () -> Unit
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
 ) {
     val colors = SonnetTheme.colors
     val tint = tabTint(selected, colors.onHero)
@@ -246,8 +253,8 @@ private fun DockTab(
 private fun BarTab(
     tab: Tab,
     selected: Boolean,
-    modifier: Modifier = Modifier,
-    onClick: () -> Unit
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
 ) {
     val colors = SonnetTheme.colors
     val tint = tabTint(selected, colors.action)

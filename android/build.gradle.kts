@@ -4,6 +4,16 @@ plugins {
     alias(libs.plugins.compose.compiler) apply false
     alias(libs.plugins.kotlin.serialization) apply false
     alias(libs.plugins.detekt) apply false
+    alias(libs.plugins.dependency.analysis)
+}
+
+dependencyAnalysis {
+    issues {
+        all {
+            onAny { severity("fail") }
+            onUsedTransitiveDependencies { severity("ignore") }
+        }
+    }
 }
 
 val ktlint =

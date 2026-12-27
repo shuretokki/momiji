@@ -60,10 +60,11 @@ internal fun SchemeSetting(
             Dot(
                 fill,
                 scheme == appearance.scheme,
-                Modifier.semantics {
+                onClick = { onSelect(scheme) },
+                modifier = Modifier.semantics {
                     contentDescription = names[scheme.ordinal]
                 }
-            ) { onSelect(scheme) }
+            )
         }
     }
 }
@@ -72,8 +73,8 @@ internal fun SchemeSetting(
 private fun Dot(
     fill: Color,
     selected: Boolean,
-    modifier: Modifier = Modifier,
-    onClick: () -> Unit
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
 ) {
     val ring =
         if (selected) SonnetTheme.colors.text else Color.Transparent

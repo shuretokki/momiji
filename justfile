@@ -289,11 +289,11 @@ plugin-host:
 quick: plugin-host
     {{ gradle }} --quiet --continue ktlintCheck detektDebug testDebugUnitTest
 
-# Check Kotlin formatting, Android lint, unit tests, pictures and a debug build.
+# Check Kotlin formatting, Android lint, unit tests, pictures, libraries and a debug build.
 [group("checks")]
 [working-directory("android")]
 android: plugin-host
-    {{ gradle }} --quiet ktlintCheck detektDebug lintDebug testDebugUnitTest testDebugScreenshotTestDefaultTestSuite assembleDebug
+    {{ gradle }} --quiet ktlintCheck detektDebug lintDebug testDebugUnitTest testDebugScreenshotTestDefaultTestSuite assembleDebug buildHealth
 
 # Build a shrunk release file, unsigned.
 [group("checks")]

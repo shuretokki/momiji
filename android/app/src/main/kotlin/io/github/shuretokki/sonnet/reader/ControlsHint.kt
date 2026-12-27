@@ -19,11 +19,11 @@ private const val HINT_MS = 4000L
 
 /** Say once how reading controls come back. */
 @Composable
-internal fun ControlsHint(onSeen: () -> Unit) {
-    val seen by rememberUpdatedState(onSeen)
+internal fun ControlsHint(onTimeout: () -> Unit) {
+    val done by rememberUpdatedState(onTimeout)
     LaunchedEffect(Unit) {
         delay(HINT_MS)
-        seen()
+        done()
     }
     val c = SonnetTheme.colors
     val shape = SonnetTheme.shapes.small

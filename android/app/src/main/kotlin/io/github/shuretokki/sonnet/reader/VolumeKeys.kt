@@ -3,7 +3,7 @@ package io.github.shuretokki.sonnet.reader
 import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
@@ -35,7 +35,7 @@ internal fun Modifier.volumeKeys(
 ): Modifier {
     val focus = remember { FocusRequester() }
     val scope = rememberCoroutineScope()
-    LaunchedEffect(enabled) {
+    SideEffect(enabled) {
         if (enabled) {
             val _ = focus.requestFocus()
         }

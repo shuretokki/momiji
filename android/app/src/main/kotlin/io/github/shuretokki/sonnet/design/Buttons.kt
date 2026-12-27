@@ -101,7 +101,7 @@ private fun ButtonBody(
         Alignment.CenterVertically
     ) {
         CompositionLocalProvider(
-            LocalContentColor provides look.content(),
+            LocalContentColor provides look.contentColor(),
             LocalTextStyle provides
                 style.copy(fontWeight = FontWeight.SemiBold)
         ) { content() }
@@ -155,7 +155,7 @@ private fun BusyLabel(label: String, busy: Boolean) =
 
 @Composable
 @ReadOnlyComposable
-private fun ButtonLook.content() = when (this) {
+private fun ButtonLook.contentColor() = when (this) {
     ButtonLook.Accent, ButtonLook.Danger ->
         SonnetTheme.colors.onHero
 

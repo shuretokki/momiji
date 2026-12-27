@@ -18,7 +18,7 @@ import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -59,17 +59,18 @@ internal fun PluginListsSheet(
             SavedList(
                 list,
                 !state.status.busy,
-                Modifier.cardRow(first = i == 0, last = false)
-            ) { actions.removeList(list.url) }
+                onRemove = { actions.removeList(list.url) },
+                modifier = Modifier.cardRow(i == 0, last = false)
+            )
         }
         val url = state.status.adding
         NewList(
             state,
+            actions::addList,
             Modifier.cardRow(
                 first = state.lists.isEmpty(),
                 last = url == null
-            ),
-            actions::addList
+            )
         )
         FoldRow(url) {
             AddingList(it, Modifier.cardRow(first = false, last = true))
@@ -105,8 +106,8 @@ private fun ListsHeading(close: () -> Unit) =
 private fun SavedList(
     list: PluginList,
     enabled: Boolean,
-    modifier: Modifier = Modifier,
-    onRemove: () -> Unit
+    onRemove: () -> Unit,
+    modifier: Modifier = Modifier
 ) = ListRow(R.drawable.ph_list_bullets, modifier) {
     val count = list.count?.let {
         pluralStringResource(R.plurals.plugins, it, it)
@@ -138,8 +139,8 @@ private fun AddingList(url: String, modifier: Modifier = Modifier) =
 @Composable
 private fun NewList(
     state: PluginsState,
-    modifier: Modifier = Modifier,
-    onAdd: (String) -> Unit
+    onAdd: (String) -> Unit,
+    modifier: Modifier = Modifier
 ) {
     val field = rememberTextFieldState()
     val url = field.text.toString().trim()
@@ -147,7 +148,7 @@ private fun NewList(
     val add = {
         if (url.isNotEmpty() && !saved && !state.status.busy) onAdd(url)
     }
-    LaunchedEffect(saved) { if (saved) field.clearText() }
+    SideEffect(saved) { if (saved) field.clearText() }
     ListRow(R.drawable.ph_plus, modifier) {
         PlainField(
             field,

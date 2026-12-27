@@ -80,7 +80,12 @@ private fun WithNovel(
     content: @Composable (NovelState, NovelActions) -> Unit
 ) {
     val plugins = installedPlugins() ?: return
-    LoadedNovel(sonnetApp(), route, plugins.find(route.source), content)
+    LoadedNovel(
+        sonnetApp(),
+        route,
+        plugins.find(route.source),
+        content = content
+    )
 }
 
 @Composable
@@ -88,11 +93,11 @@ private fun LoadedNovel(
     app: SonnetApplication,
     route: NovelPage,
     plugin: InstalledPlugin?,
-    content: @Composable (NovelState, NovelActions) -> Unit,
     model: NovelViewModel =
         viewModel(key = "${route.source} ${route.path.text}") {
             novelViewModel(route, plugin, app.gateway(route.source))
-        }
+        },
+    content: @Composable (NovelState, NovelActions) -> Unit
 ) {
     val state by model.state.collectAsStateWithLifecycle()
     val shelf by app.novels.shelf.collectAsStateWithLifecycle(null)

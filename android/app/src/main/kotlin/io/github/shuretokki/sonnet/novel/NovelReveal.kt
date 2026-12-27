@@ -8,7 +8,6 @@ import androidx.compose.animation.core.LinearEasing
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
-import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -60,7 +59,7 @@ internal fun novelOpening(): Boolean {
  * @return Elapsed milliseconds, or null when content appears at once.
  */
 @Composable
-internal fun rememberNovelReveal(): State<Float>? {
+internal fun rememberNovelReveal(): (() -> Float)? {
     if (!novelOpening()) return null
     val clock = remember { Animatable(0f) }
     LaunchedEffect(clock) {
@@ -69,16 +68,16 @@ internal fun rememberNovelReveal(): State<Float>? {
             timedFade(OPENING_DURATION_MS, easing = LinearEasing)
         )
     }
-    return clock.asState()
+    return { clock.value }
 }
 
 internal fun Modifier.reveal(
-    opening: State<Float>?,
+    opening: (() -> Float)?,
     part: Reveal
 ): Modifier {
     if (opening == null) return this
     return graphicsLayer {
-        val ratio = (opening.value - part.delayMs) / Timing.REVEAL_MS
+        val ratio = (opening() - part.delayMs) / Timing.REVEAL_MS
         alpha = FastOutSlowInEasing.transform(ratio.coerceIn(0f, 1f))
         val r = if (alpha > 0f) {
             REVEAL_RADIUS.toPx() * (1f - alpha)

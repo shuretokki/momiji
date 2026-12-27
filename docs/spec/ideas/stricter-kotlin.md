@@ -27,21 +27,37 @@ Keep Kotlin's compiler flag for unused results. Kotlin 2.5.0's Gradle setting al
 ## Alternatives Considered
 
 - Replace our compiler flag with Kotlin's Gradle setting. Try again after a Kotlin update.
-- Add a Compose rules plugin to Detekt. That requires a new dependency.
+- Replace Slack's Android lint checks with Compose rules in Detekt. Three
+  Slack checks have no counterpart there: composition local getters, hash
+  codes as list keys, and unstable receivers. Both sets stay.
 
 ## MVP Scope
 
-Use existing build and analysis tools. Check whether Detekt can catch a missing Compose modifier default with its installed rules.
+Run Compose rules through Detekt in `just quick`. Fix findings while
+preserving existing layout, touch targets and deferred state reads.
+Allow shared composition locals from `android/app/lint.xml`. Turn on four
+rules that are off by default: nesting depth, Material 2 imports, preview
+names and unstable collections. No rule is turned off for our whole app.
+
+Run Dependency Analysis through `buildHealth` in our full check. It fails
+on a library that nothing uses or that sits in a wrong configuration. It
+ignores libraries that arrive through another one, because declaring each
+of those adds many lines and catches no mistake.
+
+| Tool | Release | Date |
+| --- | --- | --- |
+| Compose Rules for Detekt | 0.7.0 | 2026-12-11 |
+| Dependency Analysis | 3.21.0 | 2026-11-27 |
+
+Keep `ModifierClickableOrder` active outside `SettingControls.kt`.
+`Segment` has a full-height touch target and no ripple. Its inset pill
+clips only its visible content.
 
 Use Kotlin value classes for plugin sites, novel paths, and chapter paths.
 Mixing up these types at a call site fails compilation. Saved data still
 uses JSON strings. Unit tests load literal JSON for `novels.json`,
 `plugins.json`, and saved routes. Each test checks that writing those values
 again produces equal JSON.
-
-## Not Doing (and Why)
-
-- A check for a missing Compose modifier default. Installed Detekt rules have none, and Android lint still finds it.
 
 ## Key Assumptions to Validate
 
@@ -51,13 +67,15 @@ again produces equal JSON.
 | Must-be-true | Detekt rejects `runCatching` | Add a temporary production call and run `detektDebug`. |
 | Must-be-true | Kotlin rejects a chapter path where a novel path is required | Pass a `ChapterPath` to `novel()`, compile debug Kotlin, and restore that call. |
 | Must-be-true | Saved addresses still use JSON strings | Run saved-data round-trip tests with `mise exec -- just quick`. |
+| Must-be-true | `buildHealth` rejects an unused library | Confirmed. Adding MockWebServer to our app without using it failed that check. |
+| Must-be-true | Earlier effects keep search focus, volume keys and a saved comic place | Confirmed on an emulator with sample content. |
 | Must-be-true | Existing checks pass after each step | Run `mise exec -- just quick` after each part. |
 
 ## SpecScore Integration
 
 - **New Features this would create:** None.
 - **Existing Features affected:** Android checks.
-- **Dependencies:** Kotlin and Detekt versions already in use.
+- **Dependencies:** Kotlin, Detekt, Compose Rules for Detekt and Dependency Analysis.
 
 ## Open Questions
 

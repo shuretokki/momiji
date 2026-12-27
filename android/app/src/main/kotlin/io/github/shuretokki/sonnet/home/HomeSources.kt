@@ -98,9 +98,11 @@ internal fun LazyListScope.titleShelf(
         val novel = link.page(plugin.source)
         TitleRow(
             link.name,
-            Modifier.animateItem().padding(horizontal = Dimens.spaceMd)
+            onClick = { callbacks.shelf.onNovel(novel) },
+            modifier = Modifier.animateItem()
+                .padding(horizontal = Dimens.spaceMd)
                 .cardRow(i == 0, i == rail.novels.lastIndex),
-            quickLook { callbacks.onPeek(novel, false) }
-        ) { callbacks.shelf.onNovel(novel) }
+            hold = quickLook { callbacks.onPeek(novel, false) }
+        )
     }
 }

@@ -145,8 +145,8 @@ private fun LazyListState.showsLast() = layoutInfo.run {
 private fun ChapterChangeFeedback(path: ChapterPath) {
     val touch = LocalHapticFeedback.current
     var prior by remember { mutableStateOf(path) }
-    LaunchedEffect(path) {
-        if (path == prior) return@LaunchedEffect
+    SideEffect(path) {
+        if (path == prior) return@SideEffect
         prior = path
         touch.performHapticFeedback(HapticFeedbackType.Confirm)
     }

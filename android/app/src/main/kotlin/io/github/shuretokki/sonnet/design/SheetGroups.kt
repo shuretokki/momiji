@@ -67,11 +67,16 @@ internal fun SheetGroups(
             if (jump === pick) jump = null
         }
     }
-    SheetWords(tabs, active, modifier) {
-        onGroupPick()
-        active = it
-        jump = SheetJump(it)
-    }
+    SheetWords(
+        tabs,
+        active,
+        onPick = {
+            onGroupPick()
+            active = it
+            jump = SheetJump(it)
+        },
+        modifier = modifier
+    )
     SheetRows(tabs, scroll, { starts = it }, content)
 }
 
@@ -88,8 +93,8 @@ private suspend fun ScrollState.jumpToGroup(top: Int) {
 private fun SheetWords(
     labels: Array<String>,
     active: Int,
-    modifier: Modifier = Modifier,
-    onPick: (Int) -> Unit
+    onPick: (Int) -> Unit,
+    modifier: Modifier = Modifier
 ) = Row(
     modifier.fillMaxWidth().selectableGroup()
         .horizontalScroll(rememberScrollState())

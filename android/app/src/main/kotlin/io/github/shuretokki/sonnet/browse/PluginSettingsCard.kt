@@ -56,20 +56,24 @@ internal fun PluginSettingsCard(
         plugin.id
     ) { value = preferences.load(plugin) }
     if (settings.entries.isEmpty()) return
-    SettingRows(settings, SavedSettings(plugin.settings), modifier) {
-            key,
-            value
-        ->
-        val _ = scope.launch { preferences.save(plugin, key, value) }
-    }
+    SettingRows(
+        settings,
+        SavedSettings(plugin.settings),
+        onSave = { key, value ->
+            val _ = scope.launch {
+                preferences.save(plugin, key, value)
+            }
+        },
+        modifier = modifier
+    )
 }
 
 @Composable
 private fun SettingRows(
     settings: PluginSettings,
     saved: SavedSettings,
-    modifier: Modifier = Modifier,
-    onSave: (key: String, value: SettingValue) -> Unit
+    onSave: (key: String, value: SettingValue) -> Unit,
+    modifier: Modifier = Modifier
 ) = Column(modifier) {
     val last = settings.entries.size - 1
     for ((i, entry) in settings.entries.entries.withIndex()) {
@@ -77,8 +81,9 @@ private fun SettingRows(
         SettingRow(
             setting,
             saved.values[key],
-            Modifier.cardRow(i == 0, i == last)
-        ) { onSave(key, it) }
+            onSave = { onSave(key, it) },
+            modifier = Modifier.cardRow(i == 0, i == last)
+        )
     }
 }
 
@@ -86,15 +91,16 @@ private fun SettingRows(
 private fun SettingRow(
     setting: PluginSetting,
     saved: SettingValue?,
-    modifier: Modifier = Modifier,
-    onSave: (SettingValue) -> Unit
+    onSave: (SettingValue) -> Unit,
+    modifier: Modifier = Modifier
 ) = when (setting) {
     is PluginSetting.Switch -> SwitchSetting(
         setting.label,
         saved?.settingBoolean() ?: setting.value,
-        modifier,
+        onChange = { onSave(JsonPrimitive(it)) },
+        modifier = modifier,
         line = false
-    ) { onSave(JsonPrimitive(it)) }
+    )
 
     is PluginSetting.Select -> SelectRow(
         setting,
