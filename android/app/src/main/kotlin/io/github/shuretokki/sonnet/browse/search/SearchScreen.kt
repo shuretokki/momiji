@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -44,10 +45,12 @@ import io.github.shuretokki.sonnet.design.SonnetTheme
 import io.github.shuretokki.sonnet.design.Spinner
 import io.github.shuretokki.sonnet.design.SpokenStatus
 import io.github.shuretokki.sonnet.design.cardRow
+import io.github.shuretokki.sonnet.design.headerOffset
 import io.github.shuretokki.sonnet.design.keyedItems
 import io.github.shuretokki.sonnet.design.keyedItemsIndexed
 import io.github.shuretokki.sonnet.design.mirrorInRtl
 import io.github.shuretokki.sonnet.design.searchResultText
+import io.github.shuretokki.sonnet.design.softTopEdge
 import io.github.shuretokki.sonnet.plugin.InstalledPlugin
 import io.github.shuretokki.sonnet.plugin.SourceKey
 import io.github.shuretokki.sonnet.plugin.picture
@@ -60,10 +63,12 @@ internal fun SearchScreen(
     callbacks: SearchCallbacks,
     modifier: Modifier = Modifier
 ) = Column(modifier.fillMaxSize().safeDrawingPadding()) {
+    val list = rememberLazyListState()
     SearchHeader(state.term, callbacks)
-    Box {
+    Box(Modifier.softTopEdge({ list.headerOffset() })) {
         LazyColumn(
             Modifier.fillMaxSize(),
+            list,
             contentPadding = PaddingValues(bottom = Dimens.spaceSm)
         ) {
             keyedItems(state.hits, { it.plugin.rowKey() }) { hit ->

@@ -21,31 +21,30 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
 import io.github.shuretokki.sonnet.R
 import io.github.shuretokki.sonnet.design.AnchoredMenu
 import io.github.shuretokki.sonnet.design.ButtonLook
 import io.github.shuretokki.sonnet.design.ButtonSize
 import io.github.shuretokki.sonnet.design.MenuRow
+import io.github.shuretokki.sonnet.design.PageBack
+import io.github.shuretokki.sonnet.design.PageSize
 import io.github.shuretokki.sonnet.design.RowSize
 import io.github.shuretokki.sonnet.design.SearchField
 import io.github.shuretokki.sonnet.design.SonnetButton
 import io.github.shuretokki.sonnet.design.SonnetDivider
 import io.github.shuretokki.sonnet.design.SonnetIconButton
 import io.github.shuretokki.sonnet.design.SonnetTheme
+import io.github.shuretokki.sonnet.design.menuFadeSpring
 import io.github.shuretokki.sonnet.design.overCover
+import io.github.shuretokki.sonnet.design.softBar
 import io.github.shuretokki.sonnet.shared.Dimens
 
 @Composable
@@ -57,16 +56,18 @@ internal fun ChapterBar(
 ) {
     val shown = state.pinned || state.behindBar
     val size = Modifier.onSizeChanged { state.barHeightPx = it.height }
-    if (!shown) {
-        ChapterBack(onBack, size.overCover().statusBarsPadding())
-    }
-    AnimatedVisibility(shown, enter = fadeIn(), exit = fadeOut()) {
+    AnimatedVisibility(
+        shown,
+        enter = fadeIn(menuFadeSpring),
+        exit = fadeOut(menuFadeSpring)
+    ) {
         Row(
-            size.fillMaxWidth().barFade(SonnetTheme.colors.page)
-                .statusBarsPadding().padding(end = Dimens.spaceMd),
+            Modifier.softBar(SonnetTheme.colors.page).then(size)
+                .fillMaxWidth().statusBarsPadding()
+                .heightIn(min = PageSize.strip)
+                .padding(start = NAME_START, end = Dimens.spaceMd),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            ChapterBack(onBack)
             if (state.pinned) {
                 ChapterTools(state, count, inBar = true) {
                     NovelName(heading.name, heading.author)
@@ -76,24 +77,14 @@ internal fun ChapterBar(
             }
         }
     }
+    // one button stays through this change. a second one would blink.
+    val back = if (shown) Modifier else size
+    PageBack(onBack, back.overCover().statusBarsPadding())
 }
 
-private val FADE_BELOW_BAR = 28.dp
-private const val SOLID_PART = 0.55f
-private const val BAR_ALPHA = 0.96f
-
-private fun Modifier.barFade(page: Color) = drawBehind {
-    val height = size.height + FADE_BELOW_BAR.toPx()
-    drawRect(
-        Brush.verticalGradient(
-            0f to page,
-            SOLID_PART to page.copy(alpha = BAR_ALPHA),
-            1f to page.copy(alpha = 0f),
-            endY = height
-        ),
-        size = Size(size.width, height)
-    )
-}
+/** Room for Back, then a gap. */
+private val NAME_START =
+    Dimens.spaceMd + PageSize.button + Dimens.spaceSm
 
 @Composable
 private fun NovelName(
@@ -130,18 +121,6 @@ internal fun ChapterCount(text: String, modifier: Modifier = Modifier) =
         overflow = TextOverflow.Ellipsis,
         style = SonnetTheme.text.heading
     )
-
-@Composable
-private fun ChapterBack(
-    onBack: () -> Unit,
-    modifier: Modifier = Modifier
-) = SonnetIconButton(
-    R.drawable.ph_arrow_left,
-    stringResource(R.string.back),
-    onBack,
-    modifier.padding(Dimens.spaceSm),
-    mirrorInRtl = true
-)
 
 @Composable
 private fun ChapterSearch(
@@ -187,7 +166,8 @@ internal fun ChapterTools(
     inBar: Boolean = false,
     title: @Composable () -> Unit
 ) = Row(
-    modifier.fillMaxWidth().heightIn(min = RowSize.tall),
+    modifier.fillMaxWidth()
+        .heightIn(min = if (inBar) PageSize.strip else RowSize.tall),
     Arrangement.spacedBy(Dimens.spaceSm),
     Alignment.CenterVertically
 ) {

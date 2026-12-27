@@ -9,6 +9,8 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -29,16 +31,22 @@ import androidx.compose.ui.unit.dp
 import io.github.shuretokki.sonnet.R
 import io.github.shuretokki.sonnet.design.Fade
 import io.github.shuretokki.sonnet.design.IconSize
+import io.github.shuretokki.sonnet.design.PageBack
 import io.github.shuretokki.sonnet.design.PageTitle
 import io.github.shuretokki.sonnet.design.PageTop
 import io.github.shuretokki.sonnet.design.SonnetButton
+import io.github.shuretokki.sonnet.design.SonnetIconButton
 import io.github.shuretokki.sonnet.design.SonnetTheme
 import io.github.shuretokki.sonnet.design.SpokenStatus
 import io.github.shuretokki.sonnet.design.SubPage
+import io.github.shuretokki.sonnet.design.TabPage
 import io.github.shuretokki.sonnet.design.WelcomeTop
 import io.github.shuretokki.sonnet.design.mirrorInRtl
 import io.github.shuretokki.sonnet.design.searchResultText
+import io.github.shuretokki.sonnet.design.softBar
+import io.github.shuretokki.sonnet.design.softTopEdge
 import io.github.shuretokki.sonnet.design.surface
+import io.github.shuretokki.sonnet.design.tabScroll
 import io.github.shuretokki.sonnet.shared.Dimens
 
 private val PAGE_SAMPLE_HEIGHT_DP = 216.dp
@@ -60,6 +68,28 @@ internal val foundationSamples = listOf(
                 repeat(SAMPLE_ROWS) { Text("A light at Alder Halt") }
             }
         }
+    },
+    Sample("TabPage", "Buttons stay while a tab scrolls below.") {
+        val scroll = rememberScrollState()
+        Box(Modifier.heightIn(max = PAGE_SAMPLE_HEIGHT_DP)) {
+            TabPage(remember(scroll) { scroll.tabScroll() }, action = {
+                SonnetIconButton(R.drawable.ph_plus, "Add", {})
+            }) {
+                Column(Modifier.verticalScroll(scroll)) {
+                    PageTop("Library")
+                    repeat(SAMPLE_ROWS) {
+                        Text("A light at Alder Halt")
+                    }
+                }
+            }
+        }
+    },
+    Sample("PageBack", "Back, for pages that draw their own bar.") {
+        PageBack({})
+    },
+    Sample("softBar", "A bar over content. softTopEdge shades below.") {
+        val mod = Modifier.softBar(SonnetTheme.colors.page)
+        Box(Modifier.softTopEdge({ 1f })) { PageBack({}, mod) }
     },
     Sample("Colors", "Pages read colors from SonnetTheme only.") {
         Colors()

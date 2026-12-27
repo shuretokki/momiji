@@ -18,10 +18,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.Dp
 import io.github.shuretokki.sonnet.R
+import io.github.shuretokki.sonnet.design.PageBack
 import io.github.shuretokki.sonnet.design.PlainWeight
 import io.github.shuretokki.sonnet.design.RecoloredTheme
 import io.github.shuretokki.sonnet.design.RowSize
-import io.github.shuretokki.sonnet.design.SonnetIconButton
 import io.github.shuretokki.sonnet.design.SonnetTheme
 import io.github.shuretokki.sonnet.plugin.ChapterPath
 import io.github.shuretokki.sonnet.shared.Dimens
@@ -72,13 +72,9 @@ internal fun ReaderSample(
                     blocks(chapter, settings, style)
                 }
             }
-            SonnetIconButton(
-                R.drawable.ph_arrow_left,
-                stringResource(R.string.back),
+            PageBack(
                 onBack,
-                Modifier.statusBarsPadding()
-                    .displayCutoutPadding().padding(Dimens.spaceSm),
-                mirrorInRtl = true
+                Modifier.statusBarsPadding().displayCutoutPadding()
             )
         }
     }

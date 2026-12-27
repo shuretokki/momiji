@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -32,6 +33,8 @@ import io.github.shuretokki.sonnet.R
 import io.github.shuretokki.sonnet.design.ButtonLook
 import io.github.shuretokki.sonnet.design.FoldRow
 import io.github.shuretokki.sonnet.design.IconSize
+import io.github.shuretokki.sonnet.design.PageBack
+import io.github.shuretokki.sonnet.design.PageSize
 import io.github.shuretokki.sonnet.design.PlainIconButton
 import io.github.shuretokki.sonnet.design.PressRow
 import io.github.shuretokki.sonnet.design.PressRowLayout
@@ -39,10 +42,10 @@ import io.github.shuretokki.sonnet.design.RowPress
 import io.github.shuretokki.sonnet.design.SliderScale
 import io.github.shuretokki.sonnet.design.SonnetButton
 import io.github.shuretokki.sonnet.design.SonnetColors
-import io.github.shuretokki.sonnet.design.SonnetIconButton
 import io.github.shuretokki.sonnet.design.SonnetTheme
 import io.github.shuretokki.sonnet.design.ValueSlider
 import io.github.shuretokki.sonnet.design.mirrorInRtl
+import io.github.shuretokki.sonnet.design.softBar
 import io.github.shuretokki.sonnet.design.surface
 import io.github.shuretokki.sonnet.library.ReadingPlace
 import io.github.shuretokki.sonnet.shared.Dimens
@@ -63,19 +66,13 @@ internal fun ReaderTopBar(
     novel: String,
     links: ReaderLinks
 ) = Row(
-    Modifier.fillMaxWidth().background(SonnetTheme.colors.page)
-        .statusBarsPadding()
-        .padding(start = Dimens.spaceMd, end = Dimens.spaceSm)
-        .padding(vertical = Dimens.spaceSm),
+    Modifier.softBar(SonnetTheme.colors.page).fillMaxWidth()
+        .statusBarsPadding().heightIn(min = PageSize.strip)
+        .padding(end = Dimens.spaceSm),
     Arrangement.spacedBy(Dimens.spaceXs),
     Alignment.CenterVertically
 ) {
-    SonnetIconButton(
-        R.drawable.ph_arrow_left,
-        stringResource(R.string.back),
-        links.onBack,
-        mirrorInRtl = true
-    )
+    PageBack(links.onBack)
     NovelLink(chapter, novel, links.onNovel)
 }
 

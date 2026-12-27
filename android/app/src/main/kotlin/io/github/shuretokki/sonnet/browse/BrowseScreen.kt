@@ -11,8 +11,6 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.dp
 import io.github.shuretokki.sonnet.R
 import io.github.shuretokki.sonnet.design.EmptyNotice
 import io.github.shuretokki.sonnet.design.IconSize
@@ -24,6 +22,7 @@ import io.github.shuretokki.sonnet.design.SearchField
 import io.github.shuretokki.sonnet.design.SonnetButton
 import io.github.shuretokki.sonnet.design.SonnetIconButton
 import io.github.shuretokki.sonnet.design.SonnetTheme
+import io.github.shuretokki.sonnet.design.TabFrame
 import io.github.shuretokki.sonnet.design.cardRow
 import io.github.shuretokki.sonnet.design.mirrorInRtl
 import io.github.shuretokki.sonnet.plugin.HealthState
@@ -37,11 +36,11 @@ internal fun BrowseScreen(
     plugins: PluginStore,
     callbacks: BrowseCallbacks,
     modifier: Modifier = Modifier,
-    bottomPadding: Dp = 0.dp
+    frame: TabFrame = TabFrame()
 ) = MainPage(
     R.string.browse,
     modifier,
-    bottomPadding,
+    frame,
     action = {
         SonnetIconButton(
             R.drawable.ph_puzzle_piece,

@@ -8,12 +8,12 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.unit.Dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavKey
+import io.github.shuretokki.sonnet.design.TabFrame
 import io.github.shuretokki.sonnet.home.HomeCallbacks
 import io.github.shuretokki.sonnet.home.HomeScreen
 import io.github.shuretokki.sonnet.home.HomeState
@@ -45,7 +45,7 @@ import kotlinx.coroutines.launch
 
 internal fun EntryProviderScope<NavKey>.shelfEntries(
     stack: NavBackStack<NavKey>,
-    bottomPadding: State<Dp>,
+    frame: State<TabFrame>,
     onBrowse: () -> Unit
 ) {
     entry<Home>(metadata = { mapOf(ROUTE_KEY to it) }) {
@@ -78,17 +78,17 @@ internal fun EntryProviderScope<NavKey>.shelfEntries(
                         onRetry = model::retry,
                         onSearch = { stack.open(SearchPage("")) }
                     ),
-                    bottomPadding = bottomPadding.value
+                    frame = frame.value
                 )
             }
         }
     }
-    libraryEntries(stack, bottomPadding, onBrowse)
+    libraryEntries(stack, frame, onBrowse)
 }
 
 private fun EntryProviderScope<NavKey>.libraryEntries(
     stack: NavBackStack<NavKey>,
-    bottomPadding: State<Dp>,
+    frame: State<TabFrame>,
     onBrowse: () -> Unit
 ) {
     entry<Library>(metadata = { mapOf(ROUTE_KEY to it) }) {
@@ -99,7 +99,7 @@ private fun EntryProviderScope<NavKey>.libraryEntries(
                 today,
                 callbacks,
                 onBrowse,
-                bottomPadding.value
+                frame.value
             )
         }
     }

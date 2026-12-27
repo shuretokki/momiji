@@ -10,7 +10,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.unit.Dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavBackStack
@@ -19,6 +18,7 @@ import coil3.imageLoader
 import io.github.shuretokki.sonnet.R
 import io.github.shuretokki.sonnet.appearance.Appearance
 import io.github.shuretokki.sonnet.design.Notice
+import io.github.shuretokki.sonnet.design.TabFrame
 import io.github.shuretokki.sonnet.library.clearHistoryAloud
 import io.github.shuretokki.sonnet.reader.ReaderSettingsScreen
 import io.github.shuretokki.sonnet.reader.readerSettings
@@ -37,11 +37,11 @@ import kotlinx.coroutines.withContext
 internal fun EntryProviderScope<NavKey>.settingsEntries(
     stack: NavBackStack<NavKey>,
     appearance: State<Appearance>,
-    bottomPadding: State<Dp>,
+    frame: State<TabFrame>,
     onChange: ((Appearance) -> Appearance) -> Unit
 ) {
     entry<Settings> {
-        SettingsList(stack, appearance.value, bottomPadding.value)
+        SettingsList(stack, appearance.value, frame.value)
     }
     entry<AppearancePage> {
         AppearanceScreen(appearance.value, onChange, {
@@ -67,7 +67,7 @@ internal fun EntryProviderScope<NavKey>.settingsEntries(
 private fun SettingsList(
     stack: NavBackStack<NavKey>,
     appearance: Appearance,
-    bottomPadding: Dp
+    frame: TabFrame
 ) {
     val app = sonnetApp()
     val scope = rememberCoroutineScope()
@@ -97,7 +97,7 @@ private fun SettingsList(
                 }
             }
         ),
-        bottomPadding = bottomPadding
+        frame = frame
     )
 }
 
