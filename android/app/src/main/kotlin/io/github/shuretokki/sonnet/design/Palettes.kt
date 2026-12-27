@@ -12,10 +12,12 @@ import io.github.shuretokki.sonnet.shared.DarkColors
 import io.github.shuretokki.sonnet.shared.LightColors
 
 /**
- * Color that a scheme starts from.
+ * Pick a palette for a style and its light or dark mode.
  *
- * @property depth Share of each tone's saturation.
- * @property lift Factor that brightens dark tones of a vivid scheme.
+ * @param look Appearance with a style and optional flat edges.
+ * @param dark Whether to use a dark palette.
+ * @return Palette for this style and mode, with flat edges if this is
+ *     a flat Crisp dark appearance.
  */
 internal fun paletteFor(look: Appearance, dark: Boolean): Palette =
     when (look.style) {
@@ -25,12 +27,26 @@ internal fun paletteFor(look: Appearance, dark: Boolean): Palette =
         Style.Soft -> if (dark) SoftDark else SoftLight
     }
 
+/**
+ * Pick a base color for a named or wallpaper scheme.
+ *
+ * @param scheme Color scheme selected in appearance settings.
+ * @param accent System wallpaper color, or null if unavailable.
+ * @return Seed for this scheme, or green if wallpaper has no accent.
+ */
 internal fun paletteSeed(scheme: Scheme, accent: Color?) = when {
     scheme != Scheme.Wallpaper -> SchemeSeeds.getValue(scheme)
     accent == null -> GreenSeed
     else -> wallpaperSeed(accent)
 }
 
+/**
+ * Set a shared hue and adjustments for tones in one scheme.
+ *
+ * @property hue Base hue in degrees for this scheme.
+ * @property depth Multiplier for each tone's saturation.
+ * @property lift Multiplier for each tone's lightness.
+ */
 internal data class PaletteSeed(
     val hue: Float,
     val depth: Float = 1f,
@@ -38,6 +54,12 @@ internal data class PaletteSeed(
 )
 
 internal fun interface PaletteColor {
+    /**
+     * Read a palette color as a color ready to draw.
+     *
+     * @param seed Hue and tone adjustments for this scheme.
+     * @return Color for this scheme or a fixed color for all schemes.
+     */
     fun resolve(seed: PaletteSeed): Color
 }
 
@@ -56,7 +78,13 @@ internal data class Tone(
     )
 }
 
-/** Brighten a dark tone, up to a vivid fill's own lightness. */
+/**
+ * Apply a scheme's lift without pushing dark tones past vivid fills.
+ *
+ * @param seed Scheme that sets a lightness multiplier.
+ * @return Lightness fraction capped at its original value or
+ *     [VIVID_LIGHTNESS], whichever is higher.
+ */
 internal fun Float.lifted(seed: PaletteSeed) =
     (this * seed.lift).coerceAtMost(maxOf(this, VIVID_LIGHTNESS))
 
@@ -68,7 +96,13 @@ internal data class Neutrals(
     val textSoft: PaletteColor
 )
 
-/** Fill for one main action. A start alone gives a flat fill. */
+/**
+ * Fill a main action with a gradient if both later stops exist.
+ *
+ * @property start First color, also used alone for a solid fill.
+ * @property middle Middle color, or null for a solid fill.
+ * @property end Outer color, or null for a solid fill.
+ */
 internal data class HeroStops(
     val start: Tone,
     val middle: Tone? = null,

@@ -15,11 +15,11 @@ import androidx.compose.ui.unit.dp
 import io.github.shuretokki.sonnet.shared.Dimens
 
 /**
- * Fade content out where it slides below a strip.
+ * Fade scrolling content into a strip at its top edge.
  *
- * @param scrollOffset Distance in pixels. Shading grows with it.
- * @param height Length of this fade.
- * @returns Modifier that shades its top edge.
+ * @param scrollOffset Distance in pixels. Shading grows with distance.
+ * @param height Vertical fade length in dp.
+ * @return Modifier that shades its content's top edge.
  */
 @Composable
 internal fun Modifier.softTopEdge(
@@ -44,11 +44,11 @@ internal fun Modifier.softTopEdge(
 private val BAR_FADE = 28.dp
 
 /**
- * Fill a bar, then fade below it.
+ * Extend a bar's solid background into a fade below its content.
  *
  * @param page Color of its page.
- * @returns Modifier that adds its fade to a bar's height. A fade drawn
- *   outside would stay hidden while its bar appears.
+ * @return Modifier that adds its fade to a bar's height. A fade drawn
+ *     outside would stay hidden while its bar appears.
  */
 internal fun Modifier.softBar(page: Color) = drawBehind {
     val solid = 1f - BAR_FADE.toPx() / size.height

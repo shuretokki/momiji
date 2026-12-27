@@ -35,6 +35,15 @@ import androidx.compose.ui.text.input.KeyboardType
 import io.github.shuretokki.sonnet.R
 import io.github.shuretokki.sonnet.shared.Dimens
 
+/**
+ * Show a search field with a hint when empty and a clear button when
+ * filled.
+ *
+ * @param field Editable query, cursor, and selection.
+ * @param label Hint text and accessible name of this field.
+ * @param modifier Layout for this field.
+ * @param onDone Action for a keyboard search after focus clears.
+ */
 @Composable
 fun SearchField(
     field: TextFieldState,
@@ -92,6 +101,18 @@ class FieldKeyboard(
     val onDone: () -> Unit = {}
 )
 
+/**
+ * Draw a themed text field that keeps entry on one line.
+ *
+ * Password fields hide their text and disable autocorrect.
+ * A keyboard action runs your callback before its default behavior.
+ *
+ * @param field Editable text, cursor, and selection.
+ * @param keyboard Input type, keyboard action, and callback.
+ * @param decorator Draws surrounding content and places editable text.
+ * @param modifier Layout and semantics for this full-width field.
+ * @param enabled Whether this field accepts input.
+ */
 @Composable
 internal fun SingleLineTextField(
     field: TextFieldState,
@@ -139,6 +160,13 @@ internal fun SingleLineTextField(
     }
 }
 
+/**
+ * Wrap editable text and its controls in a shared field surface.
+ *
+ * @param error Whether to show an error-colored outline.
+ * @param content Draws this field's row and places its editable text.
+ * @return Decorator for a field with space for icons or other content.
+ */
 internal fun fieldDecorator(
     error: Boolean = false,
     content: @Composable RowScope.(@Composable () -> Unit) -> Unit

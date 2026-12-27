@@ -13,7 +13,7 @@ import androidx.compose.runtime.Composable
  * Add rows that keep their state when their order changes.
  *
  * @param rows What to show.
- * @param key Name for each row, unique in its list.
+ * @param key Stable, unique key for each row that Android can save.
  * @param row How to draw one row.
  */
 internal fun <T> LazyListScope.keyedItems(
@@ -26,8 +26,9 @@ internal fun <T> LazyListScope.keyedItems(
  * Add rows that also need their place in a list.
  *
  * @param rows What to show.
- * @param key Name for each row, unique in its list.
- * @param row How to draw one row at its place.
+ * @param key Stable, unique key for each row that Android can save.
+ *     Receives a zero-based index and its row.
+ * @param row Draws each row from its zero-based index and its data.
  */
 internal fun <T> LazyListScope.keyedItemsIndexed(
     rows: List<T>,
@@ -39,7 +40,7 @@ internal fun <T> LazyListScope.keyedItemsIndexed(
  * Add grid tiles that keep their state when their order changes.
  *
  * @param tiles What to show.
- * @param key Name for each tile, unique in its grid.
+ * @param key Stable, unique key for each tile that Android can save.
  * @param tile How to draw one tile.
  */
 internal fun <T> LazyGridScope.keyedItems(

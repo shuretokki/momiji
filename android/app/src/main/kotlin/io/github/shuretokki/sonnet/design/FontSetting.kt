@@ -11,7 +11,7 @@ import io.github.shuretokki.sonnet.appearance.Typeface
  *
  * @param selected Font in use.
  * @param forInterface Whether to leave out fonts made for long texts.
- * @param onSelect Receives a tapped font.
+ * @param onSelect Receives a tapped font after a menu close request.
  */
 @Composable
 internal fun FontSetting(

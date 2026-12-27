@@ -45,16 +45,18 @@ import kotlin.math.roundToInt
 import kotlinx.coroutines.launch
 
 /**
- * Keep a sheet open at one of three heights over a page.
+ * Keep a sheet over a page at peek, low, or full height.
  *
- * Drag a handle or group name to resize this sheet. Scroll settings
- * rows to keep this sheet at its current height.
+ * Drag a handle or group name to resize this sheet. Settings rows
+ * scroll at its current height. Picking a group at peek height
+ * raises this sheet.
  *
  * @param title Accessible name for this sheet's handle.
  * @param tabs Short group names in display order.
- * @param topInset Space above this sheet at full height.
+ * @param topInset Requested space in dp above this sheet at full
+ *     height, capped at half its available height.
  * @param modifier Placement and insets for this sheet.
- * @param content Rows for a group index in [tabs].
+ * @param content Rows for a zero-based group index in [tabs].
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -107,7 +109,7 @@ internal fun PersistentSheet(
 
 private enum class Stop { Full, Low, Peek }
 
-/** Height that shows a handle and names of groups. */
+/** Base space in dp for a handle and one row of group names. */
 internal val sheetPeekHeight = RowSize.touch * 2
 
 private const val LOW_SHARE = 0.4f

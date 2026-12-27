@@ -20,6 +20,15 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.IntSize
 import kotlin.math.roundToInt
 
+/**
+ * Blend a picture into page content with a downward fade.
+ *
+ * A new picture fades in when motion is enabled.
+ *
+ * @param edge Picture to blend, or null to draw nothing.
+ * @param modifier Layout for this picture.
+ * @param visible Whether to draw this picture when available.
+ */
 @Composable
 internal fun PictureFade(
     edge: ImageBitmap?,

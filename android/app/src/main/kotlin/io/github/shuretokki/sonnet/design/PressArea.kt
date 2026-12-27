@@ -22,10 +22,10 @@ import androidx.compose.ui.semantics.Role
  * Take touches on a larger area than a highlight fills.
  *
  * @param shape Outline of that highlight.
- * @param inset Space around it that still takes touches.
+ * @param inset Space in dp around its highlight that still takes taps.
  * @param enabled Whether a press does something.
  * @param onClick Action for a press.
- * @returns A modifier whose later padding sits inside that highlight.
+ * @return A modifier whose later padding sits inside that highlight.
  */
 @Composable
 internal fun Modifier.pressArea(
@@ -45,7 +45,12 @@ internal fun Modifier.pressArea(
         .indication(source, LocalIndication.current)
 }
 
-/** Outline a control that a keyboard has reached. */
+/**
+ * Mark a focused control with an outline in this theme's action color.
+ *
+ * @param shape Outline shape for this control.
+ * @return Modifier that draws an outline only while focused.
+ */
 @Composable
 internal fun Modifier.focusRing(
     shape: Shape = SonnetTheme.shapes.medium

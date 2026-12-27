@@ -11,6 +11,17 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 
+/**
+ * Adjust a continuous value and request vibration at step changes.
+ *
+ * External value changes update this slider outside a drag.
+ *
+ * @param value Setting value within this slider's range.
+ * @param label Name of this slider for a screen reader.
+ * @param onChange Receives a new value, or null to dim and disable.
+ * @param scale Allowed range and mapping to visible steps.
+ * @param modifier Layout for this slider.
+ */
 @Composable
 internal fun ValueSlider(
     value: Float,

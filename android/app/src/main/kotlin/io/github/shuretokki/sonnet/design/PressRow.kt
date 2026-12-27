@@ -15,6 +15,15 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.shuretokki.sonnet.shared.Dimens
 
+/**
+ * Arrange custom row content in a full-width press target.
+ *
+ * @param onClick Action, or null to disable all presses on this row.
+ * @param modifier Layout and decoration for this row.
+ * @param layout Padding and spacing for row content.
+ * @param press Screen reader action label and optional long press.
+ * @param content Items arranged side by side in this row.
+ */
 @Composable
 internal fun PressRow(
     onClick: (() -> Unit)?,

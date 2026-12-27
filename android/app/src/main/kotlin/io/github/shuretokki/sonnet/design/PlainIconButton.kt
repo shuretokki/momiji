@@ -18,8 +18,10 @@ private val highlightInset = PaddingValues(4.dp)
 /**
  * Show an icon button without a background, for rows and fields.
  *
+ * @param icon Icon to draw.
  * @param label What a press does, for a screen reader.
- * @param enabled Whether a press does something.
+ * @param onClick Action, or null to dim this button and ignore presses.
+ * @param tint Color of its icon.
  */
 @Composable
 internal fun PlainIconButton(

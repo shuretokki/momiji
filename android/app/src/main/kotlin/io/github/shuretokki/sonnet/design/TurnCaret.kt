@@ -12,6 +12,13 @@ import io.github.shuretokki.sonnet.R
 
 private const val EXPANDED_CARET_DEG = 180f
 
+/**
+ * Turn a decorative caret up for an open row and down for a closed row.
+ *
+ * @param open Whether this row is expanded.
+ * @param modifier Layout for this caret.
+ * @param tint Color of this caret.
+ */
 @Composable
 internal fun TurnCaret(
     open: Boolean,

@@ -6,7 +6,11 @@ import androidx.compose.ui.MotionDurationScale
 import androidx.compose.ui.hapticfeedback.HapticFeedback
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 
-/** Stop animations when a phone or a person asks for less motion. */
+/**
+ * Stop animations when a phone or a person asks for less motion.
+ *
+ * @param resolver Reads Android's animator duration setting.
+ */
 internal class MotionChoice(private val resolver: ContentResolver) :
     MotionDurationScale {
     var less = false

@@ -67,9 +67,9 @@ private val NARROW_WIDTH = 72.dp
 private val letter = Regex("""[\p{L}\p{N}]\p{M}*""")
 
 /**
- * Pick one calm hue for a title, always equal for equal titles.
+ * Pick a stable hue for a novel's placeholder cover.
  *
- * @param title Novel name.
+ * @param title Novel name, with surrounding spaces ignored.
  * @return Hue in degrees.
  */
 internal fun titleHue(title: String): Float =
@@ -79,12 +79,18 @@ internal fun titleHue(title: String): Float =
  * Pick what a cover too narrow for a title shows.
  *
  * @param title Novel name.
- * @return First letter or digit, or an empty text without one.
+ * @return First letter or digit, in uppercase when applicable, or
+ *     an empty string if this name contains neither.
  */
 internal fun titleLetter(title: String): String =
     letter.find(title)?.value.orEmpty().uppercase()
 
-/** Paint for a novel without a picture, dark enough for white text. */
+/**
+ * Paint a cover without a picture in a color based on its title.
+ *
+ * @param title Novel name used to pick a hue.
+ * @return Gradient dark enough for white text.
+ */
 internal fun titleBrush(title: String): Brush {
     val hue = titleHue(title)
     return Brush.linearGradient(

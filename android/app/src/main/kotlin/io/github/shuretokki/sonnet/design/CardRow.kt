@@ -21,6 +21,13 @@ import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.unit.dp
 
+/**
+ * Join a row to a shared card with rounded outer corners.
+ *
+ * @param first Whether to round top corners and draw a top edge.
+ * @param last Whether to round bottom corners and close an outline.
+ * @return Modifier that clips, fills, and outlines this row.
+ */
 @Composable
 @ReadOnlyComposable
 internal fun Modifier.cardRow(first: Boolean, last: Boolean): Modifier {

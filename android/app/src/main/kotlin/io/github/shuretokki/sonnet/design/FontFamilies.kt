@@ -17,6 +17,13 @@ import androidx.core.content.withStyledAttributes
 import io.github.shuretokki.sonnet.R
 import io.github.shuretokki.sonnet.appearance.Typeface
 
+/**
+ * Reuse a Compose font family for a typeface and Android context.
+ *
+ * @param typeface Font choice from Sonnet settings.
+ * @return Matching family, or Compose's default if Android gives no
+ *     name for its system font.
+ */
 @Composable
 internal fun rememberFontFamily(typeface: Typeface): FontFamily {
     val ctx = LocalContext.current

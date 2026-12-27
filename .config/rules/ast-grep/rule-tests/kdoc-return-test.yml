@@ -13,6 +13,19 @@ valid:
   - |
     /** Open a page. */
     fun open(): Unit {}
+  - |
+    /**
+     * Show a menu.
+     *
+     * @param width Preferred width.
+     * @param content Menu rows.
+     */
+    @Composable
+    internal fun Menu(
+        anchor: @Composable (open: () -> Unit) -> Unit,
+        width: Dp = MENU_WIDTH,
+        content: @Composable ColumnScope.(close: () -> Unit) -> Unit
+    ) {}
 invalid:
   - |
     /** Count pages. */

@@ -33,12 +33,15 @@ import androidx.compose.ui.unit.dp
 import io.github.shuretokki.sonnet.R
 
 /**
- * Show a button.
+ * Show a button with custom content arranged in a row.
  *
- * @param onClick Action, or null while a button waits and stays dim.
+ * @param onClick Action, or null to dim this button and ignore presses.
+ * @param modifier Layout for this button.
  * @param look Accent for one main action on a page, Quiet for others,
- *   Light on a green card, Danger for what cannot come back, Plain
- *   for text without a shape in its surrounding color.
+ *     Light on an accent card, Danger for irreversible actions, or
+ *     Plain to use surrounding text color without a filled shape.
+ * @param size Minimum height and padding preset.
+ * @param content Icons or text to arrange side by side.
  */
 @Composable
 internal fun SonnetButton(
@@ -55,7 +58,15 @@ internal fun SonnetButton(
     content
 )
 
-/** Show a button that holds only text. */
+/**
+ * Show a button that holds only text.
+ *
+ * @param label Visible name of this action.
+ * @param onClick Action for a press.
+ * @param modifier Layout for this button.
+ * @param look Color and fill style for this action.
+ * @param size Minimum height and padding preset.
+ */
 @Composable
 internal fun SonnetButton(
     label: String,
@@ -66,9 +77,11 @@ internal fun SonnetButton(
 ) = SonnetButton(onClick, modifier, look, size) { Text(label) }
 
 /**
- * Size of a button. Both take touches on 48 dp.
+ * Reserve touch space for buttons of different visible heights.
  *
- * @property inset Space above and below that still takes touches.
+ * @property height Minimum visible height in dp.
+ * @property side Padding in dp on each horizontal side.
+ * @property inset Extra touch space in dp above and below.
  */
 internal enum class ButtonSize(
     val height: Dp,
@@ -120,7 +133,11 @@ private fun ButtonBody(
 /**
  * Show a button that keeps its width while its work runs.
  *
- * @param busy Whether that work runs now. Presses then do nothing.
+ * @param label Visible action name when idle.
+ * @param busy Whether to show a spinner and block presses.
+ * @param onClick Action for a press while idle.
+ * @param modifier Layout for this button.
+ * @param look Color and fill style for this action.
  */
 @Composable
 internal fun BusyButton(
@@ -191,6 +208,12 @@ private fun ButtonLook.contentColor() = when (this) {
     ButtonLook.Plain -> LocalContentColor.current
 }
 
+/**
+ * Fade content between full and disabled opacity.
+ *
+ * @param ready Whether content stays at full opacity.
+ * @return Modifier that changes opacity only.
+ */
 @Composable
 internal fun Modifier.dimUnless(ready: Boolean): Modifier {
     val alpha by animateFloatAsState(
@@ -200,6 +223,12 @@ internal fun Modifier.dimUnless(ready: Boolean): Modifier {
     return graphicsLayer { this.alpha = alpha }
 }
 
+/**
+ * Add press motion only to controls that can respond.
+ *
+ * @param enabled Whether to add press motion.
+ * @return Modifier with press feedback when enabled, or its receiver.
+ */
 @Composable
 internal fun Modifier.pressWhen(enabled: Boolean): Modifier =
     if (enabled) pressFeedback() else this

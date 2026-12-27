@@ -16,6 +16,15 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 
+/**
+ * Reveal an optional row with a fade and a change in height.
+ *
+ * During exit, this row keeps its last visible content.
+ *
+ * @param row Data for this row, or null to hide this row.
+ * @param modifier Layout for this animated row.
+ * @param content Draws this row from its visible data.
+ */
 @Composable
 internal fun <T> FoldRow(
     row: T?,
@@ -31,6 +40,15 @@ internal fun <T> FoldRow(
     content
 )
 
+/**
+ * Fade an optional mark in or out without a height animation.
+ *
+ * During exit, this mark keeps its last visible content.
+ *
+ * @param mark Data for this mark, or null to hide this mark.
+ * @param modifier Layout for this animated mark.
+ * @param content Draws this mark from its visible data.
+ */
 @Composable
 internal fun <T> FadeMark(
     mark: T?,

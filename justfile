@@ -261,7 +261,7 @@ depcruise:
     bunx --bun --no-install depcruise --config .config/lint/.dependency-cruiser.cjs --output-type 'plugin:file:///{{ replace(root, "\\", "/") }}/.config/lint/.dependency-cruiser-reporter.mjs' host test
 
 # folders whose Kotlin doc comments are complete.
-documented := "chapters content novel routes runtime settings source storage verify"
+documented := "chapters content design novel routes runtime settings source storage verify"
 kotlin := "android/app/src/main/kotlin/io/github/shuretokki/sonnet/"
 
 # Scan plugin host and Kotlin code, then test the ast-grep rules.

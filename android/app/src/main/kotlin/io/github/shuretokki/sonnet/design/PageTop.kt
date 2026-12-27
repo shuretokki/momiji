@@ -39,7 +39,12 @@ private val TITLE_BOTTOM = 14.dp
 private val WELCOME_GAP = 12.dp
 private val MARK_SIZE = 36.dp
 
-/** Start a main tab with room for a button, then its title. */
+/**
+ * Start a main tab with room for a button, then its title.
+ *
+ * @param title Visible and accessible heading for this tab.
+ * @param modifier Layout for this strip and heading.
+ */
 @Composable
 internal fun PageTop(title: String, modifier: Modifier = Modifier) =
     Column(
@@ -49,7 +54,13 @@ internal fun PageTop(title: String, modifier: Modifier = Modifier) =
         PageTitle(title)
     }
 
-/** Start Home with our mark, then a small greeting. */
+/**
+ * Start Home with our mark, then a small greeting.
+ *
+ * @param greeting Visible and accessible heading for Home.
+ * @param note Supporting text, or null for a greeting alone.
+ * @param modifier Layout for this mark and greeting.
+ */
 @Composable
 internal fun WelcomeTop(
     greeting: String,
@@ -77,7 +88,13 @@ internal fun WelcomeTop(
     }
 }
 
-/** Show a large title that scrolls away with its page. */
+/**
+ * Show a large title that scrolls away with its page.
+ *
+ * @param title Heading that wraps and truncates when space runs out.
+ * @param modifier Layout for this heading and icon.
+ * @param icon Content before this heading, or null for text alone.
+ */
 @Composable
 internal fun PageTitle(
     title: String,
@@ -100,13 +117,13 @@ internal fun PageTitle(
 }
 
 /**
- * Keep Back in place while a page scrolls below it.
+ * Pin Back and a compact heading above a scrolling page.
  *
  * @param title Name shown beside Back once a large title is gone.
  * @param onBack Action for Back.
  * @param scrollOffset Distance in pixels, from `headerOffset` for a
- *   lazy list.
- * @param action Optional button at strip end.
+ *     lazy list.
+ * @param action Button at strip end, or null to leave that end empty.
  * @param content Scrolling content. Pass its modifier to [PageTitle].
  */
 @Composable
@@ -171,7 +188,12 @@ private fun SmallTitle(
     )
 }
 
-/** Scroll distance that hides a large title. */
+/**
+ * Find where a large heading fades out, before its bottom gap ends.
+ *
+ * @param titleHeight Measured heading height including gaps, in pixels.
+ * @return Scroll offset in pixels where this heading becomes invisible.
+ */
 private fun Density.titleEnd(titleHeight: Int) =
     titleHeight - TITLE_BOTTOM.toPx()
 
@@ -201,7 +223,12 @@ private fun TopStrip(
     }
 }
 
-/** Show Back at one place on each page that draws its own bar. */
+/**
+ * Show Back at one place on each page that draws its own bar.
+ *
+ * @param onBack Action for Back.
+ * @param modifier Layout for this button strip.
+ */
 @Composable
 internal fun PageBack(
     onBack: () -> Unit,
@@ -219,9 +246,19 @@ internal fun PageBack(
     )
 }
 
+/**
+ * Track how far a lazy list has scrolled past its first item's top.
+ *
+ * @return Offset in pixels, or positive infinity past item zero.
+ */
 internal fun LazyListState.headerOffset() =
     headerOffset(firstVisibleItemIndex, firstVisibleItemScrollOffset)
 
+/**
+ * Track how far a lazy grid has scrolled past its first item's top.
+ *
+ * @return Offset in pixels, or positive infinity past item zero.
+ */
 internal fun LazyGridState.headerOffset() =
     headerOffset(firstVisibleItemIndex, firstVisibleItemScrollOffset)
 

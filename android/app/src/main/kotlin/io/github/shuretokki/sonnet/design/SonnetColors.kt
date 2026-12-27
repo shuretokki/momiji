@@ -57,6 +57,16 @@ data class SonnetColors internal constructor(
     }
 }
 
+/**
+ * Adapt surfaces, text, and outlines to a custom page background.
+ *
+ * This palette drops its shine and keeps its main action fill.
+ *
+ * @param page Background color for this page.
+ * @param text Foreground color for this page.
+ * @return Colors for this page, marked dark when its background has
+ *     lower luminance than its text.
+ */
 internal fun SonnetColors.onPage(
     page: Color,
     text: Color
@@ -83,6 +93,16 @@ internal fun SonnetColors.onPage(
     )
 }
 
+/**
+ * Build colors for a Sonnet appearance in light or dark mode.
+ *
+ * @param look Style, color scheme, and black background preference.
+ * @param dark Whether to use dark mode.
+ * @param wallpaperAccent System accent for a wallpaper scheme, or
+ *     null to use Sonnet green for that scheme.
+ * @return Page and control colors. A black page requires support
+ *     from this style and mode.
+ */
 fun sonnetColors(
     look: Appearance,
     dark: Boolean,

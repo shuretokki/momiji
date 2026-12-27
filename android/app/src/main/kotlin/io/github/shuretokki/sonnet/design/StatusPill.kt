@@ -30,6 +30,15 @@ import androidx.compose.ui.text.style.TextOverflow
 import io.github.shuretokki.sonnet.R
 import io.github.shuretokki.sonnet.shared.Dimens
 
+/**
+ * Show pull progress, active refresh, or a refresh result in a capsule.
+ *
+ * Uses a still indicator when motion is off. A nonempty announcement
+ * goes to a screen reader through a polite live region.
+ *
+ * @param status Label, mark, and announcement, or null to hide.
+ * @param modifier Layout for this capsule's container.
+ */
 @Composable
 internal fun StatusPill(
     status: PillStatus?,

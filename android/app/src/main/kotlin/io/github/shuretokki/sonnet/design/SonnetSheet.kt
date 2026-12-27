@@ -16,12 +16,12 @@ import androidx.compose.ui.graphics.Color
 /**
  * Show a sheet that rises from below.
  *
- * @param onClose This callback removes this sheet after dismissal or
- *   if dismissal stops early.
- * @param clear Whether a page behind stays bright, and a tall sheet
- *   opens halfway. Use this when its controls change that page.
- * @param content Sheet content. Its callback runs an action once before
- *   dismissal starts.
+ * @param onClose Removes this sheet on dismissal. After a content
+ *     action, this runs even if its hide animation stops early.
+ * @param clear Whether to keep a page behind bright and allow a
+ *     partially open sheet. Use this for controls that affect a page.
+ * @param content Draws this sheet and receives a callback that runs
+ *     an action once before dismissal starts.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

@@ -20,6 +20,15 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import io.github.shuretokki.sonnet.shared.Dimens
 
+/**
+ * Present a question with two answers in a scrollable modal dialog.
+ *
+ * @param choices Button labels and whether to highlight danger.
+ * @param onAnswer Receives true for acceptance or false for refusal.
+ * @param modifier Layout for this dialog's card.
+ * @param onDismiss Handles Back or an outside press separately.
+ * @param content Question and supporting content above both answers.
+ */
 @Composable
 internal fun SonnetDialog(
     choices: DialogChoices,
@@ -49,6 +58,13 @@ internal class DialogChoices(
 
 internal val DIALOG_ICON_SIZE = 52.dp
 
+/**
+ * Center a question heading and its explanation inside a dialog.
+ *
+ * @param title Question or heading that screen readers can navigate to.
+ * @param note Explanation below this heading.
+ * @param modifier Layout for this heading and note.
+ */
 @Composable
 internal fun DialogText(
     title: String,

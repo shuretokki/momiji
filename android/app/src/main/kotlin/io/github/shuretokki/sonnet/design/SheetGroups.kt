@@ -36,6 +36,17 @@ import kotlin.coroutines.coroutineContext
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 
+/**
+ * Let group names jump to sections within one scrollable sheet.
+ *
+ * Scrolling also updates which group name appears active.
+ *
+ * @param tabs Group names in display order.
+ * @param onGroupPick Runs when someone presses a group name, before
+ *     scrolling to that group.
+ * @param modifier Layout and drag behavior for group names.
+ * @param content Rows for a zero-based group index in [tabs].
+ */
 @Composable
 internal fun SheetGroups(
     tabs: Array<String>,
@@ -180,12 +191,13 @@ private fun SheetRows(
 }
 
 /**
- * Select a group by its start offset or by scroll end.
+ * Find which group starts at or before a sheet's scroll position.
  *
  * @param groupStarts Group start offsets in pixels, in display order.
  * @param scrollTop Scroll offset in pixels.
  * @param scrollLimit Maximum scroll offset in pixels.
- * @return Active group index, or zero if no group starts are known.
+ * @return Zero-based index, or zero before any group starts. At or
+ *     past a positive scroll limit, use its last group if available.
  */
 internal fun activeSheetGroup(
     groupStarts: List<Int>,

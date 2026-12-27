@@ -10,7 +10,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 
-/** Show one action of a sheet, with an icon before its name. */
+/**
+ * Show one action of a sheet, with an icon before its name.
+ *
+ * @param icon Drawable resource for a decorative icon.
+ * @param label Visible name of this action.
+ * @param onClick Action, or null to dim this row and ignore presses.
+ * @param modifier Layout for this row.
+ * @param tint Color of both icon and label.
+ */
 @Composable
 internal fun ActionRow(
     @DrawableRes icon: Int,

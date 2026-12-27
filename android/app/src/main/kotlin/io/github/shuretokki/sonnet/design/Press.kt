@@ -14,11 +14,11 @@ import androidx.compose.ui.semantics.Role
  * Use this for rows that reach both edges of a card or a page. For a
  * smaller shape, use [pressArea].
  *
- * @param label What a press does, for a screen reader.
+ * @param label Screen reader action label, or null for its default.
  * @param enabled Whether a press does something.
- * @param hold Action for a long press, or null.
+ * @param hold Action for a long press, or null to omit that gesture.
  * @param onClick Action for a press.
- * @returns A modifier whose later padding sits inside that highlight.
+ * @return A modifier whose later padding sits inside that highlight.
  */
 internal fun Modifier.pressRow(
     label: String? = null,
@@ -42,9 +42,9 @@ internal fun Modifier.pressRow(
  *
  * @param shape Outline for keyboard focus.
  * @param enabled Whether a press does something.
- * @param hold Action for a long press, or null.
+ * @param hold Action for a long press, or null to omit that gesture.
  * @param onClick Action for a press.
- * @returns A modifier that outlines its content on keyboard focus.
+ * @return A modifier that outlines its content on focus.
  */
 @Composable
 internal fun Modifier.pressQuiet(
@@ -63,11 +63,11 @@ internal fun Modifier.pressQuiet(
 )
 
 /**
- * Take a press anywhere on a page.
+ * Handle presses on a page or surface without a visible ripple.
  *
  * @param label What a press does, for a screen reader.
  * @param onClick Action for a press.
- * @returns A modifier that shows no highlight and no focus outline.
+ * @return Modifier with a click action and no visual indication.
  */
 internal fun Modifier.pressPage(
     label: String,
@@ -82,12 +82,12 @@ internal fun Modifier.pressPage(
 /**
  * Choose one of several, and highlight its whole area while pressed.
  *
- * Clip this area first when it does not reach its card's edges.
+ * If this area stops short of its card's edges, clip this area first.
  *
  * @param selected Whether this choice is active.
  * @param role Kind of choice.
  * @param onClick Action for a press.
- * @returns A modifier whose later padding sits inside that highlight.
+ * @return A modifier whose later padding sits inside that highlight.
  */
 internal fun Modifier.pickRow(
     selected: Boolean,
@@ -102,7 +102,7 @@ internal fun Modifier.pickRow(
  * @param role Kind of choice.
  * @param shape Outline for keyboard focus.
  * @param onClick Action for a press.
- * @returns A modifier that outlines its content on keyboard focus.
+ * @return A modifier that outlines its content on focus.
  */
 @Composable
 internal fun Modifier.pickQuiet(

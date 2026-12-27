@@ -25,10 +25,10 @@ import kotlinx.coroutines.flow.emptyFlow
 /**
  * Keep a main tab's buttons in place while its content scrolls below.
  *
- * @param scroll Scrolling content of this page.
- * @param modifier Modifier for this page.
- * @param frame Taps that return this page to its top.
- * @param action Optional buttons at top end.
+ * @param scroll Page offset reader and action to scroll to top.
+ * @param modifier Layout for this page within its system insets.
+ * @param frame Supplies taps that return this page to its top.
+ * @param action Pinned controls at top end, or null for no controls.
  * @param content Scrolling content that starts with an empty strip.
  */
 @Composable
@@ -66,7 +66,7 @@ internal fun TabPage(
 /**
  * What surrounds a main tab.
  *
- * @property bottomPadding Room for navigation below its content.
+ * @property bottomPadding Room in dp for navigation below content.
  * @property taps Taps on a tab that is already open.
  */
 @Immutable
@@ -81,8 +81,20 @@ internal class TabScroll(
     val toTop: suspend () -> Unit
 )
 
+/**
+ * Connect a continuously scrolling column to a tab's header.
+ *
+ * @return Tab scroll with an offset in pixels and an animated return
+ *     to its top.
+ */
 internal fun ScrollState.tabScroll() =
     TabScroll({ value.toFloat() }) { animateScrollTo(0) }
 
+/**
+ * Connect a lazy list to a tab's header and repeat taps on its tab.
+ *
+ * @return Tab scroll that uses [headerOffset] and animates back to
+ *     its first row.
+ */
 internal fun LazyListState.tabScroll() =
     TabScroll(::headerOffset) { animateScrollToItem(0) }
