@@ -17,9 +17,11 @@ internal val readingSamples = listOf(
             "person's own pair."
     ) {
         var settings by remember { mutableStateOf(ReaderSettings()) }
-        Backgrounds(settings, SonnetTheme.colors) { edit ->
-            settings = edit(settings)
-        }
+        Backgrounds(
+            settings,
+            SonnetTheme.colors,
+            onEdit = { edit -> settings = edit(settings) }
+        )
     },
     Sample(
         "FontSetting",

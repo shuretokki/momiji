@@ -18,16 +18,16 @@ import io.github.shuretokki.sonnet.shared.Dimens
  * Show a novel by its name, for sources without covers.
  *
  * @param name Novel name.
+ * @param onClick This action runs when a person presses this row.
  * @param modifier Place in a card, from [cardRow].
  * @param hold Action for a long press, or null.
- * @param onClick Action for a press.
  */
 @Composable
 internal fun TitleRow(
     name: String,
+    onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    hold: Hold? = null,
-    onClick: () -> Unit
+    hold: Hold? = null
 ) = PressRow(
     onClick,
     modifier.heightIn(min = RowSize.plain),

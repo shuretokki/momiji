@@ -89,8 +89,9 @@ private fun TextSettings(settings: ReaderSettings, onEdit: Edit) {
     ) { picked -> onEdit { it.copy(alignment = picked) } }
     SwitchSetting(
         stringResource(R.string.bold_word_starts),
-        settings.boldWordStarts
-    ) { on -> onEdit { it.copy(boldWordStarts = on) } }
+        settings.boldWordStarts,
+        onChange = { on -> onEdit { it.copy(boldWordStarts = on) } }
+    )
 }
 
 @Composable
@@ -152,22 +153,26 @@ private fun PageSettings(settings: ReaderSettings, onEdit: Edit) {
     ) { picked -> onEdit { it.copy(ending = picked) } }
     SwitchSetting(
         stringResource(R.string.place_and_time),
-        settings.footer
-    ) { on -> onEdit { it.copy(footer = on) } }
+        settings.footer,
+        onChange = { on -> onEdit { it.copy(footer = on) } }
+    )
 }
 
 @Composable
 private fun Behaviour(settings: ReaderSettings, onEdit: Edit) {
     SwitchSetting(
         stringResource(R.string.full_screen),
-        settings.fullScreen
-    ) { on -> onEdit { it.copy(fullScreen = on) } }
+        settings.fullScreen,
+        onChange = { on -> onEdit { it.copy(fullScreen = on) } }
+    )
     SwitchSetting(
         stringResource(R.string.keep_screen_on),
-        settings.keepScreenOn
-    ) { on -> onEdit { it.copy(keepScreenOn = on) } }
+        settings.keepScreenOn,
+        onChange = { on -> onEdit { it.copy(keepScreenOn = on) } }
+    )
     SwitchSetting(
         stringResource(R.string.volume_keys),
-        settings.volumeKeys
-    ) { on -> onEdit { it.copy(volumeKeys = on) } }
+        settings.volumeKeys,
+        onChange = { on -> onEdit { it.copy(volumeKeys = on) } }
+    )
 }

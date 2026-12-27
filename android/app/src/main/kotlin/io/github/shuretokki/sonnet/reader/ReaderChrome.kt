@@ -2,7 +2,7 @@ package io.github.shuretokki.sonnet.reader
 
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -66,12 +66,12 @@ internal fun rememberReaderChrome(
 private fun rememberComicHint(
     eligible: Boolean,
     knowsControls: Boolean,
-    onShown: () -> Unit
+    onShow: () -> Unit
 ): ComicHint {
     var showing by rememberSaveable { mutableStateOf<Boolean?>(null) }
-    val markSeen by rememberUpdatedState(onShown)
+    val markSeen by rememberUpdatedState(onShow)
     val visible = eligible && (showing ?: !knowsControls)
-    LaunchedEffect(visible) {
+    SideEffect(visible) {
         if (visible && showing == null) {
             showing = true
             markSeen()

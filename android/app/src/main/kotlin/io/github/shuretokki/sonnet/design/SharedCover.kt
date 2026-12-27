@@ -39,7 +39,9 @@ internal fun Modifier.sharedCover(
         transitionSpec = { dockSpring },
         label = "Cover corners"
     ) { if ((it == EnterExitState.Visible) == tile) 1f else 0f }
-    val morph = rememberCoverShape(SonnetTheme.shapes.medium, frac)
+    val morph = rememberCoverShape(SonnetTheme.shapes.medium) {
+        frac.value
+    }
     val cover = scope.rememberSharedContentState(path, scope.config)
     return with(scope) {
         sharedElement(cover, nav, boundsTransform = coverBounds)
@@ -88,11 +90,11 @@ internal fun Modifier.overCover(fadeOnEnter: Boolean = true): Modifier {
 @Composable
 private fun rememberCoverShape(
     round: CornerBasedShape,
-    fraction: State<Float>
+    fraction: () -> Float
 ): State<CornerBasedShape> = remember(round, fraction) {
     derivedStateOf {
         // a spring can pass zero. Negative corners crash an outline.
-        val scale = fraction.value.coerceAtLeast(0f)
+        val scale = fraction().coerceAtLeast(0f)
         round.copy(object : CornerSize {
             override fun toPx(
                 shapeSize: Size,

@@ -45,8 +45,9 @@ internal fun SourceQueryRow(
         WordTabs(
             stringArrayResource(R.array.source_orders),
             if (order.latest) 1 else 0,
+            onSelect = { onShow(query.copy(latest = it == 1)) },
             hasLast = state.hasLatest
-        ) { onShow(query.copy(latest = it == 1)) }
+        )
     }
 }
 

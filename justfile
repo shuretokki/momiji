@@ -298,11 +298,11 @@ lint-app: lint-ts _lint-android
 _lint-android: plugin-host
     {{ gradle }} --continue ktlintCheck detektDebug lintDebug
 
-# Check Kotlin formatting, Android lint, unit tests, pictures and a debug build.
+# Check Kotlin formatting, Android lint, unit tests, pictures, libraries and a debug build.
 [group("checks")]
 [working-directory("android")]
 android: plugin-host
-    {{ gradle }} --quiet ktlintCheck detektDebug lintDebug testDebugUnitTest testDebugScreenshotTestDefaultTestSuite assembleDebug
+    {{ gradle }} --quiet ktlintCheck detektDebug lintDebug testDebugUnitTest testDebugScreenshotTestDefaultTestSuite assembleDebug buildHealth
 
 # Build a shrunk release file, unsigned.
 [group("checks")]

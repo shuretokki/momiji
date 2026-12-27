@@ -10,6 +10,8 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -91,14 +93,18 @@ internal val controlSamples = listOf(
         "WordTabs",
         "Two to four views of one page, such as Popular and Latest."
     ) {
-        var tab by remember { mutableStateOf(0) }
-        WordTabs(arrayOf("Novels", "Authors"), tab) { tab = it }
+        var tab by remember { mutableIntStateOf(0) }
+        WordTabs(
+            arrayOf("Novels", "Authors"),
+            tab,
+            onSelect = { tab = it }
+        )
     },
     Sample("PageChip", "One page of a long chapter list.") {
-        var page by remember { mutableStateOf(1) }
+        var page by remember { mutableIntStateOf(1) }
         Row(Modifier, Arrangement.spacedBy(Dimens.spaceSm)) {
-            PageChip("1", page == 1) { page = 1 }
-            PageChip("2", page == 2) { page = 2 }
+            PageChip("1", page == 1, onClick = { page = 1 })
+            PageChip("2", page == 2, onClick = { page = 2 })
         }
     },
     Sample(
@@ -117,7 +123,7 @@ internal val controlSamples = listOf(
         "A range where exact numbers matter little. Use StepSetting " +
             "when they do."
     ) {
-        var value by remember { mutableStateOf(1f) }
+        var value by remember { mutableFloatStateOf(1f) }
         val scale = SliderScale(0f..2f, Float::toInt)
         ValueSlider(value, "Spacing", { value = it }, scale)
         ValueSlider(value, "Spacing", null, scale)

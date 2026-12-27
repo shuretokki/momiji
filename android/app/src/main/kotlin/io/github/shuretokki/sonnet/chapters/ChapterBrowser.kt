@@ -269,8 +269,9 @@ private fun LazyListScope.chapterRows(
             link,
             mark,
             raiseReading && mark == ChapterStatus.Reading,
-            Modifier.appearing(this)
-        ) { onOpen(link) }
+            onOpen = { onOpen(link) },
+            modifier = Modifier.appearing(this)
+        )
     }
     if (showEmpty && shown.links.isEmpty()) {
         item { Text(stringResource(R.string.no_chapters)) }

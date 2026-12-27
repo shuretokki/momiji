@@ -35,12 +35,14 @@ fun AppearanceScreen(
     SettingGroup(stringResource(R.string.comfort)) {
         SwitchSetting(
             stringResource(R.string.less_motion),
-            appearance.lessMotion
-        ) { on -> onChange { it.copy(lessMotion = on) } }
+            appearance.lessMotion,
+            onChange = { on -> onChange { it.copy(lessMotion = on) } }
+        )
         SwitchSetting(
             stringResource(R.string.vibration),
-            appearance.vibration
-        ) { on -> onChange { it.copy(vibration = on) } }
+            appearance.vibration,
+            onChange = { on -> onChange { it.copy(vibration = on) } }
+        )
     }
 }
 
@@ -69,8 +71,9 @@ private fun Look(appearance: Appearance, onChange: Edit) {
     FoldRow(Unit.takeIf { black }) {
         SwitchSetting(
             stringResource(R.string.black_background),
-            appearance.black
-        ) { on -> onChange { it.copy(black = on) } }
+            appearance.black,
+            onChange = { on -> onChange { it.copy(black = on) } }
+        )
     }
 }
 

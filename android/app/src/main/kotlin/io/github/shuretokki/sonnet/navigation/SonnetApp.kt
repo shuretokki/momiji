@@ -61,19 +61,23 @@ fun SonnetApp(modifier: Modifier = Modifier) {
     val appearance = saved ?: return
     val scope = rememberCoroutineScope()
     SonnetTheme(appearance) {
-        AppShell(appearance, modifier = modifier) { edit ->
-            val _ = scope.launch {
-                val _ = store.updateData { edit(it) }
-            }
-        }
+        AppShell(
+            appearance,
+            onChange = { edit ->
+                val _ = scope.launch {
+                    val _ = store.updateData { edit(it) }
+                }
+            },
+            modifier = modifier
+        )
     }
 }
 
 @Composable
 private fun AppShell(
     appearance: Appearance,
-    modifier: Modifier = Modifier,
-    onChange: ((Appearance) -> Appearance) -> Unit
+    onChange: ((Appearance) -> Appearance) -> Unit,
+    modifier: Modifier = Modifier
 ) {
     val stack = rememberStack(appearance.start)
     val notices = sonnetApp().notices

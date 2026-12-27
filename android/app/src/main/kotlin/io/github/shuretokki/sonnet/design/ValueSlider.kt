@@ -4,7 +4,7 @@ import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.rememberSliderState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
@@ -22,7 +22,7 @@ internal fun ValueSlider(
     val haptic = LocalHapticFeedback.current
     val colors = SliderDefaults.colors()
     val slider = rememberSliderState(value, 0, scale.range)
-    LaunchedEffect(value) {
+    SideEffect(value) {
         if (!slider.isDragging) slider.value = value
     }
     Slider(

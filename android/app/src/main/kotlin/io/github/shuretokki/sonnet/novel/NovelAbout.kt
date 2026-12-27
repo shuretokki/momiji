@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.State
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -72,12 +71,12 @@ internal fun About(novel: SourceNovel) = Column(
 private fun Genres(
     novel: SourceNovel,
     open: Boolean,
-    fold: State<Float>
+    fold: () -> Float
 ) {
     val side = Modifier.padding(horizontal = Dimens.spaceMd)
     val gap = Arrangement.spacedBy(Dimens.spaceSm)
     var rowPx by remember { mutableIntStateOf(Int.MAX_VALUE) }
-    val moving by remember(fold) { derivedStateOf { fold.value > 0f } }
+    val moving by remember(fold) { derivedStateOf { fold() > 0f } }
     val mod = Modifier.onSizeChanged { rowPx = it.height }
     if (open || moving) {
         FlowRow(side.foldHeight({ rowPx }, fold), gap, gap) {
@@ -108,7 +107,7 @@ private fun Genre(name: String, modifier: Modifier = Modifier) {
 private fun Summary(
     text: String,
     open: Boolean,
-    fold: State<Float>,
+    fold: () -> Float,
     onToggle: () -> Unit
 ) {
     var long by rememberSaveable { mutableStateOf(false) }
@@ -141,11 +140,11 @@ private fun TextLayoutResult.shortHeightPx() =
         size.height
     }
 
-private fun Modifier.toggleGap(fold: State<Float>) =
+private fun Modifier.toggleGap(fold: () -> Float) =
     layout { measurable, limits ->
         val part = measurable.measure(limits)
         val open = Dimens.spaceTile.roundToPx()
-        val gap = lerp(TOGGLE_OVERLAP.roundToPx(), open, fold.value)
+        val gap = lerp(TOGGLE_OVERLAP.roundToPx(), open, fold())
         layout(part.width, part.height + gap) { part.place(0, gap) }
     }
 
@@ -172,14 +171,14 @@ private fun Toggle(open: Boolean, modifier: Modifier = Modifier) {
     }
 }
 
-private fun Modifier.fadeDown(fold: State<Float>) = graphicsLayer {
+private fun Modifier.fadeDown(fold: () -> Float) = graphicsLayer {
     compositingStrategy = CompositingStrategy.Offscreen
 }.drawWithContent {
     drawContent()
     drawRect(
         Brush.verticalGradient(
             FADE_START to Color.Black,
-            1f to Color.Black.copy(alpha = fold.value.coerceIn(0f, 1f))
+            1f to Color.Black.copy(alpha = fold().coerceIn(0f, 1f))
         ),
         blendMode = BlendMode.DstIn
     )

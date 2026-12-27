@@ -102,12 +102,12 @@ private fun FilterRows(
                     open == id
                 ),
                 { open = if (open == id) null else id },
-                Modifier.cardRow(idx == 0, last)
-            ) { next ->
-                onChange(
-                    FilterChoices(picked.entries + (id to next))
-                )
-            }
+                onChange = { next ->
+                    val picks = picked.entries + (id to next)
+                    onChange(FilterChoices(picks))
+                },
+                modifier = Modifier.cardRow(idx == 0, last)
+            )
         }
     }
 }
@@ -173,9 +173,11 @@ private fun OptionChips(
 ) {
     for (opt in filter.options().take(count)) {
         val choice = filter.choice(opt)
-        FilterChip(opt.label, choice.pick) {
-            onChange(choice.next())
-        }
+        FilterChip(
+            opt.label,
+            choice.pick,
+            onClick = { onChange(choice.next()) }
+        )
     }
 }
 

@@ -28,16 +28,17 @@ import io.github.shuretokki.sonnet.shared.Dimens
 internal fun FilterRow(
     line: FilterLine,
     onToggle: () -> Unit,
-    modifier: Modifier = Modifier,
-    onChange: (SourceFilter) -> Unit
+    onChange: (SourceFilter) -> Unit,
+    modifier: Modifier = Modifier
 ) = Column(modifier) {
     val filter = line.filter
     if (filter is SourceFilter.Switch) {
         SwitchSetting(
             filter.label,
             filter.value,
+            onChange = { onChange(filter.copy(value = it)) },
             line = false
-        ) { onChange(filter.copy(value = it)) }
+        )
     } else {
         FilterHeader(line, onToggle)
         AnimatedVisibility(

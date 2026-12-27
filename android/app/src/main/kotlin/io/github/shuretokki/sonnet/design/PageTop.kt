@@ -15,7 +15,6 @@ import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.IntState
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -139,14 +138,14 @@ internal fun PinnedPage(
                 mirrorInRtl = true
             )
         }
-    ) { SmallTitle(title, titleHeight, scrollOffset) }
+    ) { SmallTitle(title, { titleHeight.intValue }, scrollOffset) }
     Box(Modifier.weight(1f).softTopEdge(scrollOffset)) {
         content(
             // one title speaks for both, and it never scrolls away.
             Modifier.clearAndSetSemantics {}
                 .onSizeChanged { titleHeight.intValue = it.height }
                 .graphicsLayer {
-                    val end = titleEnd(titleHeight)
+                    val end = titleEnd(titleHeight.intValue)
                     val height = end - TITLE_TOP.toPx()
                     alpha = ((end - scrollOffset()) / height)
                         .coerceIn(0f, 1f)
@@ -158,7 +157,7 @@ internal fun PinnedPage(
 @Composable
 private fun SmallTitle(
     title: String,
-    titleHeight: IntState,
+    titleHeight: () -> Int,
     scrollOffset: () -> Float
 ) = Box(
     Modifier.padding(horizontal = PageSize.strip).semantics {
@@ -169,7 +168,7 @@ private fun SmallTitle(
     Text(
         title,
         Modifier.clearAndSetSemantics {}.graphicsLayer {
-            val past = scrollOffset() - titleEnd(titleHeight)
+            val past = scrollOffset() - titleEnd(titleHeight())
             alpha = (past / Dimens.spaceSm.toPx()).coerceIn(0f, 1f)
         },
         color = SonnetTheme.colors.text,
@@ -182,8 +181,8 @@ private fun SmallTitle(
 }
 
 /** Scroll distance that hides a large title. */
-private fun Density.titleEnd(titleHeight: IntState) =
-    titleHeight.intValue - TITLE_BOTTOM.toPx()
+private fun Density.titleEnd(titleHeight: Int) =
+    titleHeight - TITLE_BOTTOM.toPx()
 
 @Composable
 private fun TopStrip(

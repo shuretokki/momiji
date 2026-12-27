@@ -64,9 +64,9 @@ internal class PullState(
 @Composable
 internal fun rememberPull(
     path: ChapterPath,
-    onPulled: () -> Unit
+    onPull: () -> Unit
 ): PullState {
     val limit = with(LocalDensity.current) { PULL_LIMIT.toPx() }
-    val action by rememberUpdatedState(onPulled)
+    val action by rememberUpdatedState(onPull)
     return remember(path, limit) { PullState(limit) { action() } }
 }

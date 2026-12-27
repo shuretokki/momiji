@@ -28,18 +28,18 @@ import io.github.shuretokki.sonnet.shared.Dimens
  *
  * @param labels Short names, in order.
  * @param selected Index of an active name.
- * @param hasLast Whether a last name applies. Null while that is unknown,
- *   which shows a stand-in, because a name must not vanish later.
  * @param onSelect Action for a newly picked index. A press on an active
  *   name does nothing.
+ * @param hasLast Use true to show a final tab or false to omit.
+ *   If tab availability is unknown, use null to show a stand-in.
  */
 @Composable
 internal fun WordTabs(
     labels: Array<String>,
     selected: Int,
+    onSelect: (Int) -> Unit,
     modifier: Modifier = Modifier,
-    hasLast: Boolean? = true,
-    onSelect: (Int) -> Unit
+    hasLast: Boolean? = true
 ) = FlowRow(
     modifier.selectableGroup(),
     Arrangement.spacedBy(Dimens.spaceMd)

@@ -20,6 +20,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -229,7 +230,7 @@ private fun InstallControl(
 private fun InstalledMark() {
     val haptics = LocalHapticFeedback.current
     val shown = remember { MutableTransitionState(false) }
-    LaunchedEffect(shown) {
+    SideEffect(shown) {
         shown.targetState = true
         haptics.performHapticFeedback(HapticFeedbackType.Confirm)
     }

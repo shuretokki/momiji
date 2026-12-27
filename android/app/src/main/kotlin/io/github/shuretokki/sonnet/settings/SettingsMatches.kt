@@ -78,19 +78,20 @@ internal fun SettingsMatches(
     onOpen: (SettingsTopic) -> Unit,
     onShowSettings: () -> Unit
 ) {
-    var found = 0
-    for ((topic, settings) in topicSettings) {
+    val matches = topicSettings.mapNotNull { (topic, ids) ->
         val page = stringResource(topic.label)
-        val open = topic?.let { { onOpen(it) } } ?: onShowSettings
-        val names = settings.map { stringResource(it) }.filter {
+        val names = ids.map { stringResource(it) }.filter {
             it.contains(term, true) || page.contains(term, true)
         }
-        if (names.isEmpty()) continue
-        found += names.size
+        if (names.isEmpty()) null else Triple(topic, page, names)
+    }
+    for ((topic, page, names) in matches) {
+        val open = topic?.let { { onOpen(it) } } ?: onShowSettings
         SettingGroup(page) {
             for (name in names) LinkSetting(name, open)
         }
     }
+    val found = matches.sumOf { (_, _, names) -> names.size }
     SpokenStatus(searchResultText(found))
     if (found == 0) {
         Text(

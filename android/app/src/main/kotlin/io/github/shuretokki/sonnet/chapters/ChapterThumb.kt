@@ -187,8 +187,8 @@ internal fun ChapterRow(
     link: ChapterLink,
     status: ChapterStatus,
     active: Boolean,
-    modifier: Modifier = Modifier,
-    onOpen: () -> Unit
+    onOpen: () -> Unit,
+    modifier: Modifier = Modifier
 ) {
     val tone = SonnetTheme.colors
     val label = when (status) {

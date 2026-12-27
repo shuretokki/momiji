@@ -10,6 +10,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.graphics.Color
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -35,6 +36,7 @@ internal fun SonnetSheet(
     content: @Composable ColumnScope.(FinishSheet) -> Unit
 ) {
     val closing = remember { mutableStateOf(false) }
+    val close = rememberUpdatedState(onClose)
     val sheet = rememberBottomSheetState(
         SheetValue.Hidden,
         if (clear) SheetValue.entries.toSet() else opensFully
@@ -50,7 +52,7 @@ internal fun SonnetSheet(
         try {
             sheet.hide()
         } finally {
-            onClose()
+            close.value()
         }
     }
     ModalBottomSheet(

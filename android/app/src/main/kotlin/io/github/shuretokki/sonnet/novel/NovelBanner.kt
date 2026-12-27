@@ -10,9 +10,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.IntState
-import androidx.compose.runtime.MutableIntState
-import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -53,8 +50,9 @@ private val FADE_HEIGHT = 120.dp
 internal fun NovelBanner(
     state: NovelState,
     callbacks: NovelCallbacks,
-    textHeight: MutableIntState,
-    opening: State<Float>?
+    textHeight: () -> Int,
+    onTextHeightChange: (Int) -> Unit,
+    opening: (() -> Float)?
 ) = Box(Modifier.fillMaxWidth().heightIn(min = BANNER_HEIGHT)) {
     val page = SonnetTheme.colors.page
     BannerCover(
@@ -76,7 +74,7 @@ internal fun NovelBanner(
     )
     Column(
         Modifier.align(Alignment.BottomStart)
-            .onSizeChanged { textHeight.intValue = it.height }
+            .onSizeChanged { onTextHeightChange(it.height) }
             .overCover(fadeOnEnter = false).fillMaxWidth()
             .padding(horizontal = Dimens.spaceMd),
         Arrangement.spacedBy(Dimens.spaceXs)
@@ -91,13 +89,13 @@ internal fun NovelBanner(
 }
 
 @Composable
-private fun Modifier.dissolveBelow(textHeight: IntState): Modifier {
+private fun Modifier.dissolveBelow(textHeight: () -> Int): Modifier {
     val travel = coverTravel()
     return graphicsLayer {
         compositingStrategy = CompositingStrategy.Offscreen
     }.drawWithContent {
         drawContent()
-        val top = size.height - textHeight.intValue
+        val top = size.height - textHeight()
         val solid = 1f - travel()
         val faint = maxOf(solid, COVER_BEHIND_TEXT_ALPHA)
         drawRect(
@@ -115,8 +113,8 @@ private fun Modifier.dissolveBelow(textHeight: IntState): Modifier {
 @Composable
 private fun BannerCover(
     state: NovelState,
-    opening: State<Float>?,
-    textHeight: IntState,
+    opening: (() -> Float)?,
+    textHeight: () -> Int,
     modifier: Modifier = Modifier
 ) {
     val route = state.route

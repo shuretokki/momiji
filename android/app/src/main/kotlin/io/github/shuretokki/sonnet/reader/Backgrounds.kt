@@ -57,8 +57,8 @@ private val rainbow = Brush.horizontalGradient(
 internal fun Backgrounds(
     settings: ReaderSettings,
     app: SonnetColors,
-    modifier: Modifier = Modifier,
-    onEdit: ((ReaderSettings) -> ReaderSettings) -> Unit
+    onEdit: ((ReaderSettings) -> ReaderSettings) -> Unit,
+    modifier: Modifier = Modifier
 ) = Column(modifier) {
     val names = stringArrayResource(R.array.reader_backgrounds)
     Row(
@@ -69,17 +69,19 @@ internal fun Backgrounds(
             Swatch(
                 settings.palette(choice, app),
                 choice == settings.background,
-                Modifier.weight(1f).semantics {
+                onClick = { onEdit { it.copy(background = choice) } },
+                modifier = Modifier.weight(1f).semantics {
                     contentDescription = names[choice.ordinal]
                 },
                 mixed = choice == ReaderBackground.Custom
-            ) { onEdit { it.copy(background = choice) } }
+            )
         }
     }
     AnimatedVisibility(settings.background == ReaderBackground.Custom) {
-        Mixer(settings.custom) { page ->
-            onEdit { it.copy(custom = page) }
-        }
+        Mixer(
+            settings.custom,
+            onChange = { page -> onEdit { it.copy(custom = page) } }
+        )
     }
 }
 
@@ -87,9 +89,9 @@ internal fun Backgrounds(
 private fun Swatch(
     palette: ReaderPalette,
     selected: Boolean,
+    onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    mixed: Boolean = false,
-    onClick: () -> Unit
+    mixed: Boolean = false
 ) {
     val c = SonnetTheme.colors
     val shape = SonnetTheme.shapes.small
@@ -129,8 +131,8 @@ private fun Swatch(
 @Composable
 private fun Mixer(
     page: CustomPage,
-    modifier: Modifier = Modifier,
-    onChange: (CustomPage) -> Unit
+    onChange: (CustomPage) -> Unit,
+    modifier: Modifier = Modifier
 ) = Column(modifier.padding(top = Dimens.spaceSm)) {
     val pure = page.copy(strengthPercent = 100, brightnessPercent = 100)
     Mix(

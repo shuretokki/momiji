@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -53,11 +54,11 @@ internal val rowSamples = listOf(
 @Composable
 private fun ReadingSettings() {
     var wide by remember { mutableStateOf(false) }
-    var count by remember { mutableStateOf(1) }
+    var count by remember { mutableIntStateOf(1) }
     var theme by remember { mutableStateOf("System") }
     SettingGroup("Reading") {
         SettingRow("Shelf") { SettingNote("Paper Lanterns") }
-        SwitchSetting("Wide margins", wide) { wide = it }
+        SwitchSetting("Wide margins", wide, onChange = { wide = it })
         SwitchSetting("Wide margins", wide, onChange = null)
         StepSetting("Columns", Steps(count, 1..2)) { count = it }
         MenuSetting("Theme", theme, R.drawable.ph_book_open) { close ->
