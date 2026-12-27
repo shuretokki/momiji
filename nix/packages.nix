@@ -11,6 +11,7 @@ pkgs:
   pkgs.just-lsp
   (pkgs.callPackage ./pkgs/just-shellcheck.nix { })
   pkgs.lychee
+  pkgs.maestro
   pkgs.nixfmt
   pkgs.pinact
   pkgs.prek
