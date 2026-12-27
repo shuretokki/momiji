@@ -32,20 +32,25 @@ internal fun rememberComicRestoreReady(
     place: LazyListState,
     readPictureSizes: () -> Map<SourcePicture, ComicSize>
 ): Boolean {
-    var settled by remember(place) { mutableStateOf(false) }
-    if (settled) return true
-    val idx = place.firstVisibleItemIndex
-    val pos = place.firstVisibleItemScrollOffset
-    val at = restoreComicOffset(
-        strip.spot(idx),
-        pos,
-        readPictureSizes()
-    )
+    val at = remember(place) {
+        place.correctedOffset(strip, readPictureSizes())
+    }
+    var settled by remember(place) { mutableStateOf(at == null) }
     LaunchedEffect(place) {
-        if (at != pos) place.requestScrollToItem(idx, at)
+        if (at == null) return@LaunchedEffect
+        place.requestScrollToItem(place.firstVisibleItemIndex, at)
         settled = true
     }
-    return at == pos
+    return settled
+}
+
+private fun LazyListState.correctedOffset(
+    strip: Strip,
+    sizes: Map<SourcePicture, ComicSize>
+): Int? {
+    val pos = firstVisibleItemScrollOffset
+    val spot = strip.spot(firstVisibleItemIndex)
+    return restoreComicOffset(spot, pos, sizes).takeIf { it != pos }
 }
 
 internal fun restoreComicOffset(
