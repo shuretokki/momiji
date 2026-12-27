@@ -36,11 +36,23 @@ internal class SearchViewModel(
         search(term)
     }
 
+    /**
+     * Clear source results when trimmed text differs from a submission.
+     *
+     * @param text Search field contents after an edit.
+     */
     fun edit(text: String) {
         val term = state.value.term
         if (term.isNotEmpty() && term != text.trim()) search("")
     }
 
+    /**
+     * Replace source results and search installed plugins for new text.
+     *
+     * Cancels any prior search. Blank text only clears results.
+     *
+     * @param term Submitted query, trimmed before searching.
+     */
     fun search(term: String) {
         val text = term.trim()
         job?.cancel()
@@ -92,7 +104,13 @@ internal data class SearchHit(
     val novels: List<NovelLink>
 )
 
-/** Source without results. [error] is null when it found nothing. */
+/**
+ * Represent a source that returned no matches or failed to search.
+ *
+ * @property plugin Source that responded without matches.
+ * @property error Search failure, or null when a search found no
+ *     novels.
+ */
 internal data class SearchMiss(
     val plugin: InstalledPlugin,
     val error: PluginException? = null

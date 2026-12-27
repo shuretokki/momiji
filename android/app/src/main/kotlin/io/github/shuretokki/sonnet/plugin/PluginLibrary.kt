@@ -30,17 +30,37 @@ class PluginLibrary(
     private val mutableLists =
         MutableStateFlow(emptyMap<String, List<ListedPlugin>>())
 
-    /** Plugin lists loaded since this app started, by address. */
+    /** Observe loaded lists by address for this app session. */
     val lists = mutableLists.asStateFlow()
 
+    /**
+     * Register an HTTPS list address once, without fetching its list.
+     *
+     * @param url List address without embedded credentials.
+     * @return Saved store with this address included.
+     */
     suspend fun addList(url: String): PluginStore = change {
         require(isHttps(url)) { "Expected an HTTPS list URL" }
         copy(lists = (lists + url).distinct())
     }
 
+    /**
+     * Remove a registered address and keep its installed plugins.
+     *
+     * @param url Exact list address to remove.
+     * @return Saved store, unchanged if this address was absent.
+     */
     suspend fun removeList(url: String): PluginStore =
         change { copy(lists = lists - url) }
 
+    /**
+     * Fetch a list and replace its cached entries on success.
+     *
+     * @param url HTTPS list address without embedded credentials.
+     * @return Parsed entries, or an empty list if none are usable.
+     * @throws IOException If downloading this list fails.
+     * @throws IllegalArgumentException If this URL or list is invalid.
+     */
     suspend fun loadList(url: String) = withContext(ioDispatcher) {
         require(isHttps(url)) { "Expected an HTTPS list URL" }
         parsePluginList(download(url)).getOrThrow().also { list ->
@@ -51,8 +71,15 @@ class PluginLibrary(
     /**
      * Install a plugin, or update an installed one.
      *
-     * @param text Its code when a person added it from a file. Null
-     *   downloads code from [entry], which needs a registered list.
+     * Downloaded code needs a registered list and a matching install
+     * or update action. Installing a file with an existing plugin ID
+     * and a different site clears prior permissions and sign-in.
+     *
+     * @param listUrl Address that identifies this plugin's list.
+     * @param entry Listed version and metadata to install.
+     * @param updating Whether a downloaded plugin must already exist.
+     * @param text Plugin code from a file, or null to download code.
+     * @return Saved plugin and whether its revision or code changed.
      */
     internal suspend fun install(
         listUrl: String,
@@ -92,10 +119,14 @@ class PluginLibrary(
     }
 
     /**
-     * Add a plugin from a person's own file, or replace it.
+     * Install a plugin from a file or replace a matching installation.
      *
-     * @param open Opens that file.
-     * @throws IllegalArgumentException If this is not a plugin file.
+     * Closes this file's stream after reading its contents.
+     *
+     * @param open Opens a readable stream for this file.
+     * @return Installed plugin backed by this file's code.
+     * @throws IllegalArgumentException If this file is invalid or too
+     *     large.
      */
     suspend fun addFile(open: () -> InputStream): InstalledPlugin =
         withContext(ioDispatcher) {
@@ -109,6 +140,14 @@ class PluginLibrary(
             install(OWN_FILES, file.entry(), text = file.code).plugin
         }
 
+    /**
+     * Switch to a verified previous revision and clear rollback state.
+     *
+     * @param listUrl List address for this installed plugin.
+     * @param id Plugin identifier within that list.
+     * @return Saved store after switching revisions.
+     * @throws IOException If previous code cannot be read or verified.
+     */
     suspend fun goBack(listUrl: String, id: String) = change {
         val p = installed.first { it.matches(listUrl, id) }
         val rev = checkNotNull(p.previous) { "No previous revision" }
@@ -117,6 +156,13 @@ class PluginLibrary(
         copy(installed = installed - p + back)
     }
 
+    /**
+     * Remove a plugin, clear its sign-in and retain code for undo.
+     *
+     * @param listUrl List address for this plugin.
+     * @param id Plugin identifier within that list.
+     * @return Saved store with any matching plugin removed.
+     */
     suspend fun uninstall(listUrl: String, id: String) = change {
         val key = SourceKey(listUrl, id)
         forgetSignIn(key.profile)
@@ -131,7 +177,7 @@ class PluginLibrary(
      * If a plugin with a matching key is installed, keep that plugin.
      *
      * @param plugin Installation to restore.
-     * @return Saved store on success, or an I/O failure.
+     * @return Saved store on success, or a failed result on I/O error.
      */
     suspend fun restore(plugin: InstalledPlugin): Result<PluginStore> =
         try {
@@ -148,6 +194,13 @@ class PluginLibrary(
             Result.failure(e)
         }
 
+    /**
+     * Read installed code after checking its saved hash.
+     *
+     * @param revision Version and hash of code to load.
+     * @return Verified code as UTF-8 text.
+     * @throws IOException If code is unreadable, missing or mismatched.
+     */
     suspend fun readCode(revision: Revision): String = lock.withLock {
         val buf = withContext(ioDispatcher) {
             code.readVerified(revision)
@@ -155,6 +208,13 @@ class PluginLibrary(
         buf.decodeToString()
     }
 
+    /**
+     * Save a change to one installed plugin by its source key.
+     *
+     * @param key List address and plugin identifier to match.
+     * @param block Change to apply when a matching plugin exists.
+     * @return Saved store, unchanged if this plugin was absent.
+     */
     suspend fun edit(
         key: SourceKey,
         block: (InstalledPlugin) -> InstalledPlugin
@@ -179,10 +239,12 @@ class PluginLibrary(
 }
 
 /**
- * What an install or update did.
+ * Report what an install or update saved.
  *
- * @property changed Whether this plugin runs other code than before.
- * @property sameVersion Whether that other code kept its old version.
+ * @property plugin Plugin after saving a revision.
+ * @property version Version supplied by this install or update.
+ * @property changed Whether this revision differs from what was saved.
+ * @property sameVersion Whether different code kept its old version.
  */
 data class PluginUpdate(
     val plugin: InstalledPlugin,

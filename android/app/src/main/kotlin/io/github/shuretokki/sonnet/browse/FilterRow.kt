@@ -24,6 +24,14 @@ import io.github.shuretokki.sonnet.design.foldSpring
 import io.github.shuretokki.sonnet.plugin.SourceFilter
 import io.github.shuretokki.sonnet.shared.Dimens
 
+/**
+ * Show a switch or a row that expands to reveal filter choices.
+ *
+ * @param line Filter value and its expanded and changed states.
+ * @param onToggle Action to open or close a row with choices.
+ * @param onChange Action that receives this filter after an edit.
+ * @param modifier Layout for this row.
+ */
 @Composable
 internal fun FilterRow(
     line: FilterLine,

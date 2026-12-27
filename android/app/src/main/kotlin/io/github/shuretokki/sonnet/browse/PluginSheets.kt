@@ -19,6 +19,13 @@ import io.github.shuretokki.sonnet.design.SonnetSheet
 import io.github.shuretokki.sonnet.design.SonnetTheme
 import io.github.shuretokki.sonnet.shared.Dimens
 
+/**
+ * Show plugin management content in a scrollable sheet.
+ *
+ * @param close Action that dismisses this sheet.
+ * @param content Sheet contents with a callback to run an action
+ *     before dismissal.
+ */
 @Composable
 internal fun PluginSheet(
     close: () -> Unit,
@@ -32,12 +39,22 @@ internal fun PluginSheet(
     ) { content(end) }
 }
 
+/**
+ * Show a loading bar for pending operations and any plugin notice.
+ *
+ * @param status Pending operations and notice to show, if present.
+ */
 @Composable
 internal fun StatusLine(status: PluginStatus) {
     FoldRow(Unit.takeIf { status.busy }) { LoadingBar() }
     NoticeLine(status.notice)
 }
 
+/**
+ * Announce a plugin problem without moving focus.
+ *
+ * @param notice Message to show, or null to omit this line.
+ */
 @Composable
 internal fun NoticeLine(notice: PluginNotice?) {
     Text(

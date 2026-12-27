@@ -63,6 +63,12 @@ private fun redirect(res: Response): Request? {
     return next.build()
 }
 
+/**
+ * Compare origins before forwarding request credentials.
+ *
+ * @param other URL to compare with this request address.
+ * @return True when scheme, host and effective port all match.
+ */
 internal fun HttpUrl.sameOrigin(other: HttpUrl): Boolean =
     host == other.host && port == other.port && scheme == other.scheme
 

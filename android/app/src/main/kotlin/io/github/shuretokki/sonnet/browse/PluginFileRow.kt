@@ -12,7 +12,15 @@ import io.github.shuretokki.sonnet.design.cardRow
 import java.io.FileNotFoundException
 import java.io.InputStream
 
-/** Offer to add a plugin that a person keeps in a file. */
+/**
+ * Offer to add a plugin that a person keeps in a file.
+ *
+ * Canceling file selection leaves this row idle.
+ *
+ * @param modifier Layout for this row.
+ * @param onFile Action that receives a way to open a selected file.
+ *     Opening can fail if that file is unavailable.
+ */
 @Composable
 internal fun PluginFileRow(
     modifier: Modifier = Modifier,

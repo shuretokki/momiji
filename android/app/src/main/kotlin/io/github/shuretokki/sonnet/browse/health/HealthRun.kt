@@ -20,8 +20,8 @@ import java.io.IOException
  * Record each check step, and continue after a step fails.
  *
  * @param canProbeChapter Report whether this check may open a chapter.
- * @param saveDetails Store details before checking chapter access.
- * @param onStep Receive each step before it runs.
+ * @property saveDetails Store details before checking chapter access.
+ * @param onStep Receives each step before that step runs.
  */
 internal class HealthRun(
     private val canProbeChapter: suspend () -> Boolean = { true },
@@ -30,7 +30,7 @@ internal class HealthRun(
 ) {
     private val seen = mutableMapOf<HealthStep, HealthOutcome>()
 
-    /** Every step in order. Steps that never ran count as skipped. */
+    /** List every step in order and mark any unrun step as skipped. */
     val results get() = HealthStep.entries.associateWith {
         seen[it] ?: HealthOutcome.Skipped
     }
@@ -38,9 +38,11 @@ internal class HealthRun(
     /**
      * Run one step and record its outcome.
      *
-     * @param step Step to report.
+     * Chapter checks can be skipped before progress is reported.
+     *
+     * @param step Step whose outcome to record.
      * @param block Request that this step makes.
-     * @return Its value, or null when it failed or was skipped.
+     * @return Value from this step, or null on failure or skip.
      */
     suspend fun <T : Any> step(
         step: HealthStep,
@@ -62,13 +64,21 @@ internal class HealthRun(
     }
 }
 
-/** Find a novel in one source, then read it. */
+/**
+ * Find a novel in one source, then read a sample chapter.
+ *
+ * @param sources Provides loaded plugins to check.
+ * @param key Identity of this installation.
+ * @param run Records outcomes and decides whether to check a chapter.
+ * @param decodesCover Reports whether a sample cover loads as an image.
+ */
 internal class HealthProbe(
     private val sources: Sources,
     private val key: SourceKey,
     private val run: HealthRun,
     private val decodesCover: suspend (SourcePicture) -> Boolean
 ) {
+    /** Check a source and read a sample novel if available. */
     suspend fun start() {
         val opens = ask(HealthStep.Code) {
             run.saveDetails(it.details())
@@ -119,7 +129,15 @@ private fun List<NovelLink>.sample(): NovelLink =
 
 private const val COMMON_WORD = "the"
 
-// a word from a listed title should find at least that novel.
+/**
+ * Choose a source search term from a novel found during a check.
+ *
+ * A word from a listed title should find at least that novel.
+ *
+ * @param link Novel to sample, or null if listing found none.
+ * @return Longest space-separated title part, empty for an empty
+ *     title, or a common word when no novel is available.
+ */
 internal fun searchTerm(link: NovelLink?): String =
     link?.name?.split(' ')?.maxByOrNull(String::length) ?: COMMON_WORD
 

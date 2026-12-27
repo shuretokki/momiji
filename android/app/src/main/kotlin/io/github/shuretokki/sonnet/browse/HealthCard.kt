@@ -40,7 +40,17 @@ import io.github.shuretokki.sonnet.shared.Dimens
 import java.text.DateFormat
 import java.util.Date
 
-/** Sum up one plugin's check, and open its steps on a tap. */
+/**
+ * Sum up one plugin's check, and open its steps on a tap.
+ *
+ * Steps open by default for a check with warnings or failures.
+ *
+ * @param check Saved check, or null before any result is available.
+ * @param status Current check progress and connectivity status.
+ * @param onStart Action that starts a check for this plugin.
+ * @param onCancel Action that stops a running check.
+ * @param modifier Layout for this card.
+ */
 @Composable
 internal fun HealthCard(
     check: PluginCheck?,

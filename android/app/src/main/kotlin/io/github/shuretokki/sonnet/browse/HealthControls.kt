@@ -26,6 +26,14 @@ import io.github.shuretokki.sonnet.plugin.PluginCheck
 import java.text.DateFormat
 import java.util.Date
 
+/**
+ * Pair check progress with a control to start or cancel checks.
+ *
+ * @param status Running check and any offline message.
+ * @param startLabel String resource for starting a check.
+ * @param onStart Action to run when no check is active.
+ * @param onCancel Action to run when a check is active.
+ */
 @Composable
 internal fun CheckControls(
     status: PluginStatus,
@@ -37,6 +45,13 @@ internal fun CheckControls(
     CheckButton(status, startLabel, onStart, onCancel)
 }
 
+/**
+ * Announce a running check or an offline check status.
+ *
+ * Shows nothing when idle and online.
+ *
+ * @param status Plugin and step being checked, or an offline flag.
+ */
 @Composable
 internal fun CheckProgress(status: PluginStatus) {
     val progress = status.checking
@@ -71,6 +86,14 @@ internal val HealthStep.label get() = when (this) {
     HealthStep.Cover -> R.string.health_cover
 }
 
+/**
+ * Offer to start a check when idle or cancel an active check.
+ *
+ * @param status State that indicates whether a check is in progress.
+ * @param startLabel String resource for starting a check.
+ * @param onStart Action to run when no check is active.
+ * @param onCancel Action to run when a check is active.
+ */
 @Composable
 internal fun CheckButton(
     status: PluginStatus,
@@ -92,6 +115,12 @@ internal fun CheckButton(
     }
 }
 
+/**
+ * Show a plugin's language with a colored health label if available.
+ *
+ * @param check Saved check, or null to show only a plugin's language.
+ * @param language Display name of this plugin's language.
+ */
 @Composable
 internal fun HealthNote(check: PluginCheck?, language: String) {
     val label = check?.state?.label()
@@ -109,6 +138,11 @@ internal fun HealthNote(check: PluginCheck?, language: String) {
     )
 }
 
+/**
+ * Show when a plugin was last checked and what that check found.
+ *
+ * @param check Saved check, or null to leave this line out.
+ */
 @Composable
 internal fun LastCheck(check: PluginCheck?) {
     if (check == null) return
@@ -123,6 +157,11 @@ internal fun LastCheck(check: PluginCheck?) {
     )
 }
 
+/**
+ * Name a plugin's overall health for a status line.
+ *
+ * @return Localized text for a working, warning or failed state.
+ */
 @Composable
 @ReadOnlyComposable
 internal fun HealthState.label() = stringResource(
@@ -133,6 +172,11 @@ internal fun HealthState.label() = stringResource(
     }
 )
 
+/**
+ * Color a health label to convey its severity.
+ *
+ * @return Theme color for a working, warning or failed state.
+ */
 @Composable
 @ReadOnlyComposable
 internal fun HealthState.tint(): Color {
@@ -144,6 +188,11 @@ internal fun HealthState.tint(): Color {
     }
 }
 
+/**
+ * Name what happened in one step of a plugin check.
+ *
+ * @return Localized outcome text, including text for a skipped step.
+ */
 @Composable
 @ReadOnlyComposable
 internal fun HealthOutcome.label() = stringResource(

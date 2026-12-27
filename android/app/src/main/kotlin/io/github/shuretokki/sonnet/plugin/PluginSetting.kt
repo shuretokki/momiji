@@ -5,10 +5,10 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.booleanOrNull
 
-/** Saved choice. It holds text or a boolean. */
+/** Store a person's choice as text or a boolean. */
 typealias SettingValue = JsonPrimitive
 
-/** One setting that a plugin declares, with its first value. */
+/** Describe a plugin setting together with its default value. */
 @Serializable
 sealed interface PluginSetting {
     val label: String
@@ -32,7 +32,17 @@ sealed interface PluginSetting {
         PluginSetting
 }
 
+/**
+ * Read a saved switch choice without coercing quoted text.
+ *
+ * @return Boolean choice, or null for any other value.
+ */
 internal fun SettingValue.settingBoolean() =
     booleanOrNull.takeUnless { isString }
 
+/**
+ * Read a saved text or menu choice without coercing other values.
+ *
+ * @return Stored text, including empty text, or null for other values.
+ */
 internal fun SettingValue.settingText() = content.takeIf { isString }

@@ -33,7 +33,16 @@ import io.github.shuretokki.sonnet.verify.supportsAccounts
 import kotlinx.coroutines.launch
 import okhttp3.HttpUrl
 
-/** Let a person use their own account on a plugin's site. */
+/**
+ * Let a person use their own account on a plugin's site.
+ *
+ * Shows nothing if account controls are hidden, if this device lacks
+ * account support, or if this site address is invalid.
+ *
+ * @param plugin Installed plugin whose site and account state apply.
+ * @param preferences Records or removes this plugin's sign-in.
+ * @param modifier Layout for these controls.
+ */
 @Composable
 internal fun SignInCard(
     plugin: InstalledPlugin,
@@ -121,7 +130,17 @@ private fun SignInNote(site: String) = Text(
     style = SonnetTheme.text.note
 )
 
-/** Show a site's own pages, then ask whether a sign-in worked. */
+/**
+ * Show a site's own pages, then ask whether a sign-in worked.
+ *
+ * If a person is signed in, finishing a visit skips confirmation.
+ *
+ * @param url Site address to open for sign-in.
+ * @param plugin Plugin that owns this browser profile.
+ * @param onSignIn Action after a person confirms a new sign-in.
+ * @param onGiveUp Action when a person leaves or declines sign-in.
+ * @param onClose Action that closes these steps before reporting.
+ */
 @Composable
 private fun SignInSteps(
     url: HttpUrl,

@@ -47,6 +47,13 @@ import io.github.shuretokki.sonnet.design.cardRow
 import io.github.shuretokki.sonnet.shared.Dimens
 import kotlinx.coroutines.launch
 
+/**
+ * Manage saved plugin lists and offer installation from a file.
+ *
+ * @param state Saved lists and any add operation in progress.
+ * @param actions Actions to add a list or file, or remove a list.
+ * @param close Action that dismisses this sheet.
+ */
 @Composable
 internal fun PluginListsSheet(
     state: PluginsState,

@@ -30,6 +30,13 @@ import io.github.shuretokki.sonnet.design.cardRow
 import io.github.shuretokki.sonnet.plugin.InstalledPlugin
 import io.github.shuretokki.sonnet.shared.Dimens
 
+/**
+ * Show one installed plugin's health, settings and removal controls.
+ *
+ * @param row Plugin and its available update and check status.
+ * @param actions Actions for managing this plugin.
+ * @param close Action that dismisses this sheet.
+ */
 @Composable
 internal fun PluginDetailsSheet(
     row: PluginRow,

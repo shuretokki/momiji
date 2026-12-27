@@ -13,9 +13,24 @@ internal class CallHosts(private val rules: HostRules) {
         if (!allows(url)) throw IOException("Blocked plugin host")
     }
 
+    /**
+     * Check a request address and remember hosts that need approval.
+     *
+     * @param address Absolute HTTP or HTTPS address to check.
+     * @return True if this address parses and its host is allowed.
+     */
     fun allows(address: String): Boolean =
         address.toHttpUrlOrNull()?.let(::allows) ?: false
 
+    /**
+     * Resolve an image against a plugin's site and check its host.
+     *
+     * Records hosts that need approval before this call can succeed.
+     *
+     * @param address Absolute or relative address, or null if absent.
+     * @return Allowed absolute address, or null if missing, unusable
+     *     or blocked.
+     */
     fun image(address: String?): String? {
         if (address.isNullOrBlank()) return null
         val url = address.toHttpUrlOrNull() ?: site?.resolve(address)
@@ -30,6 +45,11 @@ internal class CallHosts(private val rules: HostRules) {
         return state == HostAccess.Allowed
     }
 
+    /**
+     * Stop this call if any encountered hosts still need a decision.
+     *
+     * @throws HostApprovalNeeded With undecided hosts from this call.
+     */
     fun requireApproval() {
         if (unknown.isNotEmpty()) {
             throw HostApprovalNeeded(unknown.toSet())

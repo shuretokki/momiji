@@ -28,6 +28,16 @@ internal class PluginHealth(
 ) {
     private val lock = Mutex()
 
+    /**
+     * Probe one installed revision and record its results while online.
+     *
+     * If this revision is absent or this device is offline at startup,
+     * skip this check.
+     *
+     * @param plugin Installed plugin and revision to check.
+     * @param onStep Receives a step when that step is about to run.
+     * @return Whether connectivity is available when this call ends.
+     */
     suspend fun check(
         plugin: InstalledPlugin,
         onStep: (HealthStep) -> Unit
@@ -52,6 +62,17 @@ internal class PluginHealth(
         isConnected()
     }
 
+    /**
+     * Record a changed check outcome from an ordinary source load.
+     *
+     * Saves an outcome only while online and for a matching revision.
+     *
+     * @param key Source whose health can change.
+     * @param step Check step that corresponds to this load.
+     * @param fetch Operation to run even when health cannot be saved.
+     * @param outcome Classifies a result. Returns null to skip saving.
+     * @return Original load result.
+     */
     suspend fun <T> observeLoad(
         key: SourceKey,
         step: HealthStep,
@@ -87,6 +108,12 @@ internal class PluginHealth(
 
 private const val MIN_CHAPTER_CHARS = 200
 
+/**
+ * Check whether a chapter has content usable as a health sample.
+ *
+ * @return True for at least one picture address, enough visible
+ *     text, or an HTML image with a usable address.
+ */
 internal fun ChapterContent.hasSample() = when (this) {
     is ChapterContent.Pictures -> urls.any(String::isNotBlank)
 
@@ -96,6 +123,12 @@ internal fun ChapterContent.hasSample() = when (this) {
     }
 }
 
+/**
+ * Classify a failed source call for display in a health check.
+ *
+ * @return Verification, blocked access, permission, unavailable site
+ *     or broken plugin, based on this failure.
+ */
 internal fun PluginException.healthOutcome() = when (this) {
     is ChallengeNeeded -> if (refused) {
         HealthOutcome.Blocked

@@ -3,10 +3,20 @@ package io.github.shuretokki.sonnet.plugin
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
-/** List name of plugins that a person added from a file. */
+/** Group plugins installed from files under a shared list key. */
 internal const val OWN_FILES = "file"
 
-/** One plugin with its code, as a person keeps it in a file. */
+/**
+ * Carry one local plugin's source code and installation metadata.
+ *
+ * @property id Nonblank identifier for this local plugin.
+ * @property name Nonblank name to show after installation.
+ * @property site HTTPS address of this plugin's site.
+ * @property lang Language label to show with this plugin.
+ * @property version Version label to record with this code.
+ * @property code Nonblank JavaScript source to install.
+ * @property iconUrl HTTPS icon address, or empty to omit an image.
+ */
 @Serializable
 internal data class PluginFile(
     val id: String,
@@ -17,6 +27,11 @@ internal data class PluginFile(
     val code: String,
     val iconUrl: String = ""
 ) {
+    /**
+     * Prepare metadata for installing locally supplied code.
+     *
+     * @return Plugin entry with an empty download address.
+     */
     fun entry() =
         ListedPlugin(id, name, site, lang, version, url = "", iconUrl)
 }
@@ -24,11 +39,11 @@ internal data class PluginFile(
 private val json = Json { ignoreUnknownKeys = true }
 
 /**
- * Read a plugin file.
+ * Validate plugin metadata and code from a local file.
  *
  * @param text JSON object with a plugin's details and its code.
- * @return A plugin with an HTTPS site.
- * @throws IllegalArgumentException If this is not a plugin file.
+ * @return Plugin with an HTTPS site and an HTTPS or empty icon address.
+ * @throws IllegalArgumentException If required fields are invalid.
  */
 internal fun parsePluginFile(text: String): PluginFile {
     val file = json.decodeFromString<PluginFile>(text)

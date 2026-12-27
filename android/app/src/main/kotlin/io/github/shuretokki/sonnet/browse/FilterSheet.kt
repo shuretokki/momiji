@@ -36,6 +36,14 @@ import io.github.shuretokki.sonnet.plugin.SourceFilter
 import io.github.shuretokki.sonnet.shared.Dimens
 import kotlinx.coroutines.flow.dropWhile
 
+/**
+ * Let a person edit source filters before applying or resetting them.
+ *
+ * @param choices Filters shown when this sheet opens.
+ * @param defaults Source defaults used to mark changed filters.
+ * @param onApply Action that receives choices, or null on reset.
+ * @param onDismiss Action that closes this sheet.
+ */
 @Composable
 internal fun FilterSheet(
     choices: FilterChoices,
@@ -109,6 +117,14 @@ private fun FilterRows(
     }
 }
 
+/**
+ * Show a text field or option chips inside an expanded filter row.
+ *
+ * Draws nothing for a switch because its row handles that control.
+ *
+ * @param filter Filter whose current value appears in this control.
+ * @param onChange Action that receives this filter after an edit.
+ */
 @Composable
 internal fun FilterEntry(
     filter: SourceFilter,

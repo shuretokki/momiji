@@ -10,6 +10,12 @@ data class PluginStore(
     val lists: List<String> = emptyList(),
     val installed: List<InstalledPlugin> = emptyList()
 ) {
+    /**
+     * Look up an installation by both list address and plugin ID.
+     *
+     * @param key Identity of an installed source.
+     * @return Matching plugin, or null if no installation matches.
+     */
     fun find(key: SourceKey) = installed.find { it.source == key }
 }
 
@@ -42,6 +48,13 @@ data class InstalledPlugin(
     internal val allowsChapterPrefetch get() =
         !hosts.signedIn || details?.openingMarksRead == false
 
+    /**
+     * Change revisions and clear health and details for prior code.
+     *
+     * @param revision Version and hash to make current.
+     * @param previous Revision to roll back to, or null if unavailable.
+     * @return Plugin copy with these revisions and cleared metadata.
+     */
     internal fun withRevision(revision: Revision, previous: Revision?) =
         copy(
             current = revision,
@@ -50,6 +63,14 @@ data class InstalledPlugin(
             details = null
         )
 
+    /**
+     * Accept details only for this installed source and revision.
+     *
+     * @param plugin Plugin snapshot used when reading details.
+     * @param details Source details, or null to clear saved details.
+     * @return Plugin with these details, or this plugin when unchanged
+     *     or when this snapshot no longer matches.
+     */
     internal fun withDetails(
         plugin: InstalledPlugin,
         details: PluginDetails?

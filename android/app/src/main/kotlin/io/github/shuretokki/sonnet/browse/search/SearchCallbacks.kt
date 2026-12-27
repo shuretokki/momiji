@@ -14,6 +14,15 @@ internal class SearchCallbacks(
     val onSettings: () -> Unit
 )
 
+/**
+ * Connect search input to query and history updates.
+ *
+ * @property onSubmit Action that starts a search for submitted text.
+ * @property onEdit Action that receives each change to search text.
+ * @property onEditRecent Action that applies a change to saved history.
+ * @property onBack Action to leave search, or null to omit Back
+ *     handling.
+ */
 internal class SearchActions(
     val onSubmit: (String) -> Unit,
     val onEdit: (String) -> Unit,

@@ -28,12 +28,12 @@ internal class SourceStarts<T : AutoCloseable>(
     private val starting = mutableMapOf<SourceRevision, Deferred<T>>()
 
     /**
-     * Get one running plugin, and start it when needed.
+     * Share a loaded plugin or start its installed revision on demand.
      *
-     * @param key Installed plugin.
-     * @return Its source, shared by all callers.
-     * @throws SourceBroken If it is gone, changes meanwhile or takes too
-     *   long to start.
+     * @param key Identity of an installed plugin.
+     * @return Loaded source shared by callers for this revision.
+     * @throws SourceBroken If this plugin is gone, changes during
+     *     startup or takes too long to start.
      */
     @OptIn(ExperimentalCoroutinesApi::class)
     suspend fun source(key: SourceKey): T {
@@ -53,8 +53,21 @@ internal class SourceStarts<T : AutoCloseable>(
         return task.await()
     }
 
+    /**
+     * Close open sources and cancel starts for obsolete revisions.
+     *
+     * @return Installed revisions, or an empty set if none remain.
+     */
     suspend fun prune() = lock.withLock { installed() }
 
+    /**
+     * Reset shared source state only for a source that is still open.
+     *
+     * Closes all sources and cancels starts before running [reset].
+     *
+     * @param source Loaded source that prompted a reset.
+     * @param reset Action to reset shared resources while locked.
+     */
     suspend fun resetIfOpen(source: T, reset: suspend () -> Unit) {
         lock.withLock {
             if (source in opened.values) {

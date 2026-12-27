@@ -24,6 +24,10 @@ import io.github.shuretokki.sonnet.shared.Dimens
  *
  * A search replaces both an order and filters, because plugins take
  * neither with a search.
+ *
+ * @param state Active query and available browse controls.
+ * @param onShow Action that applies a search or a browse order.
+ * @param onFilter Action that opens available filters.
  */
 @Composable
 internal fun SourceQueryRow(
