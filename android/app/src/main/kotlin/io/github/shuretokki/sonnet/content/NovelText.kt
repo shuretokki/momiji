@@ -14,27 +14,6 @@ import java.time.format.FormatStyle
 import java.util.Locale
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 
-internal const val FIRST_CHAPTER_PAGE = 1
-private const val MAX_RATING_POINTS = 5.0
-private const val UNKNOWN_STATUS = "Unknown"
-
-internal fun novelWebsite(site: PluginSite?, path: NovelPath): String? =
-    resolveWebAddress(site?.text, path.text)
-
-internal fun novelWebsite(
-    site: PluginSite?,
-    path: ChapterPath
-): String? = resolveWebAddress(site?.text, path.text)
-
-internal fun resolveWebAddress(
-    baseUrl: String?,
-    address: String
-): String? {
-    val url = address.toHttpUrlOrNull()
-        ?: baseUrl?.toHttpUrlOrNull()?.resolve(address)
-    return url?.toString()
-}
-
 internal fun String.novelText(): String =
     if ('<' in this || '&' in this) {
         HtmlCompat.fromHtml(this, HtmlCompat.FROM_HTML_MODE_COMPACT)
@@ -54,18 +33,9 @@ internal fun SourceNovel.cleanNovel() = copy(
     chapters = chapters.cleanChapters()
 )
 
-internal fun releaseDate(
-    text: String,
-    zone: ZoneId = ZoneId.systemDefault(),
-    locale: Locale = Locale.getDefault()
-): String = try {
-    val date = OffsetDateTime.parse(text.trim())
-        .atZoneSameInstant(zone).toLocalDate()
-    DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM)
-        .withLocale(locale).format(date)
-} catch (_: DateTimeParseException) {
-    text.novelText()
-}
+internal const val FIRST_CHAPTER_PAGE = 1
+private const val MAX_RATING_POINTS = 5.0
+private const val UNKNOWN_STATUS = "Unknown"
 
 internal fun List<ChapterLink>.cleanChapters(): List<ChapterLink> {
     val links = distinctBy { it.path }.mapIndexed { idx, link ->
@@ -79,4 +49,34 @@ internal fun List<ChapterLink>.cleanChapters(): List<ChapterLink> {
     } else {
         links
     }
+}
+
+internal fun releaseDate(
+    text: String,
+    zone: ZoneId = ZoneId.systemDefault(),
+    locale: Locale = Locale.getDefault()
+): String = try {
+    val date = OffsetDateTime.parse(text.trim())
+        .atZoneSameInstant(zone).toLocalDate()
+    DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM)
+        .withLocale(locale).format(date)
+} catch (_: DateTimeParseException) {
+    text.novelText()
+}
+
+internal fun novelWebsite(site: PluginSite?, path: NovelPath): String? =
+    resolveWebAddress(site?.text, path.text)
+
+internal fun novelWebsite(
+    site: PluginSite?,
+    path: ChapterPath
+): String? = resolveWebAddress(site?.text, path.text)
+
+internal fun resolveWebAddress(
+    baseUrl: String?,
+    address: String
+): String? {
+    val url = address.toHttpUrlOrNull()
+        ?: baseUrl?.toHttpUrlOrNull()?.resolve(address)
+    return url?.toString()
 }

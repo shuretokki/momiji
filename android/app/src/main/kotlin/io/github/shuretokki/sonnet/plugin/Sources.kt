@@ -18,19 +18,6 @@ import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.Serializable
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 
-private const val CONNECT_TIMEOUT_MS = 30_000L
-
-@Serializable
-data class SourceKey(val listUrl: String, val id: String) {
-    /** Name one novel's cover. Two sources can use equal paths. */
-    fun coverKey(path: NovelPath) = "$listUrl $id ${path.text}"
-
-    /** Name one plugin's own web view profile. */
-    internal val profile get() = "$listUrl $id"
-}
-
-internal val InstalledPlugin.source get() = SourceKey(listUrl, id)
-
 class Sources(
     context: Context,
     private val pageLoader: PageLoader,
@@ -101,6 +88,19 @@ class Sources(
             PluginSandbox.connect(app, pageLoader)
         } ?: throw SandboxMissing("Sandbox connection timed out")
 }
+
+private const val CONNECT_TIMEOUT_MS = 30_000L
+
+@Serializable
+data class SourceKey(val listUrl: String, val id: String) {
+    /** Name one plugin's own web view profile. */
+    internal val profile get() = "$listUrl $id"
+
+    /** Name one novel's cover. Two sources can use equal paths. */
+    fun coverKey(path: NovelPath) = "$listUrl $id ${path.text}"
+}
+
+internal val InstalledPlugin.source get() = SourceKey(listUrl, id)
 
 internal data class SourceRevision(
     val key: SourceKey,

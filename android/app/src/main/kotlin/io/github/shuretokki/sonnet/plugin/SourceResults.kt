@@ -34,11 +34,7 @@ internal data class SourcePicture(
         return if (full == address) {
             this
         } else {
-            SourcePicture(
-                full,
-                key,
-                spare = address
-            )
+            copy(address = full, spare = address)
         }
     }
 
@@ -48,9 +44,10 @@ internal data class SourcePicture(
     }
 }
 
-internal fun String?.picture(key: SourceKey?): SourcePicture? =
-    key?.takeUnless { isNullOrBlank() }
-        ?.let { SourcePicture(orEmpty(), it) }
+internal fun String?.picture(key: SourceKey?): SourcePicture? {
+    if (key == null || isNullOrBlank()) return null
+    return SourcePicture(this, key)
+}
 
 @Serializable
 data class NovelLink(

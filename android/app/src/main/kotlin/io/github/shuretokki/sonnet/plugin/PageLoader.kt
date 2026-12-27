@@ -16,23 +16,6 @@ import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 import okhttp3.Response
 
-private const val PAGE_TIMEOUT_SEC = 25L
-private const val MAX_PAGE_BYTES = 10_000_000L
-
-private class MemoryCookies : CookieJar {
-    private val saved = ConcurrentHashMap<String, List<Cookie>>()
-
-    override fun loadForRequest(url: HttpUrl): List<Cookie> =
-        saved[url.host].orEmpty().filter { it.matches(url) }
-
-    override fun saveFromResponse(url: HttpUrl, cookies: List<Cookie>) {
-        val names = cookies.map { it.name }.toSet()
-        val _ = saved.compute(url.host) { _, old ->
-            old.orEmpty().filter { it.name !in names } + cookies
-        }
-    }
-}
-
 /**
  * Load web pages for plugins.
  *
@@ -77,6 +60,23 @@ class PageLoader(
         Result.failure(e)
     }
 
+    private fun build(
+        request: PluginMessage.Fetch,
+        check: HostCheck
+    ): Request {
+        val builder =
+            Request
+                .Builder()
+                .url(request.url)
+                .tag(HostCheck::class.java, check)
+                .header("User-Agent", userAgent())
+        request.headers.forEach { (name, text) ->
+            val _ = builder.header(name, text)
+        }
+        val body = request.body?.toByteArray()?.toRequestBody()
+        return builder.method(request.method, body).build()
+    }
+
     private fun read(res: Response): Page {
         sites.remember(res.request.url.host, res.code, res.headers)
         val body = res.body
@@ -93,21 +93,21 @@ class PageLoader(
             body.string()
         )
     }
+}
 
-    private fun build(
-        request: PluginMessage.Fetch,
-        check: HostCheck
-    ): Request {
-        val builder =
-            Request
-                .Builder()
-                .url(request.url)
-                .tag(HostCheck::class.java, check)
-                .header("User-Agent", userAgent())
-        request.headers.forEach { (name, text) ->
-            val _ = builder.header(name, text)
+private const val PAGE_TIMEOUT_SEC = 25L
+private const val MAX_PAGE_BYTES = 10_000_000L
+
+private class MemoryCookies : CookieJar {
+    private val saved = ConcurrentHashMap<String, List<Cookie>>()
+
+    override fun loadForRequest(url: HttpUrl): List<Cookie> =
+        saved[url.host].orEmpty().filter { it.matches(url) }
+
+    override fun saveFromResponse(url: HttpUrl, cookies: List<Cookie>) {
+        val names = cookies.map { it.name }.toSet()
+        val _ = saved.compute(url.host) { _, old ->
+            old.orEmpty().filter { it.name !in names } + cookies
         }
-        val body = request.body?.toByteArray()?.toRequestBody()
-        return builder.method(request.method, body).build()
     }
 }

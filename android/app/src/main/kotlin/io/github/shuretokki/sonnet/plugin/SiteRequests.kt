@@ -11,16 +11,6 @@ import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
 import okhttp3.Headers
 
-internal const val RETRY_AFTER = "Retry-After"
-private const val TOO_MANY_REQUESTS = 429
-private const val MAX_WAIT_MS = 3_600_000L
-private const val QUEUE_LIMIT_MS = 5_000L
-private const val REQUESTS_PER_SITE = 2
-
-/** A site asked for a longer pause than a person would wait. */
-internal class SiteWaiting(host: String) :
-    IOException("$host asked us to wait")
-
 /** Keep requests to each site few, and pause when a site asks. */
 internal class SiteRequests(private val nowMs: () -> Long) {
     private val slots = ConcurrentHashMap<String, Semaphore>()
@@ -75,3 +65,13 @@ internal class SiteRequests(private val nowMs: () -> Long) {
         return wait
     }
 }
+
+internal const val RETRY_AFTER = "Retry-After"
+private const val TOO_MANY_REQUESTS = 429
+private const val MAX_WAIT_MS = 3_600_000L
+private const val QUEUE_LIMIT_MS = 5_000L
+private const val REQUESTS_PER_SITE = 2
+
+/** A site asked for a longer pause than a person would wait. */
+internal class SiteWaiting(host: String) :
+    IOException("$host asked us to wait")

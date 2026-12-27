@@ -9,20 +9,14 @@ import kotlinx.serialization.KSerializer
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
 
-private val json = Json {
-    ignoreUnknownKeys = true
-    coerceInputValues = true
-    encodeDefaults = true
-}
-
 internal class JsonSerializer<T>(
     override val defaultValue: T,
     private val codec: KSerializer<T>,
     private val label: String
 ) : Serializer<T> {
     override suspend fun readFrom(input: InputStream): T = try {
-        val buf = input.readBytes()
-        val text = buf.decodeToString(throwOnInvalidSequence = true)
+        val text = input.readBytes()
+            .decodeToString(throwOnInvalidSequence = true)
         json.decodeFromString(codec, text)
     } catch (err: SerializationException) {
         throw CorruptionException("Invalid $label JSON", err)
@@ -36,4 +30,10 @@ internal class JsonSerializer<T>(
         // see https://issuetracker.google.com/346197747
         output.flush()
     }
+}
+
+private val json = Json {
+    ignoreUnknownKeys = true
+    coerceInputValues = true
+    encodeDefaults = true
 }

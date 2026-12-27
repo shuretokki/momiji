@@ -6,14 +6,6 @@ import okhttp3.HttpUrl
 import okhttp3.Interceptor
 import okhttp3.Response
 
-private const val CLEARANCE_COOKIE = "cf_clearance="
-
-internal fun String?.clearanceCookie(): String? = this?.split(';')
-    ?.map { it.trim(' ', '\t') }
-    ?.firstOrNull { it.startsWith(CLEARANCE_COOKIE) }
-    ?.removePrefix(CLEARANCE_COOKIE)
-    ?.takeIf { it.isNotEmpty() }
-
 /**
  * Cookies that a person collected in a web view.
  *
@@ -70,3 +62,11 @@ internal class VerificationCookies(
 }
 
 private fun HttpUrl.origin() = checkNotNull(resolve("/"))
+
+internal fun String?.clearanceCookie(): String? = this?.split(';')
+    ?.map { it.trim(' ', '\t') }
+    ?.firstOrNull { it.startsWith(CLEARANCE_COOKIE) }
+    ?.removePrefix(CLEARANCE_COOKIE)
+    ?.takeIf { it.isNotEmpty() }
+
+private const val CLEARANCE_COOKIE = "cf_clearance="

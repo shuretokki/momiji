@@ -17,19 +17,6 @@ import kotlinx.coroutines.withContext
 import okio.buffer
 import okio.source
 
-/**
- * What an install or update did.
- *
- * @property changed Whether this plugin runs other code than before.
- * @property sameVersion Whether that other code kept its old version.
- */
-data class PluginUpdate(
-    val plugin: InstalledPlugin,
-    val version: String,
-    val changed: Boolean,
-    val sameVersion: Boolean
-)
-
 class PluginLibrary(
     private val download: suspend (url: String) -> String,
     codeDirectory: File,
@@ -154,8 +141,7 @@ class PluginLibrary(
                 }
                 val _ = code.readVerified(plugin.current)
                 val hosts = plugin.hosts.copy(signedIn = false)
-                val p = plugin.copy(hosts = hosts)
-                copy(installed = installed + p)
+                copy(installed = installed + plugin.copy(hosts = hosts))
             }
             Result.success(saved)
         } catch (e: IOException) {
@@ -192,18 +178,28 @@ class PluginLibrary(
     }
 }
 
+/**
+ * What an install or update did.
+ *
+ * @property changed Whether this plugin runs other code than before.
+ * @property sameVersion Whether that other code kept its old version.
+ */
+data class PluginUpdate(
+    val plugin: InstalledPlugin,
+    val version: String,
+    val changed: Boolean,
+    val sameVersion: Boolean
+)
+
+private fun InstalledPlugin.matches(url: String, id: String) =
+    listUrl == url && this.id == id
+
 // a file for another site must not inherit any permission
 private suspend fun InstalledPlugin.keptFor(
     entry: ListedPlugin,
     forgetSignIn: suspend (String) -> Unit
 ) = takeIf { listUrl != OWN_FILES || site == entry.site }
     .also { if (it == null) forgetSignIn(source.profile) }
-
-private fun InstalledPlugin.hashes() =
-    listOfNotNull(current.sha256, previous?.sha256)
-
-private fun InstalledPlugin.matches(url: String, id: String) =
-    listUrl == url && this.id == id
 
 private fun ListedPlugin.installed(listUrl: String, rev: Revision) =
     InstalledPlugin(
@@ -216,3 +212,6 @@ private fun ListedPlugin.installed(listUrl: String, rev: Revision) =
         rev,
         hosts = HostRules(site)
     )
+
+private fun InstalledPlugin.hashes() =
+    listOfNotNull(current.sha256, previous?.sha256)

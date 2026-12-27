@@ -5,6 +5,7 @@ import io.github.shuretokki.sonnet.plugin.InstalledPlugin
 import io.github.shuretokki.sonnet.plugin.NovelLink
 import io.github.shuretokki.sonnet.plugin.NovelPath
 import io.github.shuretokki.sonnet.plugin.SourceKey
+import io.github.shuretokki.sonnet.plugin.source
 import kotlinx.serialization.Serializable
 
 /**
@@ -30,7 +31,7 @@ data class NovelPage(
 ) : NavKey
 
 internal fun InstalledPlugin.page(term: String = "") =
-    SourcePage(SourceKey(listUrl, id), name, term)
+    SourcePage(source, name, term)
 
 internal fun NovelLink.page(source: SourceKey) =
     NovelPage(source, path, name, cover)

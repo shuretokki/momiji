@@ -65,15 +65,6 @@ data class CheckboxSelection(
     val exclude: List<String> = emptyList()
 )
 
-private val filterSerializers = listOf(
-    SourceFilter.Text.serializer(),
-    SourceFilter.Picker.serializer(),
-    SourceFilter.Checkbox.serializer(),
-    SourceFilter.Switch.serializer(),
-    SourceFilter.XCheckbox.serializer(),
-    SourceFilter.MultiText.serializer()
-).associateBy { it.descriptor.serialName }
-
 internal fun decodeSourceFilters(
     json: JsonElement
 ): Map<String, SourceFilter> = buildMap {
@@ -94,6 +85,15 @@ private fun decodeSourceFilter(entry: JsonElement): SourceFilter? {
         null
     }
 }
+
+private val filterSerializers = listOf(
+    SourceFilter.Text.serializer(),
+    SourceFilter.Picker.serializer(),
+    SourceFilter.Checkbox.serializer(),
+    SourceFilter.Switch.serializer(),
+    SourceFilter.XCheckbox.serializer(),
+    SourceFilter.MultiText.serializer()
+).associateBy { it.descriptor.serialName }
 
 internal fun encodeFilterValues(
     filters: Map<String, SourceFilter>

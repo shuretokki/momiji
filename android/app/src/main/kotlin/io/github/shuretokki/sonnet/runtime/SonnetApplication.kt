@@ -45,12 +45,6 @@ class SonnetApplication :
     Application(),
     SingletonImageLoader.Factory,
     RecoveryListener {
-    override fun onCreate() {
-        super.onCreate()
-        // some phones skip the startup provider that OkHttp relies on.
-        OkHttp.initialize(this)
-    }
-
     private val http by lazy {
         OkHttpClient.Builder().publicNetwork().build()
     }
@@ -74,6 +68,12 @@ class SonnetApplication :
             pluginStore.data,
             SystemClock::elapsedRealtime
         )
+    }
+
+    override fun onCreate() {
+        super.onCreate()
+        // some phones skip the startup provider that OkHttp relies on.
+        OkHttp.initialize(this)
     }
 
     override fun onRecovered(fileName: String, restored: Boolean) {
