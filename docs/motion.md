@@ -165,6 +165,7 @@ Each row describes a visible change or groups changes with matching motion. When
 |---|---|---|---|
 | Settings or Reader Settings first receives preferences (T1, T21) | None | Same | instant — initial local settings |
 | Settings search text, matches, or empty message changes (T2–T4) | Field and results update directly | Same | instant — follow each keystroke |
+| Pick a Settings search match | A subpage opens with standard page motion. A match on Settings clears search and shows its rows at once | Page motion snaps | done |
 | Check frequency, interface font, or reader font menu opens or closes (T5, T17, T25) | `AnchoredMenu` fades and scales | Snaps expected in popup | done |
 | Pick check frequency or update stored picture size (T6–T7) | Text swaps | Same | instant — menu already confirms choice and size is compact metadata |
 | Clear History confirmation opens or closes (T8) | `SonnetDialog` uses an Android window | Check window transition | check |

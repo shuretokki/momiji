@@ -63,16 +63,25 @@ class PluginStoreHealthTest {
     @Test
     fun oldStore_loadsWithoutDetails() = runBlocking {
         val json = """
-            {"installed":[{"id":"demo","name":"Demo","lang":"en",
+            {"lists":["https://example.org/list.json"],
+             "installed":[{"id":"demo","name":"Demo","lang":"en",
               "site":"https://example.org","iconUrl":"",
               "listUrl":"https://example.org/list.json",
               "current":{"version":"1","sha256":"demo"},
               "hosts":{"site":"https://example.org"}}]}
         """.trimIndent()
-        val p = pluginSerializer.readFrom(json.byteInputStream())
-            .installed.single()
+        val db = pluginSerializer.readFrom(json.byteInputStream())
+        val p = db.installed.single()
+        assertEquals(listOf(p.listUrl), db.lists)
         assertEquals("demo", p.id)
         assertNull(p.details)
+    }
+
+    @Test
+    fun oldStore_defaultsNullLists() = runBlocking {
+        val json = """{"lists":null}"""
+        val db = pluginSerializer.readFrom(json.byteInputStream())
+        assertEquals(pluginSerializer.defaultValue.lists, db.lists)
     }
 
     @Test
