@@ -17,6 +17,20 @@ import io.github.shuretokki.sonnet.shared.LightColors
  * @property depth Share of each tone's saturation.
  * @property lift Factor that brightens dark tones of a vivid scheme.
  */
+internal fun paletteFor(look: Appearance, dark: Boolean): Palette =
+    when (look.style) {
+        Style.Crisp if !dark -> CrispLight
+        Style.Crisp if look.flat -> CrispFlatDark
+        Style.Crisp -> CrispDark
+        Style.Soft -> if (dark) SoftDark else SoftLight
+    }
+
+internal fun paletteSeed(scheme: Scheme, accent: Color?) = when {
+    scheme != Scheme.Wallpaper -> SchemeSeeds.getValue(scheme)
+    accent == null -> GreenSeed
+    else -> wallpaperSeed(accent)
+}
+
 internal data class PaletteSeed(
     val hue: Float,
     val depth: Float = 1f,
@@ -160,14 +174,6 @@ private val SoftLight = Palette(
     edge = { Edge(Color.Transparent) }
 )
 
-internal fun paletteFor(look: Appearance, dark: Boolean): Palette =
-    when (look.style) {
-        Style.Crisp if !dark -> CrispLight
-        Style.Crisp if look.flat -> CrispFlatDark
-        Style.Crisp -> CrispDark
-        Style.Soft -> if (dark) SoftDark else SoftLight
-    }
-
 private const val WALLPAPER_MIN_SATURATION = 0.08f
 private const val WALLPAPER_BASE_DEPTH = 0.8f
 private val GreenSeed = PaletteSeed(hue = 142f)
@@ -183,12 +189,6 @@ private val SchemeSeeds = mapOf(
     Scheme.Amber to PaletteSeed(hue = 34f),
     Scheme.Grey to PaletteSeed(hue = 0f, depth = 0f)
 )
-
-internal fun paletteSeed(scheme: Scheme, accent: Color?) = when {
-    scheme != Scheme.Wallpaper -> SchemeSeeds.getValue(scheme)
-    accent == null -> GreenSeed
-    else -> wallpaperSeed(accent)
-}
 
 private fun wallpaperSeed(accent: Color): PaletteSeed {
     val hsv = FloatArray(size = 3)

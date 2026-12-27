@@ -65,6 +65,21 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
+/**
+ * Show messages in one capsule, which changes in place for a new one.
+ *
+ * @param notices Messages to show.
+ */
+@Composable
+internal fun NoticeHost(notices: Notices) {
+    val bar = LocalNoticeBar.current ?: return
+    LaunchedEffect(notices, bar) { notices.all.collect(bar::show) }
+    CloseLater(bar)
+    val seen = remember { MutableTransitionState(false) }
+    seen.targetState = bar.shown && bar.sheets.isEmpty()
+    MovingCapsule(bar, seen) {}
+}
+
 private const val PLAIN_MS = 3_000L
 private const val ACTION_MS = 5_000L
 private const val SMALL_SCALE = 0.9f
@@ -102,21 +117,6 @@ internal class NoticeBar(
 
 internal val LocalNoticeBar =
     staticCompositionLocalOf<NoticeBar?> { null }
-
-/**
- * Show messages in one capsule, which changes in place for a new one.
- *
- * @param notices Messages to show.
- */
-@Composable
-internal fun NoticeHost(notices: Notices) {
-    val bar = LocalNoticeBar.current ?: return
-    LaunchedEffect(notices, bar) { notices.all.collect(bar::show) }
-    CloseLater(bar)
-    val seen = remember { MutableTransitionState(false) }
-    seen.targetState = bar.shown && bar.sheets.isEmpty()
-    MovingCapsule(bar, seen) {}
-}
 
 /**
  * Show messages above an open sheet, whose window hides those below.

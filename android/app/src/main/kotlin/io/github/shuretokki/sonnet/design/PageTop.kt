@@ -39,15 +39,6 @@ private val TITLE_BOTTOM = 14.dp
 private val WELCOME_GAP = 12.dp
 private val MARK_SIZE = 36.dp
 
-internal fun LazyListState.headerOffset() =
-    headerOffset(firstVisibleItemIndex, firstVisibleItemScrollOffset)
-
-internal fun LazyGridState.headerOffset() =
-    headerOffset(firstVisibleItemIndex, firstVisibleItemScrollOffset)
-
-private fun headerOffset(index: Int, offset: Int) =
-    if (index == 0) offset.toFloat() else Float.POSITIVE_INFINITY
-
 /** Start a main tab with room for a button, then its title. */
 @Composable
 internal fun PageTop(title: String, modifier: Modifier = Modifier) =
@@ -227,3 +218,12 @@ internal fun PageBack(
         mirrorInRtl = true
     )
 }
+
+internal fun LazyListState.headerOffset() =
+    headerOffset(firstVisibleItemIndex, firstVisibleItemScrollOffset)
+
+internal fun LazyGridState.headerOffset() =
+    headerOffset(firstVisibleItemIndex, firstVisibleItemScrollOffset)
+
+private fun headerOffset(index: Int, offset: Int) =
+    if (index == 0) offset.toFloat() else Float.POSITIVE_INFINITY

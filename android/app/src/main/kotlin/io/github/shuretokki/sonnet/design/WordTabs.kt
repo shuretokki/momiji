@@ -59,12 +59,6 @@ internal fun WordTabs(
 }
 
 @Composable
-private fun WordBone() =
-    Box(Modifier.heightIn(min = RowSize.touch), Alignment.Center) {
-        TextBone(SonnetTheme.text.title, Modifier.width(80.dp).pulse())
-    }
-
-@Composable
 private fun Word(
     label: String,
     selected: Boolean,
@@ -99,3 +93,9 @@ private fun Word(
         )
     }
 }
+
+@Composable
+private fun WordBone() =
+    Box(Modifier.heightIn(min = RowSize.touch), Alignment.Center) {
+        TextBone(SonnetTheme.text.title, Modifier.width(80.dp).pulse())
+    }

@@ -25,6 +25,32 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import io.github.shuretokki.sonnet.appearance.Typeface
 
+/**
+ * Draw a cover from a title, set like a book.
+ *
+ * @param title Novel name. A narrow cover shows its first letter.
+ * @return A modifier that fills its whole area.
+ */
+@Composable
+internal fun Modifier.titleCover(title: String): Modifier {
+    val measurer = rememberTextMeasurer()
+    val family = rememberFontFamily(Typeface.Literata)
+    return drawWithCache {
+        val paint = titleBrush(title)
+        val narrow = size.width < NARROW_WIDTH.toPx()
+        val words = if (narrow) titleLetter(title) else title
+        val text = lettering(measurer, words, family, narrow)
+        val margin = size.width * MARGIN_SHARE
+        val middle = (size.height - text.size.height) / 2
+        val top = if (narrow) middle else margin
+        onDrawBehind {
+            drawRect(paint)
+            drawText(text, topLeft = Offset(margin, top))
+            if (!narrow) drawRule(margin, top + text.size.height)
+        }
+    }
+}
+
 private const val HUE_COUNT = 12
 private const val HUE_STEP_DEG = 30f
 private const val TOP_SATURATION = 0.5f
@@ -69,43 +95,6 @@ internal fun titleBrush(title: String): Brush {
     )
 }
 
-/**
- * Draw a cover from a title, set like a book.
- *
- * @param title Novel name. A narrow cover shows its first letter.
- * @return A modifier that fills its whole area.
- */
-@Composable
-internal fun Modifier.titleCover(title: String): Modifier {
-    val measurer = rememberTextMeasurer()
-    val family = rememberFontFamily(Typeface.Literata)
-    return drawWithCache {
-        val paint = titleBrush(title)
-        val narrow = size.width < NARROW_WIDTH.toPx()
-        val words = if (narrow) titleLetter(title) else title
-        val text = lettering(measurer, words, family, narrow)
-        val margin = size.width * MARGIN_SHARE
-        val middle = (size.height - text.size.height) / 2
-        val top = if (narrow) middle else margin
-        onDrawBehind {
-            drawRect(paint)
-            drawText(text, topLeft = Offset(margin, top))
-            if (!narrow) drawRule(margin, top + text.size.height)
-        }
-    }
-}
-
-private fun DrawScope.drawRule(margin: Float, textEnd: Float) {
-    val rule = Size(size.width * RULE_SHARE, 1.dp.toPx())
-    val rtl = layoutDirection == LayoutDirection.Rtl
-    val x = if (rtl) size.width - margin - rule.width else margin
-    drawRect(
-        Color.White.copy(alpha = RULE_ALPHA),
-        Offset(x, textEnd + margin),
-        rule
-    )
-}
-
 private fun CacheDrawScope.lettering(
     measurer: TextMeasurer,
     words: String,
@@ -130,5 +119,16 @@ private fun CacheDrawScope.lettering(
         TextOverflow.Ellipsis,
         maxLines = if (narrow) 1 else MAX_TITLE_LINES,
         constraints = Constraints.fixedWidth(width.coerceAtLeast(0))
+    )
+}
+
+private fun DrawScope.drawRule(margin: Float, textEnd: Float) {
+    val rule = Size(size.width * RULE_SHARE, 1.dp.toPx())
+    val rtl = layoutDirection == LayoutDirection.Rtl
+    val x = if (rtl) size.width - margin - rule.width else margin
+    drawRect(
+        Color.White.copy(alpha = RULE_ALPHA),
+        Offset(x, textEnd + margin),
+        rule
     )
 }

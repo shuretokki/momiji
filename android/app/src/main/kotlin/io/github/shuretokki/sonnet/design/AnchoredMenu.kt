@@ -6,7 +6,6 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -23,7 +22,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.layout.boundsInWindow
@@ -102,6 +100,10 @@ private data class Room(
     val largestPx get() = maxOf(abovePx, belowPx)
 }
 
+/** Follow a button's end, or its start when no menu fits before it. */
+private fun Rect.alignsRight(ltr: Boolean, menu: Float, window: Int) =
+    if (ltr) right >= menu else left + menu > window
+
 private class BesideAnchor(private val room: Room) :
     PopupPositionProvider {
     override fun calculatePosition(
@@ -125,10 +127,6 @@ private class BesideAnchor(private val room: Room) :
     }
 }
 
-/** Follow a button's end, or its start when no menu fits before it. */
-private fun Rect.alignsRight(ltr: Boolean, menu: Float, window: Int) =
-    if (ltr) right >= menu else left + menu > window
-
 @Composable
 private fun MenuCard(
     shown: MutableTransitionState<Boolean>,
@@ -148,13 +146,15 @@ private fun MenuCard(
         exit = fadeOut(menuFadeSpring) +
             scaleOut(menuSpring, CLOSED_SCALE, origin)
     ) {
-        val shape = SonnetTheme.shapes.large
         Column(
             Modifier.padding(vertical = Dimens.spaceXs)
                 .width(width)
                 .heightIn(max = minOf(MENU_MAX_HEIGHT, space))
-                .clip(shape).background(SonnetTheme.colors.raised)
-                .outlined(shape).verticalScroll(rememberScrollState())
+                .surface(
+                    SonnetTheme.shapes.large,
+                    SonnetTheme.colors.raised
+                )
+                .verticalScroll(rememberScrollState())
                 .padding(vertical = Dimens.spaceSm),
             content = content
         )

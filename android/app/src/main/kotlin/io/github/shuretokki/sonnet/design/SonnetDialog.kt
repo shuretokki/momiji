@@ -1,7 +1,6 @@
 package io.github.shuretokki.sonnet.design
 
 import androidx.annotation.StringRes
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -13,7 +12,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -21,14 +19,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import io.github.shuretokki.sonnet.shared.Dimens
-
-internal val DIALOG_ICON_SIZE = 52.dp
-
-internal class DialogChoices(
-    @get:StringRes val no: Int,
-    @get:StringRes val yes: Int,
-    val destructive: Boolean = false
-)
 
 @Composable
 internal fun SonnetDialog(
@@ -38,10 +28,9 @@ internal fun SonnetDialog(
     onDismiss: () -> Unit = {},
     content: @Composable ColumnScope.() -> Unit
 ) = Dialog(onDismiss) {
-    val shape = SonnetTheme.shapes.large
     Column(
-        modifier.clip(shape).background(SonnetTheme.colors.card)
-            .outlined(shape)
+        modifier
+            .surface(SonnetTheme.shapes.large, SonnetTheme.colors.card)
             .verticalScroll(rememberScrollState())
             .padding(Dimens.spaceLg),
         Arrangement.spacedBy(Dimens.spaceSm),
@@ -51,6 +40,14 @@ internal fun SonnetDialog(
         Answers(choices, onAnswer)
     }
 }
+
+internal class DialogChoices(
+    @get:StringRes val no: Int,
+    @get:StringRes val yes: Int,
+    val destructive: Boolean = false
+)
+
+internal val DIALOG_ICON_SIZE = 52.dp
 
 @Composable
 internal fun DialogText(

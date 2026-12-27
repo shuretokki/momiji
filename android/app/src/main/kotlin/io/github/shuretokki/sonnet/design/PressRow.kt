@@ -15,24 +15,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.shuretokki.sonnet.shared.Dimens
 
-@Immutable
-internal class RowPress(
-    val label: String? = null,
-    val hold: Hold? = null
-)
-
-@Immutable
-internal class PressRowLayout(
-    val padding: PaddingValues =
-        PaddingValues(Dimens.spaceMd, Dimens.spaceSm),
-    val gap: Dp = Dimens.spaceSm
-) {
-    companion object {
-        val Bare = PressRowLayout(PaddingValues(0.dp), 0.dp)
-        val Spaced = PressRowLayout(gap = Dimens.spaceMd)
-    }
-}
-
 @Composable
 internal fun PressRow(
     onClick: (() -> Unit)?,
@@ -50,3 +32,21 @@ internal fun PressRow(
     Alignment.CenterVertically,
     content
 )
+
+@Immutable
+internal class RowPress(
+    val label: String? = null,
+    val hold: Hold? = null
+)
+
+@Immutable
+internal class PressRowLayout(
+    val padding: PaddingValues =
+        PaddingValues(Dimens.spaceMd, Dimens.spaceSm),
+    val gap: Dp = Dimens.spaceSm
+) {
+    companion object {
+        val Bare = PressRowLayout(PaddingValues(0.dp), 0.dp)
+        val Spaced = PressRowLayout(gap = Dimens.spaceMd)
+    }
+}
