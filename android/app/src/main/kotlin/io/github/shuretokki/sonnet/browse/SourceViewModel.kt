@@ -109,6 +109,15 @@ internal class SourceViewModel(
     }
 }
 
+/**
+ * Fetch a browse or search page from this source.
+ *
+ * A nonblank term takes precedence over browse order and filters.
+ *
+ * @param query Browse choices or a search term to trim.
+ * @param page Page number, starting at one.
+ * @return Links on that page, or an empty list when none are found.
+ */
 internal suspend fun PluginSource.links(query: SourceQuery, page: Int) =
     if (query.term.isBlank()) {
         popular(page, query.latest, query.filters?.entries)
@@ -140,12 +149,27 @@ private fun SourceState.withPage(
 }
 
 internal interface SourceActions {
+    /**
+     * Load a changed query or reuse a previously loaded list.
+     *
+     * An unchanged query only retries a failed load.
+     *
+     * @param query Search or browse choices to show.
+     */
     fun show(query: SourceQuery)
 
+    /** Request another page if this list is ready and can continue. */
     fun loadMore()
 
+    /** Reload this page and request source options if still absent. */
     fun retry()
 
+    /**
+     * Save a host decision and retry pending source work if needed.
+     *
+     * @param request Hosts waiting for a decision from this person.
+     * @param allowed Whether requests to these hosts may proceed.
+     */
     fun answerHosts(request: HostApprovalNeeded, allowed: Boolean)
 }
 
@@ -164,7 +188,9 @@ internal data class SourceState(
     val canFilter
         get() = browsing && !filters?.entries.isNullOrEmpty()
 
-    /** Whether this source lists its latest novels, or null at first. */
+    /**
+     * Indicate whether to offer latest novels, or null while unknown.
+     */
     val hasLatest: Boolean?
         get() = when {
             query.latest -> true
@@ -173,7 +199,7 @@ internal data class SourceState(
             else -> null
         }
 
-    /** Filters that differ from what a source starts with. */
+    /** Count filter choices that differ from their source defaults. */
     val filterCount: Int
         get() {
             val picked = query.filters?.entries.orEmpty()
@@ -184,10 +210,13 @@ internal data class SourceState(
 }
 
 /**
- * What a source page lists.
+ * Select what a source page lists.
  *
- * @property author Writer whose novels it lists, or empty for a page
- *   that a person can search.
+ * @property latest Whether to list latest novels when browsing.
+ * @property term Search text, blank to use browse choices.
+ * @property filters Chosen filters, or null to use source defaults.
+ * @property author Writer whose novels to list, or empty for a page
+ *     that a person can search.
  */
 internal data class SourceQuery(
     val latest: Boolean = false,
@@ -200,9 +229,11 @@ internal val SourceQuery.plainPopular get() =
     this == SourceQuery()
 
 /**
- * What a source page can offer.
+ * Describe browse controls available from a source.
  *
- * @property hasLatest Whether a source lists its latest novels.
+ * @property filters Default choices from this source's filter
+ *     definitions.
+ * @property hasLatest Whether this source can list its latest novels.
  */
 internal data class SourceOptions(
     val filters: FilterChoices,

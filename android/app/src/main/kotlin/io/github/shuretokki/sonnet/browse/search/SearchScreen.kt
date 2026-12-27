@@ -51,6 +51,14 @@ import io.github.shuretokki.sonnet.source.NovelTile
 
 private const val SOURCE_ORIGIN = "sources"
 
+/**
+ * Add one result row per source, then show progress and misses.
+ *
+ * @param state Matches, misses and count of sources still searching.
+ * @param callbacks Actions for opening sources and opening or
+ *     previewing novels.
+ * @param origin Cover transition origin to update when a novel opens.
+ */
 internal fun LazyListScope.sourceResults(
     state: SearchState,
     callbacks: SearchCallbacks,
@@ -189,6 +197,13 @@ private fun MissNote(miss: SearchMiss) = Text(
     style = SonnetTheme.text.note
 )
 
+/**
+ * Announce a finished search's total to a screen reader.
+ *
+ * Stays quiet until at least one source reports a hit or miss.
+ *
+ * @param state Search progress and results used to count novels.
+ */
 @Composable
 internal fun SearchStatus(state: SearchState) {
     val done = state.waiting == 0 &&

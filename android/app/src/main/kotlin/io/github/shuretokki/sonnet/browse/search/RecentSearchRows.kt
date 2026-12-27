@@ -25,6 +25,15 @@ import io.github.shuretokki.sonnet.design.SonnetTheme
 import io.github.shuretokki.sonnet.design.keyedItems
 import io.github.shuretokki.sonnet.shared.Dimens
 
+/**
+ * Add reusable search terms with individual and bulk clear controls.
+ *
+ * Adds no heading or rows when history is empty.
+ *
+ * @param recent Saved search terms in display order.
+ * @param onEdit Action that applies a change to this history.
+ * @param onSearch Action that submits a chosen term again.
+ */
 internal fun LazyListScope.recentRows(
     recent: RecentSearches,
     onEdit: ((RecentSearches) -> RecentSearches) -> Unit,
@@ -47,6 +56,12 @@ internal fun LazyListScope.recentRows(
     }
 }
 
+/**
+ * Mark a search section heading for accessibility.
+ *
+ * @param title String resource for this section's heading.
+ * @param action Optional content at this heading's trailing edge.
+ */
 @Composable
 internal fun SearchHeading(
     @StringRes title: Int,

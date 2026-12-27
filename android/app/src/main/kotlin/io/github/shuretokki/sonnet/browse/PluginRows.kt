@@ -32,6 +32,14 @@ import io.github.shuretokki.sonnet.plugin.SourceKey
 import io.github.shuretokki.sonnet.plugin.hasUpdate
 import io.github.shuretokki.sonnet.shared.Dimens
 
+/**
+ * Open plugin details from a row that also offers available updates.
+ *
+ * @param row Installed plugin, health and available update.
+ * @param actions Actions used to request an update.
+ * @param modifier Layout for this row.
+ * @param onOpen Action to show this plugin's details.
+ */
 @Composable
 internal fun InstalledPluginRow(
     row: PluginRow,
@@ -65,6 +73,15 @@ private fun InstalledLine(row: PluginRow, actions: PluginActions) {
     }
 }
 
+/**
+ * Place a plugin icon and text beside a trailing control or cue.
+ *
+ * @param title Plugin name shown beside its icon.
+ * @param subtitle Content shown below this name.
+ * @param iconUrl Address of this plugin's icon.
+ * @param modifier Layout for this line.
+ * @param action Content shown at this line's trailing edge.
+ */
 @Composable
 internal fun PluginLine(
     title: String,
@@ -88,6 +105,11 @@ internal fun PluginLine(
     action()
 }
 
+/**
+ * Show a plugin's language as secondary text.
+ *
+ * @param language Display name of this plugin's language.
+ */
 @Composable
 internal fun PluginLanguage(language: String) = Text(
     language,
@@ -95,6 +117,11 @@ internal fun PluginLanguage(language: String) = Text(
     style = SonnetTheme.text.note
 )
 
+/**
+ * Shorten a site address for display in plugin controls.
+ *
+ * @return Address text without its scheme, path or leading `www.`.
+ */
 internal fun PluginSite.siteName() =
     text.substringAfter("://").substringBefore('/')
         .removePrefix("www.")

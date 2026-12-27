@@ -9,6 +9,13 @@ import java.security.MessageDigest
 private val codeFilename = Regex("[0-9a-f]{64}\\.js")
 
 internal class PluginCode(private val directory: File) {
+    /**
+     * Read code only if its size and saved hash pass validation.
+     *
+     * @param revision Revision with a lowercase hex SHA-256 hash.
+     * @return Stored bytes that match this revision's hash.
+     * @throws IOException If code is missing, unreadable or mismatched.
+     */
     fun readVerified(revision: Revision): ByteArray {
         val name = "${revision.sha256}.js"
         require(codeFilename.matches(name)) { "Invalid revision hash" }
@@ -22,6 +29,13 @@ internal class PluginCode(private val directory: File) {
         return bytes
     }
 
+    /**
+     * Publish complete code under its hash without exposing a partial
+     * file.
+     *
+     * @param revision Revision whose hash names this file.
+     * @param bytes Code whose hash has already been computed.
+     */
     fun write(revision: Revision, bytes: ByteArray) {
         val dir = Files.createDirectories(directory.toPath())
         val part = Files.createTempFile(dir, "plugin-", ".part")
@@ -34,6 +48,11 @@ internal class PluginCode(private val directory: File) {
         }
     }
 
+    /**
+     * Remove stored code that no kept revision references.
+     *
+     * @param usedHashes Hashes to keep, including revisions for undo.
+     */
     fun deleteUnused(usedHashes: Set<String>) {
         for (file in directory.listFiles().orEmpty()) {
             val key = file.nameWithoutExtension
@@ -44,6 +63,12 @@ internal class PluginCode(private val directory: File) {
         }
     }
 
+    /**
+     * Name stored code by its contents for later verification.
+     *
+     * @param bytes Code contents to hash.
+     * @return SHA-256 digest in lowercase hexadecimal.
+     */
     fun sha256(bytes: ByteArray): String = MessageDigest
         .getInstance("SHA-256").digest(bytes).toHexString()
 }

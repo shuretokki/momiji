@@ -223,6 +223,18 @@ internal class PluginsViewModel(
 private const val KEEP_STATE_MS = 5_000L
 private const val INSTALL_MARK_MS = 1_200L
 
+/**
+ * Prepare management rows from saved lists and installed plugins.
+ *
+ * A newly installed plugin stays available until its check mark ends.
+ *
+ * @param store Saved list addresses and installed plugins.
+ * @param listed Loaded entries by list address. Missing lists add none.
+ * @param search Text and language choices for available plugins.
+ * @param status Pending actions, check progress and any notice.
+ * @param locales Preferred phone languages in order, if available.
+ * @return Installed and filtered rows, list counts and language counts.
+ */
 internal fun pluginsState(
     store: PluginStore,
     listed: Map<String, List<ListedPlugin>>,
@@ -285,25 +297,72 @@ private fun Locale.matchLanguage(labels: List<String>): String? {
 internal interface PluginActions {
     val preferences: PluginPreferences
 
+    /**
+     * Load a plugin list and save its address on success.
+     *
+     * @param url List address, trimmed before loading.
+     */
     fun addList(url: String)
 
+    /**
+     * Forget a list while keeping plugins installed from that list.
+     *
+     * @param url Saved list address to remove.
+     */
     fun removeList(url: String)
 
-    /** Add a plugin from a person's own file. */
+    /**
+     * Add a plugin from a person's own file.
+     *
+     * @param open Action that opens a readable stream for this file.
+     */
     fun addFile(open: () -> InputStream)
 
+    /**
+     * Install a listed plugin and offer to browse its source.
+     *
+     * @param entry List entry that supplies this plugin and revision.
+     */
     fun install(entry: PluginEntry)
 
+    /**
+     * Apply a newer listed revision and report its update status.
+     *
+     * @param entry Listed revision for an installed plugin.
+     */
     fun update(entry: PluginEntry)
 
+    /**
+     * Switch an installed plugin to its saved previous revision.
+     *
+     * @param plugin Installed plugin whose revision to change.
+     */
     fun goBack(plugin: InstalledPlugin)
 
+    /**
+     * Remove an installed plugin and offer to restore it.
+     *
+     * @param plugin Installed plugin to remove.
+     */
     fun uninstall(plugin: InstalledPlugin)
 
+    /**
+     * Change which available plugins appear in management results.
+     *
+     * @param search Name and language criteria for these results.
+     */
     fun search(search: PluginSearch)
 
+    /**
+     * Check installed plugins in order until finished or offline.
+     *
+     * A call during an active check leaves that check running.
+     *
+     * @param plugins Installed plugins to check in list order.
+     */
     fun check(plugins: List<InstalledPlugin>)
 
+    /** Stop an active health check without discarding saved results. */
     fun cancelCheck()
 }
 

@@ -99,7 +99,16 @@ sealed class PluginException(
 class HostApprovalNeeded(val hosts: Set<String>) :
     PluginException("Approve hosts ${hosts.joinToString()}")
 
-/** Report a browser check. [refused] means a person already did it. */
+/**
+ * Report a site that asks for a browser check before serving a page.
+ *
+ * @param message Error text from this source call.
+ * @param url HTTPS address where a browser check may run.
+ * @property refused Whether this origin already has a verified session.
+ * @property profile Account profile to use, or null for a shared
+ *     profile.
+ * @property onVerified Action that records successful verification.
+ */
 class ChallengeNeeded internal constructor(
     message: String,
     url: HttpUrl,
@@ -113,7 +122,14 @@ class ChallengeNeeded internal constructor(
 class SiteFailed(message: String, cause: Throwable? = null) :
     PluginException(message, cause)
 
-/** Report a failed plugin. [note] holds its own words for a person. */
+/**
+ * Report a plugin failure with optional text to show a person.
+ *
+ * @param message Description of this failure.
+ * @param cause Underlying error, or null when none is known.
+ * @property note Plugin's own message, or null to use a generic
+ *     message.
+ */
 class SourceBroken(
     message: String,
     cause: Throwable? = null,
@@ -123,6 +139,11 @@ class SourceBroken(
 class SandboxMissing(message: String, cause: Throwable? = null) :
     PluginException(message, cause)
 
+/**
+ * Recognize a browser check explicitly marked by a site's response.
+ *
+ * @return Failure with this page's address, or null without a marker.
+ */
 internal fun Page.challengeFailure(): PluginMessage.Failure? {
     val found = headers.any { (name, value) ->
         name.equals("cf-mitigated", true) && value == "challenge"
@@ -135,6 +156,16 @@ internal fun Page.challengeFailure(): PluginMessage.Failure? {
     )
 }
 
+/**
+ * Convert a plugin failure to an error that a screen can act on.
+ *
+ * Without an allowed verification address, a browser check counts as
+ * a site failure.
+ *
+ * @param rules Host permissions for this source.
+ * @param cookies Verification state and account profile for this call.
+ * @return Error describing a browser check, site or plugin failure.
+ */
 internal fun PluginMessage.Failure.toException(
     rules: HostRules,
     cookies: VerificationCookies

@@ -61,6 +61,14 @@ import io.github.shuretokki.sonnet.plugin.InstalledPlugin
 import io.github.shuretokki.sonnet.plugin.source
 import io.github.shuretokki.sonnet.shared.Dimens
 
+/**
+ * List installed and available plugins with list and detail controls.
+ *
+ * @param state Plugin rows, language filters and operation status.
+ * @param actions Actions for managing and checking plugins.
+ * @param onBack Action that leaves plugin management.
+ * @param onBrowse Action that opens an installed source for browsing.
+ */
 @Composable
 internal fun PluginsScreen(
     state: PluginsState,

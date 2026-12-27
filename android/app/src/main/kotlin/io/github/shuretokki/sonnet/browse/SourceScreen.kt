@@ -60,6 +60,16 @@ import io.github.shuretokki.sonnet.source.LocalSourceIcon
 import io.github.shuretokki.sonnet.source.NovelTile
 import io.github.shuretokki.sonnet.source.ProblemNotice
 
+/**
+ * Show novels from one source with search, filters and paging.
+ *
+ * Author views show a source note in place of query controls.
+ *
+ * @param state Current query, loaded novels and request status.
+ * @param actions Actions for changing queries, paging and recovery.
+ * @param callbacks Navigation, previews and optional recovery content.
+ * @param modifier Layout for this screen.
+ */
 @Composable
 internal fun SourceScreen(
     state: SourceState,

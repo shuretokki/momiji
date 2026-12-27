@@ -151,6 +151,14 @@ private fun pictureHop(
 
 private val redirectHeaders = setOf("user-agent", "referer")
 
+/**
+ * Limit which image headers can cross into a different origin.
+ *
+ * @param headers Candidate headers for this step of a picture request.
+ * @param sameOrigin Whether this step shares its initial URL's origin.
+ * @return All headers on a matching origin, or only User-Agent and
+ *     Referer entries if present on a different origin.
+ */
 internal fun pictureHopHeaders(headers: Headers, sameOrigin: Boolean) =
     headers.filter { (name, _) ->
         sameOrigin || name.lowercase() in redirectHeaders
@@ -165,6 +173,13 @@ private val blockedHeaders = setOf(
 private val headerText = Regex("[\t -~]*")
 private val headerName = Regex("[!#$%&'*+.^_`|~0-9A-Za-z-]+")
 
+/**
+ * Drop unsafe or malformed headers before requesting an image.
+ *
+ * @param headers Plugin headers, empty if it supplies none.
+ * @param browserAgent Default User-Agent when no valid override exists.
+ * @return Allowed headers, including a User-Agent.
+ */
 internal fun safePictureHeaders(
     headers: Map<String, String>,
     browserAgent: String
@@ -186,6 +201,14 @@ internal fun safePictureHeaders(
 private const val INLINE_PICTURE_LIMIT_BYTES = 200_000
 private const val PERCENT_ESCAPE_CHARS = 3
 
+/**
+ * Decode a bounded inline image without a network request.
+ *
+ * @param address Image data URL with a base64 or percent-encoded body.
+ * @return Image bytes smaller than [INLINE_PICTURE_LIMIT_BYTES].
+ * @throws IllegalArgumentException If this address or payload is
+ *     invalid or exceeds its size limit.
+ */
 internal fun decodeInlinePicture(address: String): ByteArray {
     val meta = address.substringBefore(',').lowercase()
     val body = address.substringAfter(',', "")
@@ -202,6 +225,15 @@ internal fun decodeInlinePicture(address: String): ByteArray {
     return bytes
 }
 
+/**
+ * Allow HTTPS image requests unless their host is denied.
+ *
+ * An undecided host can serve pictures with fallback headers.
+ *
+ * @param url Picture address or redirect destination.
+ * @param rules Host permissions for this picture's source.
+ * @throws IOException If this URL uses HTTP or its host is denied.
+ */
 internal fun checkPictureHost(url: HttpUrl, rules: HostRules) {
     if (!url.isHttps) throw IOException("Expected HTTPS")
     if (rules.check(url) == HostAccess.Denied) {

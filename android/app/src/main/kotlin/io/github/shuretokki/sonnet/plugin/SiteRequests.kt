@@ -11,11 +11,23 @@ import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
 import okhttp3.Headers
 
-/** Keep requests to each site few, and pause when a site asks. */
+/**
+ * Keep requests to each site few, and pause when a site asks.
+ *
+ * @param nowMs Clock in epoch milliseconds for retry dates and delays.
+ */
 internal class SiteRequests(private val nowMs: () -> Long) {
     private val slots = ConcurrentHashMap<String, Semaphore>()
     private val until = ConcurrentHashMap<String, Long>()
 
+    /**
+     * Limit concurrent requests per host and honor short retry delays.
+     *
+     * @param host Hostname whose request slots and pause apply.
+     * @param send Request to run after a slot and time are available.
+     * @return Value from this request.
+     * @throws SiteWaiting If this host asks for too long a pause.
+     */
     suspend fun <T> run(host: String, send: suspend () -> T): T {
         val _ = waitMs(host)
         return slots.computeIfAbsent(host) {
@@ -31,6 +43,15 @@ internal class SiteRequests(private val nowMs: () -> Long) {
         }
     }
 
+    /**
+     * Extend a host's pause after a rate limit or unavailable response.
+     *
+     * Ignores missing, expired or invalid retry dates or delays.
+     *
+     * @param host Hostname that returned this response.
+     * @param code HTTP status returned by this host.
+     * @param headers Response headers with an optional Retry-After.
+     */
     fun remember(host: String, code: Int, headers: Headers) {
         if (code != TOO_MANY_REQUESTS &&
             code != HTTP_UNAVAILABLE
@@ -72,6 +93,10 @@ private const val MAX_WAIT_MS = 3_600_000L
 private const val QUEUE_LIMIT_MS = 5_000L
 private const val REQUESTS_PER_SITE = 2
 
-/** A site asked for a longer pause than a person would wait. */
+/**
+ * Report a site pause too long to wait for in this request.
+ *
+ * @param host Hostname that asked clients to pause.
+ */
 internal class SiteWaiting(host: String) :
     IOException("$host asked us to wait")

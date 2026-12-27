@@ -17,18 +17,23 @@ private val sizeSuffix = Regex(
 )
 
 /**
- * Picture that a plugin names.
+ * Link a picture to its source and optional fallback address.
  *
- * @property address Web address or inline picture.
+ * @property address Web address or inline image data URL.
  * @property key Source that this picture belongs to.
- * @property spare Address to load when [address] fails.
+ * @property spare Address to load when [address] fails, or null.
  */
 internal data class SourcePicture(
     val address: String,
     val key: SourceKey,
     val spare: String? = null
 ) {
-    /** Ask for a full-size picture, and keep this one as a spare. */
+    /**
+     * Ask for a full-size picture, and keep this one as a spare.
+     *
+     * @return Picture with a full-size address and fallback, or this
+     *     picture if its address has no recognized size suffix.
+     */
     fun original(): SourcePicture {
         val full = address.replace(sizeSuffix, "")
         return if (full == address) {
@@ -38,12 +43,24 @@ internal data class SourcePicture(
         }
     }
 
+    /**
+     * Keep cached pictures from different sources separate.
+     *
+     * @return Cache key for this source and primary picture address.
+     */
     fun cacheKey(): String = with(key) {
         "source-picture:${listUrl.length}:$listUrl" +
             "${id.length}:$id$address"
     }
 }
 
+/**
+ * Link a cover address to a plugin for that plugin's image requests.
+ *
+ * @param key Source that owns this address, or null if unknown.
+ * @return Source picture, or null if its address is blank or absent
+ *     or its source is unknown.
+ */
 internal fun String?.picture(key: SourceKey?): SourcePicture? {
     if (key == null || isNullOrBlank()) return null
     return SourcePicture(this, key)

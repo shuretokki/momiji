@@ -16,7 +16,14 @@ import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonElement
 
-/** One loaded plugin. Run one call at a time. */
+/**
+ * Run one call at a time for a loaded plugin.
+ *
+ * @param channel Bridge to this plugin's running isolate.
+ * @param pages Fetches pages requested during each call.
+ * @param rules Host permissions for this loaded revision.
+ * @param account Sign-in to share with this plugin, or null for none.
+ */
 internal class PluginRunner(
     private val channel: PluginChannel,
     private val pages: PageLoader,
@@ -27,6 +34,17 @@ internal class PluginRunner(
     private val client = pages.newPluginClient(cookies)
     private val mutex = Mutex()
 
+    /**
+     * Run one source operation with host permissions and a time limit.
+     *
+     * Calls on this runner wait for one another. Approval requests
+     * take precedence over a result or a plugin failure.
+     *
+     * @param call Operation and arguments to send to this plugin.
+     * @param decode Reads a success reply with this call's host rules.
+     * @return Decoded value, including any empty value from [decode].
+     * @throws PluginException If this call fails or needs user action.
+     */
     suspend fun <T> run(
         call: PluginCall,
         decode: (JsonElement, CallHosts) -> T

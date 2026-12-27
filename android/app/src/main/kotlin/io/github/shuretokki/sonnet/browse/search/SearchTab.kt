@@ -42,6 +42,16 @@ import io.github.shuretokki.sonnet.library.rememberCoverOrigin
 import io.github.shuretokki.sonnet.shared.Dimens
 import io.github.shuretokki.sonnet.source.FirstStep
 
+/**
+ * Show recent searches, library matches and submitted source results.
+ *
+ * When a back action is present, Back clears typed text first.
+ *
+ * @param state Source results, library, history and setup state.
+ * @param callbacks Actions that open novels, sources and other pages.
+ * @param actions Actions for query edits, submission, history and Back.
+ * @param frame Bottom padding and repeat taps for this tab.
+ */
 @Composable
 internal fun SearchScreen(
     state: SearchTabState,

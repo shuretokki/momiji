@@ -24,12 +24,14 @@ private constructor(
     /**
      * Load one plugin into its own isolate.
      *
+     * Close this source after use.
+     *
      * @param code Compiled plugin text.
      * @param rules Specify which hosts this plugin can reach.
      * @param settings Values available during plugin construction.
-     * @param account Sign-in that this plugin may use, if any.
-     * @return This source owns its isolate.
-     *     Close this source after use.
+     * @param account Sign-in this plugin may use, or null for none.
+     * @return Loaded source that owns an isolate.
+     * @throws SourceBroken If plugin code fails to load.
      */
     internal suspend fun open(
         code: String,
@@ -69,12 +71,15 @@ private constructor(
 
     companion object {
         /**
-         * Connect to the sandbox.
+         * Connect to an Android sandbox with required plugin features.
+         *
+         * Close this sandbox when plugin work ends.
          *
          * @param context Any context of this app.
          * @param pages Loader for pages that plugins ask for.
-         * @return Sandbox that the caller must close.
-         * @throws PluginException If this device's WebView is too old.
+         * @return Open sandbox ready to load plugins.
+         * @throws SandboxMissing If WebView lacks required features or
+         *     refuses this connection.
          */
         suspend fun connect(
             context: Context,

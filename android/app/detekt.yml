@@ -235,10 +235,12 @@ comments:
   OutdatedDocumentation:
     active: true
     includes:
+      - '**/main/**/sonnet/browse/**'
       - '**/main/**/sonnet/chapters/**'
       - '**/main/**/sonnet/content/**'
       - '**/main/**/sonnet/design/**'
       - '**/main/**/sonnet/novel/**'
+      - '**/main/**/sonnet/plugin/**'
       - '**/main/**/sonnet/routes/**'
       - '**/main/**/sonnet/runtime/**'
       - '**/main/**/sonnet/settings/**'

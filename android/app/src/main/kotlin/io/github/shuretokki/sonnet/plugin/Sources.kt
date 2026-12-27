@@ -41,6 +41,15 @@ class Sources(
         }
     }
 
+    /**
+     * Run work with a shared loaded instance of an installed plugin.
+     *
+     * Can run this work twice if its isolate terminates during a call.
+     *
+     * @param key Identity of a currently installed plugin.
+     * @param block Work to perform without closing its shared source.
+     * @return Value produced by this work.
+     */
     suspend fun <T> use(
         key: SourceKey,
         block: suspend (PluginSource) -> T
@@ -96,7 +105,12 @@ data class SourceKey(val listUrl: String, val id: String) {
     /** Name one plugin's own web view profile. */
     internal val profile get() = "$listUrl $id"
 
-    /** Name one novel's cover. Two sources can use equal paths. */
+    /**
+     * Scope cover keys by source because two sources can share a path.
+     *
+     * @param path Novel identifier within this source.
+     * @return Cover key containing this source identity and novel path.
+     */
     fun coverKey(path: NovelPath) = "$listUrl $id ${path.text}"
 }
 
@@ -115,6 +129,12 @@ private suspend fun SourceRevision.account(): SiteAccount? {
     return site?.let { openAccount(key.profile, it) }
 }
 
+/**
+ * List which installed revisions can supply a loaded source.
+ *
+ * @return Revision keys with host rules and settings, or an empty set
+ *     when no plugin is installed.
+ */
 internal fun PluginStore.revisions() = installed.map {
     SourceRevision(
         it.source,
@@ -124,6 +144,11 @@ internal fun PluginStore.revisions() = installed.map {
     )
 }.toSet()
 
+/**
+ * Close and remove open sources whose revisions are obsolete.
+ *
+ * @param installed Revision keys to keep open, empty to close all.
+ */
 internal fun <T : AutoCloseable> MutableMap<SourceRevision, T>.retain(
     installed: Set<SourceRevision>
 ) {

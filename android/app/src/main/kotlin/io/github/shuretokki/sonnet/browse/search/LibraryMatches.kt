@@ -5,6 +5,13 @@ import io.github.shuretokki.sonnet.library.NovelShelf
 
 private const val MAX_LIBRARY_MATCHES = 5
 
+/**
+ * Find a short list of library titles containing a query.
+ *
+ * @param query Search text to trim and match without regard to case.
+ * @return Matches in shelf order, or an empty list for blank text
+ *     or when no title matches.
+ */
 internal fun NovelShelf.matches(query: String): List<NovelRecord> {
     val term = query.trim()
     if (term.isEmpty()) return emptyList()

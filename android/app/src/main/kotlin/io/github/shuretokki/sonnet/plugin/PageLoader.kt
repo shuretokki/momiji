@@ -17,10 +17,12 @@ import okhttp3.RequestBody.Companion.toRequestBody
 import okhttp3.Response
 
 /**
- * Load web pages for plugins.
+ * Load plugin pages with shared limits and separate cookie stores.
  *
- * @param userAgent Browser name that sites receive. Call it off the
- *   main thread, because Android loads WebView to answer.
+ * Call [userAgent] on a background thread, because Android loads
+ * WebView to answer.
+ *
+ * @param userAgent Browser User-Agent string that sites receive.
  * @param io Dispatcher for blocking network calls.
  */
 class PageLoader(
@@ -35,12 +37,27 @@ class PageLoader(
             .callTimeout(PAGE_TIMEOUT_SEC, TimeUnit.SECONDS)
             .build()
 
+    /**
+     * Make a client whose in-memory cookies belong to one plugin.
+     *
+     * @param cookies Verification and sign-in cookies for this plugin.
+     * @return Client with public network rules and a fresh cookie jar.
+     */
     internal fun newPluginClient(
         cookies: VerificationCookies = VerificationCookies()
     ): OkHttpClient = client.newBuilder().cookieJar(MemoryCookies())
         .addNetworkInterceptor { cookies.intercept(it, userAgent()) }
         .build()
 
+    /**
+     * Fetch a page within request limits and record site retry delays.
+     *
+     * @param request Page address, method, headers and optional body.
+     * @param client Plugin client that applies page and host checks.
+     * @param check Permission check for this address and its redirects.
+     * @return Page with HTTP status and body but without Set-Cookie
+     *     headers, or a failure for invalid requests or I/O errors.
+     */
     internal suspend fun load(
         request: PluginMessage.Fetch,
         client: OkHttpClient,

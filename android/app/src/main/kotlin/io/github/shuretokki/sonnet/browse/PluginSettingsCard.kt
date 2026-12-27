@@ -40,7 +40,15 @@ import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.JsonPrimitive
 
-/** Show a plugin's settings, or nothing when it has none. */
+/**
+ * Show a plugin's settings, or nothing when it has none.
+ *
+ * Shows nothing during loading or when settings cannot load.
+ *
+ * @param plugin Installed plugin whose settings appear.
+ * @param preferences Loads these settings and saves each change.
+ * @param modifier Layout for this card.
+ */
 @Composable
 internal fun PluginSettingsCard(
     plugin: InstalledPlugin,

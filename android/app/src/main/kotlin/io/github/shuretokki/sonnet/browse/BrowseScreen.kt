@@ -32,6 +32,14 @@ import io.github.shuretokki.sonnet.shared.Dimens
 import io.github.shuretokki.sonnet.source.FirstStep
 import io.github.shuretokki.sonnet.source.firstStep
 
+/**
+ * List installed sources by name, or guide first-time setup.
+ *
+ * @param plugins Installed plugins and saved list addresses.
+ * @param callbacks Actions for opening sources, plugins and settings.
+ * @param modifier Layout for this page.
+ * @param frame Bottom padding and repeat taps for this tab.
+ */
 @Composable
 internal fun BrowseScreen(
     plugins: PluginStore,

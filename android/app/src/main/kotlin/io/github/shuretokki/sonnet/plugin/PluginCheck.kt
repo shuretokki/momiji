@@ -3,7 +3,14 @@ package io.github.shuretokki.sonnet.plugin
 import androidx.datastore.core.DataStore
 import kotlinx.serialization.Serializable
 
-/** Results of one plugin version, step by step. */
+/**
+ * Keep step outcomes tied to one installed plugin revision.
+ *
+ * @property revision Installed revision when these outcomes were
+ *     recorded.
+ * @property checkedAtMs Time of this check in epoch milliseconds.
+ * @property results Outcomes by step, empty if none were recorded.
+ */
 @Serializable
 data class PluginCheck(
     val revision: Revision,
@@ -11,8 +18,11 @@ data class PluginCheck(
     val results: Map<HealthStep, HealthOutcome> = emptyMap()
 ) {
     /**
-     * Failed means that a person cannot find or read any novel. A step
-     * that waits for a person, such as a site check, only warns.
+     * Summarize which failures prevent finding or reading a novel.
+     *
+     * Failure in all recorded listing steps or any reading step
+     * fails this check. Otherwise an outcome other than working warns.
+     * Empty results count as working here.
      */
     val state: HealthState
         get() {
@@ -67,6 +77,14 @@ private val failures = setOf(
     HealthOutcome.Broken
 )
 
+/**
+ * Replace a plugin's saved health with a complete check.
+ *
+ * Saves results only if this plugin and its revision still match.
+ *
+ * @param plugin Installed plugin snapshot used for this check.
+ * @param results Outcomes by step to save with a fresh timestamp.
+ */
 internal suspend fun DataStore<PluginStore>.recordCheck(
     plugin: InstalledPlugin,
     results: Map<HealthStep, HealthOutcome>
@@ -74,7 +92,15 @@ internal suspend fun DataStore<PluginStore>.recordCheck(
     PluginCheck(plugin.current, System.currentTimeMillis(), results)
 }
 
-/** Update one step after ordinary use, and leave other steps alone. */
+/**
+ * Update one step after ordinary use, and leave other steps alone.
+ *
+ * Saves only for a matching revision. Keeps any existing timestamp.
+ *
+ * @param plugin Installed plugin snapshot used for this operation.
+ * @param step Check step that corresponds to this operation.
+ * @param outcome New outcome to save for this step.
+ */
 internal suspend fun DataStore<PluginStore>.recordUse(
     plugin: InstalledPlugin,
     step: HealthStep,

@@ -27,6 +27,14 @@ import io.github.shuretokki.sonnet.design.SonnetTheme
 import io.github.shuretokki.sonnet.design.pressArea
 import io.github.shuretokki.sonnet.shared.Dimens
 
+/**
+ * Show an option with a distinct cue for each selection state.
+ *
+ * @param label Name shown on this chip.
+ * @param pick Whether this option is neutral, wanted or avoided.
+ * @param onClick Action that changes this option's selection.
+ * @param modifier Layout for this chip.
+ */
 @Composable
 internal fun FilterChip(
     label: String,

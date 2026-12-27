@@ -65,6 +65,12 @@ data class CheckboxSelection(
     val exclude: List<String> = emptyList()
 )
 
+/**
+ * Read filter defaults while skipping unsupported or invalid entries.
+ *
+ * @param json Object containing filter definitions by key.
+ * @return Usable filters by key, or an empty map when none are usable.
+ */
 internal fun decodeSourceFilters(
     json: JsonElement
 ): Map<String, SourceFilter> = buildMap {
@@ -95,6 +101,12 @@ private val filterSerializers = listOf(
     SourceFilter.MultiText.serializer()
 ).associateBy { it.descriptor.serialName }
 
+/**
+ * Pack filter choices for a browse call without their display labels.
+ *
+ * @param filters Chosen filters by source key, empty to send none.
+ * @return Object with each filter's type and value, keyed as supplied.
+ */
 internal fun encodeFilterValues(
     filters: Map<String, SourceFilter>
 ): JsonObject = JsonObject(

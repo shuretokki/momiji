@@ -7,7 +7,13 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
-/** Find installed plugins that have another version in their list. */
+/**
+ * Find installed plugins that have another version in their list.
+ *
+ * @param library Loads and tracks downloaded lists.
+ * @param store Supplies installations and registered list addresses.
+ * @param nowMs Clock in milliseconds for measuring refresh intervals.
+ */
 internal class PluginUpdates(
     private val library: PluginLibrary,
     private val store: Flow<PluginStore>,
@@ -22,7 +28,12 @@ internal class PluginUpdates(
         }
     }
 
-    /** Ask each used list for versions, at most once in six hours. */
+    /**
+     * Refresh lists for installed plugins that came from a list.
+     *
+     * Wait at least [REFRESH_INTERVAL_MS] between attempts per list.
+     * After a failed request, keep prior entries.
+     */
     suspend fun refresh() = lock.withLock {
         val db = store.first()
         val used = db.installed.map { it.listUrl }.toSet() - OWN_FILES
@@ -44,6 +55,12 @@ internal class PluginUpdates(
     }
 }
 
+/**
+ * Compare an installed version with a listed version.
+ *
+ * @param latest Current list entry, or null when none is available.
+ * @return True for any different version, regardless of its order.
+ */
 internal fun InstalledPlugin.hasUpdate(latest: ListedPlugin?) =
     latest != null && latest.version != current.version
 

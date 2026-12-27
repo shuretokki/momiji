@@ -18,6 +18,13 @@ import io.github.shuretokki.sonnet.design.SonnetButton
 import io.github.shuretokki.sonnet.design.SonnetTheme
 import io.github.shuretokki.sonnet.shared.Dimens
 
+/**
+ * Show plugin counts by language and let a person pick a filter.
+ *
+ * @param state Language counts and active plugin search.
+ * @param onSearch Action that applies an explicit language choice,
+ *     including all languages.
+ */
 @Composable
 internal fun LanguageMenu(
     state: PluginsState,

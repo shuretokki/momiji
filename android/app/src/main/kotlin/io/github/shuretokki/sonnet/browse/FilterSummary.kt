@@ -14,6 +14,12 @@ import io.github.shuretokki.sonnet.design.SonnetTheme
 import io.github.shuretokki.sonnet.plugin.FilterOption
 import io.github.shuretokki.sonnet.plugin.SourceFilter
 
+/**
+ * Show wanted and avoided choices on one line, or show Any if empty.
+ *
+ * @param filter Filter whose choices appear in this line.
+ * @param changed Whether to highlight wanted choices as modified.
+ */
 @Composable
 internal fun FilterSummaryText(filter: SourceFilter, changed: Boolean) {
     val summary = remember(filter) { filter.summary() }
@@ -48,6 +54,12 @@ internal fun FilterSummaryText(filter: SourceFilter, changed: Boolean) {
     )
 }
 
+/**
+ * Format filter values for a collapsed row.
+ *
+ * @return Wanted text and avoided labels, both empty for switches
+ *     or when no values can be shown.
+ */
 internal fun SourceFilter.summary(): FilterSummary = when (this) {
     is SourceFilter.Picker -> FilterSummary(
         options.firstOrNull { it.value == value }?.label.orEmpty()

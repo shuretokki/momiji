@@ -12,6 +12,15 @@ internal data class PictureHeaders(
     val cookies: VerificationCookies?
 )
 
+/**
+ * Use default picture headers if a plugin lookup fails or times out.
+ *
+ * Caller cancellation still stops this operation.
+ *
+ * @param fallback Headers and cookie scope for a failed lookup.
+ * @param lookup Operation to read plugin headers and cookie scope.
+ * @return Headers and cookie scope from lookup on success, or fallback.
+ */
 internal suspend fun pictureHeadersOrFallback(
     fallback: PictureHeaders,
     lookup: suspend () -> PictureHeaders
