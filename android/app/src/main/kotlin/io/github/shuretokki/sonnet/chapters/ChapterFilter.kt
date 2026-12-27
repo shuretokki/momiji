@@ -2,6 +2,15 @@ package io.github.shuretokki.sonnet.chapters
 
 import io.github.shuretokki.sonnet.plugin.ChapterLink
 
+/**
+ * Match chapters by name or exact chapter number.
+ *
+ * Match part of a name without regard to letter case.
+ *
+ * @param query Search text. A blank query keeps all chapters.
+ * @param newestFirst Whether to reverse input order.
+ * @return Matching chapters in display order, possibly empty.
+ */
 internal fun List<ChapterLink>.visibleChapters(
     query: String,
     newestFirst: Boolean

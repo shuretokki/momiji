@@ -101,6 +101,12 @@ class SonnetApplication :
         return imageLoader.execute(req) is SuccessResult
     }
 
+    /**
+     * Bind source access and host approval storage to one plugin.
+     *
+     * @param key Plugin identity for later requests and decisions.
+     * @return Gateway that uses this app's plugin library.
+     */
     internal fun gateway(key: SourceKey): SourceGateway =
         InstalledSource(sources, pluginLibrary, key)
 

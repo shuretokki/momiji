@@ -21,6 +21,13 @@ import io.github.shuretokki.sonnet.design.SonnetTheme
 import io.github.shuretokki.sonnet.design.TextBone
 import io.github.shuretokki.sonnet.shared.Dimens
 
+/**
+ * Offer numbered page buttons when chapters span multiple pages.
+ *
+ * @param selectedPage One-based page number to mark as selected.
+ * @param totalPages Number of pages. One page hides this control.
+ * @param onSelect Action that receives a one-based page number.
+ */
 @Composable
 internal fun ChapterPages(
     selectedPage: Int,
@@ -47,7 +54,11 @@ private val HEADING_BONE = 150.dp
 private val NOTE_BONE = 84.dp
 private val chapterShares = listOf(0.6f, 0.5f, 0.55f, 0.42f, 0.6f)
 
-/** Hold a place for a chapter list. */
+/**
+ * Hold a place for a chapter list.
+ *
+ * @param modifier Layout for this placeholder column.
+ */
 @Composable
 internal fun ChapterBones(modifier: Modifier = Modifier) = Column(
     modifier.padding(horizontal = Dimens.spaceMd)

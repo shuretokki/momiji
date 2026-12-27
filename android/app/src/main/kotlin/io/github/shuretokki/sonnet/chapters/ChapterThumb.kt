@@ -56,6 +56,15 @@ import io.github.shuretokki.sonnet.shared.Dimens
 import kotlin.math.roundToInt
 import kotlinx.coroutines.delay
 
+/**
+ * Offer fast scrolling for lists longer than [FAST_SCROLL_THRESHOLD].
+ *
+ * Show a thumb during scrolling and briefly after scrolling stops.
+ * While a reader drags, show a target chapter name.
+ *
+ * @param chapters Visible chapters in display order.
+ * @param state Scroll position and top bar height for this list.
+ */
 @Composable
 internal fun BoxScope.ChapterThumb(
     chapters: ChapterLinks,
@@ -179,6 +188,15 @@ private fun BoxScope.ThumbLabel(name: String) = Text(
 
 internal val MIN_CHAPTER_HEIGHT_DP = 64.dp
 
+/**
+ * Show a chapter as a button with its reading status.
+ *
+ * @param link Chapter name and optional release date to display.
+ * @param status Reading state used for text and accessibility.
+ * @param active Whether to highlight and mark this row as selected.
+ * @param onOpen Action when a reader selects this chapter.
+ * @param modifier Layout for this button.
+ */
 @Composable
 internal fun ChapterRow(
     link: ChapterLink,

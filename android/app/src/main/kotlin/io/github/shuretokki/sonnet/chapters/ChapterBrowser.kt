@@ -42,6 +42,17 @@ import io.github.shuretokki.sonnet.plugin.ChapterPath
 import io.github.shuretokki.sonnet.shared.Dimens
 import kotlinx.coroutines.flow.drop
 
+/**
+ * Place searchable chapter rows below a novel's own content.
+ *
+ * Editing a search moves to its first result position.
+ *
+ * @param chapters Chapters and reading marks to show.
+ * @param heading Title, row positions, and empty-state options.
+ * @param onOpen Action for a selected chapter.
+ * @param onBack Action when a reader taps Back.
+ * @param header Rows to place before chapter controls and links.
+ */
 @Composable
 internal fun NovelChapters(
     chapters: ChapterLinks,
@@ -89,6 +100,15 @@ internal fun NovelChapters(
     }
 }
 
+/**
+ * Show a chapter picker that highlights a reader's current chapter.
+ *
+ * Scroll near this chapter when opening or when selection or
+ * available chapters change, if this chapter appears in this list.
+ *
+ * @param chapters Chapters and reading marks to show.
+ * @param onOpen Action for a selected chapter.
+ */
 @Composable
 internal fun ReaderChapters(
     chapters: ChapterLinks,
@@ -195,8 +215,22 @@ private fun LazyListScope.chapterRows(
 
 private const val LEADING_ROWS = 2
 
+/**
+ * Keep earlier rows visible when scrolling to a target chapter.
+ *
+ * @param row Zero-based index of a target chapter.
+ * @return Zero-based starting row, clamped at zero.
+ */
 internal fun chapterStart(row: Int) = maxOf(0, row - LEADING_ROWS)
 
+/**
+ * Find an endpoint by reading order regardless of display order.
+ *
+ * @param count Number of visible chapters.
+ * @param newestFirst Whether display order starts with newer chapters.
+ * @param last Whether to choose a final chapter in reading order.
+ * @return Index in display order, starting at zero. Zero if empty.
+ */
 internal fun chapterEdge(
     count: Int,
     newestFirst: Boolean,
@@ -258,17 +292,27 @@ internal class ChapterBrowserState(
         }
     }
 
+    /** Show a search field and request keyboard focus. */
     fun openSearch() {
         focused = true
         searching = true
     }
 
+    /** Hide a search field, release focus, and clear its query. */
     fun closeSearch() {
         focused = false
         searching = false
         field.clearText()
     }
 
+    /**
+     * Keep scroll position when reordering with an unpinned heading.
+     *
+     * If there is no heading row or its controls are pinned, jump to
+     * chapter row zero.
+     *
+     * @param newest Whether to put newer chapters first.
+     */
     fun sort(newest: Boolean) {
         val stay = headingRow != null && !pinned
         newestFirst = newest
@@ -282,10 +326,21 @@ internal class ChapterBrowserState(
         }
     }
 
+    /**
+     * Request a scroll to an endpoint in reading order.
+     *
+     * @param count Number of visible chapters.
+     * @param last Whether to jump to a final chapter in reading order.
+     */
     fun jumpToEdge(count: Int, last: Boolean) {
         showChapter(chapterEdge(count, newestFirst, last))
     }
 
+    /**
+     * Request a scroll that places a chapter below any top bar.
+     *
+     * @param row Zero-based chapter row, excluding header rows.
+     */
     fun showChapter(row: Int) =
         scroll.requestScrollToItem(firstRow + row, -barHeightPx)
 }

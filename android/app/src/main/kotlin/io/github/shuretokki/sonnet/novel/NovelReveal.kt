@@ -27,7 +27,8 @@ import io.github.shuretokki.sonnet.design.timedFade
 /**
  * Start a clock for a novel page's first entrance.
  *
- * @return Elapsed milliseconds, or null when content appears at once.
+ * @return A function that reads elapsed milliseconds, or null when
+ *     content appears at once.
  */
 @Composable
 internal fun rememberNovelReveal(): (() -> Float)? {
@@ -42,6 +43,11 @@ internal fun rememberNovelReveal(): (() -> Float)? {
     return { clock.value }
 }
 
+/**
+ * Decide whether to animate details on first entry from a shared cover.
+ *
+ * @return True for an initial navigation entrance with a shared cover.
+ */
 @Composable
 internal fun novelOpening(): Boolean {
     if (LocalSharedCover.current == null) return false
@@ -56,6 +62,14 @@ internal fun novelOpening(): Boolean {
 
 private val REVEAL_RADIUS = 12.dp
 
+/**
+ * Fade in and sharpen a part of a novel page on entry.
+ *
+ * @param opening Elapsed entrance time in milliseconds, or null to
+ *     leave appearance as-is.
+ * @param part Page part that sets a delay before its reveal.
+ * @return Modifier for this part, or original modifier without a clock.
+ */
 internal fun Modifier.reveal(
     opening: (() -> Float)?,
     part: Reveal
@@ -73,6 +87,14 @@ internal fun Modifier.reveal(
     }
 }
 
+/**
+ * Prepare blur for a novel entrance on supported Android versions.
+ *
+ * @param radiusPx Blur radius in pixels on both axes.
+ * @param edgeTreatment How to sample past an element's edge.
+ * @return Blur effect, or null for nonpositive radii and unsupported
+ *     Android versions.
+ */
 internal fun transitionBlur(
     radiusPx: Float,
     edgeTreatment: TileMode = TileMode.Decal

@@ -33,6 +33,14 @@ import io.github.shuretokki.sonnet.design.sonnetColors
 import io.github.shuretokki.sonnet.design.wallpaperAccent
 import io.github.shuretokki.sonnet.shared.Dimens
 
+/**
+ * Preview color schemes as selectable swatches for this theme.
+ *
+ * Omit a wallpaper scheme when a wallpaper accent is unavailable.
+ *
+ * @param appearance Style used for previews and scheme to mark active.
+ * @param onSelect Action that receives a selected scheme.
+ */
 @Composable
 internal fun SchemeSetting(
     appearance: Appearance,

@@ -9,22 +9,31 @@ import okhttp3.HttpUrl
 
 /**
  * A person's sign-in at one plugin's site.
- *
- * @property profile Web view profile that keeps this sign-in apart from
- *   other plugins and from browser checks.
  */
 internal class SiteAccount(
+    /** WebView profile that keeps this plugin's sign-in separate. */
     val profile: String,
     private val site: HttpUrl,
     val readCookies: (HttpUrl) -> String?
 ) {
+    /**
+     * Check whether a request belongs to this sign-in's site.
+     *
+     * @param url Address to check against this account's site.
+     * @return True for HTTPS on its registered domain or a subdomain.
+     */
     fun owns(url: HttpUrl): Boolean {
         val base = site.topPrivateDomain() ?: return false
         return url.isHttps && url.topPrivateDomain() == base
     }
 }
 
-/** Report whether this device can keep each sign-in apart. */
+/**
+ * Report whether this device can keep each sign-in apart.
+ *
+ * @param io Dispatcher on which to check device support.
+ * @return True if WebView supports multiple profiles.
+ */
 internal suspend fun supportsAccounts(
     io: CoroutineDispatcher = Dispatchers.IO
 ) = withContext(io) { hasProfiles() }
@@ -33,11 +42,12 @@ private fun hasProfiles() =
     WebViewFeature.isFeatureSupported(WebViewFeature.MULTI_PROFILE)
 
 /**
- * Open what a person signed in to.
+ * Open or create isolated WebView storage for a plugin sign-in.
  *
  * @param profile Name of a plugin's web view profile.
  * @param site Site whose hosts may receive this sign-in.
- * @return Null when this device cannot keep sign-ins apart.
+ * @return Account for reading site cookies, or null if this device
+ *     cannot keep sign-ins apart.
  */
 internal suspend fun openAccount(
     profile: String,
@@ -49,7 +59,14 @@ internal suspend fun openAccount(
     SiteAccount(profile, site) { jar.getCookie(it.toString()) }
 }
 
-/** Erase everything that one plugin's sign-in left on this device. */
+/**
+ * Clear cookies and web storage for one plugin's sign-in.
+ *
+ * Do nothing if this device lacks profile support or this profile
+ * does not exist.
+ *
+ * @param profile Name of an existing WebView profile to clear.
+ */
 internal suspend fun forgetAccount(profile: String) =
     withContext(Dispatchers.Main) {
         if (!hasProfiles()) return@withContext

@@ -16,7 +16,11 @@ import io.github.shuretokki.sonnet.design.SonnetDialog
 /**
  * Offer to clear kept pictures and reading history.
  *
- * History asks first, because reading places cannot come back.
+ * Ask for confirmation before clearing history. Clear pictures
+ * without a confirmation dialog.
+ *
+ * @param picturesSize Formatted size of stored pictures for display.
+ * @param callbacks Actions for clearing pictures and confirmed history.
  */
 @Composable
 internal fun ClearSettings(

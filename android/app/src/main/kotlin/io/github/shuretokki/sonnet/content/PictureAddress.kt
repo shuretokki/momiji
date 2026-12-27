@@ -2,6 +2,15 @@ package io.github.shuretokki.sonnet.content
 
 import org.jsoup.nodes.Element
 
+/**
+ * Read an image link with support for lazy loading and placeholders.
+ *
+ * Prefer a usable `src`, then a lazy-load address, then a first
+ * `srcset` candidate. Preserve relative links.
+ *
+ * @return Selected link, or original trimmed `src` as a fallback.
+ *     Returns an empty string when no address is available.
+ */
 internal fun Element.pictureAddress(): String {
     val src = attr("src").trim()
     val pixel = (attr("width") == "1" && attr("height") == "1") ||

@@ -47,6 +47,17 @@ import io.github.shuretokki.sonnet.design.overCover
 import io.github.shuretokki.sonnet.design.softBar
 import io.github.shuretokki.sonnet.shared.Dimens
 
+/**
+ * Keep Back visible as a reader scrolls past a novel's cover.
+ *
+ * Show novel details when cover text reaches this bar. Add search
+ * and order controls once its chapter heading scrolls under this bar.
+ *
+ * @param state Scroll and search state. Receives bar height in pixels.
+ * @param heading Novel name, author, and chapter heading position.
+ * @param count Number of chapters after filtering.
+ * @param onBack Action when a reader taps Back.
+ */
 @Composable
 internal fun ChapterBar(
     state: ChapterBrowserState,
@@ -219,6 +230,12 @@ private fun ChapterMenu(state: ChapterBrowserState, count: Int) =
         }
     }
 
+/**
+ * Mark a one-line chapter label as an accessibility heading.
+ *
+ * @param text Label to display, such as a chapter count.
+ * @param modifier Layout for this heading.
+ */
 @Composable
 internal fun ChapterCount(text: String, modifier: Modifier = Modifier) =
     Text(

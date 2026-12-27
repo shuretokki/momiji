@@ -25,6 +25,18 @@ import io.github.shuretokki.sonnet.plugin.SiteFailed
 import io.github.shuretokki.sonnet.plugin.SourceBroken
 import io.github.shuretokki.sonnet.shared.Dimens
 
+/**
+ * Show recovery actions for a source failure or ask for host access.
+ *
+ * Leaving or completing a browser check retries this request, even
+ * when a site shows no question.
+ *
+ * @param error Source failure that determines which actions appear.
+ * @param sourceName Plugin name for a host access prompt.
+ * @param onRetry Action to run this source request again.
+ * @param onAnswer Action for a decision about requested hosts.
+ * @param modifier Layout for an inline notice.
+ */
 @Composable
 fun ProblemNotice(
     error: PluginException,
@@ -49,7 +61,7 @@ fun ProblemNotice(
         NextSteps(onRetry, check.takeIf { error is ChallengeNeeded })
     }
     if (open && error is ChallengeNeeded) {
-        // a check can pass without a visible question, so leaving counts
+        // a check can pass without a visible question. leaving counts.
         val leave = {
             open = false
             error.onVerified()

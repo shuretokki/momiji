@@ -41,6 +41,21 @@ import io.github.shuretokki.sonnet.design.titleBrush
 import io.github.shuretokki.sonnet.plugin.picture
 import io.github.shuretokki.sonnet.shared.Dimens
 
+/**
+ * Place novel details and actions over a full-width cover.
+ *
+ * Use a background based on a novel's title if its cover is absent
+ * or fails to load.
+ *
+ * @param state Cover, title, and reading state for this banner.
+ * @param callbacks Actions for this novel and its author.
+ * @param textHeight Combined height of text and actions in pixels,
+ *     used to position a cover fade.
+ * @param onTextHeightChange Action that receives that combined height
+ *     in pixels after layout.
+ * @param opening Elapsed entrance time in milliseconds, or null for
+ *     immediate display.
+ */
 @Composable
 internal fun NovelBanner(
     state: NovelState,

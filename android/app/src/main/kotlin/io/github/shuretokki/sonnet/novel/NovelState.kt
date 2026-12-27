@@ -7,7 +7,6 @@ import io.github.shuretokki.sonnet.plugin.SourceNovel
 import io.github.shuretokki.sonnet.routes.NovelPage
 import io.github.shuretokki.sonnet.source.LoadState
 
-/** @property record What this phone keeps of this novel, or null. */
 internal data class NovelState(
     val route: NovelPage,
     val sourceName: String,
@@ -16,6 +15,7 @@ internal data class NovelState(
     val load: LoadState<Unit> = LoadState.Loading,
     val page: Int = FIRST_CHAPTER_PAGE,
     val chapters: List<ChapterLink> = emptyList(),
+    /** Local library record, or null when this device has none. */
     val record: NovelRecord? = null
 ) {
     val title get() = novel?.name?.ifBlank { route.name } ?: route.name
@@ -23,14 +23,28 @@ internal data class NovelState(
     val totalPages get() = novel?.totalPages?.coerceAtLeast(1) ?: 1
     val firstChapter get() = novel?.chapters?.firstOrNull()
 
-    /** Whether nothing about this novel has arrived yet. */
+    /** Whether initial details are loading without a novel result. */
     val waiting get() = novel == null && load is LoadState.Loading
 
-    // a first chapter can come from another list page.
+    /**
+     * Choose which chapter page to pass to a reader.
+     *
+     * A first chapter can come from another list page.
+     *
+     * @param chapter Chapter link a reader wants to open.
+     * @return One-based number of a selected page that contains this
+     *     link, or [FIRST_CHAPTER_PAGE] if this link is absent.
+     */
     fun pageOf(chapter: ChapterLink) =
         if (chapter in chapters) page else FIRST_CHAPTER_PAGE
 }
 
+/**
+ * Read comma-separated genres as labels for display.
+ *
+ * @return Unique nonblank names in source order, or an empty list
+ *     if there are no names.
+ */
 internal fun SourceNovel.genreNames(): List<String> =
     genres.orEmpty().split(',').map(String::trim)
         .filter(String::isNotEmpty).distinct()

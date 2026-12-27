@@ -26,6 +26,16 @@ import io.github.shuretokki.sonnet.library.CheckRate
 import io.github.shuretokki.sonnet.reader.ReaderSettings
 import io.github.shuretokki.sonnet.shared.Dimens
 
+/**
+ * Show settings topics and search across indexed settings.
+ *
+ * A search replaces topic groups with matches. Selecting a match on
+ * this page clears search and returns to topic groups.
+ *
+ * @param state Settings summaries, storage counts, and app version.
+ * @param callbacks Actions for opening topics and changing settings.
+ * @param onBack Action when a person taps Back.
+ */
 @Composable
 internal fun SettingsScreen(
     state: SettingsState,

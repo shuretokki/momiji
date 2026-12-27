@@ -30,6 +30,16 @@ import io.github.shuretokki.sonnet.design.shapeHeight
 import io.github.shuretokki.sonnet.design.surface
 import io.github.shuretokki.sonnet.shared.Dimens
 
+/**
+ * Show a browser's host with reload and completion controls.
+ *
+ * Keep a long host name's ending visible when space runs out.
+ *
+ * @param host Host name of a displayed or loading page.
+ * @param loading Whether to show an activity indicator.
+ * @param onReload Action when a person taps Reload.
+ * @param onDone Action when a person taps Done.
+ */
 @Composable
 internal fun VerificationHeader(
     host: String,
@@ -84,7 +94,7 @@ private fun AddressBar(
                 host,
                 color = c.text,
                 maxLines = 1,
-                // a long name keeps its end, which shows who owns a site.
+                // keep a long name's end, which shows who owns a site.
                 overflow = TextOverflow.StartEllipsis,
                 style = SonnetTheme.text.note
             )

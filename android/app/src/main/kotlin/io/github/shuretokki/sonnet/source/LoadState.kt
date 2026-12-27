@@ -16,11 +16,11 @@ sealed interface LoadState<out T> {
 }
 
 /**
- * Run one plugin request.
+ * Run a plugin request and report its result as a screen load state.
  *
- * @param block Request that may fail with a [PluginException].
- * @return Ready with its value, or Failed. Unreadable plugin code counts
- *   as a broken source.
+ * @param block Request that supplies a result for this screen.
+ * @return Ready with its value, or Failed for a plugin or I/O error.
+ *     An I/O error counts as a broken source.
  */
 internal suspend fun <T> loadState(
     block: suspend () -> T
@@ -32,5 +32,10 @@ internal suspend fun <T> loadState(
     LoadState.Failed(SourceBroken("Plugin code is unreadable", e))
 }
 
+/**
+ * Start a scope for screen work on Android's main thread.
+ *
+ * @return New scope whose child failures leave sibling jobs active.
+ */
 internal fun screenScope() =
     CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)

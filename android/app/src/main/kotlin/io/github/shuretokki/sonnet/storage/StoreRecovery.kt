@@ -12,10 +12,11 @@ import java.nio.file.StandardCopyOption.ATOMIC_MOVE
 import kotlinx.coroutines.runBlocking
 
 /**
- * Keep a store with a copy of its last readable file.
+ * Keep a store that backs up its readable file on opening.
  *
- * If a file is damaged, keep it under another name, load that copy or
- * start empty, and tell an app that is a [RecoveryListener].
+ * If a file is damaged, keep a copy and load a backup or use a
+ * default. Notify an app that implements [RecoveryListener] after
+ * recovery. If backing up a readable file fails, keep using that file.
  *
  * @param fileName Name of this store's file.
  * @param serializer Reader and writer of that file.
@@ -54,6 +55,14 @@ internal class StoreRecovery<T : Any>(
     private var backupAttempted = false
     private var restored: Boolean? = null
 
+    /**
+     * Preserve a damaged store file and choose data to restore.
+     *
+     * Replace any existing damaged copy before reading a backup.
+     *
+     * @return Backup data, or serializer default if reading fails.
+     * @throws IOException If copying this damaged file fails.
+     */
     suspend fun recover(): T {
         val copy = file.resolveSibling("${file.name}.damaged")
         val _ = file.copyTo(copy, overwrite = true)
@@ -78,7 +87,7 @@ internal class StoreRecovery<T : Any>(
                 val dst = backup.toPath()
                 val _ = Files.move(stage.toPath(), dst, ATOMIC_MOVE)
             } catch (_: IOException) {
-                // if a backup write fails, keep readable data accessible.
+                // if a backup write fails, keep using readable data.
             }
         }
         return currentData
@@ -89,13 +98,14 @@ internal class StoreRecovery<T : Any>(
     }
 }
 
-/** App that tells a person about a damaged file. */
+/** App that receives a storage recovery result. */
 internal interface RecoveryListener {
     /**
-     * Receive one recovery.
+     * Report whether a store recovered its data or started fresh.
      *
      * @param fileName Store file that was damaged.
-     * @param restored Whether an older copy was loaded.
+     * @param restored True when a backup was read, false when this
+     *     store uses its default value.
      */
     fun onRecovered(fileName: String, restored: Boolean)
 }

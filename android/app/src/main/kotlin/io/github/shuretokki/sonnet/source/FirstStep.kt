@@ -4,7 +4,12 @@ import androidx.annotation.StringRes
 import io.github.shuretokki.sonnet.R
 import io.github.shuretokki.sonnet.plugin.PluginStore
 
-/** Find what a person has to do next, or null once a plugin is there. */
+/**
+ * Find what a person must do before browsing plugin content.
+ *
+ * @return Add a list if none exists, or install a plugin if a list
+ *     exists. Null when at least one plugin is installed.
+ */
 internal fun PluginStore.firstStep() = when {
     installed.isNotEmpty() -> null
     lists.isEmpty() -> FirstStep.AddList

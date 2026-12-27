@@ -57,6 +57,17 @@ private const val RED_SHIFT_BITS = 16
 private const val CHANNEL_BITS = 8
 private const val HALF = 0.5
 
+/**
+ * Enlarge and sharpen a cover while preserving its aspect ratio.
+ *
+ * @param pixels Packed ARGB pixels in row order, one per source pixel.
+ * @param width Positive source width in pixels.
+ * @param height Positive source height in pixels.
+ * @param targetWidth New width in pixels, at least as wide as input.
+ * @param checkActive Cancellation check called during row processing.
+ * @return New packed ARGB pixels in row order. Height rounds to a
+ *     whole pixel, with a minimum of one row.
+ */
 internal fun enlargeCover(
     pixels: IntArray,
     width: Int,

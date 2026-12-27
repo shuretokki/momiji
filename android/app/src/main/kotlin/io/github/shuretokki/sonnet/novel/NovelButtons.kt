@@ -36,9 +36,15 @@ import io.github.shuretokki.sonnet.design.pulse
 import io.github.shuretokki.sonnet.shared.Dimens
 
 /**
- * Show what a person can do with a novel.
+ * Offer reading, saving, and website actions for a novel.
  *
- * @param size Large also names which chapter opens.
+ * If there is a saved place, offer Resume. Otherwise offer Read
+ * when a first chapter is available. Hide Website without a link.
+ *
+ * @param state Reading place, available chapters, and website.
+ * @param callbacks Actions for reading and saving this novel.
+ * @param modifier Layout for all buttons in this row.
+ * @param size Button size. Large also names which chapter opens.
  */
 @Composable
 internal fun BannerButtons(
@@ -102,7 +108,12 @@ private fun PlayIcon(size: Dp) = Icon(
 private val ICON_BUTTON_WIDTH = 56.dp
 private val CHAPTER_BONE = 96.dp
 
-/** Name an action, with its chapter below and an arrow after it. */
+/**
+ * Label a reading action and show a placeholder until a chapter loads.
+ *
+ * @param label Action name, such as Read or Resume.
+ * @param chapter Chapter title, or null to show a placeholder.
+ */
 @Composable
 private fun RowScope.WhereTo(label: String, chapter: String?) {
     val c = SonnetTheme.colors

@@ -16,7 +16,11 @@ import io.github.shuretokki.sonnet.design.SonnetTheme
 import io.github.shuretokki.sonnet.design.TextBone
 import io.github.shuretokki.sonnet.shared.Dimens
 
-/** Hold a place for a summary and its genres. */
+/**
+ * Hold a place for a summary and its genres.
+ *
+ * @param modifier Layout for this placeholder column.
+ */
 @Composable
 internal fun AboutBones(modifier: Modifier = Modifier) = Column(
     modifier.padding(vertical = Dimens.spaceSm),

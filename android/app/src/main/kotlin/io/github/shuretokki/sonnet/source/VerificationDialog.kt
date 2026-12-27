@@ -32,8 +32,8 @@ import okhttp3.HttpUrl
  * Let a person sign in on a site's own pages.
  *
  * @param url First page to open.
- * @param profile Web view profile that keeps this sign-in.
- * @param onCancel Call when a person leaves without pressing Done.
+ * @param profile WebView profile to use if profiles are supported.
+ * @param onCancel Action on dismissal or loss of a browser renderer.
  * @param onDone Call when a person presses Done.
  */
 @Composable
@@ -66,10 +66,12 @@ internal fun VerificationDialog(
 /**
  * Show a site below its address, a reload button and Done.
  *
+ * Release this browser when this view leaves composition.
+ *
  * @param site Host to name until a page loads.
  * @param onDone Call when a person presses Done.
- * @param openWeb Create a loading web view that reports each host it
- *   loads, and null once a page is ready.
+ * @param openWeb Create and start a WebView. Report a host during
+ *     loading and null to clear its loading indicator.
  */
 @Composable
 internal fun VerificationBrowser(
@@ -96,6 +98,19 @@ internal fun VerificationBrowser(
     )
 }
 
+/**
+ * Prepare a browser for a site sign-in or verification check.
+ *
+ * Call before loading pages or using other WebView methods. Apply
+ * navigation restrictions to main pages and disable downloads.
+ *
+ * @param url Starting site used to check main page destinations.
+ * @param profile Named sign-in profile if available, or null for a
+ *     browser check using shared WebView storage.
+ * @param onRendererGone Action when this browser loses its renderer.
+ * @param onLoadingHost Action that receives a loading host name or
+ *     null when a page finishes.
+ */
 internal fun WebView.configure(
     url: HttpUrl,
     profile: String?,
