@@ -46,10 +46,11 @@ import io.github.shuretokki.sonnet.design.NoticeHost
 import io.github.shuretokki.sonnet.design.SonnetTheme
 import io.github.shuretokki.sonnet.design.TabFrame
 import io.github.shuretokki.sonnet.design.pageSlide
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.launch
 
-private val tabs = setOf<NavKey>(Home, Browse, Library, Settings)
+private val tabs = setOf<NavKey>(Home, Browse, Library, Search)
 private val tabContentKeys =
     tabs.map { NavEntry(it) { }.contentKey }.toSet()
 
@@ -102,7 +103,8 @@ private fun AppShell(
             val frame = rememberUpdatedState(
                 remember(space, taps) { TabFrame(space, taps) }
             )
-            val pages = stack.screenEntries(prefs, frame, onChange)
+            val pages =
+                stack.screenEntries(prefs, frame, scope, onChange)
             CoverTransitions(stack.last()) {
                 AppDisplay(stack, bar, pages)
             }
@@ -168,7 +170,9 @@ private fun AppDisplay(
     )
     // call after NavDisplay. A swipe back then plays the same motion as
     // a back button, without a preview under a finger.
-    BackHandler(stack.size > 1) { val _ = stack.removeLastOrNull() }
+    BackHandler(stack.size > 1 && stack.last() != Search) {
+        val _ = stack.removeLastOrNull()
+    }
 }
 
 private fun AnimatedContentTransitionScope<Scene<NavKey>>.pageMotion(
@@ -192,18 +196,19 @@ private fun AnimatedContentTransitionScope<Scene<NavKey>>.pageMotion(
 private fun NavBackStack<NavKey>.screenEntries(
     appearance: State<Appearance>,
     frame: State<TabFrame>,
+    scope: CoroutineScope,
     onChange: ((Appearance) -> Appearance) -> Unit
 ): (NavKey) -> NavEntry<NavKey> = entryProvider {
     shelfEntries(this@screenEntries, frame) {
         selectTab(Browse)
     }
     pluginEntries(this@screenEntries, frame)
+    searchEntry(this@screenEntries, frame, scope)
     novelEntries(this@screenEntries)
     readerEntry(this@screenEntries)
     settingsEntries(
         this@screenEntries,
         appearance,
-        frame,
         onChange
     )
 }

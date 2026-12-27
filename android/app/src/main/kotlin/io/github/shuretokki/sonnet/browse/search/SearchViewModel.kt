@@ -11,6 +11,7 @@ import io.github.shuretokki.sonnet.sourceui.loadState
 import io.github.shuretokki.sonnet.sourceui.screenScope
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
@@ -53,6 +54,11 @@ internal class SearchViewModel(
         search(term)
     }
 
+    fun edit(text: String) {
+        val term = state.value.term
+        if (term.isNotEmpty() && term != text.trim()) search("")
+    }
+
     fun search(term: String) {
         val text = term.trim()
         job?.cancel()
@@ -60,6 +66,7 @@ internal class SearchViewModel(
         if (text.isEmpty()) return
         job = viewModelScope.launch {
             val all = plugins()
+            ensureActive()
             mutableState.update { it.copy(waiting = all.size) }
             val slots = Semaphore(SOURCES_AT_ONCE)
             for (p in all) {
@@ -67,6 +74,7 @@ internal class SearchViewModel(
                     val load = slots.withPermit {
                         loadState { find(p, text) }
                     }
+                    ensureActive()
                     mutableState.update { it.withLoad(p, load) }
                 }
             }

@@ -18,7 +18,6 @@ import coil3.imageLoader
 import io.github.shuretokki.sonnet.R
 import io.github.shuretokki.sonnet.appearance.Appearance
 import io.github.shuretokki.sonnet.design.Notice
-import io.github.shuretokki.sonnet.design.TabFrame
 import io.github.shuretokki.sonnet.library.clearHistoryAloud
 import io.github.shuretokki.sonnet.reader.ReaderSettingsScreen
 import io.github.shuretokki.sonnet.reader.readerSettings
@@ -37,11 +36,10 @@ import kotlinx.coroutines.withContext
 internal fun EntryProviderScope<NavKey>.settingsEntries(
     stack: NavBackStack<NavKey>,
     appearance: State<Appearance>,
-    frame: State<TabFrame>,
     onChange: ((Appearance) -> Appearance) -> Unit
 ) {
     entry<Settings> {
-        SettingsList(stack, appearance.value, frame.value)
+        SettingsList(stack, appearance.value)
     }
     entry<AppearancePage> {
         AppearanceScreen(appearance.value, onChange, {
@@ -66,8 +64,7 @@ internal fun EntryProviderScope<NavKey>.settingsEntries(
 @Composable
 private fun SettingsList(
     stack: NavBackStack<NavKey>,
-    appearance: Appearance,
-    frame: TabFrame
+    appearance: Appearance
 ) {
     val app = sonnetApp()
     val scope = rememberCoroutineScope()
@@ -97,7 +94,7 @@ private fun SettingsList(
                 }
             }
         ),
-        frame = frame
+        onBack = { val _ = stack.remove(Settings) }
     )
 }
 

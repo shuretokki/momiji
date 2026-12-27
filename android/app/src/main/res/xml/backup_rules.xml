@@ -6,4 +6,5 @@
     <exclude domain="file" path="datastore/plugins.json.good" />
     <exclude domain="file" path="datastore/plugins.json.good.tmp" />
     <exclude domain="file" path="datastore/plugins.json.damaged" />
+    <exclude domain="file" path="datastore/searches.json" />
 </full-backup-content>

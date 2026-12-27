@@ -28,7 +28,7 @@ data object ReaderSettingsPage : NavKey
 data object PluginsPage : NavKey
 
 @Serializable
-data class SearchPage(val term: String) : NavKey
+data object Search : NavKey
 
 @Serializable
 internal data class ShelfPage(val kind: ShelfKind) : NavKey

@@ -152,7 +152,7 @@ internal val HealthStep.label get() = when (this) {
     HealthStep.Code -> R.string.health_code
     HealthStep.Popular -> R.string.health_popular
     HealthStep.Latest -> R.string.health_latest
-    HealthStep.Search -> R.string.health_search
+    HealthStep.Search -> R.string.search
     HealthStep.Novel -> R.string.health_novel
     HealthStep.Chapter -> R.string.health_chapter
     HealthStep.Cover -> R.string.health_cover

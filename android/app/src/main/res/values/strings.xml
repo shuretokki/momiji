@@ -4,6 +4,7 @@
     <string name="home">Home</string>
     <string name="browse">Browse</string>
     <string name="library">Library</string>
+    <string name="search">Search</string>
     <string name="settings">Settings</string>
     <string name="home_empty">Start your first novel</string>
     <string name="first_list_note">Novels come from plugins. Add a list address to see its plugins.</string>
@@ -259,7 +260,6 @@
     <string name="health_code">Load plugin</string>
     <string name="health_popular">Popular novels</string>
     <string name="health_latest">Latest novels</string>
-    <string name="health_search">Search</string>
     <string name="health_novel">Open a novel</string>
     <string name="health_chapter">Open a chapter</string>
     <string name="health_cover">Load a cover</string>
@@ -294,7 +294,10 @@
     <string name="allow_sites">Allow these sites?</string>
     <string name="allow_note">%1$s also loads pages from here, including subdomains. Sonnet asks once for each plugin.</string>
     <string name="sources">Sources</string>
-    <string name="search_all">Search all sources</string>
+    <string name="search_recent">Recent</string>
+    <string name="search_remove_recent">Remove %1$s from recent searches</string>
+    <string name="search_library">In your library</string>
+    <string name="search_empty">No novels to search</string>
     <string name="search_misses">No results</string>
     <plurals name="search_results">
         <item quantity="one">%d result</item>
