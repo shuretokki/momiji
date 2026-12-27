@@ -1,6 +1,7 @@
 package io.github.shuretokki.sonnet.browse.search
 
 import io.github.shuretokki.sonnet.plugin.NovelLink
+import io.github.shuretokki.sonnet.plugin.NovelPath
 import io.github.shuretokki.sonnet.plugin.SiteFailed
 import io.github.shuretokki.sonnet.plugin.healthTestPlugin
 import kotlinx.coroutines.flow.first
@@ -17,7 +18,7 @@ class SearchViewModelTest {
 
     @Test(timeout = 5000)
     fun search_splitsHitsFromMisses() = runBlocking {
-        val novel = NovelLink("Novel", "/novel")
+        val novel = NovelLink("Novel", NovelPath("/novel"))
         val vm = SearchViewModel(
             " novel ",
             { listOf(down, empty, good) },

@@ -1,6 +1,7 @@
 package io.github.shuretokki.sonnet.reader
 
 import androidx.compose.ui.text.AnnotatedString
+import io.github.shuretokki.sonnet.plugin.ChapterPath
 
 private const val WORDS_PER_MIN = 230
 
@@ -22,7 +23,7 @@ internal fun String.chapterName(): ChapterName {
 
 /** Chapter whose text is loaded. */
 internal data class ReadyChapter(
-    val path: String,
+    val path: ChapterPath,
     val title: String,
     val blocks: List<ChapterBlock>
 ) {

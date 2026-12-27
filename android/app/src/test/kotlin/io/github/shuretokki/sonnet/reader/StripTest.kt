@@ -1,6 +1,7 @@
 package io.github.shuretokki.sonnet.reader
 
 import androidx.compose.ui.text.AnnotatedString
+import io.github.shuretokki.sonnet.plugin.ChapterPath
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -29,18 +30,26 @@ class StripTest {
     @Test
     fun minutesLeft_shrinksWhileReading() {
         val chapter =
-            ReadyChapter("/1", "One", listOf(words(460), words(230)))
+            ReadyChapter(
+                ChapterPath("/1"),
+                "One",
+                listOf(words(460), words(230))
+            )
         assertEquals(3, chapter.minutesLeft())
         assertEquals(1, chapter.minutesLeft(item = 2))
         assertEquals(1, chapter.minutesLeft(item = 3))
-        val empty = ReadyChapter("/2", "Two", emptyList())
+        val empty = ReadyChapter(ChapterPath("/2"), "Two", emptyList())
         assertNull(empty.minutesLeft())
     }
 
     @Test
     fun spot_findsChapterAndItsOwnIndex() {
-        val a = ReadyChapter("/a", "A", listOf(words(1)))
-        val b = ReadyChapter("/b", "B", listOf(words(1), words(1)))
+        val a = ReadyChapter(ChapterPath("/a"), "A", listOf(words(1)))
+        val b = ReadyChapter(
+            ChapterPath("/b"),
+            "B",
+            listOf(words(1), words(1))
+        )
         val strip = Strip(listOf(a, b))
         assertEquals(Spot(a, 0, 2), strip.spot(2))
         assertEquals(Spot(b, 3, 0), strip.spot(3))

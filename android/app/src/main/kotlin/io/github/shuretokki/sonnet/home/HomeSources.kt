@@ -93,7 +93,7 @@ internal fun LazyListScope.titleShelf(
         ) { callbacks.onSource(plugin) }
     }
     keyedItemsIndexed(rail.novels, { _, link ->
-        "title:${plugin.source}:${link.path}"
+        "title:${plugin.source}:${link.path.text}"
     }) { i, link ->
         val novel = link.page(plugin.source)
         TitleRow(

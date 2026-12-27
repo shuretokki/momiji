@@ -17,6 +17,7 @@ import io.github.shuretokki.sonnet.library.PinMark
 import io.github.shuretokki.sonnet.library.Shelf
 import io.github.shuretokki.sonnet.library.ShelfTile
 import io.github.shuretokki.sonnet.library.SoftNote
+import io.github.shuretokki.sonnet.plugin.NovelPath
 import io.github.shuretokki.sonnet.plugin.SiteFailed
 import io.github.shuretokki.sonnet.plugin.SourceBroken
 import io.github.shuretokki.sonnet.plugin.SourceKey
@@ -26,7 +27,9 @@ import io.github.shuretokki.sonnet.sourceui.NovelTile
 import io.github.shuretokki.sonnet.sourceui.ProblemNotice
 
 private val novels = listOf("Paper Lanterns", "A Map of Winter Reeds")
-    .map { NovelPage(SourceKey("", "gallery"), it, it, cover = null) }
+    .map {
+        NovelPage(SourceKey("", "gallery"), NovelPath(it), it, null)
+    }
 private val sampleGap = Arrangement.spacedBy(Dimens.spaceSm)
 
 internal val novelSamples = listOf(
@@ -47,11 +50,11 @@ internal val novelSamples = listOf(
             "exist."
     ) {
         var more by remember { mutableStateOf(false) }
-        var path by remember { mutableStateOf("") }
+        var path by remember { mutableStateOf<NovelPath?>(null) }
         val title = if (more) "All saved novels" else "Saved novels"
         val flip = { more = !more }
         Shelf(title, Modifier.fillMaxWidth(), onMore = flip) {
-            keyedItems(novels, { it.path }) { novel ->
+            keyedItems(novels, { it.path.text }) { novel ->
                 ShelfTile(novel, { path = novel.path }) {
                     if (path == novel.path) SoftNote("Opened")
                 }

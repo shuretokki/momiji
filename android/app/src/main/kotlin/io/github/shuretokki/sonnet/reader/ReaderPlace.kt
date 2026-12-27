@@ -14,7 +14,7 @@ private const val KEEP_DELAY_MS = 300L
 /** Start a chapter at its top, or where reading stopped. */
 @Composable
 internal fun rememberPlace(state: ReaderState) =
-    rememberSaveable(state.opened, saver = LazyListState.Saver) {
+    rememberSaveable(state.opened.text, saver = LazyListState.Saver) {
         val at = state.start?.takeIf { it.path == state.opened }
         LazyListState(at?.item ?: 0, at?.offsetPx ?: 0)
     }

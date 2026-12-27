@@ -1,6 +1,8 @@
 package io.github.shuretokki.sonnet.library
 
 import io.github.shuretokki.sonnet.plugin.ChapterLink
+import io.github.shuretokki.sonnet.plugin.ChapterPath
+import io.github.shuretokki.sonnet.plugin.NovelPath
 import io.github.shuretokki.sonnet.plugin.SourceKey
 import io.github.shuretokki.sonnet.storage.StoreRecovery
 import kotlinx.coroutines.runBlocking
@@ -15,28 +17,31 @@ class ChapterHistoryTest {
     @get:Rule
     val dir = TemporaryFolder()
     private val novel = NovelRecord(
-        NovelKey(SourceKey("https://list.example", "a"), "/novel"),
+        NovelKey(
+            SourceKey("https://list.example", "a"),
+            NovelPath("/novel")
+        ),
         "Novel",
         "Source"
     )
-    private val place = ReadingPlace("/3", "Three", listPage = 1)
+    private val place = ReadingPlace(ChapterPath("/3"), "Three", 1)
     private val chapters = listOf(
-        ChapterLink("One", "/1"),
-        ChapterLink("Two", "/2"),
-        ChapterLink("Three", "/3"),
-        ChapterLink("Four", "/4")
+        ChapterLink("One", ChapterPath("/1")),
+        ChapterLink("Two", ChapterPath("/2")),
+        ChapterLink("Three", ChapterPath("/3")),
+        ChapterLink("Four", ChapterPath("/4"))
     )
 
     @Test
     fun read_unionsFinishedPaths() {
-        val old = novel.read(place, 1, 1, setOf("/1", "/2"))
-        val next = old.read(place, 2, 1, setOf("/2", "/4"))
-        assertEquals(setOf("/1", "/2", "/4"), next.finished)
+        val old = novel.read(place, 1, 1, paths("/1", "/2"))
+        val next = old.read(place, 2, 1, paths("/2", "/4"))
+        assertEquals(paths("/1", "/2", "/4"), next.finished)
     }
 
     @Test
     fun forgotten_clearsFinishedAndPreventsBackfill() {
-        val old = novel.copy(place = place, finished = setOf("/1"))
+        val old = novel.copy(place = place, finished = paths("/1"))
         val reset = old.forgotten()
         assertNull(reset.place)
         assertTrue(reset.finished.isEmpty())
@@ -48,24 +53,26 @@ class ChapterHistoryTest {
     fun withLegacyFinished_usesOnlyEarlierChaptersOnce() {
         val next =
             novel.copy(place = place).withLegacyFinished(chapters)
-        assertEquals(setOf("/1", "/2"), next.finished)
-        val moved = next.copy(place = place.copy(path = "/4"))
+        assertEquals(paths("/1", "/2"), next.finished)
+        val at = place.copy(path = ChapterPath("/4"))
+        val moved = next.copy(place = at)
         assertEquals(moved, moved.withLegacyFinished(chapters))
     }
 
     @Test
     fun withLegacyFinished_keepsChaptersReadSince() {
-        val old = novel.copy(place = place)
-            .read(place.copy(path = "/4"), 1, 1, setOf("/3"))
+        val at = place.copy(path = ChapterPath("/4"))
+        val old = novel.copy(place = place).read(at, 1, 1, paths("/3"))
         assertEquals(
-            setOf("/1", "/2", "/3"),
+            paths("/1", "/2", "/3"),
             old.withLegacyFinished(chapters).finished
         )
     }
 
     @Test
     fun withLegacyFinished_marksNothingAfterAFirstChapter() {
-        val first = novel.copy(place = place.copy(path = "/1"))
+        val at = place.copy(path = ChapterPath("/1"))
+        val first = novel.copy(place = at)
             .withLegacyFinished(chapters)
         assertTrue(first.finished.isEmpty())
         val jumped = first.read(place, 1, 1)
@@ -76,7 +83,7 @@ class ChapterHistoryTest {
     fun withLegacyFinished_skipsIneligiblePlaces() {
         val places = listOf(
             place.copy(sample = true),
-            place.copy(path = "/missing")
+            place.copy(path = ChapterPath("/missing"))
         )
         for (at in places) {
             val old = novel.copy(place = at)
@@ -115,10 +122,13 @@ class ChapterHistoryTest {
         assertEquals(place, old.place)
         assertTrue(old.finished.isEmpty())
         assertEquals(
-            setOf("/1", "/2"),
+            paths("/1", "/2"),
             old.withLegacyFinished(chapters).finished
         )
     }
+
+    private fun paths(vararg raw: String) =
+        raw.map(::ChapterPath).toSet()
 
     @Test
     fun recover_preservesDamageAndUsesReadableBackup() = runBlocking {

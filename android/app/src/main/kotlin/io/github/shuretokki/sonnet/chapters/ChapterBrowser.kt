@@ -38,6 +38,7 @@ import androidx.compose.ui.res.stringResource
 import io.github.shuretokki.sonnet.R
 import io.github.shuretokki.sonnet.design.keyedItems
 import io.github.shuretokki.sonnet.plugin.ChapterLink
+import io.github.shuretokki.sonnet.plugin.ChapterPath
 import io.github.shuretokki.sonnet.shared.Dimens
 import kotlinx.coroutines.flow.drop
 
@@ -46,8 +47,8 @@ private const val LEADING_ROWS = 2
 @Immutable
 internal data class ChapterLinks(
     val links: List<ChapterLink>,
-    val finished: Set<String>,
-    val reading: String?
+    val finished: Set<ChapterPath>,
+    val reading: ChapterPath?
 )
 
 internal data class NovelChapterHeading(
@@ -258,7 +259,7 @@ private fun LazyListScope.chapterRows(
     raiseReading: Boolean = false,
     showEmpty: Boolean = true
 ) {
-    keyedItems(shown.links, { it.path }) { link ->
+    keyedItems(shown.links, { it.path.text }) { link ->
         val mark = when (link.path) {
             shown.reading -> ChapterStatus.Reading
             in shown.finished -> ChapterStatus.Read

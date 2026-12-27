@@ -178,7 +178,7 @@ private fun LazyGridScope.novels(
         bones()
         return
     }
-    keyedItems(state.novels, { it.path }) { link ->
+    keyedItems(state.novels, { it.path.text }) { link ->
         Box(Modifier.graphicsLayer { alpha = seen.value }) {
             NovelTile(
                 link.cover.picture(state.sourceKey),

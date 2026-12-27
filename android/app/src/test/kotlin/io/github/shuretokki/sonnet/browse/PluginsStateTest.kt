@@ -4,6 +4,7 @@ import io.github.shuretokki.sonnet.plugin.CheckboxSelection
 import io.github.shuretokki.sonnet.plugin.HostRules
 import io.github.shuretokki.sonnet.plugin.InstalledPlugin
 import io.github.shuretokki.sonnet.plugin.ListedPlugin
+import io.github.shuretokki.sonnet.plugin.PluginSite
 import io.github.shuretokki.sonnet.plugin.PluginStore
 import io.github.shuretokki.sonnet.plugin.Revision
 import io.github.shuretokki.sonnet.plugin.SourceKey
@@ -20,12 +21,12 @@ class PluginsStateTest {
     private val installed = InstalledPlugin(
         "one",
         "One",
-        SITE,
+        PluginSite(SITE),
         "English",
         "$SITE/icon",
         LIST,
         current = Revision("1.0", "hash"),
-        hosts = HostRules(SITE)
+        hosts = HostRules(PluginSite(SITE))
     )
     private val listed = mapOf(
         LIST to listOf(
@@ -145,5 +146,13 @@ class PluginsStateTest {
         name: String,
         lang: String,
         version: String
-    ) = ListedPlugin(id, name, SITE, lang, version, SITE, SITE)
+    ) = ListedPlugin(
+        id,
+        name,
+        PluginSite(SITE),
+        lang,
+        version,
+        SITE,
+        SITE
+    )
 }

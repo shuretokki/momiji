@@ -10,7 +10,7 @@ import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 data class ListedPlugin(
     val id: String,
     val name: String,
-    val site: String,
+    val site: PluginSite,
     val lang: String,
     val version: String,
     val url: String,

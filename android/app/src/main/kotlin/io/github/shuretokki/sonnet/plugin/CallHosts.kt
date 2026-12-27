@@ -7,7 +7,7 @@ import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 
 internal class CallHosts(private val rules: HostRules) {
     private val unknown = ConcurrentHashMap.newKeySet<String>()
-    private val site = rules.site.toHttpUrlOrNull()
+    private val site = rules.site.text.toHttpUrlOrNull()
 
     val check = HostCheck { url ->
         if (!allows(url)) throw IOException("Blocked plugin host")

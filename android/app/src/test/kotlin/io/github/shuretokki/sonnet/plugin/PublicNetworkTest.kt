@@ -85,7 +85,7 @@ class PublicNetworkTest {
                 val loop = InetAddress.getByName("127.0.0.1")
                 src.start(loop, 0)
                 dst.start(loop, 0)
-                val site = "http://example.com:${src.port}"
+                val site = PluginSite("http://example.com:${src.port}")
                 val dest = "http://cdn.example.org:${dst.port}/picture"
                 src.enqueue(
                     MockResponse.Builder().code(HTTP_MOVED_TEMP)
@@ -99,7 +99,7 @@ class PublicNetworkTest {
                     .dns(Dns { listOf(loop) }).build()
                 val req = PluginMessage.Fetch(
                     id = 1,
-                    url = site,
+                    url = site.text,
                     method = "GET",
                     headers = emptyMap(),
                     body = null

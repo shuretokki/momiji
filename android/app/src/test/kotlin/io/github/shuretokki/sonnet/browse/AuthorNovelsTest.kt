@@ -1,6 +1,7 @@
 package io.github.shuretokki.sonnet.browse
 
 import io.github.shuretokki.sonnet.plugin.NovelLink
+import io.github.shuretokki.sonnet.plugin.NovelPath
 import io.github.shuretokki.sonnet.plugin.SourceFilter
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -42,7 +43,7 @@ class AuthorNovelsTest {
     @Test(timeout = 5000)
     fun links_keepsANameThatFoundNovels() = runBlocking {
         val novels = AuthorNovels("Mira Vale, Other")
-        val novel = NovelLink("A", "/a")
+        val novel = NovelLink("A", NovelPath("/a"))
         val ask: suspend (String, Int) -> List<NovelLink> = { n, p ->
             val _ = asked.add(n to p)
             if (n == "Mira Vale" && p == 1) {

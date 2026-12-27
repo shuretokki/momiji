@@ -2,6 +2,9 @@ package io.github.shuretokki.sonnet.content
 
 import androidx.core.text.HtmlCompat
 import io.github.shuretokki.sonnet.plugin.ChapterLink
+import io.github.shuretokki.sonnet.plugin.ChapterPath
+import io.github.shuretokki.sonnet.plugin.NovelPath
+import io.github.shuretokki.sonnet.plugin.PluginSite
 import io.github.shuretokki.sonnet.plugin.SourceNovel
 import java.time.OffsetDateTime
 import java.time.ZoneId
@@ -15,9 +18,22 @@ internal const val FIRST_CHAPTER_PAGE = 1
 private const val MAX_RATING_POINTS = 5.0
 private const val UNKNOWN_STATUS = "Unknown"
 
-internal fun novelWebsite(site: String?, path: String): String? =
-    (path.toHttpUrlOrNull() ?: site?.toHttpUrlOrNull()?.resolve(path))
-        ?.toString()
+internal fun novelWebsite(site: PluginSite?, path: NovelPath): String? =
+    resolveWebAddress(site?.text, path.text)
+
+internal fun novelWebsite(
+    site: PluginSite?,
+    path: ChapterPath
+): String? = resolveWebAddress(site?.text, path.text)
+
+internal fun resolveWebAddress(
+    baseUrl: String?,
+    address: String
+): String? {
+    val url = address.toHttpUrlOrNull()
+        ?: baseUrl?.toHttpUrlOrNull()?.resolve(address)
+    return url?.toString()
+}
 
 internal fun String.novelText(): String =
     if ('<' in this || '&' in this) {

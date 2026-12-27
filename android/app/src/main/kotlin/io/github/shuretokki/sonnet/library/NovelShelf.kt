@@ -1,6 +1,8 @@
 package io.github.shuretokki.sonnet.library
 
 import io.github.shuretokki.sonnet.plugin.ChapterLink
+import io.github.shuretokki.sonnet.plugin.ChapterPath
+import io.github.shuretokki.sonnet.plugin.NovelPath
 import io.github.shuretokki.sonnet.plugin.SourceKey
 import kotlin.math.pow
 import kotlinx.serialization.Serializable
@@ -9,7 +11,7 @@ private const val HALF_LIFE_DAYS = 7.0
 private const val MAX_READ_DAYS = 30
 
 @Serializable
-internal data class NovelKey(val source: SourceKey, val path: String)
+internal data class NovelKey(val source: SourceKey, val path: NovelPath)
 
 /**
  * Point where reading stopped.
@@ -23,7 +25,7 @@ internal data class NovelKey(val source: SourceKey, val path: String)
  */
 @Serializable
 internal data class ReadingPlace(
-    val path: String,
+    val path: ChapterPath,
     val name: String,
     val listPage: Int,
     val item: Int = 0,
@@ -55,7 +57,7 @@ internal data class NovelRecord(
     val readDays: List<Long> = emptyList(),
     val seenCount: Int? = null,
     val newCount: Int = 0,
-    val finished: Set<String> = emptySet(),
+    val finished: Set<ChapterPath> = emptySet(),
     val tracksFinished: Boolean = false,
     val checkedAtMs: Long = 0,
     val genres: List<String> = emptyList(),
@@ -72,7 +74,7 @@ internal data class NovelRecord(
         at: ReadingPlace,
         nowMs: Long,
         today: Long,
-        finished: Set<String> = emptySet()
+        finished: Set<ChapterPath> = emptySet()
     ) = copy(
         place = at,
         readAtMs = nowMs,

@@ -3,6 +3,7 @@ package io.github.shuretokki.sonnet.reader
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import io.github.shuretokki.sonnet.library.ReadingPlace
+import io.github.shuretokki.sonnet.plugin.ChapterPath
 import io.github.shuretokki.sonnet.plugin.HostApprovalNeeded
 import io.github.shuretokki.sonnet.sourceui.LoadState
 import io.github.shuretokki.sonnet.sourceui.loadState
@@ -18,7 +19,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 internal interface ReaderActions {
-    fun open(path: String)
+    fun open(path: ChapterPath)
 
     fun showListPage(page: Int)
 
@@ -53,12 +54,13 @@ internal interface ReaderStore {
 
     suspend fun progress(): ReaderProgress
 
-    suspend fun keep(place: ReadingPlace, finished: Set<String>)
+    suspend fun keep(place: ReadingPlace, finished: Set<ChapterPath>)
 }
 
 internal class ReaderViewModel(
     initial: ReaderState,
-    private val fetchBlocks: suspend (String) -> List<ChapterBlock>,
+    private val fetchBlocks:
+    suspend (ChapterPath) -> List<ChapterBlock>,
     private val fetchList: suspend (page: Int) -> ChapterList,
     private val saveHost: suspend (String, Boolean) -> Unit,
     private val store: ReaderStore,
@@ -91,7 +93,7 @@ internal class ReaderViewModel(
         }
     }
 
-    override fun open(path: String) {
+    override fun open(path: ChapterPath) {
         val s = state.value
         val page = s.resume?.takeIf { it.path == path }?.listPage
         if (page == null || page == s.list.page) {
@@ -109,7 +111,7 @@ internal class ReaderViewModel(
         }
     }
 
-    private fun open(path: String, page: ChapterList) {
+    private fun open(path: ChapterPath, page: ChapterList) {
         reading?.cancel()
         extending?.cancel()
         val ready = ahead?.takeIf { it.path == path }
@@ -253,6 +255,6 @@ internal class ReaderViewModel(
 }
 
 private class Ahead(
-    val path: String,
+    val path: ChapterPath,
     val blocks: Deferred<LoadState<List<ChapterBlock>>>
 )

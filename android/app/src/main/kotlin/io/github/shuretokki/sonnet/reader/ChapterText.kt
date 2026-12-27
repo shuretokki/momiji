@@ -8,6 +8,9 @@ import androidx.compose.ui.text.style.BaselineShift
 import androidx.compose.ui.text.style.TextDecoration
 import io.github.shuretokki.sonnet.content.novelWebsite
 import io.github.shuretokki.sonnet.content.pictureAddress
+import io.github.shuretokki.sonnet.content.resolveWebAddress
+import io.github.shuretokki.sonnet.plugin.ChapterPath
+import io.github.shuretokki.sonnet.plugin.PluginSite
 import io.github.shuretokki.sonnet.plugin.SourcePicture
 import org.jsoup.Jsoup
 import org.jsoup.nodes.Element
@@ -128,15 +131,15 @@ private class ChapterText(
 
 internal fun chapterPictureAddress(
     address: String,
-    chapter: String,
-    site: String?
+    chapter: ChapterPath,
+    site: PluginSite?
 ): String? = when {
     address.isBlank() -> null
 
     address.startsWith("data:image/", true) -> address
 
-    else -> novelWebsite(novelWebsite(site, chapter), address)
-        ?: novelWebsite(site, address)
+    else -> resolveWebAddress(novelWebsite(site, chapter), address)
+        ?: resolveWebAddress(site?.text, address)
 }
 
 private fun Element.isHidden() = hasAttr("hidden") ||

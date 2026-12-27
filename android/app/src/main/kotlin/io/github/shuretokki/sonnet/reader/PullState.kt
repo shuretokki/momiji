@@ -12,6 +12,7 @@ import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
+import io.github.shuretokki.sonnet.plugin.ChapterPath
 
 private val PULL_LIMIT = 150.dp
 
@@ -62,7 +63,7 @@ internal class PullState(
 
 @Composable
 internal fun rememberPull(
-    path: String,
+    path: ChapterPath,
     onPulled: () -> Unit
 ): PullState {
     val limit = with(LocalDensity.current) { PULL_LIMIT.toPx() }

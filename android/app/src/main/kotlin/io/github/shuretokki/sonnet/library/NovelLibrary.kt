@@ -3,6 +3,7 @@ package io.github.shuretokki.sonnet.library
 import android.content.Context
 import androidx.datastore.core.DataStore
 import androidx.datastore.core.Serializer
+import io.github.shuretokki.sonnet.plugin.ChapterPath
 import io.github.shuretokki.sonnet.plugin.SourceNovel
 import io.github.shuretokki.sonnet.routes.NovelPage
 import io.github.shuretokki.sonnet.storage.JsonSerializer
@@ -44,7 +45,7 @@ internal class NovelLibrary(
     suspend fun read(
         seed: NovelRecord,
         at: ReadingPlace,
-        finished: Set<String>
+        finished: Set<ChapterPath>
     ) = edit(seed) { it.read(at, clock.millis(), today(), finished) }
 
     suspend fun look(seed: NovelRecord, page: SourceNovel) =

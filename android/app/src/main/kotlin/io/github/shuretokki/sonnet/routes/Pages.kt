@@ -3,6 +3,7 @@ package io.github.shuretokki.sonnet.routes
 import androidx.navigation3.runtime.NavKey
 import io.github.shuretokki.sonnet.plugin.InstalledPlugin
 import io.github.shuretokki.sonnet.plugin.NovelLink
+import io.github.shuretokki.sonnet.plugin.NovelPath
 import io.github.shuretokki.sonnet.plugin.SourceKey
 import kotlinx.serialization.Serializable
 
@@ -23,7 +24,7 @@ data class SourcePage(
 @Serializable
 data class NovelPage(
     val source: SourceKey,
-    val path: String,
+    val path: NovelPath,
     val name: String,
     val cover: String?
 ) : NavKey

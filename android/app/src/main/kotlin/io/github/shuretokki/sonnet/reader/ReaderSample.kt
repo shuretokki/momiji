@@ -23,6 +23,7 @@ import io.github.shuretokki.sonnet.design.RecoloredTheme
 import io.github.shuretokki.sonnet.design.RowSize
 import io.github.shuretokki.sonnet.design.SonnetIconButton
 import io.github.shuretokki.sonnet.design.SonnetTheme
+import io.github.shuretokki.sonnet.plugin.ChapterPath
 import io.github.shuretokki.sonnet.shared.Dimens
 
 internal val sampleTopInset: Dp
@@ -35,7 +36,7 @@ private fun sampleChapter(): ReadyChapter {
     val text = stringResource(R.string.reader_sample_text)
     return remember(title, text) {
         ReadyChapter(
-            "sample",
+            ChapterPath("sample"),
             title,
             text.split("\n\n").map {
                 ChapterBlock.Paragraph(AnnotatedString(it.trim()))

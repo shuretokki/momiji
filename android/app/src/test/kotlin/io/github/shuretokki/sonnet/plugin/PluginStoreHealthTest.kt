@@ -158,7 +158,7 @@ class PluginStoreHealthTest {
 private val entry = ListedPlugin(
     "demo",
     "Demo",
-    "https://example.org",
+    PluginSite("https://example.org"),
     "en",
     "1",
     "https://example.org/source.js",
@@ -168,12 +168,12 @@ private val entry = ListedPlugin(
 internal val healthTestPlugin = InstalledPlugin(
     id = "demo",
     name = "Demo",
-    site = "https://example.org",
+    site = entry.site,
     lang = "en",
     iconUrl = "https://example.org/icon.png",
     listUrl = "https://example.org/list.json",
     current = Revision("1", "demo"),
-    hosts = HostRules("https://example.org")
+    hosts = HostRules(entry.site)
 )
 
 internal class MemoryPluginStore(initial: PluginStore) :

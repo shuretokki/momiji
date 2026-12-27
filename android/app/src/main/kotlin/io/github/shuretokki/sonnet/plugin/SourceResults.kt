@@ -55,7 +55,7 @@ internal fun String?.picture(key: SourceKey?): SourcePicture? =
 @Serializable
 data class NovelLink(
     val name: String,
-    val path: String,
+    val path: NovelPath,
     val cover: String? = null
 ) {
     val hasCover get() = !cover.isNullOrBlank()
@@ -64,7 +64,7 @@ data class NovelLink(
 @Serializable
 data class SourceNovel(
     val name: String,
-    val path: String,
+    val path: NovelPath,
     val cover: String? = null,
     val author: String? = null,
     val artist: String? = null,
@@ -79,7 +79,7 @@ data class SourceNovel(
 @Serializable
 data class ChapterLink(
     val name: String,
-    val path: String,
+    val path: ChapterPath,
     val releaseTime: String? = null,
     val chapterNumber: Double? = null,
     val page: String? = null

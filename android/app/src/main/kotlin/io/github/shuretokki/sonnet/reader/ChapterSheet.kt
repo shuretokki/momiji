@@ -8,6 +8,7 @@ import io.github.shuretokki.sonnet.chapters.ChapterPages
 import io.github.shuretokki.sonnet.chapters.ReaderChapters
 import io.github.shuretokki.sonnet.design.SonnetSheet
 import io.github.shuretokki.sonnet.design.pulse
+import io.github.shuretokki.sonnet.plugin.ChapterPath
 import io.github.shuretokki.sonnet.sourceui.LoadState
 import io.github.shuretokki.sonnet.sourceui.ProblemNotice
 
@@ -26,7 +27,7 @@ internal fun ChapterSheet(
 private fun ChapterChoices(
     state: ReaderState,
     actions: ReaderActions,
-    onOpen: (String) -> Unit
+    onOpen: (ChapterPath) -> Unit
 ) {
     ChapterPages(
         state.list.page,

@@ -140,7 +140,7 @@ private fun PluginLinks(
     ActionRow(
         R.drawable.ph_globe,
         stringResource(R.string.open_website),
-        { browser.openUri(plugin.site) },
+        { browser.openUri(plugin.site.text) },
         Modifier.cardRow(first, last = repository == null)
     )
     repository?.let {

@@ -23,7 +23,7 @@ data class PluginDetails(
 data class InstalledPlugin(
     val id: String,
     val name: String,
-    val site: String,
+    val site: PluginSite,
     val lang: String,
     val iconUrl: String,
     val listUrl: String,

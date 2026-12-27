@@ -23,7 +23,7 @@ private const val CONNECT_TIMEOUT_MS = 30_000L
 @Serializable
 data class SourceKey(val listUrl: String, val id: String) {
     /** Name one novel's cover. Two sources can use equal paths. */
-    fun coverKey(path: String) = "$listUrl $id $path"
+    fun coverKey(path: NovelPath) = "$listUrl $id ${path.text}"
 
     /** Name one plugin's own web view profile. */
     internal val profile get() = "$listUrl $id"
@@ -110,7 +110,7 @@ internal data class SourceRevision(
 )
 
 private suspend fun SourceRevision.account(): SiteAccount? {
-    val site = hosts.site.toHttpUrlOrNull()
+    val site = hosts.site.text.toHttpUrlOrNull()
         ?.takeIf { hosts.signedIn }
     return site?.let { openAccount(key.profile, it) }
 }

@@ -2,7 +2,9 @@ package io.github.shuretokki.sonnet.novel
 
 import io.github.shuretokki.sonnet.chapters.visibleChapters
 import io.github.shuretokki.sonnet.plugin.ChapterLink
+import io.github.shuretokki.sonnet.plugin.ChapterPath
 import io.github.shuretokki.sonnet.plugin.HostApprovalNeeded
+import io.github.shuretokki.sonnet.plugin.NovelPath
 import io.github.shuretokki.sonnet.plugin.SourceKey
 import io.github.shuretokki.sonnet.plugin.SourceNovel
 import io.github.shuretokki.sonnet.routes.NovelPage
@@ -15,7 +17,7 @@ import org.junit.Test
 class NovelViewModelTest {
     private val route = NovelPage(
         SourceKey("https://plugins.example/list", "source"),
-        "/novel",
+        NovelPath("/novel"),
         "Preview",
         "https://example.org/cover"
     )
@@ -24,15 +26,23 @@ class NovelViewModelTest {
     @Test(timeout = 5000)
     fun selectPage_loadsOnlyWhenSelected() = runBlocking {
         val calls = mutableListOf<Int>()
-        val first = ChapterLink("Arrival", "/one", chapterNumber = 1.0)
-        val next = ChapterLink("Flight", "/two", chapterNumber = 2.0)
-        val last = ChapterLink("Return", "/last")
+        val first = ChapterLink(
+            "Arrival",
+            ChapterPath("/one"),
+            chapterNumber = 1.0
+        )
+        val next = ChapterLink(
+            "Flight",
+            ChapterPath("/two"),
+            chapterNumber = 2.0
+        )
+        val last = ChapterLink("Return", ChapterPath("/last"))
         val vm = NovelViewModel(
             initial,
             fetchNovel = {
                 SourceNovel(
                     "Novel",
-                    "/novel",
+                    route.path,
                     totalPages = 2,
                     chapters = listOf(next, first, first)
                 )
@@ -70,7 +80,7 @@ class NovelViewModelTest {
             fetchNovel = {
                 if (decisions.isEmpty()) throw HostApprovalNeeded(hosts)
                 assertEquals(hosts.associateWith { false }, decisions)
-                SourceNovel("Novel", "/novel")
+                SourceNovel("Novel", route.path)
             },
             fetchPage = { error("Unexpected page request") },
             saveHost = { host, allow -> decisions[host] = allow },

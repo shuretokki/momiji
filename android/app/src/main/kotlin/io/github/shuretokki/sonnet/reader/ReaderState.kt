@@ -4,6 +4,8 @@ import io.github.shuretokki.sonnet.content.FIRST_CHAPTER_PAGE
 import io.github.shuretokki.sonnet.library.ReadingPlace
 import io.github.shuretokki.sonnet.plugin.ChapterContent
 import io.github.shuretokki.sonnet.plugin.ChapterLink
+import io.github.shuretokki.sonnet.plugin.ChapterPath
+import io.github.shuretokki.sonnet.plugin.PluginSite
 import io.github.shuretokki.sonnet.plugin.SourceKey
 import io.github.shuretokki.sonnet.plugin.SourcePicture
 import io.github.shuretokki.sonnet.plugin.picture
@@ -18,7 +20,7 @@ internal data class ChapterList(
 
 internal data class ReaderProgress(
     val place: ReadingPlace? = null,
-    val finished: Set<String> = emptySet()
+    val finished: Set<ChapterPath> = emptySet()
 )
 
 /**
@@ -31,7 +33,7 @@ internal data class ReaderProgress(
  */
 internal data class ReaderState(
     val sourceName: String,
-    val path: String,
+    val path: ChapterPath,
     val list: ChapterList,
     val listLoad: LoadState<ChapterList> = LoadState.Loading,
     val blocks: LoadState<List<ChapterBlock>> = LoadState.Loading,
@@ -39,10 +41,10 @@ internal data class ReaderState(
     val openPage: ChapterList = list,
     val start: ReadingPlace? = null,
     val novelName: String = "",
-    val opened: String = path,
+    val opened: ChapterPath = path,
     val later: List<ReadyChapter> = emptyList(),
     val from: ReadingPlace? = null,
-    val finished: Set<String> = emptySet(),
+    val finished: Set<ChapterPath> = emptySet(),
     val allowsChapterPrefetch: Boolean = true
 ) {
     private val idx = openPage.chapters.indexOfFirst { it.path == path }
@@ -112,7 +114,7 @@ internal data class ReaderState(
                 !(openPage.page == FIRST_CHAPTER_PAGE && idx == 0)
         )
 
-    fun titleOf(path: String) =
+    fun titleOf(path: ChapterPath) =
         openPage.chapters.find { it.path == path }?.name.orEmpty()
             .ifEmpty {
                 start?.takeIf { it.path == path }?.name.orEmpty()
@@ -125,11 +127,11 @@ internal data class ReaderState(
     val leavesRead get() = resume == null && hasContent(path)
 
     /** Chapters with text above one in a scrolling strip. */
-    fun above(path: String) = strip?.chapters.orEmpty()
+    fun above(path: ChapterPath) = strip?.chapters.orEmpty()
         .takeWhile { it.path != path }
         .filter { it.blocks.isNotEmpty() }.map { it.path }.toSet()
 
-    fun hasContent(path: String) = strip?.chapters?.any {
+    fun hasContent(path: ChapterPath) = strip?.chapters?.any {
         it.path == path && it.blocks.isNotEmpty()
     } == true
 
@@ -149,8 +151,8 @@ internal data class ReaderState(
 
 internal fun ChapterContent.blocks(
     key: SourceKey,
-    path: String,
-    site: String?
+    path: ChapterPath,
+    site: PluginSite?
 ): List<ChapterBlock> = when (this) {
     is ChapterContent.Text -> parseChapterText(html) {
         chapterPictureAddress(it, path, site).picture(key)

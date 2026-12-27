@@ -169,7 +169,7 @@ internal fun LazyListScope.alsoReading(
         val key = arrayListOf("also")
         for (novel in pair) {
             val id = novel.key
-            key += listOf(id.source.listUrl, id.source.id, id.path)
+            key += listOf(id.source.listUrl, id.source.id, id.path.text)
         }
         item(key) {
             val gap = if (i == 0) 0.dp else Dimens.spaceSm

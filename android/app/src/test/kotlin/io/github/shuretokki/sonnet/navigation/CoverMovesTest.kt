@@ -1,6 +1,7 @@
 package io.github.shuretokki.sonnet.navigation
 
 import io.github.shuretokki.sonnet.library.ShelfKind
+import io.github.shuretokki.sonnet.plugin.NovelPath
 import io.github.shuretokki.sonnet.plugin.SourceKey
 import io.github.shuretokki.sonnet.routes.NovelPage
 import org.junit.Assert.assertFalse
@@ -9,7 +10,8 @@ import org.junit.Test
 
 class CoverMovesTest {
     private val source = SourceKey("https://example.test", "source")
-    private val novel = NovelPage(source, "/novel", "Novel", null)
+    private val novel =
+        NovelPage(source, NovelPath("/novel"), "Novel", null)
     private val history = ShelfPage(ShelfKind.History)
 
     @Test

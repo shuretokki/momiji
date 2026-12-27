@@ -13,7 +13,7 @@ import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
  */
 @Serializable
 data class HostRules(
-    val site: String,
+    val site: PluginSite,
     val allowed: Set<String> = emptySet(),
     val denied: Set<String> = emptySet(),
     val signedIn: Boolean = false
@@ -25,7 +25,8 @@ data class HostRules(
             base == null || base in denied -> HostAccess.Denied
 
             base in allowed ||
-                base == site.toHttpUrlOrNull()?.topPrivateDomain() ->
+                base == site.text.toHttpUrlOrNull()
+                    ?.topPrivateDomain() ->
                 HostAccess.Allowed
 
             else -> HostAccess.Unknown

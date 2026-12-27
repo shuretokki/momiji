@@ -2,6 +2,7 @@ package io.github.shuretokki.sonnet.reader
 
 import io.github.shuretokki.sonnet.library.ReadingPlace
 import io.github.shuretokki.sonnet.plugin.ChapterLink
+import io.github.shuretokki.sonnet.plugin.ChapterPath
 import io.github.shuretokki.sonnet.sourceui.LoadState
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.cancelChildren
@@ -21,7 +22,7 @@ private const val PAGE_SIZE = 10
 class KeepPlaceTest {
     private val kept = mutableListOf<ReadingPlace>()
     private var old: ReadingPlace? = null
-    private var finished = emptySet<String>()
+    private var finished = emptySet<ChapterPath>()
     private val store = object : ReaderStore {
         override val settings: Flow<ReaderSettings> =
             flowOf(ReaderSettings())
@@ -34,7 +35,7 @@ class KeepPlaceTest {
 
         override suspend fun keep(
             place: ReadingPlace,
-            finished: Set<String>
+            finished: Set<ChapterPath>
         ) {
             val _ = kept.add(place)
             this@KeepPlaceTest.finished += finished
@@ -54,12 +55,12 @@ class KeepPlaceTest {
         val strip = checkNotNull(s.strip)
         val spot = strip.spot(strip.chapters.first().itemCount)
         vm.keepPlace(spot, offsetPx = 0, finished = false)
-        assertEquals("/19", last().path)
-        assertEquals(setOf("/18"), finished)
+        assertEquals("/19", last().path.text)
+        assertEquals(setOf(ChapterPath("/18")), finished)
         assertEquals(finished, vm.state.value.finished)
         vm.keepPlace(spot, offsetPx = 0, finished = true)
-        assertEquals("/19", last().path)
-        assertEquals(setOf("/18", "/19"), finished)
+        assertEquals("/19", last().path.text)
+        assertEquals(setOf(at(18).path, at(19).path), finished)
         assertNull(vm.state.value.resume)
     }
 
@@ -80,13 +81,13 @@ class KeepPlaceTest {
         old = at(6).copy(item = 1, offsetPx = 30)
         val vm = reader(18)
         val _ = vm.ready(18)
-        vm.open("/6")
+        vm.open(ChapterPath("/6"))
         val s = vm.ready(6)
         assertEquals(old, s.start)
         assertEquals(1, s.openPage.page)
         assertNull(s.resume)
         vm.scroll(6)
-        assertEquals("/6", last().path)
+        assertEquals("/6", last().path.text)
     }
 
     @Test(timeout = 5000)
@@ -95,7 +96,7 @@ class KeepPlaceTest {
         val vm = reader(7)
         assertNull(vm.ready(7).resume)
         vm.scroll(7)
-        assertEquals("/7", last().path)
+        assertEquals("/7", last().path.text)
     }
 
     @Test(timeout = 5000)
@@ -117,7 +118,7 @@ class KeepPlaceTest {
         }
         assertNull(vm.state.value.resume)
         vm.scroll(7)
-        assertEquals("/7", last().path)
+        assertEquals("/7", last().path.text)
         assertFalse(last().sample)
     }
 
@@ -131,7 +132,7 @@ class KeepPlaceTest {
         val again = reader(1)
         assertNull(again.ready(1).resume)
         again.scroll(1)
-        assertEquals("/1", last().path)
+        assertEquals("/1", last().path.text)
         assertFalse(last().sample)
     }
 
@@ -146,11 +147,11 @@ class KeepPlaceTest {
 
     @Test(timeout = 5000)
     fun droppedChapter_offersNoWayBack() = placeTest {
-        old = ReadingPlace("/gone", "Gone", 1)
+        old = ReadingPlace(ChapterPath("/gone"), "Gone", 1)
         val vm = reader(5)
         assertNull(vm.ready(5).resume)
         vm.scroll(5)
-        assertEquals("/5", last().path)
+        assertEquals("/5", last().path.text)
     }
 
     @Test(timeout = 5000)
@@ -158,9 +159,9 @@ class KeepPlaceTest {
         old = at(6)
         val vm = reader(6)
         val _ = vm.ready(6)
-        vm.open("/9")
+        vm.open(ChapterPath("/9"))
         vm.scroll(6)
-        assertEquals("/9", vm.state.value.path)
+        assertEquals("/9", vm.state.value.path.text)
         assertTrue(kept.isEmpty())
     }
 
@@ -171,7 +172,7 @@ class KeepPlaceTest {
         }
 
     private fun at(number: Int) = ReadingPlace(
-        "/$number",
+        ChapterPath("/$number"),
         "Chapter $number",
         pageOf(number)
     )
@@ -184,12 +185,17 @@ class KeepPlaceTest {
     }
 
     private fun CoroutineScope.reader(number: Int) = ReaderViewModel(
-        ReaderState("Source", "/$number", ChapterList(pageOf(number))),
+        ReaderState(
+            "Source",
+            ChapterPath("/$number"),
+            ChapterList(pageOf(number))
+        ),
         fetchBlocks = { listOf(ChapterBlock.Separator) },
         fetchList = { page ->
             val first = (page - 1) * PAGE_SIZE + 1
             val links = List(PAGE_SIZE) {
-                ChapterLink("Chapter ${first + it}", "/${first + it}")
+                val n = first + it
+                ChapterLink("Chapter $n", ChapterPath("/$n"))
             }
             ChapterList(page, 2, links)
         },
@@ -202,13 +208,15 @@ class KeepPlaceTest {
         number: Int,
         finished: Boolean = false
     ) {
-        val chapter = ReadyChapter("/$number", "", emptyList())
+        val path = ChapterPath("/$number")
+        val chapter = ReadyChapter(path, "", emptyList())
         keepPlace(Spot(chapter, 0, 1), 0, finished)
     }
 
     private suspend fun ReaderViewModel.ready(number: Int) =
         state.first {
-            it.path == "/$number" && it.blocks is LoadState.Ready &&
+            it.path.text == "/$number" &&
+                it.blocks is LoadState.Ready &&
                 it.listLoad is LoadState.Ready && it.title.isNotEmpty()
         }
 }

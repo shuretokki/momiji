@@ -77,11 +77,11 @@ internal fun ChapterView(
         verticalArrangement = EndAtBottom
     ) {
         for ((i, chapter) in chapters.withIndex()) {
-            item(chapter.path) {
+            item(chapter.path.text) {
                 ChapterTitle(chapter, text.novel, settings, style)
             }
             blocks(chapter, settings, style)
-            item("${chapter.path} end") {
+            item("${chapter.path.text} end") {
                 if (chapter.blocks.isEmpty()) EmptyChapter()
                 chapters.getOrNull(i + 1)?.let { ChapterJoin(it) }
                     ?: ChapterEnd(chapter, text.ways, pull, callbacks)
@@ -135,7 +135,7 @@ internal fun LazyListScope.blocks(
     val comic = list.all { it is ChapterBlock.Picture }
     keyedItemsIndexed(
         list,
-        { i, _ -> "${chapter.path} $i" }
+        { i, _ -> "${chapter.path.text} $i" }
     ) { _, block ->
         if (block is ChapterBlock.Picture) {
             val inset = Modifier.padding(
