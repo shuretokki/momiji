@@ -2,8 +2,6 @@ package io.github.shuretokki.sonnet.appearance
 
 import kotlinx.serialization.Serializable
 
-internal val textPercents = 80..140
-
 @Serializable
 data class Appearance(
     val mode: Mode = Mode.System,
@@ -22,6 +20,8 @@ data class Appearance(
     /** Picked font, or a default. */
     val typeface get() = font ?: Typeface.Inter
 }
+
+internal val textPercents = 80..140
 
 @Serializable
 enum class Mode {

@@ -10,15 +10,6 @@ import androidx.javascriptengine.SandboxUnsupportedException
 import io.github.shuretokki.sonnet.verify.SiteAccount
 import kotlinx.coroutines.guava.await
 
-private const val HOST_FILE = "plugin-host.js"
-private const val HEAP_LIMIT_BYTES = 128L * 1024 * 1024
-
-private val NEEDED_FEATURES =
-    listOf(
-        JavaScriptSandbox.JS_FEATURE_PROMISE_RETURN,
-        JavaScriptSandbox.JS_FEATURE_EVALUATE_WITHOUT_TRANSACTION_LIMIT
-    )
-
 /**
  * Run plugin code in a process that cannot reach this app's data.
  *
@@ -128,3 +119,12 @@ private constructor(
         }
     }
 }
+
+private const val HEAP_LIMIT_BYTES = 128L * 1024 * 1024
+private const val HOST_FILE = "plugin-host.js"
+
+private val NEEDED_FEATURES =
+    listOf(
+        JavaScriptSandbox.JS_FEATURE_PROMISE_RETURN,
+        JavaScriptSandbox.JS_FEATURE_EVALUATE_WITHOUT_TRANSACTION_LIMIT
+    )

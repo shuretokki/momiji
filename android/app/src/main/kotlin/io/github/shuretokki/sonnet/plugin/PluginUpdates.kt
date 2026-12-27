@@ -7,11 +7,6 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
-private const val REFRESH_INTERVAL_MS = 21_600_000L
-
-internal fun InstalledPlugin.hasUpdate(latest: ListedPlugin?) =
-    latest != null && latest.version != current.version
-
 /** Find installed plugins that have another version in their list. */
 internal class PluginUpdates(
     private val library: PluginLibrary,
@@ -48,3 +43,8 @@ internal class PluginUpdates(
         return last == null || nowMs() - last >= REFRESH_INTERVAL_MS
     }
 }
+
+internal fun InstalledPlugin.hasUpdate(latest: ListedPlugin?) =
+    latest != null && latest.version != current.version
+
+private const val REFRESH_INTERVAL_MS = 21_600_000L

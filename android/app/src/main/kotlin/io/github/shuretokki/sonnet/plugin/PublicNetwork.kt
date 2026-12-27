@@ -63,7 +63,7 @@ private fun redirect(res: Response): Request? {
     return next.build()
 }
 
-private fun HttpUrl.sameOrigin(other: HttpUrl): Boolean =
+internal fun HttpUrl.sameOrigin(other: HttpUrl): Boolean =
     host == other.host && port == other.port && scheme == other.scheme
 
 private const val MAX_REDIRECTS = 20

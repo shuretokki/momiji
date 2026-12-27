@@ -141,8 +141,7 @@ class PluginLibrary(
                 }
                 val _ = code.readVerified(plugin.current)
                 val hosts = plugin.hosts.copy(signedIn = false)
-                val p = plugin.copy(hosts = hosts)
-                copy(installed = installed + p)
+                copy(installed = installed + plugin.copy(hosts = hosts))
             }
             Result.success(saved)
         } catch (e: IOException) {

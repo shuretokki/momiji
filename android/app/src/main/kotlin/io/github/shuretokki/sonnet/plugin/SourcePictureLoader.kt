@@ -129,7 +129,7 @@ private fun pictureHop(
     } else {
         fallbackHeaders
     }
-    val same = req.url.samePictureOrigin(chain.call().request().url)
+    val same = req.url.sameOrigin(chain.call().request().url)
     val b = req.newBuilder()
     for ((name, value) in pictureHopHeaders(scope.headers, same)) {
         val _ = b.header(name, value)
@@ -148,9 +148,6 @@ private fun pictureHop(
     // restore this request before redirect handling copies its headers.
     return res.newBuilder().request(req).build()
 }
-
-private fun HttpUrl.samePictureOrigin(other: HttpUrl) =
-    host == other.host && port == other.port && scheme == other.scheme
 
 private val redirectHeaders = setOf("user-agent", "referer")
 

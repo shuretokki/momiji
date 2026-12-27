@@ -16,14 +16,6 @@ import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonElement
 
-private const val CALL_TIMEOUT_MS = 45_000L
-
-private val messages =
-    Json {
-        classDiscriminator = "type"
-        ignoreUnknownKeys = true
-    }
-
 /** One loaded plugin. Run one call at a time. */
 internal class PluginRunner(
     private val channel: PluginChannel,
@@ -117,3 +109,11 @@ internal class PluginRunner(
 
     override fun close() = channel.close()
 }
+
+private const val CALL_TIMEOUT_MS = 45_000L
+
+private val messages =
+    Json {
+        classDiscriminator = "type"
+        ignoreUnknownKeys = true
+    }
