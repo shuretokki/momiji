@@ -48,8 +48,11 @@ import io.github.shuretokki.momiji.design.NoticeBar
 import io.github.shuretokki.momiji.design.NoticeHost
 import io.github.shuretokki.momiji.design.TabFrame
 import io.github.shuretokki.momiji.design.pageSlide
+import io.github.shuretokki.momiji.library.hasBothKinds
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
 /**
@@ -63,7 +66,11 @@ fun MomijiApp(modifier: Modifier = Modifier) {
     val saved by store.data.collectAsStateWithLifecycle(null)
     val appearance = saved ?: return
     val scope = rememberCoroutineScope()
-    MomijiTheme(appearance) {
+    val shelf = momijiApp().novels.shelf
+    val mixed by remember(shelf) {
+        shelf.map { it.hasBothKinds }.distinctUntilChanged()
+    }.collectAsStateWithLifecycle(false)
+    MomijiTheme(appearance, labelFormats = mixed) {
         AppShell(
             appearance,
             onChange = { edit ->

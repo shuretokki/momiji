@@ -190,7 +190,7 @@ private fun LazyListScope.coverRows(
         hero,
         choice?.picked
     )
-    jumpBackGrid(novels, callbacks, showKinds = choice != null)
+    jumpBackGrid(novels, callbacks)
 }
 
 private const val MAX_UNREAD_TILES = 15
@@ -238,7 +238,8 @@ private fun LazyListScope.recordShelf(
                         cover = ListCoverOptions(
                             it.key.source.coverKey(it.key.path)
                                 .takeIf { origin.isFrom(key) },
-                            loadingColor = it.loadingColor
+                            loadingColor = it.loadingColor,
+                            kind = it.kind
                         ),
                         hold = options { callbacks.onHold(it) }
                     ) { RecordNote(it) }

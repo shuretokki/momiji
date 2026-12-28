@@ -26,9 +26,12 @@ class NovelKindTest {
     )
 
     @Test
-    fun resolveLinkKind_prefersLinkThenShelfThenPlugin() {
+    fun resolveLinkKind_prefersLinkThenRecordThenDefaultThenSource() {
         val key = seed.key
-        val saved = seed.copy(saidKind = TitleKind.Comic)
+        val saved = seed.copy(
+            saidKind = TitleKind.Comic,
+            learnedKind = TitleKind.Novel
+        )
         val shelf = NovelShelf(listOf(saved))
         val link = NovelLink(
             seed.name,
@@ -44,13 +47,58 @@ class NovelKindTest {
             TitleKind.Novel,
             shelf.resolveLinkKind(novel, key.source)
         )
-        val other = key.source.copy(id = "other")
+        val read = saved.copy(saidKind = null)
+        val other = link.copy(path = NovelPath("/undeclared"))
+        val comicShelf = NovelShelf(
+            listOf(
+                saved,
+                seed.copy(key = key.copy(path = other.path))
+            )
+        )
         assertEquals(
             TitleKind.Novel,
-            shelf.resolveLinkKind(link, other)
+            comicShelf.resolveLinkKind(other, key.source)
         )
-        val blank = NovelLink(seed.name, key.path)
-        assertNull(shelf.resolveLinkKind(blank, other))
+        assertEquals(
+            TitleKind.Novel,
+            NovelShelf(listOf(read)).resolveLinkKind(
+                link.copy(defaultKind = TitleKind.Comic),
+                key.source
+            )
+        )
+        val blank = other.copy(defaultKind = null)
+        assertEquals(
+            TitleKind.Comic,
+            comicShelf.resolveLinkKind(blank, key.source)
+        )
+    }
+
+    @Test
+    fun sourceKind_defaultsToNovelWithoutEvidence() {
+        val shelf = NovelShelf(listOf(seed))
+        assertEquals(TitleKind.Novel, shelf.sourceKind(seed.key.source))
+        assertEquals(
+            TitleKind.Novel,
+            shelf.resolveLinkKind(
+                NovelLink("One", seed.key.path),
+                seed.key.source
+            )
+        )
+    }
+
+    @Test
+    fun sourceKind_infersComicFromKnownComics() {
+        val comic = seed.copy(learnedKind = TitleKind.Comic)
+        val shelf = NovelShelf(listOf(seed, comic))
+        assertEquals(TitleKind.Comic, shelf.sourceKind(seed.key.source))
+    }
+
+    @Test
+    fun sourceKind_defaultsToNovelForMixedEvidence() {
+        val novel = seed.copy(saidKind = TitleKind.Novel)
+        val comic = seed.copy(learnedKind = TitleKind.Comic)
+        val shelf = NovelShelf(listOf(novel, comic))
+        assertEquals(TitleKind.Novel, shelf.sourceKind(seed.key.source))
     }
 
     @Test
@@ -68,12 +116,10 @@ class NovelKindTest {
     }
 
     @Test
-    fun matchesKind_unknownTitlesOnlyInAll() {
+    fun matchesKind_includesBothFormatsInAll() {
         val all: TitleKind? = null
-        assertTrue(all.matchesKind(null))
         for (kind in TitleKind.entries) {
             assertTrue(all.matchesKind(kind))
-            assertFalse(kind.matchesKind(null))
             assertTrue(kind.matchesKind(kind))
         }
         assertFalse(TitleKind.Comic.matchesKind(TitleKind.Novel))
@@ -90,7 +136,9 @@ class NovelKindTest {
 
     @Test
     fun read_upgradesLearnedNovelOnlyForPictures() {
-        assertNull(seed.read(place, 0, 0).kind)
+        val start = seed.read(place, 0, 0)
+        assertNull(start.learnedKind)
+        assertEquals(TitleKind.Novel, start.kind)
         assertFalse(seed.isComic)
         val novel = seed.read(place, 0, 0, learned = TitleKind.Novel)
         assertEquals(TitleKind.Novel, novel.kind)
@@ -109,10 +157,12 @@ class NovelKindTest {
             learnedKind = TitleKind.Comic
         )
         val buf = ByteArrayOutputStream()
-        NovelShelfSerializer.writeTo(NovelShelf(listOf(novel)), buf)
+        val row = novel.copy(sourceKind = TitleKind.Comic)
+        NovelShelfSerializer.writeTo(NovelShelf(listOf(row)), buf)
         val json = buf.toByteArray().decodeToString()
         assertTrue(json.contains("\"saidKind\":\"novel\""))
         assertTrue(json.contains("\"learnedKind\":\"comic\""))
+        assertFalse(json.contains("sourceKind"))
         val shelf =
             NovelShelfSerializer.readFrom(json.byteInputStream())
         assertEquals(novel, shelf.novels.single())

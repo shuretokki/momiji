@@ -25,6 +25,27 @@ internal data class NovelShelf(
     val fresh get() = saved.filter { it.newCount > 0 }
     val unread get() = saved.filter { it.place == null }
 
+    private val sourceKinds by lazy {
+        novels.groupBy { it.key.source }.mapValues { (_, group) ->
+            val known = group.mapNotNull { it.knownKind }.toSet()
+            if (known == setOf(TitleKind.Comic)) {
+                TitleKind.Comic
+            } else {
+                TitleKind.Novel
+            }
+        }
+    }
+
+    /**
+     * Infer a source's format from its declared or learned kinds.
+     *
+     * @param source Plugin that serves these titles.
+     * @return Comic if at least one format is known and all known
+     *     formats are Comic. Return Novel otherwise.
+     */
+    fun sourceKind(source: SourceKey): TitleKind =
+        sourceKinds[source] ?: TitleKind.Novel
+
     /**
      * Weigh how much a person reads from one source.
      *
@@ -136,6 +157,8 @@ private const val MAX_READ_DAYS = 30
  * @property saidKind Format reported by this source, or null if absent.
  * @property learnedKind Format from chapters, or null if unknown.
  * @property coverColor Local color sample, or null when unknown.
+ * @property sourceKind Inferred source format. This field stays in
+ *     memory.
  */
 @Serializable
 internal data class NovelRecord(
@@ -157,10 +180,12 @@ internal data class NovelRecord(
     val completed: Boolean = false,
     val saidKind: TitleKind? = null,
     val learnedKind: TitleKind? = null,
-    @Transient val coverColor: SavedCoverColor? = null
+    @Transient val coverColor: SavedCoverColor? = null,
+    @Transient val sourceKind: TitleKind = TitleKind.Novel
 ) {
     val kept get() = saved || place != null
-    val kind get() = saidKind ?: learnedKind
+    val knownKind get() = saidKind ?: learnedKind
+    val kind get() = knownKind ?: sourceKind
     val isComic get() = kind == TitleKind.Comic
     val loadingColor get() = coverColor?.takeIf { it.address == cover }
         ?.argb

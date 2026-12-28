@@ -17,7 +17,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -28,6 +27,9 @@ import io.github.shuretokki.momiji.design.menuFadeSpring
 import io.github.shuretokki.momiji.design.pressArea
 import io.github.shuretokki.momiji.design.pulse
 import io.github.shuretokki.momiji.shared.Dimens
+import io.github.shuretokki.momiji.source.LabeledName
+import io.github.shuretokki.momiji.source.TitleLabelPlace
+import io.github.shuretokki.momiji.source.titleLabels
 
 /**
  * Show a novel title over its cover and place author details below.
@@ -43,14 +45,12 @@ internal fun ColumnScope.BannerText(
     opening: (() -> Float)?,
     onAuthor: (String) -> Unit
 ) {
-    val c = MomijiTheme.colors
-    Text(
+    LabeledName(
         state.title,
-        Modifier.reveal(opening, Reveal.Title).semantics { heading() },
-        color = c.text,
+        titleLabels(state.kind, TitleLabelPlace.DetailHeading),
+        MomijiTheme.text.display,
         maxLines = 4,
-        overflow = TextOverflow.Ellipsis,
-        style = MomijiTheme.text.display
+        modifier = Modifier.reveal(opening, Reveal.Title)
     )
     val fade = Modifier.reveal(opening, Reveal.Facts)
     AuthorAndFacts(state, onAuthor, fade, fadeIn(menuFadeSpring))

@@ -52,6 +52,11 @@ import io.github.shuretokki.momiji.plugin.picture
 import io.github.shuretokki.momiji.shared.Dimens
 import io.github.shuretokki.momiji.source.Cover
 import io.github.shuretokki.momiji.source.CoverFace
+import io.github.shuretokki.momiji.source.LabeledCover
+import io.github.shuretokki.momiji.source.LabeledName
+import io.github.shuretokki.momiji.source.LabeledNote
+import io.github.shuretokki.momiji.source.TitleLabelPlace
+import io.github.shuretokki.momiji.source.titleLabels
 
 private val COMPACT_WIDTH = 360.dp
 private const val COMPACT_TEXT_SCALE = 1.30f
@@ -127,29 +132,32 @@ private fun ContinueCapsule(
             PressRow(onClick = {
                 close()
                 reading.onRead(title)
-            }) {
-                Cover(
-                    title.cover.picture(title.key.source),
-                    title.name,
-                    Modifier.width(MENU_COVER_WIDTH),
-                    face = CoverFace.Wordless
-                )
-                Column {
-                    Text(
-                        title.name,
-                        style = MomijiTheme.text.name,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                    Text(
-                        title.place?.name.orEmpty(),
-                        color = MomijiTheme.colors.textSoft,
-                        style = MomijiTheme.text.note,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                }
-            }
+            }) { ContinueMenuTitle(title) }
+        }
+    }
+}
+
+@Composable
+private fun ContinueMenuTitle(title: NovelRecord) {
+    val label = titleLabels(title.kind, TitleLabelPlace.Row)
+    LabeledCover(label) {
+        Cover(
+            title.cover.picture(title.key.source),
+            title.name,
+            Modifier.width(MENU_COVER_WIDTH),
+            face = CoverFace.Wordless
+        )
+    }
+    Column {
+        LabeledName(title.name, label, MomijiTheme.text.name, 2)
+        LabeledNote(label) {
+            Text(
+                title.place?.name.orEmpty(),
+                color = MomijiTheme.colors.textSoft,
+                style = MomijiTheme.text.note,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis
+            )
         }
     }
 }

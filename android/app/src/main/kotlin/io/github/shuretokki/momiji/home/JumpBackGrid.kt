@@ -31,9 +31,7 @@ import io.github.shuretokki.momiji.source.CoverFace
 import io.github.shuretokki.momiji.source.LabeledCover
 import io.github.shuretokki.momiji.source.LabeledName
 import io.github.shuretokki.momiji.source.LabeledNote
-import io.github.shuretokki.momiji.source.ListCoverOptions
 import io.github.shuretokki.momiji.source.TitleLabelPlace
-import io.github.shuretokki.momiji.source.shownWhen
 import io.github.shuretokki.momiji.source.titleLabels
 
 private const val GRID_COLUMNS = 3
@@ -62,12 +60,10 @@ internal fun NovelShelf.jumpBackTitles(
  * @receiver Home list that contains this grid between shelves.
  * @param novels Titles in reading order, excluding a featured title.
  * @param callbacks Actions for reading, options, and View all.
- * @param showKinds Whether to label known formats on these tiles.
  */
 internal fun LazyListScope.jumpBackGrid(
     novels: List<NovelRecord>,
-    callbacks: ShelfCallbacks,
-    showKinds: Boolean
+    callbacks: ShelfCallbacks
 ) {
     if (novels.isEmpty()) return
     item("jump-back-grid") {
@@ -91,7 +87,6 @@ internal fun LazyListScope.jumpBackGrid(
                     JumpBackTile(
                         novel,
                         callbacks,
-                        showKinds,
                         Modifier.weight(1f)
                     )
                 }
@@ -107,24 +102,20 @@ internal fun LazyListScope.jumpBackGrid(
 private fun JumpBackTile(
     novel: NovelRecord,
     callbacks: ShelfCallbacks,
-    showKinds: Boolean,
     modifier: Modifier = Modifier
 ) = Column(
     modifier.pressQuiet(hold = options { callbacks.onHold(novel) }) {
         callbacks.onRead(novel)
     }.pressFeedback()
 ) {
-    val cover =
-        ListCoverOptions(shownKind = novel.kind.shownWhen(showKinds))
     val labels =
-        titleLabels(cover.shownKind, TitleLabelPlace.TileWithNote)
+        titleLabels(novel.kind, TitleLabelPlace.TileWithNote)
     LabeledCover(labels) {
         Cover(
             novel.coverPicture(),
             novel.name,
             Modifier.fillMaxWidth(),
-            cover.shareKey,
-            CoverFace.Glass
+            face = CoverFace.Glass
         )
     }
     LabeledName(

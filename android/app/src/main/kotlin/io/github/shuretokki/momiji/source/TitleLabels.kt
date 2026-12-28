@@ -18,6 +18,8 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.text
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextStyle
@@ -26,6 +28,7 @@ import io.github.shuretokki.momiji.R
 import io.github.shuretokki.momiji.appearance.KindLabel
 import io.github.shuretokki.momiji.design.ComicLabel
 import io.github.shuretokki.momiji.design.IconSize
+import io.github.shuretokki.momiji.design.LocalKindLabel
 import io.github.shuretokki.momiji.design.MomijiTheme
 import io.github.shuretokki.momiji.plugin.TitleKind
 import io.github.shuretokki.momiji.shared.Dimens
@@ -33,32 +36,71 @@ import io.github.shuretokki.momiji.shared.Dimens
 internal enum class TitleLabelPlace {
     TileWithoutNote,
     TileWithNote,
-    Row
+    Row,
+    TextRow,
+    Heading,
+    DetailHeading
 }
 
 internal data class TitleLabels(
     val look: KindLabel,
-    val shownKind: ListedKind?,
-    val place: TitleLabelPlace
+    val kind: TitleKind?,
+    val place: TitleLabelPlace,
+    val color: Color = Color.Unspecified
 ) {
-    val spokenKind get() = shownKind?.kind?.takeIf {
+    val spokenKind get() = kind?.takeIf {
         it == TitleKind.Comic || look == KindLabel.Above
+    }
+    val isHeading get() = place == TitleLabelPlace.Heading ||
+        place == TitleLabelPlace.DetailHeading
+
+    /**
+     * Select a comic label style for a name or note.
+     *
+     * @param beforeName Whether this position is before a title name.
+     * @return Label style, or null when this position excludes its style.
+     */
+    fun prefixLook(beforeName: Boolean): KindLabel? = when (place) {
+        TitleLabelPlace.TileWithoutNote ->
+            KindLabel.Beside.takeIf { beforeName && it == look }
+
+        TitleLabelPlace.TileWithNote ->
+            KindLabel.Beside.takeIf { !beforeName && it == look }
+
+        TitleLabelPlace.Row ->
+            look.takeIf { !beforeName && it != KindLabel.Icon }
+
+        TitleLabelPlace.TextRow -> look.takeIf { beforeName }
+
+        TitleLabelPlace.Heading,
+        TitleLabelPlace.DetailHeading -> look.takeIf { !beforeName }
     }
 }
 
 /**
  * Apply a theme's format label preference to one title.
  *
- * @param shownKind Kind to label, or null if this filter is hidden.
+ * @param kind Format of this title.
  * @param place Title layout that determines where a label fits.
- * @return Label choices for this title's cover, name, and note.
+ * @param color Foreground for a colored surface. An unspecified color
+ *     uses theme colors.
+ * @return Label options with a kind only when format labels are enabled.
  */
 @Composable
 @ReadOnlyComposable
 internal fun titleLabels(
-    shownKind: ListedKind?,
-    place: TitleLabelPlace
-) = TitleLabels(MomijiTheme.kindLabel, shownKind, place)
+    kind: TitleKind,
+    place: TitleLabelPlace,
+    color: Color = Color.Unspecified
+): TitleLabels {
+    val style = LocalKindLabel.current
+    return TitleLabels(
+        style.look,
+        kind.takeIf { style.enabled },
+        place,
+        color
+    )
+}
 
 /**
  * Draw a cover with an optional label at its lower start corner.
@@ -72,7 +114,7 @@ internal fun LabeledCover(
     cover: @Composable () -> Unit
 ) = Box {
     cover()
-    if (labels.shownKind?.kind == TitleKind.Comic) {
+    if (labels.kind == TitleKind.Comic) {
         val mark = Modifier.align(Alignment.BottomStart)
             .padding(Dimens.spaceSm)
         when (labels.look) {
@@ -92,7 +134,7 @@ internal fun LabeledCover(
 }
 
 /**
- * Show a title with any label that belongs beside or above its name.
+ * Show a title with its format label when enabled.
  *
  * @param title Name displayed for this title.
  * @param labels Active label look and kind for this title.
@@ -113,12 +155,15 @@ internal fun LabeledName(
         KindPrefix(labels, beforeName = true, style)
         Text(
             title,
-            Modifier.titleKindSemantics(title, labels.spokenKind),
-            color = MomijiTheme.colors.text,
+            Modifier.titleKindSemantics(title, labels),
+            color = labels.color.or(MomijiTheme.colors.text),
             maxLines = maxLines,
             overflow = TextOverflow.Ellipsis,
             style = style
         )
+    }
+    if (labels.place == TitleLabelPlace.DetailHeading) {
+        KindPrefix(labels, beforeName = false, MomijiTheme.text.label)
     }
 }
 
@@ -139,21 +184,16 @@ internal fun LabeledNote(
 
 @Composable
 private fun AboveName(labels: TitleLabels) {
-    val shown = labels.shownKind ?: return
-    val line = shown.kind != null || labels.place != TitleLabelPlace.Row
-    when (labels.look) {
-        KindLabel.Above -> if (line) {
-            Text(
-                kindText(shown.kind),
-                Modifier.clearAndSetSemantics {},
-                color = MomijiTheme.colors.action,
-                maxLines = 1,
-                minLines = 1,
-                style = MomijiTheme.text.label
-            )
-        }
-
-        KindLabel.Beside, KindLabel.Word, KindLabel.Icon -> Unit
+    val kind = labels.kind ?: return
+    if (labels.look == KindLabel.Above) {
+        Text(
+            kindText(kind),
+            Modifier.clearAndSetSemantics {},
+            color = labels.color.or(MomijiTheme.colors.action),
+            maxLines = 1,
+            minLines = 1,
+            style = MomijiTheme.text.label
+        )
     }
 }
 
@@ -163,32 +203,35 @@ private fun KindPrefix(
     beforeName: Boolean,
     style: TextStyle
 ) {
-    if (labels.shownKind?.kind != TitleKind.Comic) return
-    val tile = labels.place == TitleLabelPlace.TileWithoutNote
-    val row = labels.place == TitleLabelPlace.Row
-    when (labels.look) {
-        KindLabel.Above, KindLabel.Icon -> Unit
+    if (labels.kind != TitleKind.Comic) return
+    val row = labels.place == TitleLabelPlace.TextRow
+    val noteStyle = if (row) MomijiTheme.text.label else style
+    val color = labels.color.or(MomijiTheme.colors.textSoft)
+    when (labels.prefixLook(beforeName)) {
+        KindLabel.Above, null -> Unit
 
-        KindLabel.Beside -> if (beforeName == tile) {
+        KindLabel.Beside, KindLabel.Icon -> {
             val size = with(LocalDensity.current) {
-                style.fontSize.toDp()
+                noteStyle.fontSize.toDp()
             }
             ComicIcon(
-                MomijiTheme.colors.textSoft,
+                color,
                 Modifier.padding(end = Dimens.spaceXs).size(size)
             )
         }
 
-        KindLabel.Word -> if (!beforeName && row) {
+        KindLabel.Word -> {
+            val comic = kindText(TitleKind.Comic)
+            val label = when (labels.place) {
+                TitleLabelPlace.DetailHeading -> comic
+                else -> stringResource(R.string.kind_note_prefix, comic)
+            }
             Text(
-                stringResource(
-                    R.string.kind_note_prefix,
-                    kindText(TitleKind.Comic)
-                ),
+                label,
                 Modifier.clearAndSetSemantics {},
-                color = MomijiTheme.colors.textSoft,
+                color = color,
                 maxLines = 1,
-                style = style
+                style = noteStyle
             )
         }
     }
@@ -206,18 +249,26 @@ private fun ComicIcon(tint: Color, modifier: Modifier = Modifier) =
 @Composable
 private fun Modifier.titleKindSemantics(
     title: String,
-    kind: TitleKind?
+    labels: TitleLabels
 ): Modifier {
-    if (kind == null) return this
+    val kind = labels.spokenKind
+    if (kind == null) {
+        return if (labels.isHeading) semantics { heading() } else this
+    }
     val label = kindText(kind)
     val name = stringResource(R.string.kind_title, title, label)
-    return clearAndSetSemantics { text = AnnotatedString(name) }
+    return clearAndSetSemantics {
+        if (labels.isHeading) heading()
+        text = AnnotatedString(name)
+    }
 }
+
+private fun Color.or(fallback: Color) =
+    if (this == Color.Unspecified) fallback else this
 
 @Composable
 @ReadOnlyComposable
-private fun kindText(kind: TitleKind?) = when (kind) {
-    null -> ""
+private fun kindText(kind: TitleKind) = when (kind) {
     TitleKind.Novel -> stringResource(R.string.kind_novel)
     TitleKind.Comic -> stringResource(R.string.kind_comic)
 }

@@ -18,6 +18,7 @@ import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.withContext
 
@@ -33,11 +34,18 @@ internal class NovelLibrary(
     private val clock: Clock = Clock.systemDefaultZone(),
     private val colorStore: DataStore<CoverColors>? = null
 ) {
+    private val shelvesWithKinds = store.data.map { shelf ->
+        shelf.copy(
+            novels = shelf.novels.map {
+                it.copy(sourceKind = shelf.sourceKind(it.key.source))
+            }
+        )
+    }
     val shelf = colorStore?.let { local ->
         val flow = local.data.catch {
             if (it is IOException) emit(CoverColors()) else throw it
         }
-        store.data.combine(flow) { shelf, saved ->
+        shelvesWithKinds.combine(flow) { shelf, saved ->
             val byKey = saved.entries.associateBy { it.key }
             shelf.copy(
                 novels = shelf.novels.map { novel ->
@@ -50,7 +58,7 @@ internal class NovelLibrary(
                 }
             )
         }
-    } ?: store.data
+    } ?: shelvesWithKinds
     private val checkLock = Mutex()
 
     /**
@@ -229,7 +237,7 @@ internal fun NovelPage.record(sourceName: String) =
 /**
  * Build a novel route from shelf data without loading its source.
  *
- * @return Route with this title's source, path, cover, and known kind.
+ * @return Route with display data and any declared or learned format.
  */
 internal fun NovelRecord.page() =
-    NovelPage(key.source, key.path, name, cover, kind)
+    NovelPage(key.source, key.path, name, cover, knownKind)

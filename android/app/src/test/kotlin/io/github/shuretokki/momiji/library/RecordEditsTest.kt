@@ -208,17 +208,45 @@ class RecordEditsTest {
         assertEquals(false, isCompletedStatus("not completed"))
     }
 
-    private class Memory(
-        first: NovelShelf,
-        var broken: Boolean = false
-    ) : DataStore<NovelShelf> {
+    @Test
+    fun shelf_emitsInferredKindWithOrWithoutCoverColors() =
+        runBlocking {
+            val seed = novel.copy(cover = "https://site.example/cover")
+            val comic = novel.copy(
+                key = novel.key.copy(path = NovelPath("/comic")),
+                learnedKind = TitleKind.Comic
+            )
+            val store = Memory(NovelShelf(listOf(seed, comic)))
+            val color = SavedCoverColor(requireNotNull(seed.cover), 123)
+            val colors = Memory(
+                CoverColors(
+                    listOf(
+                        CoverColorEntry(seed.key, color)
+                    )
+                )
+            )
+            for (local in listOf(null, colors)) {
+                val lib = NovelLibrary(store, colorStore = local)
+                val row = lib.shelf.first().novels.first()
+                assertEquals(TitleKind.Comic, row.sourceKind)
+                assertEquals(TitleKind.Comic, row.kind)
+                assertEquals(
+                    color.takeIf { local != null },
+                    row.coverColor
+                )
+            }
+            assertEquals(seed, store.data.first().novels.first())
+        }
+
+    private class Memory<T>(first: T, var broken: Boolean = false) :
+        DataStore<T> {
         private val held = MutableStateFlow(first)
-        override val data: Flow<NovelShelf> = held
+        override val data: Flow<T> = held
         var writes = 0
 
         override suspend fun updateData(
-            transform: suspend (NovelShelf) -> NovelShelf
-        ): NovelShelf {
+            transform: suspend (T) -> T
+        ): T {
             if (broken) throw IOException("Disk is full")
             held.value = transform(held.value)
             writes++

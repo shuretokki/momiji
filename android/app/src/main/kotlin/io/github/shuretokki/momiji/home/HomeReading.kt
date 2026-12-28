@@ -10,6 +10,7 @@ import io.github.shuretokki.momiji.library.NovelRecord
 import io.github.shuretokki.momiji.library.NovelShelf
 import io.github.shuretokki.momiji.library.filterLinks
 import io.github.shuretokki.momiji.library.hasBothKinds
+import io.github.shuretokki.momiji.library.matchesKind
 import io.github.shuretokki.momiji.library.rememberKindChoice
 import io.github.shuretokki.momiji.library.resolveLinkKind
 import io.github.shuretokki.momiji.plugin.TitleKind
@@ -92,9 +93,13 @@ internal fun TrackContinueCard(
  * @return Home state with matching titles and all source notices.
  */
 internal fun HomeState.forKind(kind: TitleKind?): HomeState {
-    if (kind == null) return this
-    val mixed = suggestions.mixed.filter {
-        shelf.resolveLinkKind(it.link, it.source) == kind
+    val mixed = suggestions.mixed.mapNotNull { offer ->
+        val found = shelf.resolveLinkKind(offer.link, offer.source)
+        if (kind.matchesKind(found)) {
+            offer.copy(link = offer.link.copy(kind = found))
+        } else {
+            null
+        }
     }
     val rails = suggestions.rails.mapNotNull {
         val links = shelf.filterLinks(it.novels, it.plugin.source, kind)
@@ -102,7 +107,7 @@ internal fun HomeState.forKind(kind: TitleKind?): HomeState {
     }
     return copy(
         shelf = shelf.copy(
-            novels = shelf.novels.filter { it.kind == kind }
+            novels = shelf.novels.filter { kind.matchesKind(it.kind) }
         ),
         suggestions = Suggestions(mixed, rails)
     )

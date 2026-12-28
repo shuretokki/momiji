@@ -37,8 +37,6 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
@@ -64,6 +62,10 @@ import io.github.shuretokki.momiji.library.page
 import io.github.shuretokki.momiji.plugin.TitleKind
 import io.github.shuretokki.momiji.plugin.picture
 import io.github.shuretokki.momiji.shared.Dimens
+import io.github.shuretokki.momiji.source.LabeledName
+import io.github.shuretokki.momiji.source.LabeledNote
+import io.github.shuretokki.momiji.source.TitleLabelPlace
+import io.github.shuretokki.momiji.source.titleLabels
 
 private const val COVER_ORIGIN = "home-cover"
 private const val WINDOW_SHARE = 0.42f
@@ -258,21 +260,22 @@ private fun CoverCopy(
     modifier: Modifier = Modifier
 ) = Column(modifier, Arrangement.spacedBy(Dimens.spaceXs)) {
     val colors = MomijiTheme.colors
-    Text(
+    val label = titleLabels(novel.kind, TitleLabelPlace.Heading)
+    LabeledName(
         novel.name,
-        Modifier.semantics { heading() },
-        color = colors.text,
-        maxLines = 3,
-        overflow = TextOverflow.Ellipsis,
-        style = MomijiTheme.text.display
+        label,
+        MomijiTheme.text.display,
+        maxLines = 3
     )
-    Text(
-        novel.place?.name.orEmpty(),
-        color = colors.textSoft,
-        maxLines = 1,
-        overflow = TextOverflow.Ellipsis,
-        style = MomijiTheme.text.note
-    )
+    LabeledNote(label) {
+        Text(
+            novel.place?.name.orEmpty(),
+            color = colors.textSoft,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            style = MomijiTheme.text.note
+        )
+    }
     CoverButtons(actions, Modifier.padding(top = Dimens.spaceSm))
 }
 

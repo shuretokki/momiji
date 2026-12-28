@@ -30,14 +30,14 @@ class HomeReadingTest {
     }
 
     @Test
-    fun latestHomeTitle_omitsUnstartedKindAndKeepsUnknownInAll() {
+    fun latestHomeTitle_keepsUndeclaredNovelAndOmitsSample() {
         val known = record(1, TitleKind.Novel)
         val peek =
             known.copy(place = known.place?.copy(sample = true))
         val unknown = record(2, null)
         val shelf = NovelShelf(listOf(peek, unknown))
 
-        assertNull(shelf.latestHomeTitle(TitleKind.Novel))
+        assertEquals(unknown, shelf.latestHomeTitle(TitleKind.Novel))
         assertNull(shelf.latestHomeTitle(TitleKind.Comic))
         assertEquals(unknown, shelf.latestHomeTitle(null))
         assertNull(NovelShelf().latestHomeTitle(null))
@@ -89,13 +89,40 @@ class HomeReadingTest {
         )
         val shown = state.forKind(TitleKind.Comic)
 
-        assertEquals(state, state.forKind(null))
+        val want = pick.copy(link = link.copy(kind = TitleKind.Comic))
+        assertEquals(
+            want,
+            state.forKind(null).suggestions.mixed.last()
+        )
         assertEquals(listOf(comic), shown.shelf.novels)
-        assertEquals(listOf(pick), shown.suggestions.mixed)
+        assertEquals(listOf(want), shown.suggestions.mixed)
         assertEquals(
             listOf(link.copy(kind = TitleKind.Comic)),
             shown.suggestions.rails.single().novels
         )
+    }
+
+    @Test
+    fun forKind_keepsLinksFromAnUndeclaredPluginUnderNovels() {
+        val plugin = healthTestPlugin
+        val link = NovelLink("Novel", NovelPath("/novel"))
+        val state = HomeState(
+            NovelShelf(),
+            Suggestions(
+                listOf(Offer(plugin, link)),
+                listOf(Popular(plugin, listOf(link)))
+            ),
+            today = 0,
+            step = null,
+            offers = Offers(),
+            updates = emptyList()
+        )
+        val want = link.copy(kind = TitleKind.Novel)
+        for (pick in listOf(null, TitleKind.Novel)) {
+            val picks = state.forKind(pick).suggestions
+            assertEquals(want, picks.mixed.single().link)
+            assertEquals(want, picks.rails.single().novels.single())
+        }
     }
 
     private fun record(n: Int, kind: TitleKind?) = NovelRecord(

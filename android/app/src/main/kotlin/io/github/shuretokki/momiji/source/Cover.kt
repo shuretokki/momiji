@@ -47,6 +47,7 @@ import io.github.shuretokki.momiji.design.titleCover
 import io.github.shuretokki.momiji.plugin.NovelLink
 import io.github.shuretokki.momiji.plugin.SourceKey
 import io.github.shuretokki.momiji.plugin.SourcePicture
+import io.github.shuretokki.momiji.plugin.TitleKind
 import io.github.shuretokki.momiji.plugin.picture
 import io.github.shuretokki.momiji.shared.Dimens
 
@@ -188,7 +189,7 @@ private fun CoverImage(
  * @param novel Title and cover to show.
  * @param source Plugin that serves this title.
  * @param onClick Action when a person taps this tile.
- * @param cover Cover transition key and label visibility.
+ * @param cover Cover transition options.
  * @param onQuickLook Action on a long press, or null to skip previews.
  */
 @Composable
@@ -206,7 +207,7 @@ internal fun NovelTile(
     Arrangement.spacedBy(Dimens.spaceSm)
 ) {
     val labels = titleLabels(
-        cover.shownKind,
+        novel.kind ?: novel.defaultKind ?: TitleKind.Novel,
         TitleLabelPlace.TileWithoutNote
     )
     LabeledCover(labels) {

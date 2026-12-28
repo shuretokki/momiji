@@ -57,6 +57,10 @@ import io.github.shuretokki.momiji.library.page
 import io.github.shuretokki.momiji.shared.Dimens
 import io.github.shuretokki.momiji.source.Cover
 import io.github.shuretokki.momiji.source.CoverFace
+import io.github.shuretokki.momiji.source.LabeledName
+import io.github.shuretokki.momiji.source.LabeledNote
+import io.github.shuretokki.momiji.source.TitleLabelPlace
+import io.github.shuretokki.momiji.source.titleLabels
 
 private const val CARD = "continue"
 
@@ -115,20 +119,22 @@ private fun novelPress(novel: NovelRecord, callbacks: ShelfCallbacks) =
 @Composable
 private fun CardNames(novel: NovelRecord) = Column {
     val color = MomijiTheme.colors.onHero
-    Text(
+    val label = titleLabels(novel.kind, TitleLabelPlace.Heading, color)
+    LabeledName(
         novel.name,
-        color = color,
-        maxLines = 2,
-        overflow = TextOverflow.Ellipsis,
-        style = MomijiTheme.text.heading
+        label,
+        MomijiTheme.text.heading,
+        maxLines = 2
     )
-    Text(
-        novel.place?.name.orEmpty(),
-        color = color,
-        maxLines = 1,
-        overflow = TextOverflow.Ellipsis,
-        style = MomijiTheme.text.note
-    )
+    LabeledNote(label) {
+        Text(
+            novel.place?.name.orEmpty(),
+            color = color,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            style = MomijiTheme.text.note
+        )
+    }
 }
 
 @Composable
@@ -268,12 +274,11 @@ private fun TileText(
         bottom = Dimens.spaceSm
     )
 ) {
-    Text(
+    LabeledName(
         novel.name,
-        color = MomijiTheme.colors.text,
-        maxLines = 1,
-        overflow = TextOverflow.Ellipsis,
-        style = MomijiTheme.text.tile
+        titleLabels(novel.kind, TitleLabelPlace.TextRow),
+        MomijiTheme.text.tile,
+        maxLines = 1
     )
     RecordNote(novel)
 }

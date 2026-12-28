@@ -5,11 +5,14 @@ import io.github.shuretokki.momiji.chapters.chapterStart
 import io.github.shuretokki.momiji.content.cleanChapters
 import io.github.shuretokki.momiji.content.cleanNovel
 import io.github.shuretokki.momiji.content.releaseDate
+import io.github.shuretokki.momiji.library.NovelKey
+import io.github.shuretokki.momiji.library.NovelRecord
 import io.github.shuretokki.momiji.plugin.ChapterLink
 import io.github.shuretokki.momiji.plugin.ChapterPath
 import io.github.shuretokki.momiji.plugin.NovelPath
 import io.github.shuretokki.momiji.plugin.SourceKey
 import io.github.shuretokki.momiji.plugin.SourceNovel
+import io.github.shuretokki.momiji.plugin.TitleKind
 import io.github.shuretokki.momiji.routes.NovelPage
 import java.time.ZoneOffset
 import java.util.Locale
@@ -18,6 +21,30 @@ import org.junit.Assert.assertNull
 import org.junit.Test
 
 class NovelStateTest {
+    @Test
+    fun kind_usesShelfFallbackUntilDetailsDeclareAFormat() {
+        val key = SourceKey("https://list.example", "src")
+        val path = NovelPath("/title")
+        val state = NovelState(
+            NovelPage(key, path, "Title", null),
+            "Source",
+            website = null,
+            sourceKind = TitleKind.Comic
+        )
+        val novel = SourceNovel("Title", path)
+        assertEquals(TitleKind.Comic, state.kind)
+        assertEquals(TitleKind.Comic, state.copy(novel = novel).kind)
+        val row = NovelRecord(
+            NovelKey(key, path),
+            "Title",
+            "Source",
+            learnedKind = TitleKind.Novel
+        )
+        assertEquals(TitleKind.Novel, state.copy(record = row).kind)
+        val known = novel.copy(kind = TitleKind.Novel)
+        assertEquals(TitleKind.Novel, state.copy(novel = known).kind)
+    }
+
     @Test
     fun releaseDate_keepsTextItCannotRead() {
         fun date(text: String) =

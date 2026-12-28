@@ -14,8 +14,6 @@ import io.github.shuretokki.momiji.design.EmptyNotice
 import io.github.shuretokki.momiji.design.MomijiButton
 import io.github.shuretokki.momiji.design.Spinner
 import io.github.shuretokki.momiji.design.SpinnerSize
-import io.github.shuretokki.momiji.library.EmptyKind
-import io.github.shuretokki.momiji.library.KindChoice
 import io.github.shuretokki.momiji.plugin.HostApprovalNeeded
 import io.github.shuretokki.momiji.shared.Dimens
 import io.github.shuretokki.momiji.source.ProblemNotice
@@ -27,15 +25,13 @@ import io.github.shuretokki.momiji.source.ProblemNotice
  * @param state Catalog query and source name.
  * @param actions Actions for loading and recovering a catalog.
  * @param recovery Extra actions for an empty default catalog.
- * @param choice Format filter, or null when hidden.
  */
 @Composable
 internal fun SourceFooter(
     status: CatalogStatus,
     state: SourceState,
     actions: SourceActions,
-    recovery: @Composable (() -> Unit)?,
-    choice: KindChoice?
+    recovery: @Composable (() -> Unit)?
 ) {
     when (status) {
         CatalogStatus.Skeleton -> Unit
@@ -61,8 +57,7 @@ internal fun SourceFooter(
             status,
             state.query,
             actions,
-            recovery,
-            choice
+            recovery
         )
     }
 }
@@ -72,8 +67,7 @@ private fun ReadyFooter(
     status: CatalogStatus.Ready,
     query: SourceQuery,
     actions: SourceActions,
-    recovery: @Composable (() -> Unit)?,
-    choice: KindChoice?
+    recovery: @Composable (() -> Unit)?
 ) = Column(verticalArrangement = Arrangement.spacedBy(Dimens.spaceSm)) {
     when (status) {
         CatalogStatus.Ready.Empty -> EmptySource(
@@ -82,14 +76,8 @@ private fun ReadyFooter(
             recovery
         )
 
-        CatalogStatus.Ready.FilterEmpty,
-        CatalogStatus.Ready.FilterEmptyWithMore -> if (choice != null) {
-            EmptyKind { choice.onPick(null) }
-        }
-
         CatalogStatus.Ready.Titles,
-        CatalogStatus.Ready.TitlesWithMore,
-        CatalogStatus.Ready.Scanning -> Unit
+        CatalogStatus.Ready.TitlesWithMore -> Unit
     }
     if (status.showLoadMore) {
         MomijiButton(

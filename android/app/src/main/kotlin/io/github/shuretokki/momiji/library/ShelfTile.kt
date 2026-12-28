@@ -35,6 +35,7 @@ import io.github.shuretokki.momiji.design.RowSize
 import io.github.shuretokki.momiji.design.pressArea
 import io.github.shuretokki.momiji.design.pressFeedback
 import io.github.shuretokki.momiji.design.pressQuiet
+import io.github.shuretokki.momiji.plugin.TitleKind
 import io.github.shuretokki.momiji.plugin.picture
 import io.github.shuretokki.momiji.routes.NovelPage
 import io.github.shuretokki.momiji.shared.Dimens
@@ -55,7 +56,8 @@ import io.github.shuretokki.momiji.source.titleLabels
  * @param shares Whether its cover grows into that page. Only one tile
  *     per novel on a screen should share its cover.
  * @param hold Long-press action, or null to ignore a long press.
- * @param note Optional content below its title.
+ * @param note Content below this title, or null for a tile without a
+ *     note.
  */
 @Composable
 internal fun ShelfTile(
@@ -63,12 +65,13 @@ internal fun ShelfTile(
     onClick: () -> Unit,
     shares: Boolean = true,
     hold: Hold? = null,
-    note: @Composable () -> Unit = {}
+    note: @Composable (() -> Unit)? = null
 ) = ShelfTile(
     novel,
     onClick,
     ListCoverOptions(
-        novel.source.coverKey(novel.path).takeIf { shares }
+        novel.source.coverKey(novel.path).takeIf { shares },
+        kind = novel.kind ?: TitleKind.Novel
     ),
     hold,
     note
@@ -79,7 +82,7 @@ internal fun ShelfTile(
  *
  * @param novel Page that opens on a tap.
  * @param onClick Action that runs on a tap.
- * @param cover Cover transition key and label visibility.
+ * @param cover Format and cover options for this title.
  * @param hold Action that runs on a long press, or null if absent.
  * @param note Content to show below this title, if present.
  */
@@ -101,7 +104,7 @@ internal fun ShelfTile(
     } else {
         TitleLabelPlace.TileWithNote
     }
-    val labels = titleLabels(cover.shownKind, place)
+    val labels = titleLabels(cover.kind, place)
     LabeledCover(labels) {
         Cover(
             novel.cover.picture(novel.source)

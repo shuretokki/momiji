@@ -8,14 +8,17 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import io.github.shuretokki.momiji.R
 import io.github.shuretokki.momiji.appearance.KindLabel
 import io.github.shuretokki.momiji.design.COVER_RATIO
+import io.github.shuretokki.momiji.design.LocalKindLabel
 import io.github.shuretokki.momiji.design.MomijiTheme
 import io.github.shuretokki.momiji.design.PluginIcon
+import io.github.shuretokki.momiji.design.TitleLabelStyle
 import io.github.shuretokki.momiji.design.glassRim
 import io.github.shuretokki.momiji.design.loadingCoverBrush
 import io.github.shuretokki.momiji.design.titleCover
@@ -25,9 +28,8 @@ import io.github.shuretokki.momiji.shared.Dimens
 import io.github.shuretokki.momiji.source.LabeledCover
 import io.github.shuretokki.momiji.source.LabeledName
 import io.github.shuretokki.momiji.source.LabeledNote
-import io.github.shuretokki.momiji.source.ListedKind
 import io.github.shuretokki.momiji.source.TitleLabelPlace
-import io.github.shuretokki.momiji.source.TitleLabels
+import io.github.shuretokki.momiji.source.titleLabels
 
 private val coverSize = Modifier.width(88.dp).aspectRatio(COVER_RATIO)
 
@@ -75,10 +77,11 @@ internal val coverSamples = listOf(
 )
 
 @Composable
-private fun LabelSample(look: KindLabel) {
-    val labels = TitleLabels(
-        look,
-        ListedKind(TitleKind.Comic),
+private fun LabelSample(look: KindLabel) = CompositionLocalProvider(
+    LocalKindLabel provides TitleLabelStyle(look, enabled = true)
+) {
+    val labels = titleLabels(
+        TitleKind.Comic,
         TitleLabelPlace.TileWithNote
     )
     val title = "Lanterns"
