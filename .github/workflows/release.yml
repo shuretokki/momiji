@@ -40,6 +40,7 @@ jobs:
           outputs=android/app/build/outputs
           mkdir release
           "$tools/apksigner" sign --ks "$keystore" --ks-key-alias momiji \
+            --v4-signing-enabled false \
             --ks-pass env:KEYSTORE_PASSWORD \
             --out "release/momiji-$version.apk" \
             "$outputs/apk/release/app-release-unsigned.apk"
