@@ -4,6 +4,7 @@ severity: error
 message: Access this API only inside host/.
 ignores:
   - host/**
+  - sdk/modules.d.ts
 rule:
   any:
     - pattern: JSON.parse

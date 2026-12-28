@@ -1,0 +1,30 @@
+{
+  "Text": { "type": "Text", "label": "Author", "value": "A" },
+  "Picker": {
+    "type": "Picker",
+    "label": "Sort",
+    "value": "a",
+    "options": [{ "label": "A", "value": "a" }]
+  },
+  "Checkbox": {
+    "type": "Checkbox",
+    "label": "Tags",
+    "value": ["a"],
+    "options": [{ "label": "A", "value": "a" }]
+  },
+  "Switch": { "type": "Switch", "label": "Done", "value": true },
+  "XCheckbox": {
+    "type": "XCheckbox",
+    "label": "Groups",
+    "value": { "include": ["a"], "exclude": ["b"] },
+    "options": [
+      { "label": "A", "value": "a" },
+      { "label": "B", "value": "b" }
+    ]
+  },
+  "MultiText": {
+    "type": "MultiText",
+    "label": "Authors",
+    "value": ["A", "B"]
+  }
+}

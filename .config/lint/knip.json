@@ -5,16 +5,17 @@
     "tools/*.ts",
     "plugins/*/index.ts",
     "host/host.ts",
+    "sdk/plugin.ts",
     ".config/lint/oxlint.config.ts",
     ".config/lint/oxlint-plugin.mjs"
   ],
   "project": [
-    "{host,test,tools,plugins}/**/*.{ts,tsx,mts,cts}",
+    "{host,sdk,test,tools,plugins}/**/*.{ts,tsx,mts,cts}",
     ".config/lint/oxlint*"
   ],
   "commitlint": { "config": [".config/text/commitlint.config.ts"] },
   "ignoreDependencies": [
-    "@libs/fetch",
+    "@libs/.+",
     "@ast-grep/cli",
     "@commitlint/cli",
     "dependency-cruiser",

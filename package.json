@@ -3,7 +3,8 @@
   "private": true,
   "type": "module",
   "imports": {
-    "#host/*": "./host/*"
+    "#host/*": "./host/*",
+    "#sdk/*": "./sdk/*"
   },
   "scripts": {
     "build:pepper-carrot": "bun build plugins/pepper-carrot/index.ts --target browser --format cjs --external @libs/fetch --external cheerio --outfile dist/plugins/pepper-carrot.cjs"

@@ -238,7 +238,7 @@ lint-ts: (format "--check")
 [arg("mode", pattern="--write|--check")]
 [group("fixes")]
 format mode="--write":
-    bunx --no-install oxfmt {{ mode }} host test tools shared package.json tsconfig.json .config/text/commitlint.config.ts .config/lint/oxlint.config.ts .config/lint/oxlint-plugin.mjs .config/lint/.dependency-cruiser.cjs .config/lint/.dependency-cruiser-reporter.mjs .config/lint/knip.json
+    bunx --no-install oxfmt {{ mode }} host sdk test tools shared package.json tsconfig.json .config/text/commitlint.config.ts .config/lint/oxlint.config.ts .config/lint/oxlint-plugin.mjs .config/lint/.dependency-cruiser.cjs .config/lint/.dependency-cruiser-reporter.mjs .config/lint/knip.json
 
 # Run the Bun unit tests.
 [group("checks")]
@@ -258,18 +258,18 @@ knip:
 # Check the source and test dependency graph.
 [group("checks")]
 depcruise:
-    bunx --bun --no-install depcruise --config .config/lint/.dependency-cruiser.cjs --output-type 'plugin:file:///{{ replace(root, "\\", "/") }}/.config/lint/.dependency-cruiser-reporter.mjs' host test
+    bunx --bun --no-install depcruise --config .config/lint/.dependency-cruiser.cjs --output-type 'plugin:file:///{{ replace(root, "\\", "/") }}/.config/lint/.dependency-cruiser-reporter.mjs' host sdk test
 
 # Scan plugin host and Kotlin code, then test the ast-grep rules.
 [group("checks")]
 ast-grep:
-    bunx --no-install ast-grep scan --config .config/rules/ast-grep/sgconfig.yml host android/app/src/main/kotlin
+    bunx --no-install ast-grep scan --config .config/rules/ast-grep/sgconfig.yml host sdk android/app/src/main/kotlin
     bunx --no-install ast-grep test --config .config/rules/ast-grep/sgconfig.yml --skip-snapshot-tests
 
 # Scan plugin host code and tests with the Semgrep rules.
 [group("checks")]
 semgrep:
-    {{ require("semgrep") }} scan --config .config/rules/.semgrep.yml --metrics=off --disable-version-check --disable-nosem --strict --error host test
+    {{ require("semgrep") }} scan --config .config/rules/.semgrep.yml --metrics=off --disable-version-check --disable-nosem --strict --error host sdk test
 
 avd := env("SONNET_AVD", "sonnet")
 sdk := env("ANDROID_HOME", "")

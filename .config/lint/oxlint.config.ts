@@ -15,7 +15,7 @@ export default defineConfig({
   overrides: [
     {
       files: [
-        "**/{host,test,tools,plugins}/**/*.{js,jsx,mjs,cjs,ts,tsx,mts,cts}",
+        "**/{host,sdk,test,tools,plugins}/**/*.{js,jsx,mjs,cjs,ts,tsx,mts,cts}",
       ],
       rules: {
         "eslint/no-restricted-imports": [
@@ -57,6 +57,27 @@ export default defineConfig({
         "eslint/max-depth": ["error", 3],
         "eslint/max-params": ["error", 3],
         "eslint/max-nested-callbacks": ["error", 3],
+      },
+    },
+    {
+      // only a namespace names a whole module type for comparison.
+      files: ["**/host/contract.ts"],
+      rules: { "import/no-namespace": "off" },
+    },
+    {
+      files: ["**/sdk/**/*.{js,jsx,mjs,cjs,ts,tsx,mts,cts}"],
+      rules: {
+        "eslint/no-restricted-imports": [
+          "error",
+          {
+            patterns: [
+              {
+                group: ["#host/*", "#host/**", "../*", "../**"],
+                message: "Keep SDK files independent for publication.",
+              },
+            ],
+          },
+        ],
       },
     },
     {

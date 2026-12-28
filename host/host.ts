@@ -1,6 +1,12 @@
 import "./polyfills.ts";
 import { err, ok, Result, ResultAsync } from "neverthrow";
 import { z } from "zod";
+import type {
+  Chapter,
+  ChapterPage,
+  PluginDetails,
+  Setting,
+} from "#sdk/plugin.ts";
 import {
   next,
   reply,
@@ -13,6 +19,10 @@ import { PluginError } from "./errors.ts";
 import { fetchApi } from "./fetch.ts";
 import { createRequire } from "./modules.ts";
 import type { PluginRequire } from "./modules.ts";
+import type {
+  CheckedInputSchema,
+  CheckedResultSchema,
+} from "./results.ts";
 import {
   novelLinksSchema,
   sourceNovelSchema,
@@ -34,7 +44,7 @@ const settingValuesSchema = z.record(
   z.union([z.string(), z.boolean()]),
 );
 const settingLabelSchema = z.object({ label: z.string() });
-const settingSchema = z.union([
+const settingInput = z.union([
   settingLabelSchema.extend({
     type: z.literal("Switch"),
     value: z.boolean(),
@@ -49,11 +59,18 @@ const settingSchema = z.union([
     value: z.string(),
   }),
 ]);
+const settingSchema = settingInput satisfies CheckedInputSchema<
+  Setting,
+  typeof settingInput
+> &
+  z.ZodType<Setting>;
 const settingsSchema = z.record(z.string(), z.unknown());
 const detailSchemas = {
   hasAccounts: z.boolean(),
   openingMarksRead: z.boolean(),
   kind: titleKindSchema,
+} satisfies {
+  [K in keyof PluginDetails]-?: z.ZodType<PluginDetails[K]>;
 };
 
 export interface Plugin {
@@ -111,7 +128,11 @@ const callSchema = z.discriminatedUnion("name", [
 ]);
 export type PluginCall = z.infer<typeof callSchema>;
 
-const chaptersSchema = z.object({ chapters: z.array(z.json()) });
+const chapterPage = z.object({ chapters: z.array(z.json()) });
+const chaptersSchema = chapterPage satisfies CheckedResultSchema<
+  ChapterPage,
+  typeof chapterPage
+>;
 const maxPictureHeaders = 20;
 const pictureHeadersSchema = z.object({
   headers: z
@@ -120,9 +141,13 @@ const pictureHeadersSchema = z.object({
       (headers) => Object.keys(headers).length <= maxPictureHeaders,
     ),
 });
-const chapterSchema = z
-  .object({ pages: z.array(z.string()).min(1) })
-  .transform((val): Json => ({ type: "pictures", urls: val.pages }));
+const chapterPictures = z.object({ pages: z.array(z.string()).min(1) });
+const chapterSchema = (
+  chapterPictures satisfies CheckedResultSchema<
+    Exclude<Chapter, string>,
+    typeof chapterPictures
+  >
+).transform((val): Json => ({ type: "pictures", urls: val.pages }));
 const shapeSchema = z.looseObject({
   id: z.string(),
   popularNovels: z.custom((val) => typeof val === "function"),
@@ -133,7 +158,10 @@ const shapeSchema = z.looseObject({
 const pluginSchema = z.custom<Plugin>().superRefine((val, ctx) => {
   const shape = shapeSchema.safeParse(val);
   if (!shape.success) {
-    ctx.addIssue({ code: "custom", path: shape.error.issues[0]?.path });
+    ctx.addIssue({
+      code: "custom",
+      path: shape.error.issues[0]?.path,
+    });
   }
 });
 

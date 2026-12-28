@@ -1,6 +1,6 @@
 import { fetchApi } from "@libs/fetch";
 import { load } from "cheerio";
-import type { Plugin } from "#host/host.ts";
+import type { Plugin } from "#sdk/plugin.ts";
 
 const site = "https://www.peppercarrot.com";
 const novelPath = "/en/webcomics/peppercarrot.html";
@@ -28,7 +28,7 @@ const plugin = {
   },
   parseNovel,
   parseChapter,
-};
+} satisfies Plugin;
 
 const comicSummary =
   "Based on Pepper&Carrot by David Revoy, licensed under Creative " +
@@ -109,4 +109,4 @@ async function readPage(path: string) {
   return load(await res.text());
 }
 
-export default plugin satisfies Plugin;
+export default plugin;

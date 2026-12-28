@@ -4,6 +4,7 @@ import { load } from "cheerio";
 import dayjs from "dayjs";
 import { Parser } from "htmlparser2";
 import type { z } from "zod";
+import type { SdkModules } from "./contract.ts";
 import { isChallengeHtml, PluginError } from "./errors.ts";
 import { fetchApi, fetchText } from "./fetch.ts";
 
@@ -46,18 +47,12 @@ const pluginError = {
       throw new PluginError("challenge", "Browser check needed");
     }
   },
-  isPluginError: (error: unknown) => error instanceof PluginError,
+  isPluginError: (error: unknown): error is PluginError =>
+    error instanceof PluginError,
 };
 
 function createModules(settings?: Record<string, string | boolean>) {
-  return {
-    cheerio: { load },
-    dayjs,
-    htmlparser2: { Parser },
-    urlencode: {
-      encode: encodeURIComponent,
-      decode: decodeURIComponent,
-    },
+  const libraries = {
     "@libs/aes": { gcm },
     "@libs/defaultCover": { defaultCover },
     "@libs/fetch": { fetchApi, fetchText },
@@ -73,11 +68,23 @@ function createModules(settings?: Record<string, string | boolean>) {
       sessionStorage: createStorage(),
     },
     "@libs/utils": { bytesToUtf8, utf8ToBytes },
+  } satisfies SdkModules;
+  return {
+    cheerio: { load },
+    dayjs,
+    htmlparser2: { Parser },
+    urlencode: {
+      encode: encodeURIComponent,
+      decode: decodeURIComponent,
+    },
+    ...libraries,
   };
 }
 
-type Modules = ReturnType<typeof createModules>;
-export type PluginRequire = (name: string) => Modules[keyof Modules];
+type PluginModules = ReturnType<typeof createModules>;
+export type PluginRequire = (
+  name: string,
+) => PluginModules[keyof PluginModules];
 
 type Stored = z.infer<ReturnType<typeof z.json>>;
 
@@ -108,7 +115,7 @@ const NovelStatus = {
   OnHiatus: "On Hiatus",
   STUB: "STUB",
   Inactive: "Inactive",
-};
+} as const;
 
 const FilterTypes = {
   TextInput: "Text",
@@ -117,7 +124,7 @@ const FilterTypes = {
   Switch: "Switch",
   ExcludableCheckboxGroup: "XCheckbox",
   MultiText: "MultiText",
-};
+} as const;
 
 // empty means no cover. Our app draws a title in its place.
 const defaultCover = "";
