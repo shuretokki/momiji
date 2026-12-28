@@ -116,7 +116,7 @@ private fun Swatch(
     ) {
         if (mixed) {
             Icon(
-                painterResource(R.drawable.ph_paint_brush),
+                painterResource(R.drawable.solar_palette),
                 null,
                 Modifier.size(IconSize.medium),
                 palette.text

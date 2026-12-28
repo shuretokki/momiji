@@ -134,14 +134,14 @@ private fun PillIcon(mark: PillMark, moving: Boolean) {
         }
 
         PillMark.Found -> Icon(
-            painterResource(R.drawable.ph_check),
+            painterResource(R.drawable.solar_check),
             null,
             mod,
             c.action
         )
 
         PillMark.Failed -> Icon(
-            painterResource(R.drawable.ph_warning_circle),
+            painterResource(R.drawable.solar_danger_circle),
             null,
             mod,
             c.warning

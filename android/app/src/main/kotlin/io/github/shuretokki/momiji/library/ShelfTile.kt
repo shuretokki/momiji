@@ -251,7 +251,7 @@ internal fun PinMark(
     pinned: Boolean = true
 ) = FadeMark(Unit.takeIf { pinned }, modifier) {
     Icon(
-        painterResource(R.drawable.ph_push_pin_fill),
+        painterResource(R.drawable.solar_pin_fill),
         stringResource(R.string.pinned),
         Modifier.size(IconSize.small),
         MomijiTheme.colors.action

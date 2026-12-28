@@ -39,6 +39,8 @@ class SettingsInventoryTest {
                 "plugins",
                 "hidden_novels",
                 "version",
+                "icons",
+                "icons_credit",
                 "backup_note"
             ),
             SettingsTopic.Reader to labels(

@@ -57,7 +57,7 @@ internal fun PluginDetailsSheet(
         key(p.current) { PluginSettingsCard(p, actions.preferences) }
         SignInCard(p, actions.preferences)
         ActionRow(
-            R.drawable.ph_trash,
+            R.drawable.solar_trash_bin_minimalistic,
             stringResource(R.string.uninstall),
             { ask = true },
             Modifier.cardRow(first = true, last = true),
@@ -119,7 +119,7 @@ private fun PluginChoices(row: PluginRow, actions: PluginActions) =
                 stringResource(R.string.check_code)
             }
             ActionRow(
-                R.drawable.ph_arrow_clockwise,
+                R.drawable.solar_restart,
                 label,
                 { actions.update(entry) },
                 Modifier.cardRow(first = true, last = false)
@@ -127,7 +127,7 @@ private fun PluginChoices(row: PluginRow, actions: PluginActions) =
         }
         p.previous?.let {
             ActionRow(
-                R.drawable.ph_arrow_counter_clockwise,
+                R.drawable.solar_undo_left_round,
                 stringResource(R.string.previous_version, it.version),
                 { actions.goBack(p) },
                 Modifier.cardRow(row.latest == null, last = false)
@@ -145,14 +145,14 @@ private fun PluginLinks(
     val browser = LocalUriHandler.current
     val repository = PluginList(plugin.listUrl).repository
     ActionRow(
-        R.drawable.ph_globe,
+        R.drawable.solar_global,
         stringResource(R.string.open_website),
         { browser.openUri(plugin.site.text) },
         Modifier.cardRow(first, last = repository == null)
     )
     repository?.let {
         ActionRow(
-            R.drawable.ph_code,
+            R.drawable.solar_code,
             stringResource(R.string.open_repository),
             { browser.openUri(it) },
             Modifier.cardRow(first = false, last = true)

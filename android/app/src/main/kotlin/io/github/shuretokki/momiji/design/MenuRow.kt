@@ -49,7 +49,7 @@ internal fun MenuRow(
     Box(Modifier.size(IconSize.medium)) {
         if (active) {
             Icon(
-                painterResource(R.drawable.ph_check),
+                painterResource(R.drawable.solar_check),
                 null,
                 tint = c.action
             )

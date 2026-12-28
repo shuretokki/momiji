@@ -42,7 +42,7 @@ internal fun LanguageMenu(
                 Modifier.padding(end = Dimens.spaceSm)
             )
             Icon(
-                painterResource(R.drawable.ph_caret_down),
+                painterResource(R.drawable.solar_alt_arrow_down),
                 null,
                 Modifier.size(IconSize.small),
                 MomijiTheme.colors.textSoft

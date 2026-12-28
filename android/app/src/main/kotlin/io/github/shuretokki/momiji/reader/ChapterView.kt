@@ -192,7 +192,7 @@ private fun LazyListScope.chapterItems(
 
 @Composable
 private fun EmptyChapter() = EmptyNotice(
-    R.drawable.ph_books,
+    R.drawable.solar_notebook_bookmark,
     stringResource(R.string.empty_chapter),
     stringResource(R.string.empty_chapter_note)
 )

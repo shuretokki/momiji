@@ -58,7 +58,7 @@ internal fun QuickLookSheet(
         Loading(state, actions, chapters = false)
         if (onHide != null) {
             ActionRow(
-                R.drawable.ph_minus,
+                R.drawable.solar_minus,
                 stringResource(R.string.not_interested),
                 { end(onHide) }
             )

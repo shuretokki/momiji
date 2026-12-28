@@ -97,26 +97,26 @@ private val navigationTabs = listOf(
     Tab(
         Home,
         R.string.home,
-        R.drawable.ph_house,
-        R.drawable.ph_house_fill
+        R.drawable.solar_home_2,
+        R.drawable.solar_home_2_fill
     ),
     Tab(
         Browse,
         R.string.browse,
-        R.drawable.ph_compass,
-        R.drawable.ph_compass_fill
+        R.drawable.solar_compass,
+        R.drawable.solar_compass_fill
     ),
     Tab(
         Library,
         R.string.library,
-        R.drawable.ph_books,
-        R.drawable.ph_books_fill
+        R.drawable.solar_notebook_bookmark,
+        R.drawable.solar_notebook_bookmark_fill
     ),
     Tab(
         Search,
         R.string.search,
-        R.drawable.ph_magnifying_glass,
-        R.drawable.ph_magnifying_glass_fill
+        R.drawable.solar_magnifier,
+        R.drawable.solar_magnifier_fill
     )
 )
 

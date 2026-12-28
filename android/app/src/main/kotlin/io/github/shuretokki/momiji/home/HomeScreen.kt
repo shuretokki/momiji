@@ -269,7 +269,7 @@ private fun NextStep(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) = EmptyNotice(
-    R.drawable.ph_house,
+    R.drawable.solar_home_2,
     stringResource(R.string.home_empty),
     stringResource(step.note),
     modifier

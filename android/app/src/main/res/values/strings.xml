@@ -256,6 +256,8 @@
     <string name="app">App</string>
     <string name="data">Data</string>
     <string name="about">About</string>
+    <string name="icons">Icons</string>
+    <string name="icons_credit">Solar by 480 Design, CC BY 4.0</string>
     <string name="version">Version</string>
     <string name="check_rate">New chapter checks</string>
     <string name="clear">Clear</string>

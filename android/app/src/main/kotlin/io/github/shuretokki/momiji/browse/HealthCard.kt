@@ -154,17 +154,17 @@ private fun mark(outcome: HealthOutcome?): Pair<Int, Color> {
     val tint: Color
     when (outcome) {
         HealthOutcome.Working -> {
-            icon = R.drawable.ph_check_circle
+            icon = R.drawable.solar_check_circle
             tint = MomijiTheme.colors.action
         }
 
         HealthOutcome.Skipped, null -> {
-            icon = R.drawable.ph_minus
+            icon = R.drawable.solar_minus
             tint = MomijiTheme.colors.textSoft
         }
 
         else -> {
-            icon = R.drawable.ph_warning_circle
+            icon = R.drawable.solar_danger_circle
             tint = HealthState.Warning.tint()
         }
     }

@@ -16,7 +16,7 @@ import io.github.shuretokki.momiji.routes.page
  */
 internal fun InstalledPlugin.installedNotice() = Notice(
     R.string.plugin_installed,
-    R.drawable.ph_puzzle_piece,
+    R.drawable.solar_puzzle,
     name = name,
     action = NoticeAction(R.string.browse, page())
 )
@@ -28,7 +28,7 @@ internal fun InstalledPlugin.installedNotice() = Notice(
  */
 internal fun PluginUpdate.notice() = Notice(
     if (changed) R.string.plugin_updated else R.string.plugin_current,
-    R.drawable.ph_check,
+    R.drawable.solar_check,
     name = plugin.name
 )
 
@@ -39,7 +39,7 @@ internal fun PluginUpdate.notice() = Notice(
  */
 internal fun InstalledPlugin.restoreFailedNotice() = Notice(
     R.string.plugin_restore_failed,
-    R.drawable.ph_warning_circle,
+    R.drawable.solar_danger_circle,
     News.Failed,
     name
 )
@@ -54,7 +54,7 @@ internal fun InstalledPlugin.uninstalledNotice(
     back: suspend () -> Unit
 ) = Notice(
     R.string.plugin_uninstalled,
-    R.drawable.ph_trash,
+    R.drawable.solar_trash_bin_minimalistic,
     News.Removed,
     name,
     undo(back)

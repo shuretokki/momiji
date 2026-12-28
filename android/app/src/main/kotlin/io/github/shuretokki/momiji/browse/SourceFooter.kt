@@ -107,7 +107,7 @@ private fun EmptySource(
 ) {
     if (query.plainPopular) {
         EmptyNotice(
-            R.drawable.ph_magnifying_glass,
+            R.drawable.solar_magnifier,
             stringResource(R.string.health_empty),
             stringResource(R.string.health_empty_note)
         ) {
@@ -116,7 +116,7 @@ private fun EmptySource(
         }
     } else {
         EmptyNotice(
-            R.drawable.ph_magnifying_glass,
+            R.drawable.solar_magnifier,
             stringResource(R.string.no_novels),
             stringResource(
                 if (query.author.isEmpty()) {

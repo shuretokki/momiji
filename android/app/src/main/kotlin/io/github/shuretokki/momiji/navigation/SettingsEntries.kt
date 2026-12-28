@@ -138,7 +138,7 @@ private fun SettingsList(
                     app.notices.show(
                         Notice(
                             R.string.pictures_cleared,
-                            R.drawable.ph_check
+                            R.drawable.solar_check
                         )
                     )
                 }

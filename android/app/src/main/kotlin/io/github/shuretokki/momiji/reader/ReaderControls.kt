@@ -127,7 +127,7 @@ internal class SheetCallbacks(
 private fun BackToPlace(at: ReadingPlace, onClick: () -> Unit) =
     MomijiButton(onClick) {
         Icon(
-            painterResource(R.drawable.ph_arrow_counter_clockwise),
+            painterResource(R.drawable.solar_undo_left_round),
             null,
             Modifier.size(IconSize.medium)
         )
@@ -157,11 +157,14 @@ private fun ControlCard(
     ) {
         PlaceRow(state, place, actions::move)
         Row {
-            SheetButton(R.drawable.ph_list, R.string.chapters_title) {
+            SheetButton(
+                R.drawable.solar_hamburger_menu,
+                R.string.chapters_title
+            ) {
                 actions.showListPage(state.openPage.page)
                 onSheet(Sheet.Chapters)
             }
-            SheetButton(R.drawable.ph_text_aa, R.string.settings) {
+            SheetButton(R.drawable.solar_text, R.string.settings) {
                 val idx = place.firstVisibleItemIndex
                 val comic = state.strip?.spot(idx)?.chapter?.isComic
                 val kind = if (comic == true) {
@@ -220,9 +223,9 @@ private fun StepButton(
     onMove: (Int) -> Unit
 ) {
     val (icon, label) = if (step > 0) {
-        R.drawable.ph_caret_right_bold to R.string.next_chapter
+        R.drawable.solar_alt_arrow_right to R.string.next_chapter
     } else {
-        R.drawable.ph_caret_left_bold to R.string.previous_chapter
+        R.drawable.solar_alt_arrow_left to R.string.previous_chapter
     }
     PlainIconButton(
         icon,
@@ -317,7 +320,7 @@ private fun NovelLink(
         }
     }
     Icon(
-        painterResource(R.drawable.ph_caret_right),
+        painterResource(R.drawable.solar_alt_arrow_right),
         null,
         Modifier.size(IconSize.medium).mirrorInRtl(),
         c.textSoft

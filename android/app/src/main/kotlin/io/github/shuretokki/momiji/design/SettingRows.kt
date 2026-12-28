@@ -219,7 +219,7 @@ internal fun LinkSetting(
 ) {
     note?.let { SettingNote(it) }
     Icon(
-        painterResource(R.drawable.ph_caret_right),
+        painterResource(R.drawable.solar_alt_arrow_right),
         null,
         Modifier.size(IconSize.small).mirrorInRtl(),
         MomijiTheme.colors.textSoft
@@ -292,7 +292,7 @@ internal fun MenuSetting(
     ) {
         SettingNote(picked)
         Icon(
-            painterResource(R.drawable.ph_caret_up_down),
+            painterResource(R.drawable.solar_chevrons_up_down),
             null,
             Modifier.size(IconSize.small),
             MomijiTheme.colors.textSoft

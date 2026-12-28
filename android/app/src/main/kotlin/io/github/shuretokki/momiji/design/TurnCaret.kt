@@ -31,7 +31,7 @@ internal fun TurnCaret(
         label = "caret"
     )
     Icon(
-        painterResource(R.drawable.ph_caret_down),
+        painterResource(R.drawable.solar_alt_arrow_down),
         null,
         modifier.rotate(turn),
         tint

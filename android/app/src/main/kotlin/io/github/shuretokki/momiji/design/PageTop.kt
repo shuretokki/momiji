@@ -140,7 +140,7 @@ internal fun PinnedPage(
         action,
         navigation = {
             MomijiIconButton(
-                R.drawable.ph_arrow_left,
+                R.drawable.solar_arrow_left,
                 stringResource(R.string.back),
                 onBack,
                 mirrorInRtl = true
@@ -238,7 +238,7 @@ internal fun PageBack(
     Alignment.Center
 ) {
     MomijiIconButton(
-        R.drawable.ph_arrow_left,
+        R.drawable.solar_arrow_left,
         stringResource(R.string.back),
         onBack,
         Modifier.size(PageSize.button),

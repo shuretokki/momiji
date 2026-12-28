@@ -197,7 +197,7 @@ private fun KindPrefix(
 @Composable
 private fun ComicIcon(tint: Color, modifier: Modifier = Modifier) =
     Icon(
-        painterResource(R.drawable.ph_image),
+        painterResource(R.drawable.solar_gallery_wide),
         contentDescription = null,
         modifier = modifier,
         tint = tint

@@ -142,7 +142,7 @@ private fun CardButtons(onRead: () -> Unit, onNovel: () -> Unit) = Row(
         size = ButtonSize.Compact
     ) {
         Icon(
-            painterResource(R.drawable.ph_play_fill),
+            painterResource(R.drawable.solar_play_fill),
             null,
             Modifier.size(IconSize.small)
         )
@@ -152,7 +152,7 @@ private fun CardButtons(onRead: () -> Unit, onNovel: () -> Unit) = Row(
         )
     }
     PlainIconButton(
-        R.drawable.ph_list_bullets,
+        R.drawable.solar_list,
         stringResource(R.string.chapters_title),
         onNovel,
         MomijiTheme.colors.onHero

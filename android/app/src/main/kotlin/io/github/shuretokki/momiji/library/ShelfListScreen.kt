@@ -96,7 +96,7 @@ private fun LazyListScope.shelfRows(
                 EmptyKind { choice.onPick(null) }
             } else {
                 EmptyNotice(
-                    R.drawable.ph_books,
+                    R.drawable.solar_notebook_bookmark,
                     stringResource(R.string.shelf_empty),
                     stringResource(R.string.library_empty_note)
                 )

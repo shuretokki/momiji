@@ -61,7 +61,7 @@ internal fun BannerButtons(
     state.website?.let { website ->
         val browser = LocalUriHandler.current
         IconCapsule(
-            R.drawable.ph_globe,
+            R.drawable.solar_global,
             stringResource(R.string.website),
             size
         ) { browser.openUri(website) }
@@ -100,7 +100,7 @@ private fun RowScope.ReadButton(
 
 @Composable
 private fun PlayIcon(size: Dp) = Icon(
-    painterResource(R.drawable.ph_play_fill),
+    painterResource(R.drawable.solar_play_fill),
     null,
     Modifier.size(size)
 )
@@ -142,7 +142,7 @@ private fun RowScope.WhereTo(label: String, chapter: String?) {
         Alignment.Center
     ) {
         Icon(
-            painterResource(R.drawable.ph_arrow_left),
+            painterResource(R.drawable.solar_arrow_left),
             null,
             Modifier.size(IconSize.medium).scale(-1f, 1f)
         )
@@ -159,9 +159,9 @@ private fun SaveButton(
     if (!known && !state.waiting) return
     val saved = state.record?.saved == true
     val icon = if (saved) {
-        R.drawable.ph_bookmark_simple_fill
+        R.drawable.solar_bookmark_fill
     } else {
-        R.drawable.ph_bookmark_simple
+        R.drawable.solar_bookmark
     }
     val label = if (saved) R.string.unsave else R.string.save
     IconCapsule(

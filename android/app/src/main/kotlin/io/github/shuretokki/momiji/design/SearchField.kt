@@ -67,7 +67,7 @@ private fun searchDecorator(field: TextFieldState, label: String) =
     fieldDecorator { inner ->
         val soft = MomijiTheme.colors.textSoft
         Icon(
-            painterResource(R.drawable.ph_magnifying_glass),
+            painterResource(R.drawable.solar_magnifier),
             null,
             Modifier.padding(end = Dimens.spaceSm),
             tint = soft
@@ -86,7 +86,7 @@ private fun searchDecorator(field: TextFieldState, label: String) =
         }
         if (field.text.isNotEmpty()) {
             PlainIconButton(
-                R.drawable.ph_x,
+                R.drawable.solar_close,
                 stringResource(R.string.clear_search),
                 field::clearText,
                 soft

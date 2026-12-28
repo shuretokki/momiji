@@ -115,7 +115,7 @@ private fun LibraryTitle() = PageTop(
 
 @Composable
 private fun EmptyLibrary(onBrowse: () -> Unit) = EmptyNotice(
-    R.drawable.ph_books,
+    R.drawable.solar_notebook_bookmark,
     stringResource(R.string.library_empty),
     stringResource(R.string.library_empty_note)
 ) {
@@ -129,13 +129,13 @@ private fun LibraryLists(shelf: NovelShelf, callbacks: ShelfCallbacks) =
         Modifier.padding(horizontal = Dimens.spaceMd)
     ) {
         ListRow(
-            R.drawable.ph_books,
+            R.drawable.solar_notebook_bookmark,
             ShelfKind.All,
             shelf.saved.size,
             callbacks
         )
         ListRow(
-            R.drawable.ph_clock_counter_clockwise,
+            R.drawable.solar_history,
             ShelfKind.History,
             shelf.history.size,
             callbacks

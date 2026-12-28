@@ -31,12 +31,12 @@ internal fun ClearSettings(
     SettingRow(
         stringResource(R.string.clear_pictures),
         callbacks.onClearPictures,
-        R.drawable.ph_hard_drives
+        R.drawable.solar_server
     ) { SettingNote(picturesSize) }
     SettingRow(
         stringResource(R.string.clear_history),
         { asks = true },
-        R.drawable.ph_clock_counter_clockwise
+        R.drawable.solar_history
     )
     if (!asks) return
     MomijiDialog(

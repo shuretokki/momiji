@@ -125,7 +125,7 @@ private fun LazyListScope.remoteRows(
 @Composable
 private fun EmptySearch(step: FirstStep, onPlugins: () -> Unit) =
     EmptyNotice(
-        R.drawable.ph_magnifying_glass,
+        R.drawable.solar_magnifier,
         stringResource(R.string.search_empty),
         stringResource(step.note)
     ) {

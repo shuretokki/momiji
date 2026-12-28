@@ -85,7 +85,7 @@ class MomijiApplication :
             else -> R.string.plugins_reset
         }
         notices.show(
-            Notice(text, R.drawable.ph_warning_circle, News.Failed)
+            Notice(text, R.drawable.solar_danger_circle, News.Failed)
         )
     }
 

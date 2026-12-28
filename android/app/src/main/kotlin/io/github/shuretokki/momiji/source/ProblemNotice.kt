@@ -52,7 +52,7 @@ fun ProblemNotice(
     val (title, note) = error.texts()
     var open by remember(error) { mutableStateOf(false) }
     EmptyNotice(
-        R.drawable.ph_compass,
+        R.drawable.solar_compass,
         title,
         note,
         modifier.semantics { liveRegion = LiveRegionMode.Polite }

@@ -144,7 +144,7 @@ private fun HitHeading(plugin: InstalledPlugin, onClick: () -> Unit) =
 
 @Composable
 private fun Caret() = Icon(
-    painterResource(R.drawable.ph_caret_right),
+    painterResource(R.drawable.solar_alt_arrow_right),
     null,
     Modifier.size(IconSize.medium).mirrorInRtl(),
     MomijiTheme.colors.textSoft
