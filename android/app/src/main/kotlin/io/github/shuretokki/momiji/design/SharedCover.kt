@@ -2,6 +2,8 @@ package io.github.shuretokki.momiji.design
 
 import androidx.compose.animation.BoundsTransform
 import androidx.compose.animation.EnterExitState
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.SharedTransitionScope.PlaceholderSize
 import androidx.compose.animation.SharedTransitionScope.ResizeMode
 import androidx.compose.animation.core.animateFloat
@@ -31,26 +33,18 @@ import androidx.navigation3.ui.LocalNavAnimatedContentScope
  *
  * @param path Shared key for this cover, or null to use clipping only.
  * @param tile Whether this cover has rounded corners at rest.
- * @param featured Whether square artwork and its shades travel together.
- * @param placeholderSize How featured bounds size their parent layout.
  * @return Modifier for shared cover travel, or plain clipping when
  *     there is no key or shared transition scope.
  */
 @Composable
 internal fun Modifier.sharedCover(
     path: String?,
-    tile: Boolean,
-    featured: Boolean = false,
-    placeholderSize: PlaceholderSize = PlaceholderSize.ContentSize
+    tile: Boolean
 ): Modifier {
     val rest = if (tile) MomijiTheme.shapes.medium else RectangleShape
     val scope = LocalSharedCover.current
     if (scope == null || path == null) return clip(rest)
-    return if (featured) {
-        featuredArtwork(scope, path, placeholderSize)
-    } else {
-        sharedPicture(scope, path, tile, rest)
-    }
+    return sharedPicture(scope, path, tile, rest)
 }
 
 @Composable
@@ -83,24 +77,58 @@ internal val LocalSharedCover =
 private const val FEATURED_CROP_BIAS = -0.25f
 internal val featuredCoverCrop = BiasAlignment(0f, FEATURED_CROP_BIAS)
 
+/**
+ * Blend a novel banner over its featured Home cover as both resize.
+ *
+ * @param coverKey Key shared by both banners, or null to skip matching.
+ * @param side Artwork and fade behavior for its side of travel.
+ * @return Modifier with shared bounds, plain clipping without a scope,
+ *     or its receiver without a key.
+ */
 @Composable
-private fun Modifier.featuredArtwork(
-    scope: CoverStage,
-    key: String,
-    placeholderSize: PlaceholderSize
+internal fun Modifier.featuredCover(
+    coverKey: String?,
+    side: FeaturedCoverSide
 ): Modifier {
+    val scope = LocalSharedCover.current
+    if (coverKey == null || scope == null) {
+        return if (coverKey == null) this else clip(RectangleShape)
+    }
     val nav = LocalNavAnimatedContentScope.current
     return with(scope) {
         sharedBounds(
-            rememberSharedContentState(FeaturedArtworkKey(key)),
+            rememberSharedContentState(FeaturedArtworkKey(coverKey)),
             nav,
-            enter = fadeIn(dockFadeSpring),
-            exit = fadeOut(dockFadeSpring),
+            enter = side.enter,
+            exit = side.exit,
             boundsTransform = coverBounds,
             resizeMode = ResizeMode.RemeasureToBounds,
-            placeholderSize = placeholderSize
+            placeholderSize = side.placeholder,
+            zIndexInOverlay = side.z
         )
     }.clip(RectangleShape)
+}
+
+private const val FEATURED_BANNER_OVERLAY_Z_INDEX = 0.5f
+
+internal enum class FeaturedCoverSide(
+    val enter: EnterTransition,
+    val exit: ExitTransition,
+    val placeholder: PlaceholderSize,
+    val z: Float
+) {
+    Home(
+        fadeIn(dockFadeSpring),
+        fadeOut(dockFadeSpring),
+        PlaceholderSize.AnimatedSize,
+        0f
+    ),
+    Novel(
+        fadeIn(dockFadeSpring),
+        fadeOut(dockFadeSpring),
+        PlaceholderSize.ContentSize,
+        FEATURED_BANNER_OVERLAY_Z_INDEX
+    )
 }
 
 private data class FeaturedArtworkKey(val key: String)
@@ -130,35 +158,21 @@ internal fun coverTravel(): () -> Float {
 /**
  * Draw content above a traveling cover.
  *
- * @param fadeOnEnter For other covers, use false to keep a custom fade.
- * @param featured Whether to fade alongside featured artwork.
+ * @param fadeOnEnter Whether to apply shared cover opacity on entry.
  * @return Modifier that overlays a cover and preserves fading during
  *     exit, or its receiver outside a shared transition scope.
  */
 @Composable
-internal fun Modifier.overCover(
-    fadeOnEnter: Boolean = true,
-    featured: Boolean = false
-): Modifier {
+internal fun Modifier.overCover(fadeOnEnter: Boolean = true): Modifier {
     val scope = LocalSharedCover.current ?: return this
     val nav = LocalNavAnimatedContentScope.current
     val layer = with(scope) {
         renderInSharedTransitionScopeOverlay(zIndexInOverlay = 1f)
     }
-    return if (featured) {
-        with(nav) {
-            layer.animateEnterExit(
-                fadeIn(dockFadeSpring),
-                fadeOut(dockFadeSpring)
-            )
-        }
-    } else {
-        val state = nav.transition.targetState
-        val exits = state == EnterExitState.PostExit
-        val travel = coverTravel()
-        layer.graphicsLayer {
-            if (fadeOnEnter || exits) alpha = travel()
-        }
+    val exits = nav.transition.targetState == EnterExitState.PostExit
+    val travel = coverTravel()
+    return layer.graphicsLayer {
+        if (fadeOnEnter || exits) alpha = travel()
     }
 }
 

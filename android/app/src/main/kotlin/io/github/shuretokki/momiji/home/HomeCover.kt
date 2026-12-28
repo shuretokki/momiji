@@ -1,6 +1,5 @@
 package io.github.shuretokki.momiji.home
 
-import androidx.compose.animation.SharedTransitionScope.PlaceholderSize
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -30,6 +29,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.painter.ColorPainter
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.layout.ContentScale
@@ -42,12 +42,15 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import io.github.shuretokki.momiji.R
+import io.github.shuretokki.momiji.design.FeaturedCoverSide
 import io.github.shuretokki.momiji.design.Hold
 import io.github.shuretokki.momiji.design.IconSize
 import io.github.shuretokki.momiji.design.MomijiButton
 import io.github.shuretokki.momiji.design.MomijiTheme
 import io.github.shuretokki.momiji.design.PageSize
 import io.github.shuretokki.momiji.design.PlainIconButton
+import io.github.shuretokki.momiji.design.coverTravel
+import io.github.shuretokki.momiji.design.featuredCover
 import io.github.shuretokki.momiji.design.featuredCoverCrop
 import io.github.shuretokki.momiji.design.options
 import io.github.shuretokki.momiji.design.overCover
@@ -171,7 +174,9 @@ internal fun HomeCover(
     val inset = WindowInsets.safeDrawing.only(WindowInsetsSides.Top)
     val key = shareKey?.takeUnless { novel.cover.isNullOrBlank() }
     Box(
-        modifier.fillMaxWidth().homeCoverBounds(key).heightIn(min = min)
+        modifier.fillMaxWidth()
+            .featuredCover(key, FeaturedCoverSide.Home)
+            .heightIn(min = min)
             .pressQuiet(hold = actions.hold, onClick = actions.open)
     ) {
         CoverArtwork(
@@ -180,17 +185,17 @@ internal fun HomeCover(
             shareKey.takeIf { key == null },
             Modifier.matchParentSize()
         )
-        val shade = Modifier.matchParentSize()
-        val layer = if (key == null) shade.overCover() else shade
-        val fade = layer.coverFade(page, coverShade(inset)) {
+        val travel = coverTravel()
+        val shade = Modifier.matchParentSize().coverChrome(key, travel)
+        val fade = shade.coverFade(page, coverShade(inset)) {
             textHeight.intValue
         }
         Box(fade)
-        val copy = Modifier.align(Alignment.BottomStart)
         CoverCopy(
             novel,
             actions,
-            (if (key == null) copy.overCover() else copy)
+            Modifier.align(Alignment.BottomStart)
+                .coverChrome(key, travel)
                 .windowInsetsPadding(inset)
                 .padding(top = PageSize.strip + Dimens.spaceXl)
                 .padding(horizontal = Dimens.spaceMd)
@@ -200,17 +205,8 @@ internal fun HomeCover(
 }
 
 @Composable
-private fun Modifier.homeCoverBounds(key: String?): Modifier =
-    if (key == null) {
-        this
-    } else {
-        sharedCover(
-            key,
-            tile = false,
-            featured = true,
-            placeholderSize = PlaceholderSize.AnimatedSize
-        )
-    }
+private fun Modifier.coverChrome(key: String?, travel: () -> Float) =
+    if (key == null) overCover() else graphicsLayer { alpha = travel() }
 
 @Composable
 @ReadOnlyComposable

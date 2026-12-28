@@ -33,8 +33,8 @@ Each row describes a visible change or groups changes with matching motion. When
 | Recommendation placeholders come and go (H14) | Static placeholders fade with `menuFadeSpring` | Snaps | done |
 | Hide a pick or undo a hide | Keyed tiles and rows fade and move. `NoticeHost` offers Undo | Snaps | done |
 | Pull to refresh Home | With a cover, content stays in place. Other rows follow a resisted pull and spring back. `StatusPill` fades and slides into its fixed strip. Its ring follows pull distance | Pill snaps. Rows without a cover follow touch, then snap back | done |
-| Scroll Home's cover or choose a format | Artwork scrolls with its page. Mark and system icons switch tint as artwork leaves their strip. A format choice swaps in its cover and returns to top | Same | instant — follow scrolling and format choice |
-| Open a title from Home's featured artwork or return with Back | Home's artwork, shade, heading, and buttons share square bounds with a common crop anchor. Filters and later rows follow its animated height | Off | done |
+| Scroll Home's cover or choose a format | Artwork scrolls with its page. Header shade follows artwork as its lower edge crosses two strip heights. Mark and system icons switch for contrast. A format choice swaps in its cover and returns to top | Same | done |
+| Open a title from Home's featured artwork or return with Back | Both banners share square bounds and a crop anchor. Novel shade, heading, and buttons fade with its banner over Home's cover. Filters and later rows follow its animated height | Off | done |
 | Home refresh checks and finishes | `StatusPill` changes width with its label. Automatic checks show after 1 s. A manual result stays for 2.5 s | Text swaps at once. Ring stays still | done |
 | Missing source warning, Retry, No News, fresh chapters, and update rows come and go (H15, H19–H21) | `FoldRow` folds and fades | Snaps | done |
 | Missing source names and count change (H16) | Text swaps | Same | instant — source replies come in quick succession |
