@@ -30,7 +30,6 @@ import io.github.shuretokki.momiji.design.shapeHeight
 import io.github.shuretokki.momiji.shared.Dimens
 
 private const val BAR_SHADE = 0.65f
-private const val BAR_FADE_START = 0.7f
 
 /**
  * Keep Home's mark and status icons readable as artwork scrolls away.
@@ -80,10 +79,11 @@ private fun Modifier.barShade(
     } else {
         page
     }
+    val end = size.height + Dimens.spaceLg.toPx()
     val fade = Brush.verticalGradient(
         listOf(tint, tint.copy(alpha = 0f)),
-        startY = size.height * BAR_FADE_START,
-        endY = size.height
+        startY = size.height,
+        endY = end
     )
     onDrawBehind {
         val alpha = if (hasCover && !overCover) {
@@ -92,7 +92,7 @@ private fun Modifier.barShade(
             (list.headerOffset() / Dimens.spaceSm.toPx())
                 .coerceIn(0f, 1f)
         }
-        drawRect(fade, alpha = alpha)
+        drawRect(fade, size = size.copy(height = end), alpha = alpha)
     }
 }
 

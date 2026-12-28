@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -213,12 +214,18 @@ private fun ContinueButton(
 
 @Composable
 private fun ContinueCover(novel: NovelRecord, badge: Boolean) = Box {
-    Cover(
-        novel.cover.picture(novel.key.source),
-        novel.name,
+    Box(
         Modifier.size(CONTINUE_COVER_SIZE).clip(CircleShape),
-        face = CoverFace.Wordless
-    )
+        Alignment.Center
+    ) {
+        Cover(
+            novel.cover.picture(novel.key.source),
+            novel.name,
+            Modifier.wrapContentHeight(unbounded = true)
+                .width(CONTINUE_COVER_SIZE),
+            face = CoverFace.Wordless
+        )
+    }
     if (badge) {
         val c = MomijiTheme.colors
         Icon(

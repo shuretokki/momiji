@@ -68,7 +68,9 @@ private const val COVER_ORIGIN = "home-cover"
 private const val WINDOW_SHARE = 0.42f
 private val MIN_COVER = 320.dp
 private const val CLEAR_STOP = 0.3f
-private const val TOP_SHADE = 0.78f
+private const val TOP_SHADE = 0.66f
+private const val NAME_SHADE = 0.66f
+private const val NOTE_SHADE = 0.92f
 private const val CROP_BIAS = -0.25f
 private val coverCrop = BiasAlignment(0f, CROP_BIAS)
 
@@ -220,8 +222,8 @@ private fun Modifier.coverFade(
     shade: Float,
     copyHeight: () -> Int
 ) = drawWithCache {
-    val solid = (size.height - copyHeight()).coerceAtLeast(1f)
-    val clear = (size.height * CLEAR_STOP).coerceAtMost(solid - 1f)
+    val nameTop = (size.height - copyHeight()).coerceAtLeast(1f)
+    val clear = (size.height * CLEAR_STOP).coerceAtMost(nameTop - 1f)
     val top = Brush.verticalGradient(
         listOf(
             Color.Black.copy(alpha = TOP_SHADE),
@@ -230,10 +232,12 @@ private fun Modifier.coverFade(
         startY = shade.coerceAtMost((clear - 1f).coerceAtLeast(0f)),
         endY = clear.coerceAtLeast(1f)
     )
+    val copyTop = nameTop / size.height
     val lower = Brush.verticalGradient(
-        listOf(page.copy(alpha = 0f), page),
-        startY = clear,
-        endY = solid
+        clear / size.height to page.copy(alpha = 0f),
+        copyTop to page.copy(alpha = NAME_SHADE),
+        (copyTop + 1f) / 2 to page.copy(alpha = NOTE_SHADE),
+        1f to page
     )
     onDrawBehind {
         drawRect(top)
@@ -263,11 +267,15 @@ private fun CoverCopy(
         overflow = TextOverflow.Ellipsis,
         style = MomijiTheme.text.note
     )
-    CoverButtons(actions)
+    CoverButtons(actions, Modifier.padding(top = Dimens.spaceSm))
 }
 
 @Composable
-private fun CoverButtons(actions: HomeCoverActions) = Row(
+private fun CoverButtons(
+    actions: HomeCoverActions,
+    modifier: Modifier = Modifier
+) = Row(
+    modifier,
     horizontalArrangement = Arrangement.spacedBy(Dimens.spaceSm),
     verticalAlignment = Alignment.CenterVertically
 ) {
