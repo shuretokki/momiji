@@ -3,6 +3,7 @@ package io.github.shuretokki.momiji.navigation
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -13,7 +14,12 @@ import io.github.shuretokki.momiji.R
 import io.github.shuretokki.momiji.browse.AuthorNovels
 import io.github.shuretokki.momiji.browse.BrowseCallbacks
 import io.github.shuretokki.momiji.browse.BrowseScreen
+import io.github.shuretokki.momiji.browse.BrowseSources
+import io.github.shuretokki.momiji.browse.BrowseState
 import io.github.shuretokki.momiji.browse.CheckControls
+import io.github.shuretokki.momiji.browse.GenreActions
+import io.github.shuretokki.momiji.browse.GenreGroups
+import io.github.shuretokki.momiji.browse.GenrePage
 import io.github.shuretokki.momiji.browse.LastCheck
 import io.github.shuretokki.momiji.browse.PluginPreferences
 import io.github.shuretokki.momiji.browse.PluginsScreen
@@ -22,15 +28,20 @@ import io.github.shuretokki.momiji.browse.SourceCallbacks
 import io.github.shuretokki.momiji.browse.SourceQuery
 import io.github.shuretokki.momiji.browse.SourceScreen
 import io.github.shuretokki.momiji.browse.SourceViewModel
+import io.github.shuretokki.momiji.browse.browseGenres
 import io.github.shuretokki.momiji.browse.links
 import io.github.shuretokki.momiji.browse.plainPopular
 import io.github.shuretokki.momiji.design.FoldRow
 import io.github.shuretokki.momiji.design.MomijiButton
 import io.github.shuretokki.momiji.design.TabFrame
+import io.github.shuretokki.momiji.home.HomeCache
+import io.github.shuretokki.momiji.home.homeCache
+import io.github.shuretokki.momiji.home.homeCacheState
 import io.github.shuretokki.momiji.library.NovelShelf
 import io.github.shuretokki.momiji.library.page
 import io.github.shuretokki.momiji.plugin.HealthOutcome
 import io.github.shuretokki.momiji.plugin.HealthStep
+import io.github.shuretokki.momiji.plugin.PluginStore
 import io.github.shuretokki.momiji.plugin.SourceKey
 import io.github.shuretokki.momiji.plugin.pluginStore
 import io.github.shuretokki.momiji.routes.SourcePage
@@ -47,17 +58,7 @@ internal fun EntryProviderScope<NavKey>.pluginEntries(
     stack: NavBackStack<NavKey>,
     frame: State<TabFrame>
 ) {
-    entry<Browse> {
-        BrowseScreen(
-            installedPlugins() ?: return@entry,
-            BrowseCallbacks(
-                onOpen = { plugin -> stack.open(plugin.page()) },
-                onSettings = { stack.open(Settings) },
-                onPlugins = { stack.open(PluginsPage) }
-            ),
-            frame = frame.value
-        )
-    }
+    browseEntries(stack, frame)
     entry<PluginsPage> {
         val app = momijiApp()
         val model = viewModel {
@@ -76,6 +77,65 @@ internal fun EntryProviderScope<NavKey>.pluginEntries(
             { val _ = stack.remove(PluginsPage) },
             { plugin -> stack.open(plugin.page()) }
         )
+    }
+}
+
+private fun EntryProviderScope<NavKey>.browseEntries(
+    stack: NavBackStack<NavKey>,
+    frame: State<TabFrame>
+) {
+    entry<Browse> { _ ->
+        val store = installedPlugins() ?: return@entry
+        val news by momijiApp().pluginUpdates.updates
+            .collectAsStateWithLifecycle(emptyList())
+        BrowseScreen(
+            BrowseState(store, knownGenres(store), news.size),
+            BrowseCallbacks(
+                onSearch = { stack.open(Search) },
+                onSources = { stack.open(AllSources) },
+                onSettings = { stack.open(Settings) },
+                onPlugins = { stack.open(PluginsPage) },
+                onAllGenres = { stack.open(BrowseGenrePage()) },
+                onGenre = { stack.open(BrowseGenrePage(it)) }
+            ),
+            frame = frame.value
+        )
+    }
+    entry<AllSources> { _ ->
+        BrowseSources(
+            installedPlugins() ?: return@entry,
+            { stack.open(it.page()) },
+            { stack.open(PluginsPage) },
+            { val _ = stack.remove(AllSources) }
+        )
+    }
+    entry<BrowseGenrePage> { route ->
+        val store = installedPlugins() ?: return@entry
+        GenrePage(
+            knownGenres(store),
+            route.name,
+            GenreActions(
+                { stack.open(BrowseGenrePage(it)) },
+                { stack.open(it.page().copy(kind = it.kind)) },
+                { stack.open(AllSources) }
+            )
+        ) { val _ = stack.remove(route) }
+    }
+}
+
+@Composable
+private fun knownGenres(plugins: PluginStore): GenreGroups {
+    val app = momijiApp()
+    val flow = remember(app) { app.homeCache.homeCacheState }
+    val cache by flow.collectAsStateWithLifecycle(HomeCache())
+    val shelf by app.novels.shelf
+        .collectAsStateWithLifecycle(NovelShelf())
+    return remember(plugins, shelf, cache) {
+        val links = cache.popular.associate { row ->
+            row.source to row.novels
+        }
+        val tags = cache.genres.associate { it.key to it.genres }
+        GenreGroups(browseGenres(plugins, shelf, links, tags))
     }
 }
 

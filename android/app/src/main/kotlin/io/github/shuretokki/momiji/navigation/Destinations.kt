@@ -12,6 +12,18 @@ data object Home : NavKey
 @Serializable
 data object Browse : NavKey
 
+/** Open installed catalogs and their health summaries from Browse. */
+@Serializable
+internal data object AllSources : NavKey
+
+/**
+ * Open known genres or titles with one genre label.
+ *
+ * @property name Selected source label, or null to show all genres.
+ */
+@Serializable
+internal data class BrowseGenrePage(val name: String? = null) : NavKey
+
 @Serializable
 data object Library : NavKey
 
