@@ -17,6 +17,7 @@ class StripTest {
         "https://example.org/page.png",
         key
     )
+    private val page = ChapterBlock.Picture(picture, isComic = true)
 
     private fun words(count: Int) = ChapterBlock.Paragraph(
         AnnotatedString(List(count) { "word" }.joinToString(" "))
@@ -51,6 +52,40 @@ class StripTest {
         assertEquals(1, chapter.minutesLeft(item = 3))
         val empty = ReadyChapter(ChapterPath("/2"), "Two", emptyList())
         assertNull(empty.minutesLeft())
+    }
+
+    @Test
+    fun comicPageCount_countsOnePage() {
+        val one = ReadyChapter(ChapterPath("/1"), "One", listOf(page))
+        assertEquals(1, one.comicPageCount)
+    }
+
+    @Test
+    fun comicPageCount_countsEveryPictureBlock() {
+        val one = ReadyChapter(
+            ChapterPath("/1"),
+            "One",
+            List(12) { page }
+        )
+        assertEquals(12, one.comicPageCount)
+    }
+
+    @Test
+    fun comicPageCount_skipsTextAndInlinePictures() {
+        val one = ReadyChapter(
+            ChapterPath("/1"),
+            "One",
+            listOf(words(1), page, page.copy(isComic = false), page)
+        )
+        assertEquals(2, one.comicPageCount)
+    }
+
+    @Test
+    fun comicPageCount_isUnknownWithoutComicPictures() {
+        val one = ReadyChapter(ChapterPath("/1"), "One", emptyList())
+        assertNull(one.comicPageCount)
+        val mixed = listOf(words(1), page.copy(isComic = false))
+        assertNull(one.copy(blocks = mixed).comicPageCount)
     }
 
     @Test

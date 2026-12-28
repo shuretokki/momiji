@@ -11,6 +11,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import io.github.shuretokki.momiji.R
 import io.github.shuretokki.momiji.design.CoverSize
 import io.github.shuretokki.momiji.design.keyedItems
 import io.github.shuretokki.momiji.library.PinMark
@@ -35,7 +37,7 @@ private val sampleGap = Arrangement.spacedBy(Dimens.spaceSm)
 internal val novelSamples = listOf(
     Sample(
         "NovelTile",
-        "A novel in a grid, such as search results. Use ShelfTile " +
+        "A title in a grid, such as search results. Use ShelfTile " +
             "on a shelf."
     ) {
         var open by remember { mutableStateOf(false) }
@@ -51,7 +53,11 @@ internal val novelSamples = listOf(
     ) {
         var more by remember { mutableStateOf(false) }
         var path by remember { mutableStateOf<NovelPath?>(null) }
-        val title = if (more) "All saved novels" else "Saved novels"
+        val title = if (more) {
+            stringResource(R.string.all_novels)
+        } else {
+            "Saved titles"
+        }
         val flip = { more = !more }
         Shelf(title, Modifier.fillMaxWidth(), onMore = flip) {
             keyedItems(novels, { it.path.text }) { novel ->
@@ -63,7 +69,7 @@ internal val novelSamples = listOf(
     },
     Sample(
         "PinMark and SoftNote",
-        "A pinned novel, and soft text below a title."
+        "A pinned title with soft text below its name."
     ) {
         Row(horizontalArrangement = sampleGap) {
             PinMark()
@@ -75,7 +81,7 @@ internal val novelSamples = listOf(
         "A source failed. It picks its words from an error."
     ) {
         val cases = remember {
-            listOf(SiteFailed("Offline"), SourceBroken("Novel missing"))
+            listOf(SiteFailed("Offline"), SourceBroken("Title missing"))
         }
         var tries by remember { mutableIntStateOf(0) }
         Column(verticalArrangement = sampleGap) {

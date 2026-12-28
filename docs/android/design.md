@@ -69,6 +69,6 @@ See [motion by area](motion.md) for what moves and how Less motion works.
   Use effects specs for fades and color. Keep fades under 300 ms.
   Allow slightly longer fades for pages and sheets.
 - Start work immediately. Let a new tap interrupt or reverse motion.
-- On a novel page, facts, title, actions and details fade into focus.
-- A traveling novel cover stays sharp as its page below softens.
+- Facts, name, actions and details fade in on a title details page.
+- A traveling cover stays sharp as its page below softens.
 - Give each animation a calm version when Less motion is on.

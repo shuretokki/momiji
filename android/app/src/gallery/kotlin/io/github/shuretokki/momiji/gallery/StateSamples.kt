@@ -11,6 +11,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import io.github.shuretokki.momiji.R
 import io.github.shuretokki.momiji.design.CapsuleBone
@@ -48,7 +49,11 @@ internal val stateSamples = listOf(
         var tried by remember { mutableStateOf(false) }
         val note = if (tried) "Still empty." else "Try again."
         Column(Modifier, Arrangement.spacedBy(Dimens.spaceSm)) {
-            EmptyNotice(R.drawable.ph_books, "Library", "No novels.")
+            EmptyNotice(
+                R.drawable.ph_books,
+                "Library",
+                stringResource(R.string.library_empty_note)
+            )
             EmptyNotice(R.drawable.ph_books, "No chapters", note) {
                 MomijiButton("Retry", { tried = true })
             }

@@ -59,12 +59,17 @@ internal data class ReadyChapter(
     val blocks: List<ChapterBlock>
 ) {
     val heading = title.chapterName()
-    val hasComicPictures = blocks.any {
+
+    /**
+     * Count comic picture blocks regardless of image download status.
+     *
+     * A null count means a chapter has no comic picture blocks.
+     */
+    val comicPageCount = blocks.count {
         it is ChapterBlock.Picture && it.isComic
-    }
-    val isComic = blocks.isNotEmpty() && blocks.all {
-        it is ChapterBlock.Picture && it.isComic
-    }
+    }.takeIf { it > 0 }
+    val hasComicPictures = comicPageCount != null
+    val isComic = comicPageCount == blocks.size
 
     // saved indices count comic headers even when their height is zero.
     val itemCount = blocks.size + 2

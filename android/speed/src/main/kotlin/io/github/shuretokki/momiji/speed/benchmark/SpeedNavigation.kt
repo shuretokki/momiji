@@ -28,7 +28,7 @@ internal fun MacrobenchmarkScope.openHome() {
 internal fun MacrobenchmarkScope.openSavedNovels() {
     openHome()
     awaitElement(By.desc("Library")).click()
-    awaitElement(By.text("All novels")).click()
+    awaitElement(By.text("All titles")).click()
 }
 
 internal fun MacrobenchmarkScope.openFirstChapter(title: String) {

@@ -27,6 +27,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import io.github.shuretokki.momiji.R
@@ -248,16 +249,16 @@ private fun SheetButton(
 }
 
 /**
- * Identify a chapter and offer links back or to its novel page.
+ * Show a chapter title and link to details for its work.
  *
- * @param chapter Chapter title to show under its novel name.
- * @param novel Novel name to show in this bar.
- * @param links Actions for leaving this reader or opening its novel.
+ * @param state Work name and fallback chapter title.
+ * @param chapter Visible chapter, or null before content loads.
+ * @param links Actions to go back or open details for this work.
  */
 @Composable
 internal fun ReaderTopBar(
-    chapter: String,
-    novel: String,
+    state: ReaderState,
+    chapter: ReadyChapter?,
     links: ReaderLinks
 ) = Row(
     Modifier.softBar(MomijiTheme.colors.page).fillMaxWidth()
@@ -267,22 +268,23 @@ internal fun ReaderTopBar(
     Alignment.CenterVertically
 ) {
     PageBack(links.onBack)
-    NovelLink(chapter, novel, links.onNovel)
+    val comic = chapter?.takeIf { it.hasComicPictures }
+    val pages = comic?.comicPageCount?.let {
+        pluralStringResource(R.plurals.comic_pages, it, it)
+    }
+    NovelLink(
+        comic?.title ?: state.title,
+        state.novelName,
+        pages,
+        links.onNovel
+    )
 }
 
-/**
- * Name what a person reads.
- *
- * A press opens its novel page.
- *
- * @param chapter Current chapter title.
- * @param novel Novel name above this title.
- * @param onClick Opens this novel page when selected.
- */
 @Composable
 private fun NovelLink(
     chapter: String,
     novel: String,
+    pages: String?,
     onClick: () -> Unit
 ) = PressRow(
     onClick,
@@ -291,6 +293,7 @@ private fun NovelLink(
     RowPress(stringResource(R.string.open_novel))
 ) {
     val c = MomijiTheme.colors
+    val style = MomijiTheme.text.label
     Column(Modifier.weight(1f)) {
         Text(
             novel,
@@ -299,13 +302,19 @@ private fun NovelLink(
             overflow = TextOverflow.Ellipsis,
             style = MomijiTheme.text.name
         )
-        Text(
-            chapter,
-            color = c.textSoft,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            style = MomijiTheme.text.label
-        )
+        Row {
+            Text(
+                chapter,
+                Modifier.weight(1f, fill = false),
+                color = c.textSoft,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                style = style
+            )
+            if (pages != null) {
+                Text(" · $pages", color = c.textSoft, style = style)
+            }
+        }
     }
     Icon(
         painterResource(R.drawable.ph_caret_right),

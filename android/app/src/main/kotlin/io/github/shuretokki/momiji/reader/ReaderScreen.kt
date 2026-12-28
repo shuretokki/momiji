@@ -106,7 +106,7 @@ internal fun ReaderScreen(
             }
             Footer(chrome, state, settings, place, actions)
             Overlay(chrome.controlsVisible, Alignment.TopCenter) {
-                ReaderTopBar(state.title, state.novelName, links)
+                ReaderTopBar(state, chrome.chapter, links)
             }
             Overlay(chrome.controlsVisible, Alignment.BottomCenter) {
                 ReaderControls(state, app, place, actions, links)

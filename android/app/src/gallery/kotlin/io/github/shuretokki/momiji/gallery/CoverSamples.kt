@@ -19,7 +19,7 @@ private val coverSize = Modifier.width(88.dp).aspectRatio(COVER_RATIO)
 internal val coverSamples = listOf(
     Sample(
         "titleCover",
-        "Any novel without a picture. Its color follows its title."
+        "Any title without a picture. Its color follows its name."
     ) {
         val title = "Letters from a Lighthouse Beyond Seven Winter Seas"
         FlowRow(Modifier, Arrangement.spacedBy(Dimens.spaceSm)) {
