@@ -225,6 +225,7 @@ chapter title. This count updates as soon as a different chapter shows.
 
 | Change | Moves by | Less motion | State |
 |---|---|---|---|
+| Show a format filter or pick All, Novels, or Comics in Library, Browse, or Search | Chip fill and comic labels update at once. Lists use their existing item motion | List motion snaps | done |
 | Press or release a button, icon, cover, tile, or swatch (P1) | `pressFeedback` shrinks briefly and springs back | Off | done |
 | Press a clickable row, menu option, chip, setting, or standard tab (P2) | Touch ripple | Check platform ripple | done |
 | Button, icon, row, or slider turns on or off (P3) | `dimUnless` changes opacity | Snaps | done |

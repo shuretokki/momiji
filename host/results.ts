@@ -38,6 +38,7 @@ const novelLink = z
     name: textScalarSchema,
     path: textScalarSchema,
     cover: optionalTextSchema,
+    kind: withFallback(titleKindSchema.optional(), undefined),
   })
   .catchall(extraFieldSchema);
 const chapterLink = z
@@ -72,7 +73,6 @@ const sourceNovel = novelLinkSchema.extend({
   chapters: z.array(chapterLinkSchema).nullish(),
   totalPages: optionalNumberSchema,
   rating: optionalNumberSchema,
-  kind: withFallback(titleKindSchema.optional(), undefined),
 });
 export const sourceNovelSchema =
   sourceNovel satisfies CheckedResultSchema<

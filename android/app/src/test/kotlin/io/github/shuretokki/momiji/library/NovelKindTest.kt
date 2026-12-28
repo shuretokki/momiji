@@ -1,6 +1,7 @@
 package io.github.shuretokki.momiji.library
 
 import io.github.shuretokki.momiji.plugin.ChapterPath
+import io.github.shuretokki.momiji.plugin.NovelLink
 import io.github.shuretokki.momiji.plugin.NovelPath
 import io.github.shuretokki.momiji.plugin.SourceKey
 import io.github.shuretokki.momiji.plugin.TitleKind
@@ -23,6 +24,60 @@ class NovelKindTest {
         "Source",
         saved = true
     )
+
+    @Test
+    fun resolveLinkKind_prefersLinkThenShelfThenPlugin() {
+        val key = seed.key
+        val saved = seed.copy(saidKind = TitleKind.Comic)
+        val shelf = NovelShelf(listOf(saved))
+        val link = NovelLink(
+            seed.name,
+            key.path,
+            defaultKind = TitleKind.Novel
+        )
+        assertEquals(
+            TitleKind.Comic,
+            shelf.resolveLinkKind(link, key.source)
+        )
+        val novel = link.copy(kind = TitleKind.Novel)
+        assertEquals(
+            TitleKind.Novel,
+            shelf.resolveLinkKind(novel, key.source)
+        )
+        val other = key.source.copy(id = "other")
+        assertEquals(
+            TitleKind.Novel,
+            shelf.resolveLinkKind(link, other)
+        )
+        val blank = NovelLink(seed.name, key.path)
+        assertNull(shelf.resolveLinkKind(blank, other))
+    }
+
+    @Test
+    fun hasBothKinds_usesSavedOrStartedRecords() {
+        val novel = seed.copy(saidKind = TitleKind.Novel)
+        val comic = seed.copy(
+            key = seed.key.copy(path = NovelPath("/comic")),
+            saved = false,
+            learnedKind = TitleKind.Comic
+        )
+        assertFalse(NovelShelf(listOf(novel, comic)).hasBothKinds)
+        val read = comic.copy(place = place)
+        assertTrue(NovelShelf(listOf(novel, read)).hasBothKinds)
+        assertFalse(NovelShelf(listOf(novel, seed)).hasBothKinds)
+    }
+
+    @Test
+    fun matchesKind_unknownTitlesOnlyInAll() {
+        val all: TitleKind? = null
+        assertTrue(all.matchesKind(null))
+        for (kind in TitleKind.entries) {
+            assertTrue(all.matchesKind(kind))
+            assertFalse(kind.matchesKind(null))
+            assertTrue(kind.matchesKind(kind))
+        }
+        assertFalse(TitleKind.Comic.matchesKind(TitleKind.Novel))
+    }
 
     @Test
     fun kind_prefersStatementOverLearning() {

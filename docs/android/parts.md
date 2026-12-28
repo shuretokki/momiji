@@ -59,6 +59,9 @@ Hover comes with our desktop version. Read-only fields come with a page that nee
 - Refresh: `StatusPill` shows pull progress, checking, new chapters,
   failed sites, or an up-to-date result.
 - Small pieces: `PluginIcon`, `MomijiDivider`.
+- Title formats: `ComicLabel` marks comic covers where a format filter
+  is visible. Library's format filter offers Show all when no titles
+  match.
 - Surfaces: `surface` clips, fills and outlines a shape.
 
 ## References

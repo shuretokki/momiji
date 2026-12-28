@@ -27,6 +27,7 @@ import io.github.shuretokki.momiji.browse.plainPopular
 import io.github.shuretokki.momiji.design.FoldRow
 import io.github.shuretokki.momiji.design.MomijiButton
 import io.github.shuretokki.momiji.design.TabFrame
+import io.github.shuretokki.momiji.library.NovelShelf
 import io.github.shuretokki.momiji.library.page
 import io.github.shuretokki.momiji.plugin.HealthOutcome
 import io.github.shuretokki.momiji.plugin.HealthStep
@@ -98,6 +99,9 @@ private fun EntryProviderScope<NavKey>.sourceEntry(
     val app = momijiApp()
     val model = viewModel { sourceModel(app, route) }
     val state by model.state.collectAsStateWithLifecycle()
+    val shelf by app.novels.shelf.collectAsStateWithLifecycle(
+        NovelShelf()
+    )
     WithQuickLook(stack) { peek ->
         WithSourceIcon(installedPlugins()?.find(route.source)) {
             SourceScreen(
@@ -108,7 +112,8 @@ private fun EntryProviderScope<NavKey>.sourceEntry(
                     onOpen = { stack.open(it.page(route.source)) },
                     onPeek = { peek(it.page(route.source)) },
                     recovery = { SourceRecovery(app, route.source) }
-                )
+                ),
+                shelf
             )
         }
     }

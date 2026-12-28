@@ -41,12 +41,15 @@ import io.github.shuretokki.momiji.design.keyedItemsIndexed
 import io.github.shuretokki.momiji.design.mirrorInRtl
 import io.github.shuretokki.momiji.design.searchResultText
 import io.github.shuretokki.momiji.library.CoverOrigin
+import io.github.shuretokki.momiji.library.NovelShelf
+import io.github.shuretokki.momiji.library.filterLinks
 import io.github.shuretokki.momiji.plugin.InstalledPlugin
-import io.github.shuretokki.momiji.plugin.picture
+import io.github.shuretokki.momiji.plugin.TitleKind
 import io.github.shuretokki.momiji.plugin.source
 import io.github.shuretokki.momiji.routes.NovelPage
 import io.github.shuretokki.momiji.routes.page
 import io.github.shuretokki.momiji.shared.Dimens
+import io.github.shuretokki.momiji.source.ListCoverOptions
 import io.github.shuretokki.momiji.source.NovelTile
 
 private const val SOURCE_ORIGIN = "sources"
@@ -58,23 +61,26 @@ private const val SOURCE_ORIGIN = "sources"
  * @param callbacks Actions for opening sources and opening or
  *     previewing novels.
  * @param origin Cover transition origin to update when a novel opens.
+ * @param showComicLabels Whether to mark comic covers in these results.
  */
 internal fun LazyListScope.sourceResults(
     state: SearchState,
     callbacks: SearchCallbacks,
-    origin: CoverOrigin
+    origin: CoverOrigin,
+    showComicLabels: Boolean
 ) {
     keyedItems(state.hits, { it.plugin.rowKey() }) { hit ->
-        HitRow(
-            hit,
-            callbacks,
-            origin.isFrom(SOURCE_ORIGIN),
-            {
+        Box(Modifier.animateItem()) {
+            HitRow(
+                hit,
+                callbacks,
+                origin.isFrom(SOURCE_ORIGIN),
+                showComicLabels
+            ) {
                 origin.set(SOURCE_ORIGIN)
                 callbacks.shelf.onNovel(it)
-            },
-            Modifier.animateItem()
-        )
+            }
+        }
     }
     if (state.waiting > 0) item { Waiting(state.waiting) }
     misses(state, callbacks.onSource)
@@ -87,9 +93,9 @@ private fun HitRow(
     hit: SearchHit,
     callbacks: SearchCallbacks,
     shares: Boolean,
-    onOpen: (NovelPage) -> Unit,
-    modifier: Modifier = Modifier
-) = Column(modifier.padding(top = Dimens.spaceSm)) {
+    showComicLabels: Boolean,
+    onOpen: (NovelPage) -> Unit
+) = Column(Modifier.padding(top = Dimens.spaceSm)) {
     val p = hit.plugin
     val key = p.source
     HitHeading(p) { callbacks.onSource(p) }
@@ -100,10 +106,13 @@ private fun HitRow(
         keyedItems(hit.novels, { it.path.text }) { link ->
             Box(Modifier.width(CoverSize.tile)) {
                 NovelTile(
-                    link.cover.picture(key),
-                    link.name,
+                    link,
+                    key,
                     { onOpen(link.page(key)) },
-                    key.coverKey(link.path).takeIf { shares }
+                    ListCoverOptions(
+                        key.coverKey(link.path).takeIf { shares },
+                        showComicLabels && link.kind == TitleKind.Comic
+                    )
                 ) { callbacks.onPeek(link.page(key)) }
             }
         }
@@ -203,11 +212,30 @@ private fun MissNote(miss: SearchMiss) = Text(
  * Stays quiet until at least one source reports a hit or miss.
  *
  * @param state Search progress and results used to count novels.
+ * @param visible Search results after applying a title format filter.
  */
 @Composable
-internal fun SearchStatus(state: SearchState) {
+internal fun SearchStatus(state: SearchState, visible: SearchState) {
     val done = state.waiting == 0 &&
         (state.hits.isNotEmpty() || state.misses.isNotEmpty())
-    val count = state.hits.sumOf { it.novels.size }
+    val count = visible.hits.sumOf { it.novels.size }
     SpokenStatus(if (done) searchResultText(count) else "")
 }
+
+/**
+ * Hide result groups that have no matches for a selected kind.
+ *
+ * @param shelf Saved and started records used to resolve kinds.
+ * @param picked Selected kind, or null for All.
+ * @return Matching groups with original search progress and failures.
+ */
+internal fun SearchState.filterByKind(
+    shelf: NovelShelf,
+    picked: TitleKind?
+) = copy(
+    hits = hits.mapNotNull { hit ->
+        val links =
+            shelf.filterLinks(hit.novels, hit.plugin.source, picked)
+        if (links.isEmpty()) null else hit.copy(novels = links)
+    }
+)

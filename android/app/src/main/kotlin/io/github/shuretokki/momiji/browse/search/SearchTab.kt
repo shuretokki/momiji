@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.clearText
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
@@ -25,8 +26,6 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
 import io.github.shuretokki.momiji.R
-import io.github.shuretokki.momiji.design.EmptyNotice
-import io.github.shuretokki.momiji.design.MomijiButton
 import io.github.shuretokki.momiji.design.PageTop
 import io.github.shuretokki.momiji.design.SearchField
 import io.github.shuretokki.momiji.design.SettingsGear
@@ -34,13 +33,10 @@ import io.github.shuretokki.momiji.design.TabFrame
 import io.github.shuretokki.momiji.design.TabPage
 import io.github.shuretokki.momiji.design.TabScroll
 import io.github.shuretokki.momiji.design.headerOffset
-import io.github.shuretokki.momiji.design.keyedItems
-import io.github.shuretokki.momiji.library.CoverOrigin
-import io.github.shuretokki.momiji.library.NovelRow
-import io.github.shuretokki.momiji.library.page
+import io.github.shuretokki.momiji.library.hasBothKinds
 import io.github.shuretokki.momiji.library.rememberCoverOrigin
+import io.github.shuretokki.momiji.library.rememberKindChoice
 import io.github.shuretokki.momiji.shared.Dimens
-import io.github.shuretokki.momiji.source.FirstStep
 
 /**
  * Show recent searches, library matches and submitted source results.
@@ -60,6 +56,39 @@ internal fun SearchScreen(
     frame: TabFrame
 ) {
     val field = rememberTextFieldState(state.remote.term)
+    SearchInputEffects(field, actions)
+    val term = field.text.toString().trim()
+    val origin = rememberCoverOrigin()
+    val focus = LocalFocusManager.current
+    val choice = rememberKindChoice(state.shelf.hasBothKinds)
+    val shown = remember(state.remote, state.shelf, choice?.picked) {
+        state.remote.filterByKind(state.shelf, choice?.picked)
+    }
+    SearchList(frame, actions.onBack != null, callbacks.onSettings, {
+        val label = stringResource(R.string.search_novels)
+        SearchField(field, label, it) {
+            actions.onSubmit(field.text.toString())
+        }
+    }) {
+        if (term.isEmpty()) {
+            recentRows(state.recent, actions.onEditRecent) {
+                focus.clearFocus()
+                field.setTextAndPlaceCursorAtEnd(it)
+                actions.onSubmit(it)
+            }
+        } else {
+            val tab = state.copy(remote = shown)
+            searchRows(term, tab, callbacks, origin, choice)
+        }
+    }
+    if (term == state.remote.term) SearchStatus(state.remote, shown)
+}
+
+@Composable
+private fun SearchInputEffects(
+    field: TextFieldState,
+    actions: SearchActions
+) {
     val onEdit by rememberUpdatedState(actions.onEdit)
     LaunchedEffect(field) {
         snapshotFlow { field.text.toString() }.collect { onEdit(it) }
@@ -69,29 +98,6 @@ internal fun SearchScreen(
             if (field.text.isEmpty()) back() else field.clearText()
         }
     }
-    val term = field.text.toString().trim()
-    val origin = rememberCoverOrigin()
-    val focus = LocalFocusManager.current
-    SearchList(
-        frame,
-        actions.onBack != null,
-        callbacks.onSettings,
-        field = { mod ->
-            val label = stringResource(R.string.search_novels)
-            SearchField(field, label, mod) {
-                actions.onSubmit(field.text.toString())
-            }
-        }
-    ) {
-        searchRows(term, state, callbacks, origin) {
-            recentRows(state.recent, actions.onEditRecent) {
-                focus.clearFocus()
-                field.setTextAndPlaceCursorAtEnd(it)
-                actions.onSubmit(it)
-            }
-        }
-    }
-    if (term == state.remote.term) SearchStatus(state.remote)
 }
 
 @Composable
@@ -134,49 +140,3 @@ private fun SearchList(
         }
     }
 }
-
-private const val LIBRARY_ORIGIN = "library"
-
-private fun LazyListScope.searchRows(
-    term: String,
-    state: SearchTabState,
-    callbacks: SearchCallbacks,
-    origin: CoverOrigin,
-    recent: LazyListScope.() -> Unit
-) {
-    if (term.isEmpty()) {
-        recent()
-        return
-    }
-    val novels = state.shelf.matches(term)
-    if (novels.isNotEmpty()) {
-        item { SearchHeading(R.string.search_library) }
-        keyedItems(novels, { it.key.toString() }) {
-            NovelRow(
-                it,
-                callbacks.shelf,
-                shares = origin.isFrom(LIBRARY_ORIGIN)
-            ) {
-                origin.set(LIBRARY_ORIGIN)
-                callbacks.shelf.onNovel(it.page())
-            }
-        }
-    }
-    if (term != state.remote.term) return
-    val step = state.step
-    if (novels.isEmpty() && step != null) {
-        item { EmptySearch(step, callbacks.onPlugins) }
-    } else {
-        sourceResults(state.remote, callbacks, origin)
-    }
-}
-
-@Composable
-private fun EmptySearch(step: FirstStep, onPlugins: () -> Unit) =
-    EmptyNotice(
-        R.drawable.ph_magnifying_glass,
-        stringResource(R.string.search_empty),
-        stringResource(step.note)
-    ) {
-        MomijiButton(stringResource(step.action), onPlugins)
-    }

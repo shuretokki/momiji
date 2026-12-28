@@ -5,9 +5,11 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.width
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import io.github.shuretokki.momiji.design.COVER_RATIO
+import io.github.shuretokki.momiji.design.ComicLabel
 import io.github.shuretokki.momiji.design.MomijiTheme
 import io.github.shuretokki.momiji.design.PluginIcon
 import io.github.shuretokki.momiji.design.glassRim
@@ -38,5 +40,10 @@ internal val coverSamples = listOf(
     Sample("PluginIcon", "Show a plugin by its icon or first letter.") {
         val mod = Modifier.width(Dimens.spaceXl).aspectRatio(1f)
         PluginIcon("Lantern Library", "", mod)
+    },
+    Sample("ComicLabel", "Mark comic covers beside a format filter.") {
+        Box(coverSize.titleCover("Lanterns")) {
+            ComicLabel(Modifier.align(Alignment.TopEnd))
+        }
     }
 )

@@ -40,6 +40,9 @@ import io.github.shuretokki.momiji.design.SliderScale
 import io.github.shuretokki.momiji.design.Track
 import io.github.shuretokki.momiji.design.ValueSlider
 import io.github.shuretokki.momiji.design.WordTabs
+import io.github.shuretokki.momiji.library.KindChoice
+import io.github.shuretokki.momiji.library.KindFilter
+import io.github.shuretokki.momiji.plugin.TitleKind
 import io.github.shuretokki.momiji.shared.Dimens
 
 internal val controlSamples = listOf(
@@ -108,6 +111,10 @@ internal val controlSamples = listOf(
             PageChip("1", page == 1, onClick = { page = 1 })
             PageChip("2", page == 2, onClick = { page = 2 })
         }
+    },
+    Sample("KindFilter", "Show when your library has both formats.") {
+        var picked by remember { mutableStateOf<TitleKind?>(null) }
+        KindFilter(KindChoice(picked) { picked = it })
     },
     Sample(
         "Track and Segment",

@@ -49,3 +49,11 @@ you add or remove one. Each installed plugin defines its own options.
 | Clear history | Settings | — | — | Clears reading history after confirmation |
 | Plugin lists | Plugins | Empty | `plugins.json` | Adds or removes plugin lists |
 | Check all | Plugins | — | — | Checks installed plugins |
+
+Library, source catalogs, and Search offer All, Novels, and Comics when
+your saved or started titles include both formats. Choices start at All
+on each page and reset when only one format remains. Titles with unknown
+formats appear under All. A Comic label appears on known comic covers
+alongside these filters. If a catalog keeps returning pages without
+matches, use Load more titles to continue or Show all to clear your
+choice.

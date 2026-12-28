@@ -19,6 +19,7 @@ import io.github.shuretokki.momiji.library.PinMark
 import io.github.shuretokki.momiji.library.Shelf
 import io.github.shuretokki.momiji.library.ShelfTile
 import io.github.shuretokki.momiji.library.SoftNote
+import io.github.shuretokki.momiji.plugin.NovelLink
 import io.github.shuretokki.momiji.plugin.NovelPath
 import io.github.shuretokki.momiji.plugin.SiteFailed
 import io.github.shuretokki.momiji.plugin.SourceBroken
@@ -42,7 +43,10 @@ internal val novelSamples = listOf(
     ) {
         var open by remember { mutableStateOf(false) }
         Column(Modifier.width(CoverSize.tile), sampleGap) {
-            NovelTile(null, novels.first().name, { open = !open })
+            val novel = novels.first()
+            NovelTile(NovelLink(novel.name, novel.path), novel.source, {
+                open = !open
+            })
             if (open) SoftNote("Opened")
         }
     },

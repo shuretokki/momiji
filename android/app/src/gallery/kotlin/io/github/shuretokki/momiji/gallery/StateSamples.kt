@@ -27,6 +27,7 @@ import io.github.shuretokki.momiji.design.NoticeHost
 import io.github.shuretokki.momiji.design.Notices
 import io.github.shuretokki.momiji.design.TextBone
 import io.github.shuretokki.momiji.design.pulse
+import io.github.shuretokki.momiji.library.EmptyKind
 import io.github.shuretokki.momiji.shared.Dimens
 
 private val boneSize = Modifier.width(96.dp)
@@ -62,7 +63,10 @@ internal val stateSamples = listOf(
     Sample(
         "NoticeHost",
         "Result of an action. One message shows at a time."
-    ) { Messages() }
+    ) { Messages() },
+    Sample("EmptyKind", "Offer All when no titles match a format.") {
+        EmptyKind {}
+    }
 )
 
 @Composable

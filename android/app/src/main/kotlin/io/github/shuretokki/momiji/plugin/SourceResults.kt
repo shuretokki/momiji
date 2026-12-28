@@ -2,6 +2,7 @@ package io.github.shuretokki.momiji.plugin
 
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.Transient
 import kotlinx.serialization.json.Json
 
 internal val sourceResultJson = Json {
@@ -70,7 +71,9 @@ internal fun String?.picture(key: SourceKey?): SourcePicture? {
 data class NovelLink(
     val name: String,
     val path: NovelPath,
-    val cover: String? = null
+    val cover: String? = null,
+    val kind: TitleKind? = null,
+    @Transient internal val defaultKind: TitleKind? = null
 ) {
     val hasCover get() = !cover.isNullOrBlank()
 }

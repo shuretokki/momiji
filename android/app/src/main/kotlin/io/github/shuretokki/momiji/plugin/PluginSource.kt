@@ -105,11 +105,15 @@ class PluginSource internal constructor(
     suspend fun search(term: String, page: Int): List<NovelLink> =
         links(PluginCall.Search(term, page))
 
-    private suspend fun links(call: PluginCall): List<NovelLink> =
-        runner.run(call) { json, hosts ->
+    private suspend fun links(call: PluginCall): List<NovelLink> {
+        val links = runner.run(call) { json, hosts ->
             decode<List<NovelLink>>(json)
                 .map { it.copy(cover = hosts.image(it.cover)) }
         }
+        if (links.all { it.kind != null }) return links
+        val kind = defaultKind()
+        return links.map { it.copy(defaultKind = kind) }
+    }
 
     /**
      * Load a novel's details and its initial chapter links.
@@ -127,12 +131,7 @@ class PluginSource internal constructor(
             val novel = decode<SourceNovel>(json)
             novel.copy(cover = hosts.image(novel.cover))
         }
-        val kind = try {
-            page.kind ?: details()?.kind
-        } catch (_: PluginException) {
-            null
-        }
-        return page.copy(kind = kind)
+        return page.copy(kind = page.kind ?: defaultKind())
     }
 
     /**
@@ -176,6 +175,12 @@ class PluginSource internal constructor(
         }
 
     override fun close() = runner.close()
+}
+
+private suspend fun PluginSource.defaultKind() = try {
+    details()?.kind
+} catch (_: PluginException) {
+    null
 }
 
 private inline fun <reified T> decode(json: JsonElement): T = try {

@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
@@ -17,33 +16,25 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.snapshotFlow
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.stringResource
 import io.github.shuretokki.momiji.R
 import io.github.shuretokki.momiji.design.CoverBone
 import io.github.shuretokki.momiji.design.CoverSize
-import io.github.shuretokki.momiji.design.EmptyNotice
-import io.github.shuretokki.momiji.design.MomijiButton
 import io.github.shuretokki.momiji.design.MomijiTheme
 import io.github.shuretokki.momiji.design.PageTitle
 import io.github.shuretokki.momiji.design.PinnedPage
 import io.github.shuretokki.momiji.design.PluginIcon
 import io.github.shuretokki.momiji.design.PluginSize
-import io.github.shuretokki.momiji.design.Spinner
-import io.github.shuretokki.momiji.design.SpinnerSize
 import io.github.shuretokki.momiji.design.SpokenStatus
 import io.github.shuretokki.momiji.design.TextBone
 import io.github.shuretokki.momiji.design.headerOffset
@@ -51,14 +42,18 @@ import io.github.shuretokki.momiji.design.keyedItems
 import io.github.shuretokki.momiji.design.menuFadeSpring
 import io.github.shuretokki.momiji.design.pulse
 import io.github.shuretokki.momiji.design.searchResultText
-import io.github.shuretokki.momiji.plugin.HostApprovalNeeded
+import io.github.shuretokki.momiji.library.KindChoice
+import io.github.shuretokki.momiji.library.KindFilter
+import io.github.shuretokki.momiji.library.NovelShelf
+import io.github.shuretokki.momiji.library.filterLinks
+import io.github.shuretokki.momiji.library.hasBothKinds
+import io.github.shuretokki.momiji.library.rememberKindChoice
 import io.github.shuretokki.momiji.plugin.NovelLink
-import io.github.shuretokki.momiji.plugin.picture
+import io.github.shuretokki.momiji.plugin.TitleKind
 import io.github.shuretokki.momiji.shared.Dimens
-import io.github.shuretokki.momiji.source.LoadState
+import io.github.shuretokki.momiji.source.ListCoverOptions
 import io.github.shuretokki.momiji.source.LocalSourceIcon
 import io.github.shuretokki.momiji.source.NovelTile
-import io.github.shuretokki.momiji.source.ProblemNotice
 
 /**
  * Show novels from one source with search, filters and paging.
@@ -68,6 +63,7 @@ import io.github.shuretokki.momiji.source.ProblemNotice
  * @param state Current query, loaded novels and request status.
  * @param actions Actions for changing queries, paging and recovery.
  * @param callbacks Navigation, previews and optional recovery content.
+ * @param shelf Saved and started titles used to resolve kinds.
  * @param modifier Layout for this screen.
  */
 @Composable
@@ -75,66 +71,91 @@ internal fun SourceScreen(
     state: SourceState,
     actions: SourceActions,
     callbacks: SourceCallbacks,
+    shelf: NovelShelf,
     modifier: Modifier = Modifier
 ) = Box(modifier.fillMaxSize()) {
-    val grid = rememberLazyGridState()
     var filtering by rememberSaveable { mutableStateOf(false) }
-    val filter = { filtering = true }
+    val choice = rememberKindChoice(shelf.hasBothKinds)
+    val visible = remember(state, shelf, choice?.picked) {
+        state.copy(
+            novels = shelf.filterLinks(
+                state.novels,
+                state.sourceKey,
+                choice?.picked
+            )
+        )
+    }
+    SourceGrid(visible, actions, callbacks, choice) { filtering = true }
+    if (filtering) {
+        SourceFilters(state, actions::show) { filtering = false }
+    }
+}
+
+@Composable
+private fun SourceGrid(
+    state: SourceState,
+    actions: SourceActions,
+    callbacks: SourceCallbacks,
+    choice: KindChoice?,
+    onFilter: () -> Unit
+) {
+    val grid = rememberLazyGridState()
     val seen = key(state.query) {
         animateFloatAsState(
             if (state.novels.isEmpty()) 0f else 1f,
             menuFadeSpring
         )
     }
-    LoadAhead(grid, state, actions::loadMore)
+    val picked = choice?.picked
+    val paused = rememberPagingPaused(
+        grid,
+        state,
+        picked,
+        actions::loadMore
+    )
+    val status = catalogStatus(state, picked, paused)
     PinnedPage(state.title, callbacks.onBack, {
         grid.headerOffset()
     }) { top ->
-        LazyVerticalGrid(
-            GridCells.Adaptive(CoverSize.tile),
-            Modifier.fillMaxSize(),
-            grid,
-            PaddingValues(
-                start = Dimens.spaceMd,
-                end = Dimens.spaceMd,
-                bottom = Dimens.spaceSm
-            ),
-            verticalArrangement = Arrangement.spacedBy(Dimens.spaceMd),
-            horizontalArrangement = Arrangement.spacedBy(
-                Dimens.spaceTile
-            )
-        ) {
-            wide { SourceTop(state, actions::show, filter, top) }
-            novels(state, actions, callbacks, seen)
+        CatalogGrid(grid) {
+            wide { SourceTop(state, actions::show, onFilter, top) }
+            if (choice != null) wide { KindFilter(choice) }
+            if (status == CatalogStatus.Skeleton) {
+                bones()
+            } else {
+                novels(state, callbacks, seen, choice != null)
+            }
+            wide {
+                SourceFooter(
+                    status,
+                    state,
+                    actions,
+                    callbacks.recovery,
+                    choice
+                )
+            }
         }
-        SourceStatus(state)
-    }
-    if (filtering) {
-        SourceFilters(state, actions::show) { filtering = false }
+        SourceStatus(state, picked, status)
     }
 }
-
-private const val ITEMS_AHEAD = 9
 
 @Composable
-private fun LoadAhead(
+private fun CatalogGrid(
     grid: LazyGridState,
-    state: SourceState,
-    onLoad: () -> Unit
-) {
-    val load by rememberUpdatedState(onLoad)
-    val count by rememberUpdatedState(
-        if (state.load is LoadState.Ready) state.novels.size else 0
-    )
-    LaunchedEffect(grid) {
-        snapshotFlow {
-            val seen = grid.layoutInfo.visibleItemsInfo
-            count to (seen.lastOrNull()?.index ?: 0)
-        }.collect { (count, last) ->
-            if (count > 0 && last + ITEMS_AHEAD >= count) load()
-        }
-    }
-}
+    content: LazyGridScope.() -> Unit
+) = LazyVerticalGrid(
+    GridCells.Adaptive(CoverSize.tile),
+    Modifier.fillMaxSize(),
+    grid,
+    PaddingValues(
+        start = Dimens.spaceMd,
+        end = Dimens.spaceMd,
+        bottom = Dimens.spaceSm
+    ),
+    verticalArrangement = Arrangement.spacedBy(Dimens.spaceMd),
+    horizontalArrangement = Arrangement.spacedBy(Dimens.spaceTile),
+    content = content
+)
 
 private val SourceState.title
     get() = query.author.ifEmpty { sourceName }
@@ -173,25 +194,23 @@ private fun AuthorNote(sourceName: String) = Text(
 
 private fun LazyGridScope.novels(
     state: SourceState,
-    actions: SourceActions,
     callbacks: SourceCallbacks,
-    seen: State<Float>
+    seen: State<Float>,
+    showComicLabels: Boolean
 ) {
-    if (state.novels.isEmpty() && state.load is LoadState.Loading) {
-        bones()
-        return
-    }
     keyedItems(state.novels, { it.path.text }) { link ->
         Box(Modifier.graphicsLayer { alpha = seen.value }) {
             NovelTile(
-                link.cover.picture(state.sourceKey),
-                link.name,
+                link,
+                state.sourceKey,
                 { callbacks.onOpen(link) },
-                state.sourceKey.coverKey(link.path)
+                ListCoverOptions(
+                    state.sourceKey.coverKey(link.path),
+                    showComicLabels && link.kind == TitleKind.Comic
+                )
             ) { callbacks.onPeek(link) }
         }
     }
-    wide { Footer(state, actions, callbacks.recovery) }
 }
 
 private const val WAITING_TILES = 12
@@ -211,74 +230,17 @@ private fun LazyGridScope.bones() = items(WAITING_TILES) {
 }
 
 @Composable
-private fun Footer(
+private fun SourceStatus(
     state: SourceState,
-    actions: SourceActions,
-    recoveryActions: @Composable (() -> Unit)?
+    picked: TitleKind?,
+    status: CatalogStatus
 ) {
-    when (val load = state.load) {
-        LoadState.Loading -> Box(
-            Modifier.fillMaxWidth().padding(Dimens.spaceLg),
-            Alignment.Center
-        ) { Spinner(size = SpinnerSize.Page) }
-
-        is LoadState.Failed -> ProblemNotice(
-            load.error,
-            state.sourceName,
-            actions::retry,
-            { allowed ->
-                val request = load.error as? HostApprovalNeeded
-                if (request != null) {
-                    actions.answerHosts(request, allowed)
-                }
-            }
-        )
-
-        is LoadState.Ready -> if (state.novels.isEmpty()) {
-            EmptySource(
-                state.query,
-                actions::retry,
-                recoveryActions
-            )
-        }
+    var count by remember(state.query, picked) {
+        mutableStateOf<Int?>(null)
     }
-}
-
-@Composable
-private fun EmptySource(
-    query: SourceQuery,
-    onRetry: () -> Unit,
-    recovery: @Composable (() -> Unit)?
-) {
-    if (query.plainPopular) {
-        EmptyNotice(
-            R.drawable.ph_magnifying_glass,
-            stringResource(R.string.health_empty),
-            stringResource(R.string.health_empty_note)
-        ) {
-            MomijiButton(stringResource(R.string.retry), onRetry)
-            recovery?.invoke()
-        }
-    } else {
-        EmptyNotice(
-            R.drawable.ph_magnifying_glass,
-            stringResource(R.string.no_novels),
-            stringResource(
-                if (query.author.isEmpty()) {
-                    R.string.no_novels_note
-                } else {
-                    R.string.no_author_novels_note
-                }
-            )
-        )
-    }
-}
-
-@Composable
-private fun SourceStatus(state: SourceState) {
-    var count by remember(state.query) { mutableStateOf<Int?>(null) }
-    val ready = state.load is LoadState.Ready
-    if (!state.browsing && state.page == 1 && ready) {
+    val track = state.page == 1 || picked != null
+    val speak = (status as? CatalogStatus.Ready)?.announceCount == true
+    if (!state.browsing && track && speak) {
         SideEffect { count = state.novels.size }
     }
     SpokenStatus(count?.let { searchResultText(it) }.orEmpty())

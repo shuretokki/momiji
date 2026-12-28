@@ -42,8 +42,10 @@ import io.github.shuretokki.momiji.design.sharedCover
 import io.github.shuretokki.momiji.design.timedFade
 import io.github.shuretokki.momiji.design.titleBrush
 import io.github.shuretokki.momiji.design.titleCover
+import io.github.shuretokki.momiji.plugin.NovelLink
 import io.github.shuretokki.momiji.plugin.SourceKey
 import io.github.shuretokki.momiji.plugin.SourcePicture
+import io.github.shuretokki.momiji.plugin.picture
 import io.github.shuretokki.momiji.shared.Dimens
 
 /**
@@ -168,18 +170,18 @@ private fun CoverImage(
 /**
  * Open a novel from a tile with its cover and title.
  *
- * @param picture Cover picture, or null to draw one from its title.
- * @param title Novel name below this cover.
+ * @param novel Title and cover to show.
+ * @param source Plugin that serves this title.
  * @param onClick Action when a person taps this tile.
- * @param shareKey Cover transition key, or null for a standalone tile.
+ * @param cover Cover transition key and label visibility.
  * @param onQuickLook Action on a long press, or null to skip previews.
  */
 @Composable
 internal fun NovelTile(
-    picture: SourcePicture?,
-    title: String,
+    novel: NovelLink,
+    source: SourceKey,
     onClick: () -> Unit,
-    shareKey: String? = null,
+    cover: ListCoverOptions = ListCoverOptions(),
     onQuickLook: (() -> Unit)? = null
 ) = Column(
     Modifier.pressQuiet(
@@ -188,15 +190,18 @@ internal fun NovelTile(
     ).pressFeedback(),
     Arrangement.spacedBy(Dimens.spaceSm)
 ) {
-    Cover(
-        picture,
-        title,
-        Modifier.fillMaxWidth(),
-        shareKey,
-        CoverFace.Glass
-    )
+    ComicCover(cover.showComicLabel) {
+        Cover(
+            novel.cover.picture(source),
+            novel.name,
+            Modifier.fillMaxWidth(),
+            cover.shareKey,
+            CoverFace.Glass
+        )
+    }
     Text(
-        title,
+        novel.name,
+        Modifier.comicTitleSemantics(novel.name, cover.showComicLabel),
         color = MomijiTheme.colors.text,
         maxLines = 2,
         overflow = TextOverflow.Ellipsis,
