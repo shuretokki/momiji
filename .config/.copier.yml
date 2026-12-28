@@ -1,12 +1,12 @@
-_commit: v0.1.36
+_commit: v0.1.37
 _src_path: gh:shuretokki/scaffolder
 agent_setup: false
 conduct_contact: https://github.com/shuretokki
 copyright_holder: Tri Rianto Utomo
-description: Novel reader for Android, web and desktop that loads sources through
-    plugins.
-docker_development: false
+description: Novel and comic reader for Android.
+docker_development: true
 framework: none
+github_repo: shuretokki/momiji
 integration_asset_budget: false
 integration_css_report: false
 integration_design_tokens: false
@@ -21,8 +21,8 @@ management_tools: true
 platforms:
 - linux
 - windows
-project_name: sonnet
-release: false
-renovate: false
+project_name: momiji
+release: true
+renovate: true
 skip_typescript_sample: false
 
