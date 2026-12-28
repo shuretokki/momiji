@@ -39,6 +39,7 @@ import io.github.shuretokki.momiji.plugin.picture
 import io.github.shuretokki.momiji.routes.NovelPage
 import io.github.shuretokki.momiji.shared.Dimens
 import io.github.shuretokki.momiji.source.Cover
+import io.github.shuretokki.momiji.source.CoverFace
 
 /**
  * Show a novel's cover and title as a pressable shelf tile.
@@ -68,7 +69,7 @@ internal fun ShelfTile(
         novel.name,
         Modifier.fillMaxWidth(),
         novel.source.coverKey(novel.path).takeIf { shares },
-        glass = true
+        face = CoverFace.Glass
     )
     Text(
         novel.name,

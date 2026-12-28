@@ -56,6 +56,7 @@ import io.github.shuretokki.momiji.library.page
 import io.github.shuretokki.momiji.plugin.picture
 import io.github.shuretokki.momiji.shared.Dimens
 import io.github.shuretokki.momiji.source.Cover
+import io.github.shuretokki.momiji.source.CoverFace
 
 private const val CARD = "continue"
 
@@ -235,9 +236,10 @@ private fun TileFace(novel: NovelRecord) =
     Box(Modifier.fillMaxWidth().heightIn(min = TILE_HEIGHT)) {
         Cover(
             novel.cover.picture(novel.key.source),
-            title = "",
+            novel.name,
             Modifier.matchParentSize()
-                .wrapContentHeight(coverPart, unbounded = true)
+                .wrapContentHeight(coverPart, unbounded = true),
+            face = CoverFace.Wordless
         )
         TileText(novel, Modifier.align(Alignment.BottomStart))
         PinMark(
