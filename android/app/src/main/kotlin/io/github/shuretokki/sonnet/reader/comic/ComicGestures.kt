@@ -42,20 +42,23 @@ internal class ComicGestures(
  * Retain zoom and active glide state while a chapter stays open.
  *
  * @param path Opened chapter that starts with base zoom on a change.
+ * @param widthFraction Fit width as a fraction of available width.
  * @param onTap Action for a single tap that does not stop a glide.
  * @return Gesture state with access to updated tap and zoom actions.
  */
 @Composable
 internal fun rememberComicGestures(
     path: ChapterPath,
+    widthFraction: Float,
     onTap: () -> Unit
 ): ComicGestures {
     val tap by rememberUpdatedState(onTap)
+    val width by rememberUpdatedState(widthFraction)
     return remember(path) {
         var zoom by mutableStateOf(ComicZoom())
         var glide by mutableStateOf<ComicGlide?>(null)
         ComicGestures(
-            { zoom },
+            { zoom.copy(widthFraction = width) },
             { zoom = it },
             { tap() },
             { glide },

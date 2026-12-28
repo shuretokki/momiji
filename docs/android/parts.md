@@ -50,6 +50,7 @@ Hover comes with our desktop version. Read-only fields come with a page that nee
 
 - Pages: `TabPage`, `PageTop`, `PageBack`, `WelcomeTop`, `PageTitle`, `PinnedPage`, `SubPage`, `EmptyNotice`, `NoticeHost`, `SpokenStatus`, `CountBadge`.
 - Panels: `SonnetSheet`, `SonnetDialog`, `DialogText`, `AnchoredMenu`.
+  Comics use a clear `SonnetSheet` for live picture adjustments.
 - Motion: `FoldRow` folds optional rows. `FadeMark` fades small marks.
   `TurnCaret` turns to show an open row.
 - Pictures fade into a page with `PictureFade`.

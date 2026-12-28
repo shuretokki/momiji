@@ -209,6 +209,14 @@
     <string name="keep_screen_on">Keep screen on</string>
     <string name="volume_keys">Volume keys scroll</string>
     <string name="reader">Reader</string>
+    <string name="comics">Comics</string>
+    <string name="comic_page_width">Page width</string>
+    <string name="comic_picture_gap">Space between pictures</string>
+    <string name="comic_color">Color</string>
+    <string name="comic_dim">Dim</string>
+    <string name="comic_percent">%1$d%%</string>
+    <string name="comic_distance">%1$d dp</string>
+    <string name="all_comic_settings">All comic settings</string>
     <string name="reader_sample_title">A Light at Alder Halt</string>
     <string name="reader_sample_text">
         At dusk, Mina swept cinders from a bench at Alder Halt.
@@ -397,6 +405,11 @@
     <string-array name="reader_alignments">
         <item>Left</item>
         <item>Both sides</item>
+    </string-array>
+    <string-array name="comic_colors">
+        <item>Same as app</item>
+        <item>Black</item>
+        <item>White</item>
     </string-array>
     <string-array name="reader_layouts">
         <item>Book</item>

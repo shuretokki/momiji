@@ -33,6 +33,7 @@ class SettingsInventoryTest {
                 "settings/ClearSettings"
             ) - setOf(
                 "reader",
+                "comics",
                 "appearance",
                 "plugins",
                 "hidden_novels",
@@ -41,7 +42,13 @@ class SettingsInventoryTest {
             ),
             SettingsTopic.Reader to labels(
                 "reader/ReaderSettingsScreen",
-                "reader/Backgrounds"
+                "reader/Backgrounds",
+                "reader/ReaderBehavior"
+            ),
+            SettingsTopic.Comics to labels(
+                "reader/ComicSettingsScreen",
+                "reader/ComicOptions",
+                "reader/ReaderBehavior"
             ),
             SettingsTopic.Appearance to
                 labels("settings/AppearanceScreen"),

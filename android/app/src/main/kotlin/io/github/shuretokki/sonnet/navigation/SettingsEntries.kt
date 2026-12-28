@@ -22,6 +22,9 @@ import io.github.shuretokki.sonnet.home.homeCache
 import io.github.shuretokki.sonnet.home.homeCacheState
 import io.github.shuretokki.sonnet.home.setHiddenAloud
 import io.github.shuretokki.sonnet.library.clearHistoryAloud
+import io.github.shuretokki.sonnet.reader.ComicSettingsScreen
+import io.github.shuretokki.sonnet.reader.ReaderEdit
+import io.github.shuretokki.sonnet.reader.ReaderSettings
 import io.github.shuretokki.sonnet.reader.ReaderSettingsScreen
 import io.github.shuretokki.sonnet.reader.readerSettings
 import io.github.shuretokki.sonnet.reader.updateReaderSettings
@@ -65,17 +68,43 @@ internal fun EntryProviderScope<NavKey>.settingsEntries(
         HiddenNovelsEntry { val _ = stack.remove(HiddenNovelsPage) }
     }
     entry<ReaderSettingsPage> {
-        val ctx = LocalContext.current
-        val scope = rememberCoroutineScope()
-        val saved by ctx.readerSettings
-            .collectAsStateWithLifecycle(null)
-        ReaderSettingsScreen(
-            saved ?: return@entry,
-            { edit ->
-                val _ = scope.launch { ctx.updateReaderSettings(edit) }
-            },
-            { val _ = stack.remove(ReaderSettingsPage) }
-        )
+        ReaderSettingsEntry { saved, edit ->
+            ReaderSettingsScreen(saved, edit) {
+                val _ = stack.remove(ReaderSettingsPage)
+            }
+        }
+    }
+    entry<ComicSettingsPage> {
+        ReaderSettingsEntry { saved, edit ->
+            ComicSettingsScreen(saved, edit) {
+                val _ = stack.remove(ComicSettingsPage)
+            }
+        }
+    }
+}
+
+@Serializable
+private data object ComicSettingsPage : NavKey
+
+/**
+ * Select a settings destination for an open chapter.
+ *
+ * @param isComic Whether this chapter displays comic pictures.
+ * @return Route to comic settings for comics or reader settings for
+ *     other chapters.
+ */
+internal fun readingSettingsPage(isComic: Boolean): NavKey =
+    if (isComic) ComicSettingsPage else ReaderSettingsPage
+
+@Composable
+private fun ReaderSettingsEntry(
+    content: @Composable (ReaderSettings, ReaderEdit) -> Unit
+) {
+    val ctx = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val saved by ctx.readerSettings.collectAsStateWithLifecycle(null)
+    content(saved ?: return) { edit ->
+        val _ = scope.launch { ctx.updateReaderSettings(edit) }
     }
 }
 
@@ -167,6 +196,7 @@ private fun settingsState(
 private val SettingsTopic.page
     get() = when (this) {
         SettingsTopic.Reader -> ReaderSettingsPage
+        SettingsTopic.Comics -> ComicSettingsPage
         SettingsTopic.Appearance -> AppearancePage
         SettingsTopic.Plugins -> PluginsPage
         SettingsTopic.HiddenNovels -> HiddenNovelsPage

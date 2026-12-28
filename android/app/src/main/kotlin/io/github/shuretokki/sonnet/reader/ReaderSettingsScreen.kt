@@ -1,28 +1,18 @@
 package io.github.shuretokki.sonnet.reader
 
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.WindowInsetsSides
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawing
-import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import io.github.shuretokki.sonnet.R
 import io.github.shuretokki.sonnet.design.ChoiceSetting
 import io.github.shuretokki.sonnet.design.FontSetting
-import io.github.shuretokki.sonnet.design.PersistentSheet
 import io.github.shuretokki.sonnet.design.SonnetTheme
 import io.github.shuretokki.sonnet.design.StepSetting
 import io.github.shuretokki.sonnet.design.Steps
 import io.github.shuretokki.sonnet.design.SwitchSetting
-import io.github.shuretokki.sonnet.design.sheetPeekHeight
 import io.github.shuretokki.sonnet.shared.Dimens
 import kotlin.math.roundToInt
 
@@ -31,7 +21,7 @@ private const val PARAGRAPH_STEP = 2
 private const val MARGIN_STEP = 4
 
 /**
- * Edit reading preferences over a scrollable chapter preview.
+ * Edit novel preferences over a scrollable text preview.
  *
  * @param settings Preferences shown by controls and this preview.
  * @param onEdit Applies a change from a settings control.
@@ -40,48 +30,40 @@ private const val MARGIN_STEP = 4
 @Composable
 internal fun ReaderSettingsScreen(
     settings: ReaderSettings,
-    onEdit: ((ReaderSettings) -> ReaderSettings) -> Unit,
+    onEdit: ReaderEdit,
     onBack: () -> Unit
-) = Box(Modifier.fillMaxSize()) {
-    val top = sampleTopInset
-    val peek = sheetPeekHeight
-    ReaderSample(settings, top, peek, onBack)
-    PersistentSheet(
-        stringResource(R.string.reader),
-        arrayOf(
-            stringResource(R.string.reading_text),
-            stringResource(R.string.spacing),
-            stringResource(R.string.reading_page),
-            stringResource(R.string.reading_screen)
-        ),
-        top,
-        Modifier.align(Alignment.BottomCenter)
-            .windowInsetsPadding(
-                WindowInsets.safeDrawing.only(
-                    WindowInsetsSides.Horizontal
-                )
-            )
-    ) { tab -> SettingsGroup(tab, settings, onEdit) }
+) = ReaderSettingsFrame(
+    title = stringResource(R.string.reader),
+    tabs = arrayOf(
+        stringResource(R.string.reading_text),
+        stringResource(R.string.spacing),
+        stringResource(R.string.reading_page),
+        stringResource(R.string.reading_screen)
+    ),
+    sample = { ReaderSample(settings, it, onBack) }
+) { tab ->
+    SettingsGroup(tab, settings, onEdit)
 }
 
-private typealias Edit = ((ReaderSettings) -> ReaderSettings) -> Unit
+internal typealias ReaderEdit =
+    ((ReaderSettings) -> ReaderSettings) -> Unit
 
 @Composable
 private fun SettingsGroup(
     tab: Int,
     settings: ReaderSettings,
-    onEdit: Edit
+    onEdit: ReaderEdit
 ) {
     when (tab) {
         0 -> TextSettings(settings, onEdit)
         1 -> Spacing(settings, onEdit)
         2 -> PageSettings(settings, onEdit)
-        else -> Behaviour(settings, onEdit)
+        else -> ScreenSettings(settings, onEdit)
     }
 }
 
 @Composable
-private fun TextSettings(settings: ReaderSettings, onEdit: Edit) {
+private fun TextSettings(settings: ReaderSettings, onEdit: ReaderEdit) {
     FontSetting(settings.font, forInterface = false) { picked ->
         onEdit { it.copy(font = picked) }
     }
@@ -102,7 +84,7 @@ private fun TextSettings(settings: ReaderSettings, onEdit: Edit) {
 }
 
 @Composable
-private fun Spacing(settings: ReaderSettings, onEdit: Edit) {
+private fun Spacing(settings: ReaderSettings, onEdit: ReaderEdit) {
     StepSetting(
         stringResource(R.string.line_spacing),
         tenths(settings.lineSpacing, readerLineSpacing)
@@ -139,7 +121,7 @@ private fun Float.toTenths() = (this * TENTHS).roundToInt()
 private fun Int.fromTenths() = toFloat() / TENTHS
 
 @Composable
-private fun PageSettings(settings: ReaderSettings, onEdit: Edit) {
+private fun PageSettings(settings: ReaderSettings, onEdit: ReaderEdit) {
     Column(Modifier.padding(Dimens.spaceMd, Dimens.spaceSm)) {
         Text(
             stringResource(R.string.background),
@@ -153,33 +135,10 @@ private fun PageSettings(settings: ReaderSettings, onEdit: Edit) {
         R.array.reader_layouts,
         settings.layout
     ) { picked -> onEdit { it.copy(layout = picked) } }
-    ChoiceSetting(
-        R.string.next_chapter,
-        R.array.chapter_endings,
-        settings.ending
-    ) { picked -> onEdit { it.copy(ending = picked) } }
+    EndingSetting(settings, onEdit)
     SwitchSetting(
         stringResource(R.string.place_and_time),
         settings.footer,
         onChange = { on -> onEdit { it.copy(footer = on) } }
-    )
-}
-
-@Composable
-private fun Behaviour(settings: ReaderSettings, onEdit: Edit) {
-    SwitchSetting(
-        stringResource(R.string.full_screen),
-        settings.fullScreen,
-        onChange = { on -> onEdit { it.copy(fullScreen = on) } }
-    )
-    SwitchSetting(
-        stringResource(R.string.keep_screen_on),
-        settings.keepScreenOn,
-        onChange = { on -> onEdit { it.copy(keepScreenOn = on) } }
-    )
-    SwitchSetting(
-        stringResource(R.string.volume_keys),
-        settings.volumeKeys,
-        onChange = { on -> onEdit { it.copy(volumeKeys = on) } }
     )
 }

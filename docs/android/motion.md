@@ -160,6 +160,7 @@ Each row describes a visible change or groups changes with matching motion. When
 | Chapter chooser fills, fails, or retries (R20–R21) | Body swaps at once. Incoming chapter rows fade separately | Row fade snaps | gap |
 | Open All Reader Settings (R23) | Clear saved sheet state, then request a `SonnetSheet` exit as navigation starts | Timed motion should snap if host stays mounted | check |
 | Adjust reader size, font, background, or text color (R24–R26) | Text reflows or colors update directly | Same | instant — live reading preview |
+| Adjust comic pictures | None | Same | instant — live preview |
 | Ending switches between controls or a ring resets after an incomplete pull (R27, R31) | Controls or ring update at once | Same | gap |
 | Pull ring fills or reverses, or instruction changes to Release (R29–R30) | Progress follows drag. Label switches at threshold | Direct | instant — show drag progress immediately |
 | Inline picture loads or shows an error (R32, R34) | Picture or retry view swaps | Same | gap |

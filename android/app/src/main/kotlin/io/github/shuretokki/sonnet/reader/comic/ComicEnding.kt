@@ -9,9 +9,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
 import io.github.shuretokki.sonnet.design.PictureFade
 import io.github.shuretokki.sonnet.design.shapeHeight
@@ -29,21 +33,35 @@ internal val comicEndSurface = Color.Black.copy(
  * Draw chapter end controls over a fade from a final comic picture.
  *
  * @param edge Reflected image edge, or null to omit its fade.
- * @param zoomed Whether enlarged pictures suppress this fade.
+ * @param zoom Fit width and scale. Enlarged pictures hide this fade.
+ * @param shadeOpacity Opacity of black shading, from 0 to 1.
  * @param content Chapter ending controls to show above this surface.
  */
 @Composable
 internal fun ComicEnding(
     edge: ImageBitmap?,
-    zoomed: Boolean,
+    zoom: ComicZoom,
+    shadeOpacity: Float,
     content: @Composable () -> Unit
 ) = Box(Modifier.fillMaxWidth().heightIn(min = COMIC_GLOW_HEIGHT_DP)) {
     PictureFade(
         edge,
-        Modifier.fillMaxWidth().shapeHeight(COMIC_GLOW_HEIGHT_DP),
-        visible = !zoomed
+        Modifier.align(Alignment.TopCenter)
+            .fillMaxWidth(zoom.widthFraction)
+            .shaded(shadeOpacity)
+            .shapeHeight(COMIC_GLOW_HEIGHT_DP),
+        visible = !zoom.enlarged
     )
     content()
+}
+
+private fun Modifier.shaded(opacity: Float) = if (opacity > 0f) {
+    val shade = Color.Black.copy(alpha = opacity)
+    graphicsLayer {
+        colorFilter = ColorFilter.tint(shade, BlendMode.SrcAtop)
+    }
+} else {
+    this
 }
 
 /**

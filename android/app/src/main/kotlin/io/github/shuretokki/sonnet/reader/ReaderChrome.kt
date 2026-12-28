@@ -14,6 +14,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
@@ -72,7 +73,7 @@ internal fun rememberReaderChrome(
     }
     val controls = if (comic) comicControls else textControls
     val visible = strip == null || controls
-    val hide = !visible && (comic || settings.fullScreen)
+    val hide = !visible && settings.fullScreen
     val hint = rememberComicHint(
         comic && !visible,
         settings.knowsControls
@@ -106,6 +107,30 @@ private fun rememberComicHint(
         }
     }
     return ComicHint(visible) { showing = false }
+}
+
+/**
+ * Match system bars to a reading page or its visible controls.
+ *
+ * @param chrome Tracks control and system bar visibility.
+ * @param dark Whether control colors use a dark theme.
+ * @param comicShade Selected comic background, or null for app color.
+ * @param darkAfter Whether a restored surface needs light icons.
+ */
+@Composable
+internal fun ReaderBars(
+    chrome: ReaderChrome,
+    dark: Boolean,
+    comicShade: Color?,
+    darkAfter: Boolean
+) {
+    val shade = comicShade.takeUnless { chrome.controlsVisible }
+    SystemBars(
+        chrome.hideSystemBars,
+        shade?.let { it == Color.Black } ?: dark,
+        darkAfter,
+        chrome.isComic
+    )
 }
 
 /**

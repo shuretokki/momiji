@@ -34,7 +34,9 @@ internal fun EntryProviderScope<NavKey>.readerEntry(
                 model,
                 ReaderLinks(
                     onBack = { val _ = stack.remove(route) },
-                    onSettings = { stack.open(ReaderSettingsPage) },
+                    onSettings = { comic ->
+                        stack.open(readingSettingsPage(comic))
+                    },
                     onNovel = { stack.leaveFor(route) }
                 )
             )

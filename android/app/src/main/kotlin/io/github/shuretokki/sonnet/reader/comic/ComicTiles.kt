@@ -4,6 +4,8 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
@@ -20,23 +22,33 @@ import kotlin.math.roundToInt
  *
  * @param image Loaded tiled image or whole-image fallback.
  * @param zoom Scale and horizontal offset in display pixels.
+ * @param shadeOpacity Opacity of black shading, from 0 to 1.
  * @param modifier Canvas layout, normally sized to a picture slot.
  */
 @Composable
 internal fun ComicPixels(
     image: Image,
     zoom: ComicZoom,
+    shadeOpacity: Float,
     modifier: Modifier = Modifier
 ) = Canvas(modifier) {
-    val width = size.width * zoom.scale
+    val width = size.width * zoom.pageScale
     val scale = width / image.width
-    val left = zoom.leftOffset.coerceIn(0f, width - size.width)
+    val left = zoom.viewportLeft(size.width)
     if (image is ComicImage) {
         for ((tile, bitmap) in image.tilesInDrawOrder) {
             drawTile(bitmap, tile.bounds, scale, left)
         }
     } else if (scale > 0 && image.height > 0) {
         drawFallback(image, scale, left)
+    }
+    if (shadeOpacity > 0f) {
+        drawRect(
+            Color.Black,
+            topLeft = Offset(-left, 0f),
+            size = Size(width, image.height * scale),
+            alpha = shadeOpacity
+        )
     }
 }
 

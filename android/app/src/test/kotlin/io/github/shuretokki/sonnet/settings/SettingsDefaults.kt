@@ -15,6 +15,7 @@ internal fun settingsDefaults(
     text: (Int) -> String
 ) = mapOf(
     SettingsTopic.Reader to readerDefaults(choice, text),
+    SettingsTopic.Comics to comicDefaults(choice),
     SettingsTopic.Appearance to appearanceDefaults(choice, text),
     null to mapOf(
         R.string.check_rate to choice(
@@ -61,11 +62,30 @@ private fun readerDefaults(choice: ChoiceLabel, text: (Int) -> String) =
                 "reader_layouts",
                 layout.ordinal
             ),
+            R.string.place_and_time to footer.onOff()
+        ) + sharedReadingDefaults(choice)
+    }
+
+private fun comicDefaults(choice: ChoiceLabel) =
+    with(ReaderSettingsSerializer.defaultValue.comic) {
+        mapOf(
+            R.string.comic_page_width to "$widthPercent%",
+            R.string.comic_picture_gap to "$gapDp dp",
+            R.string.comic_color to choice(
+                "comic_colors",
+                color.ordinal
+            ),
+            R.string.comic_dim to "$dimPercent%"
+        ) + sharedReadingDefaults(choice)
+    }
+
+private fun sharedReadingDefaults(choice: ChoiceLabel) =
+    with(ReaderSettingsSerializer.defaultValue) {
+        mapOf(
             R.string.next_chapter to choice(
                 "chapter_endings",
                 ending.ordinal
             ),
-            R.string.place_and_time to footer.onOff(),
             R.string.full_screen to fullScreen.onOff(),
             R.string.keep_screen_on to keepScreenOn.onOff(),
             R.string.volume_keys to volumeKeys.onOff()
