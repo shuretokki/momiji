@@ -1,6 +1,6 @@
 # Design rules
 
-Our gallery shows each design part with a note on when to use it. Open "Sonnet gallery" from a debug or preview build. This page holds what a sample cannot show.
+Our gallery shows each design part with a note on when to use it. Open "Momiji gallery" from a debug or preview build. This page holds what a sample cannot show.
 
 ## Pictures
 
@@ -48,7 +48,7 @@ Use `PressRow` when a row needs its own content.
 ## Accessibility
 
 - Everything a person can tap reaches 48 dp. A smaller shape gets extra space with `pressArea`.
-- Text reaches a contrast of 4.5 to 1. Text on a colored card uses `onHero` in full. `SonnetColorsTest` checks theme colors.
+- Text reaches a contrast of 4.5 to 1. Text on a colored card uses `onHero` in full. `MomijiColorsTest` checks theme colors.
 - Color never carries meaning alone. Add an icon, a word or a state that screen readers speak.
 - Give rows a lowest height and let them grow. Check each page at a text size of 140% with a large system font.
 - An icon that acts alone has a label. An icon beside its text has none, because a screen reader would say it twice.

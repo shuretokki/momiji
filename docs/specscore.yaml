@@ -1,10 +1,10 @@
 # SpecScore Repo Config Schema: https://specscore.md/repo-config
 
 project:
-    title: "sonnet"
+    title: "momiji"
     host: github.com
     org: ""
-    repo: "sonnet"
+    repo: "momiji"
 
 # Required before using Plan commands; may point to this repository.
 # plans_repo: owner/repository

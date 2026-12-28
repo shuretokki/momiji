@@ -22,7 +22,7 @@ Storage once reached into our application class, library reached into Home and B
 
 ## Recommended Direction
 
-Give each layer one named instance of detekt ForbiddenImport. Lower layers forbid every Sonnet import and list what they may use. Pages forbid navigation, runtime and other pages.
+Give each layer one named instance of detekt ForbiddenImport. Lower layers forbid every Momiji import and list what they may use. Pages forbid navigation, runtime and other pages.
 
 | Layer | Packages | May use |
 |---|---|---|

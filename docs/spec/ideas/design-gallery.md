@@ -18,7 +18,7 @@ How might we see every design part in one place, in each state, on a real phone?
 
 ## Context
 
-Our design folder holds 44 files. Two versions of one settings row live there because nobody could see that a part already existed. Some states, such as a waiting button or an empty page, are hard to reach by using Sonnet.
+Our design folder holds 44 files. Two versions of one settings row live there because nobody could see that a part already existed. Some states, such as a waiting button or an empty page, are hard to reach by using Momiji.
 
 ## Recommended Direction
 
@@ -45,7 +45,7 @@ Six chapters: foundations, buttons and choices, rows and settings, covers, waiti
 
 - Screenshot checks — planned as separate work that can reuse these samples
 - A web page of samples — waits for those screenshots
-- Shared cover flights — they need two pages, which Sonnet itself shows best
+- Shared cover flights — they need two pages, which Momiji itself shows best
 
 ## Key Assumptions to Validate
 

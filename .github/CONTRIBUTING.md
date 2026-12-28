@@ -1,6 +1,6 @@
-# Contributing to Sonnet
+# Contributing to Momiji
 
-Sonnet is a reader for novels and comics. Its Android app is written in Kotlin with Jetpack Compose. A small TypeScript host runs plugins inside that app.
+Momiji is a reader for novels and comics. Its Android app is written in Kotlin with Jetpack Compose. A small TypeScript host runs plugins inside that app.
 
 By taking part, you agree to follow our [code of conduct](./CODE_OF_CONDUCT.md). Report a security problem through our [security policy](./SECURITY.md) and keep it out of public issues.
 
@@ -16,7 +16,7 @@ By taking part, you agree to follow our [code of conduct](./CODE_OF_CONDUCT.md).
    mise exec -- just hooks
    ```
 
-4. Start an emulator or connect a phone with USB debugging. Then run `mise exec -- just try` to build Sonnet, install it and open it.
+4. Start an emulator or connect a phone with USB debugging. Then run `mise exec -- just try` to build Momiji, install it and open it.
 
 `mise install` brings JDK 21, Bun, Just and every other pinned tool.
 
@@ -26,7 +26,7 @@ Put `mise exec --` before each `just` command below, unless your shell already a
 
 | Change | Edit |
 | --- | --- |
-| A page or its behavior | `android/app/src/main/kotlin/io/github/shuretokki/sonnet/`, in that page's folder |
+| A page or its behavior | `android/app/src/main/kotlin/io/github/shuretokki/momiji/`, in that page's folder |
 | A shared design part | [Design rules](../docs/android/design.md) first, then `design/` in that same folder and its sample in `android/app/src/gallery/` |
 | Text on screen | `android/app/src/main/res/values/strings.xml` |
 | How plugins run | `host/` |

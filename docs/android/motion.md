@@ -52,8 +52,8 @@ Each row describes a visible change or groups changes with matching motion. When
 | Pick Popular or Latest (B8) | Text color fades and press shrinks with `pressFeedback` | Tint snaps, shrink off | done |
 | Filter button comes and goes or Update swaps with a caret (B9, B49) | Control swaps | Same | gap |
 | Applied-filter count crosses zero (B10) | `CountBadge` fades with `FadeMark` | Snaps | done |
-| Open, drag, or dismiss filters, plugin lists, or plugin details (B11, B29, B50) | `SonnetSheet` uses Material sheet motion | Timed motion should snap. Drag follows touch | done |
-| Apply or reset filters, tap Done on plugin lists, or confirm uninstall (B12, B30, B52) | Work starts at once and `SonnetSheet` slides out | Should snap | done |
+| Open, drag, or dismiss filters, plugin lists, or plugin details (B11, B29, B50) | `MomijiSheet` uses Material sheet motion | Timed motion should snap. Drag follows touch | done |
+| Apply or reset filters, tap Done on plugin lists, or confirm uninstall (B12, B30, B52) | Work starts at once and `MomijiSheet` slides out | Should snap | done |
 | Filter group opens, closes, or switches (B13) | `foldSpring` folds from its top edge | Snaps | done |
 | Filter caret turns (B14) | `TurnCaret` rotates with `menuSpring` | Snaps | done |
 | Boolean filter changes (B15) | Material switch slides and changes tint | Snaps | done |
@@ -73,7 +73,7 @@ Each row describes a visible change or groups changes with matching motion. When
 | Pick a language or update language counts (B45–B46) | Label, check, and counts update directly | Same | instant — menu closes on selection and counts follow typing |
 | Install action switches to a spinner or back (B47) | Spinner swaps in or out | Spinner should still | gap |
 | Install succeeds (B48) | Check fades and grows | Snaps and stays visible briefly | done |
-| Uninstall confirmation opens or closes (B51) | `SonnetDialog` uses an Android window | Check window transition | check |
+| Uninstall confirmation opens or closes (B51) | `MomijiDialog` uses an Android window | Check window transition | check |
 | Plugin actions change or settings arrive or reload (B54–B55) | Rows appear or swap at once | Same | gap |
 | Plugin switch changes (B56) | Material switch slides and changes tint | Snaps | done |
 | Select a plugin setting or edit its text (B58–B59) | Label or field updates directly. Save waits briefly after typing | Same | instant — menu confirms selection and text follows typing |
@@ -98,7 +98,7 @@ Each row describes a visible change or groups changes with matching motion. When
 | Saved and History counts or record notes change (L3, L9) | Text and tint swap | Same | instant — compact reading metadata |
 | Reading, New, and Unread shelves, tiles, and full-list rows change (L4–L6) | Keyed items fade and move | Snaps | done |
 | Pin mark comes and goes (L8) | `FadeMark` fades | Snaps | done |
-| Record options open, dismiss, or close after an action (L10–L11) | `SonnetSheet` slides. Edits start at once | Timed motion should snap | done |
+| Record options open, dismiss, or close after an action (L10–L11) | `MomijiSheet` slides. Edits start at once | Timed motion should snap | done |
 | Edit confirms, offers Undo, or fails (L12) | `NoticeHost` slides, fades, and scales a notice | Snaps | done |
 
 ## Novel
@@ -119,8 +119,8 @@ Each row describes a visible change or groups changes with matching motion. When
 | Read or Save disappears, chapter label resolves, or Save icon changes (V16–V18) | Control, label, or icon swaps | Same | gap |
 | Banner image resolves, arrives late, or falls back to title coloring (V19–V20, V25) | Image or background swaps outside its initial reveal | Same | gap |
 | Novel or chapter page fails to load (V21) | Problem notice swaps in | Same | gap |
-| Quick Look opens or dismisses normally (V22) | `SonnetSheet` slides | Timed motion should snap | done |
-| Quick Look opens another page (V23) | `SonnetSheet` requests an exit as navigation starts | Timed motion should snap if host stays mounted | check |
+| Quick Look opens or dismisses normally (V22) | `MomijiSheet` slides | Timed motion should snap | done |
+| Quick Look opens another page (V23) | `MomijiSheet` requests an exit as navigation starts | Timed motion should snap if host stays mounted | check |
 | Tap Quick Look heading (V24) | `pressFeedback` shrinks on press | Off | done |
 
 ## Chapters
@@ -155,10 +155,10 @@ Each row describes a visible change or groups changes with matching motion. When
 | Back to saved place comes and goes (R14) | `FoldRow` folds and fades | Snaps | done |
 | Seek with progress slider (R15) | Value and position follow input | Direct | instant — keep scrubbing under your finger |
 | Turn a volume key into a scroll (R16) | Compose animates a near-screen scroll | Snaps expected | done |
-| Open or dismiss chapter chooser or quick settings, or pick a chapter (R17–R18, R22) | `SonnetSheet` slides. A chapter pick starts loading at once. Quick settings can open halfway | Timed motion should snap. Drag follows touch | done |
+| Open or dismiss chapter chooser or quick settings, or pick a chapter (R17–R18, R22) | `MomijiSheet` slides. A chapter pick starts loading at once. Quick settings can open halfway | Timed motion should snap. Drag follows touch | done |
 | Chapter chooser waits for another page (R19) | Placeholders `pulse` | Still | done |
 | Chapter chooser fills, fails, or retries (R20–R21) | Body swaps at once. Incoming chapter rows fade separately | Row fade snaps | gap |
-| Open All Reader Settings (R23) | Clear saved sheet state, then request a `SonnetSheet` exit as navigation starts | Timed motion should snap if host stays mounted | check |
+| Open All Reader Settings (R23) | Clear saved sheet state, then request a `MomijiSheet` exit as navigation starts | Timed motion should snap if host stays mounted | check |
 | Adjust reader size, font, background, or text color (R24–R26) | Text reflows or colors update directly | Same | instant — live reading preview |
 | Adjust comic pictures | None | Same | instant — live preview |
 | Ending switches between controls or a ring resets after an incomplete pull (R27, R31) | Controls or ring update at once | Same | gap |
@@ -182,7 +182,7 @@ Each row describes a visible change or groups changes with matching motion. When
 | Pick a Settings search match | A subpage opens with standard page motion. A match on Settings clears search and shows its rows at once | Page motion snaps | done |
 | Check frequency, interface font, or reader font menu opens or closes (T5, T17, T25) | `AnchoredMenu` fades and scales | Snaps expected in popup | done |
 | Pick check frequency or update stored picture size (T6–T7) | Text swaps | Same | instant — menu already confirms choice and size is compact metadata |
-| Clear History confirmation opens or closes (T8) | `SonnetDialog` uses an Android window | Check window transition | check |
+| Clear History confirmation opens or closes (T8) | `MomijiDialog` uses an Android window | Check window transition | check |
 | Clear history or pictures confirms or offers Undo (T9) | `NoticeHost` slides, fades, and scales a notice | Snaps | done |
 | Show a hidden novel again or undo that change | Keyed rows fade and move. `NoticeHost` offers Undo | Snaps | done |
 | Pick mode, appearance style, navigation style, start page, or reader alignment, layout, or ending (T10–T11, T19–T20, T27) | Theme, layout, or selector styling swaps | Same | gap |
@@ -207,9 +207,9 @@ Each row describes a visible change or groups changes with matching motion. When
 | Sign-in site loads, redirects, or displays a challenge (K5) | Website controls its own movement | Check in embedded browser | check |
 | Host name changes as browser redirects (K6) | Text swaps | Same | instant — show actual host immediately |
 | Browser progress strip comes and goes (K7) | Strip inserts at once and moves while loading | Indicator should still | gap |
-| Verification sheet opens or dismisses (K8) | `SonnetSheet` slides | Timed motion should snap | done |
+| Verification sheet opens or dismisses (K8) | `MomijiSheet` slides | Timed motion should snap | done |
 | Verification finishes or Done starts a retry (K9) | Error view and sheet leave directly | Same | instant — retry replaces its sheet host immediately |
-| Host approval opens or closes (K10) | `SonnetDialog` uses an Android window | Check window transition | check |
+| Host approval opens or closes (K10) | `MomijiDialog` uses an Android window | Check window transition | check |
 | Check switches to Cancel or back, health details change, or recovery gains last-check details (K11, K15, K19–K20) | Label, action, icon, or color swaps | Same | gap |
 | Health progress line comes and goes (K12) | `FoldRow` folds and fades | Snaps | done |
 | Current plugin, diagnostic step, or last-check time changes (K13, K16) | Progress text or timestamp swaps | Same | instant — steps change often and timestamps are compact metadata |

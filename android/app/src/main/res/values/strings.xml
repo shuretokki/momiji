@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Sonnet</string>
+    <string name="app_name">Momiji</string>
     <string name="home">Home</string>
     <string name="browse">Browse</string>
     <string name="library">Library</string>
@@ -14,13 +14,13 @@
     <string name="library_empty">Your library is empty</string>
     <string name="library_empty_note">Saved novels will appear here.</string>
     <string name="shelf_restored">
-        Your library file was damaged. Sonnet restored a recent copy.
+        Your library file was damaged. Momiji restored a recent copy.
     </string>
     <string name="shelf_reset">
-        Your library file was damaged. Sonnet started a new one.
+        Your library file was damaged. Momiji started a new one.
     </string>
     <string name="plugins_restored">
-        Your plugin list was damaged. Sonnet restored a recent copy.
+        Your plugin list was damaged. Momiji restored a recent copy.
     </string>
     <string name="plugins_reset">
         Your plugin list was damaged. Add your plugins again.
@@ -54,7 +54,7 @@
     <string name="plugins_installed">Installed</string>
     <string name="plugins_available">Available</string>
     <string name="plugins_address">Plugin list address</string>
-    <string name="plugins_address_note">Sonnet ships with no list. The owner of a list decides what is in it.</string>
+    <string name="plugins_address_note">Momiji ships with no list. The owner of a list decides what is in it.</string>
     <string name="plugins_add_list">Add a plugin list</string>
     <string name="plugins_search">Search plugins</string>
     <string name="all_languages">All languages</string>
@@ -242,7 +242,7 @@
     <string name="clear_pictures">Clear kept pictures</string>
     <string name="clear_history">Clear history</string>
     <string name="clear_history_question">Clear reading history?</string>
-    <string name="clear_history_note">Sonnet forgets where you stopped in every novel. Saved novels stay.</string>
+    <string name="clear_history_note">Momiji forgets where you stopped in every novel. Saved novels stay.</string>
     <string name="look">Look</string>
     <string name="text_and_navigation">Text and navigation</string>
     <string name="comfort">Comfort</string>
@@ -305,7 +305,7 @@
     <string name="sign_in">Sign in</string>
     <string name="site_has_account">Site has an account?</string>
     <string name="confirm_sign_in">Did you sign in to %1$s?</string>
-    <string name="confirm_sign_in_note">Sonnet cannot see this itself. Answer yes only if the site showed your account.</string>
+    <string name="confirm_sign_in_note">Momiji cannot see this itself. Answer yes only if the site showed your account.</string>
     <string name="signed_in">Yes, I signed in</string>
     <string name="not_signed_in">No</string>
     <string name="sign_in_page">Open sign-in page</string>
@@ -317,12 +317,12 @@
     <string name="open_repository">Open repository</string>
     <string name="check">Check</string>
     <string name="health_never">Not checked yet</string>
-    <string name="site_blocked">This site blocks Sonnet</string>
-    <string name="site_blocked_note">It opens in a browser but refuses to load inside Sonnet.</string>
-    <string name="health_blocked">Site blocks Sonnet</string>
+    <string name="site_blocked">This site blocks Momiji</string>
+    <string name="site_blocked_note">It opens in a browser but refuses to load inside Momiji.</string>
+    <string name="health_blocked">Site blocks Momiji</string>
     <string name="allow_site">Allow %1$s?</string>
     <string name="allow_sites">Allow these sites?</string>
-    <string name="allow_note">%1$s also loads pages from here, including subdomains. Sonnet asks once for each plugin.</string>
+    <string name="allow_note">%1$s also loads pages from here, including subdomains. Momiji asks once for each plugin.</string>
     <string name="sources">Sources</string>
     <string name="search_recent">Recent</string>
     <string name="search_remove_recent">Remove %1$s from recent searches</string>

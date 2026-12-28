@@ -19,7 +19,7 @@ Readers need a plugin that serves Pepper&Carrot episodes as pictures.
 ## Context
 
 Pepper&Carrot publishes an English index and web-sized episode pages.
-Sonnet's plugin host already exposes fetching and HTML selectors.
+Momiji's plugin host already exposes fetching and HTML selectors.
 
 ## Recommended Direction
 
@@ -34,7 +34,7 @@ through its creator, license, and official website.
 
 ## MVP Scope
 
-One CommonJS plugin bundle and offline tests through Sonnet's host.
+One CommonJS plugin bundle and offline tests through Momiji's host.
 TypeScript, Oxlint and Knip include plugin sources.
 
 ## Not Doing (and Why)
@@ -45,14 +45,14 @@ Plugin distribution and Android UI stay outside this change.
 
 | Tier | Assumption | How to validate |
 | --- | --- | --- |
-| Must-be-true | One bundle loads in Sonnet | Exercise host fixtures |
+| Must-be-true | One bundle loads in Momiji | Exercise host fixtures |
 | Must-be-true | List drift gives a clear error | Test a malformed row |
 
 ## SpecScore Integration
 
 - **New Features this would create:** None recorded.
 - **Existing Features affected:** None recorded.
-- **Dependencies:** Sonnet plugin host.
+- **Dependencies:** Momiji plugin host.
 
 ## Open Questions
 

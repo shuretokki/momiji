@@ -24,9 +24,9 @@ Unit tests and pictures miss problems between pages. One preview crashed on a ph
 
 Keep short Maestro files in `android/walks`. Use `just emulator` to start an emulator and `just try` to install and open a debug build. Use `just walk` to install debug and Speed builds and run all flows. Each flow clears its app's data. `just walk` defaults to `emulator-5554`. Use `just walk <flow> <device>` to select a flow and device.
 
-`just walk` fails if Maestro fails or Android records a Sonnet crash or ANR during a run. Use `just lint-app` before a push to run Kotlin style checks, Detekt, Android lint and TypeScript lint.
+`just walk` fails if Maestro fails or Android records a Momiji crash or ANR during a run. Use `just lint-app` before a push to run Kotlin style checks, Detekt, Android lint and TypeScript lint.
 
-Mark our main page as an INFO activity in builds that carry our gallery. Tools then open Sonnet first.
+Mark our main page as an INFO activity in builds that carry our gallery. Tools then open Momiji first.
 
 | Tool | Release | Date | Result |
 | --- | --- | --- | --- |
@@ -41,7 +41,7 @@ Mark our main page as an INFO activity in builds that carry our gallery. Tools t
 
 ## MVP Scope
 
-Walk through main tabs, find and change a setting, and verify that its value persists. Use offline samples in Sonnet Speed to read a chapter of text and a comic, then open a second chapter from a chapter ending.
+Walk through main tabs, find and change a setting, and verify that its value persists. Use offline samples in Momiji Speed to read a chapter of text and a comic, then open a second chapter from a chapter ending.
 
 ## Not Doing (and Why)
 
@@ -52,7 +52,7 @@ Walk through main tabs, find and change a setting, and verify that its value per
 
 | Tier | Assumption | How to validate |
 |------|------------|-----------------|
-| Must-be-true | A walk opens Sonnet and skips our gallery | Confirmed. Three of three runs passed on an emulator |
+| Must-be-true | A walk opens Momiji and skips our gallery | Confirmed. Three of three runs passed on an emulator |
 | Must-be-true | A broken page fails a walk | Confirmed. A wrong text and a switch left off each failed |
 | Should-be-true | Main tabs and settings walks end within a minute | Measured before adding a reading walk: 47 to 58 s for both flows |
 

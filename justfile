@@ -276,9 +276,9 @@ stale:
 semgrep:
     {{ require("semgrep") }} scan --config .config/rules/.semgrep.yml --metrics=off --disable-version-check --disable-nosem --strict --error host sdk test
 
-avd := env("SONNET_AVD", "sonnet")
+avd := env("MOMIJI_AVD", "momiji")
 sdk := env("ANDROID_HOME", "")
-debug_app := "io.github.shuretokki.sonnet.debug"
+debug_app := "io.github.shuretokki.momiji.debug"
 ANDROID_SERIAL := env("ANDROID_SERIAL", "emulator-5554")
 MAESTRO_CLI_NO_ANALYTICS := "1"
 gradle := if os_family() == "windows" { "./gradlew.bat" } else { "./gradlew" }
@@ -315,7 +315,7 @@ android: plugin-host
 android-release: plugin-host
     {{ gradle }} --quiet assembleRelease
 
-# Start an Android emulator. SONNET_AVD names its device.
+# Start an Android emulator. MOMIJI_AVD names its device.
 [group("app")]
 emulator:
     {{ sdk }}/emulator/emulator -avd {{ avd }} -no-boot-anim
@@ -325,7 +325,7 @@ emulator:
 [working-directory("android")]
 try: plugin-host
     {{ gradle }} --quiet installDebug
-    {{ sdk }}/platform-tools/adb shell am start -W -n {{ debug_app }}/io.github.shuretokki.sonnet.MainActivity
+    {{ sdk }}/platform-tools/adb shell am start -W -n {{ debug_app }}/io.github.shuretokki.momiji.MainActivity
 
 # Walk through debug and Speed builds with Maestro. This clears their data on that device.
 [group("app")]

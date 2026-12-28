@@ -47,10 +47,10 @@ with 1,500 chapters, a text chapter with 400 paragraphs and 12 tall
 comic pictures. Cold startup runs 10 times. Frame journeys run 5 times.
 
 Connect one unlocked Android 10 or newer phone with English UI and run
-`just speed`. Sonnet Speed has its own package and sample library.
+`just speed`. Momiji Speed has its own package and sample library.
 Use `just speed dry` to exercise each journey once on an emulator.
 Dry runs produce no timings.
-Each journey first clears sample data in Sonnet Speed, because a walk or
+Each journey first clears sample data in Momiji Speed, because a walk or
 an earlier run leaves reading places behind.
 
 Each report gives a median and 95th percentile in milliseconds. Startup

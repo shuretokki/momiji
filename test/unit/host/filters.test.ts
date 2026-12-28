@@ -5,7 +5,7 @@ import type { Evaluate, Plugin, PluginCall } from "#host/host.ts";
 import { createRequire } from "#host/modules.ts";
 
 const hostSchema = z.object({
-  sonnet: z.object({
+  momiji: z.object({
     load: z.custom<(evaluate: Evaluate) => string>(),
     start: z.custom<(json: string) => string>(),
   }),
@@ -38,8 +38,8 @@ async function callHost(
   withFilters = true,
   imageRequestInit?: unknown,
 ) {
-  const { sonnet } = hostSchema.parse(globalThis);
-  sonnet.load((_, mod) => {
+  const { momiji } = hostSchema.parse(globalThis);
+  momiji.load((_, mod) => {
     const plugin: Plugin = {
       id: "demo",
       imageRequestInit,
@@ -62,7 +62,7 @@ async function callHost(
     }
     mod.exports.default = plugin;
   });
-  sonnet.start(JSON.stringify(call));
+  momiji.start(JSON.stringify(call));
   return jsonSchema.parse(JSON.parse(await next()));
 }
 

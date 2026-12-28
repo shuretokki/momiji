@@ -1,9 +1,9 @@
 import { join } from "node:path";
 
-const sonnetPackagePrefix = "io.github.shuretokki.sonnet";
+const momijiPackagePrefix = "io.github.shuretokki.momiji";
 
 /**
- * Find Sonnet ANRs and crashes in a Logcat dump.
+ * Find Momiji ANRs and crashes in a Logcat dump.
  *
  * @param log - Logcat text in tag format.
  * @returns Matching events in log order, or an empty array.
@@ -19,7 +19,7 @@ export function parseWalkFailures(log: string) {
     const [, , app, , ...parts] = body.replace(/\]$/u, "").split(",");
     if (
       app === undefined ||
-      !app.startsWith(sonnetPackagePrefix) ||
+      !app.startsWith(momijiPackagePrefix) ||
       parts.length === 0
     ) {
       continue;
@@ -66,7 +66,7 @@ function installBuilds(device: string) {
     },
   );
   if (!res.success) {
-    throw new Error(`Could not install Sonnet builds on ${device}.`);
+    throw new Error(`Could not install Momiji builds on ${device}.`);
   }
 }
 

@@ -56,7 +56,7 @@ export async function fetchApi(
   }
   let { body } = options;
   if (PluginForm.is(body)) {
-    const boundary = `----Sonnet${Math.random().toString(36).slice(2)}`;
+    const boundary = `----Momiji${Math.random().toString(36).slice(2)}`;
     for (const name of Object.keys(headers)) {
       if (name.toLowerCase() === "content-type") {
         delete headers[name];

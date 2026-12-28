@@ -31,6 +31,6 @@ plugins {
         "1.0.0"
 }
 
-rootProject.name = "Sonnet"
+rootProject.name = "Momiji"
 
 include(":app", ":speed")

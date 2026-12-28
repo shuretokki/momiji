@@ -6,7 +6,7 @@ import type { Evaluate, Plugin, PluginCall } from "#host/host.ts";
 import { createRequire } from "#host/modules.ts";
 
 const hostSchema = z.object({
-  sonnet: z.object({
+  momiji: z.object({
     configure: z.custom<(json: string) => string>(),
     load: z.custom<(evaluate: Evaluate) => string>(),
     start: z.custom<(json: string) => string>(),
@@ -56,12 +56,12 @@ function startCall(
   call: PluginCall,
   patch: Partial<Plugin> = {},
 ): void {
-  const { sonnet } = hostSchema.parse(globalThis);
-  const id = sonnet.load((_, mod) => {
+  const { momiji } = hostSchema.parse(globalThis);
+  const id = momiji.load((_, mod) => {
     mod.exports.default = { ...demoPlugin, ...patch };
   });
   expect(id).toBe("demo");
-  sonnet.start(JSON.stringify(call));
+  momiji.start(JSON.stringify(call));
 }
 
 test("settings skips invalid definitions", async () => {
@@ -99,29 +99,29 @@ test("settings returns empty without a declaration", async () => {
 });
 
 test.each([
-  { sonnet: undefined, value: {} },
-  { sonnet: "yes", value: {} },
-  { sonnet: { kind: "comic" }, value: { kind: "comic" } },
-  { sonnet: { kind: 42 }, value: {} },
-  { sonnet: { kind: "movie" }, value: {} },
+  { momiji: undefined, value: {} },
+  { momiji: "yes", value: {} },
+  { momiji: { kind: "comic" }, value: { kind: "comic" } },
+  { momiji: { kind: 42 }, value: {} },
+  { momiji: { kind: "movie" }, value: {} },
   {
-    sonnet: { hasAccounts: "true", openingMarksRead: false },
+    momiji: { hasAccounts: "true", openingMarksRead: false },
     value: { openingMarksRead: false },
   },
   {
-    sonnet: { hasAccounts: false, openingMarksRead: true, extra: true },
+    momiji: { hasAccounts: false, openingMarksRead: true, extra: true },
     value: { hasAccounts: false, openingMarksRead: true },
   },
 ])("details ignores invalid fields (%j)", async (entry) => {
-  const { sonnet, value } = entry;
-  startCall({ name: "details" }, { sonnet });
+  const { momiji, value } = entry;
+  startCall({ name: "details" }, { momiji });
   expect(await readMessage()).toEqual({ type: "done", value });
 });
 
 test("configure seeds storage before the plugin constructor", () => {
-  const { sonnet } = hostSchema.parse(globalThis);
-  sonnet.configure(JSON.stringify({ hide: false, user: "" }));
-  sonnet.load((req, mod) => {
+  const { momiji } = hostSchema.parse(globalThis);
+  momiji.configure(JSON.stringify({ hide: false, user: "" }));
+  momiji.load((req, mod) => {
     class Demo {
       constructor() {
         const lib = req("@libs/storage");
@@ -138,25 +138,25 @@ test("configure seeds storage before the plugin constructor", () => {
 });
 
 test("configure reports a malformed setting by name", () => {
-  const { sonnet } = hostSchema.parse(globalThis);
-  expect(() => sonnet.configure('{"hide":42}')).toThrow(
+  const { momiji } = hostSchema.parse(globalThis);
+  expect(() => momiji.configure('{"hide":42}')).toThrow(
     "configure: invalid hide",
   );
 });
 
 test("load reports a missing plugin export", () => {
-  const { sonnet } = hostSchema.parse(globalThis);
-  expect(() => sonnet.load(() => undefined)).toThrow(
+  const { momiji } = hostSchema.parse(globalThis);
+  expect(() => momiji.load(() => undefined)).toThrow(
     "load: invalid value",
   );
 });
 
 test("start reports the invalid call field", async () => {
-  const { sonnet } = hostSchema.parse(globalThis);
-  sonnet.load((_, mod) => {
+  const { momiji } = hostSchema.parse(globalThis);
+  momiji.load((_, mod) => {
     mod.exports.default = demoPlugin;
   });
-  sonnet.start('{"name":"parseNovel","path":42}');
+  momiji.start('{"name":"parseNovel","path":42}');
   expect(await readMessage()).toEqual({
     type: "error",
     code: "broken",

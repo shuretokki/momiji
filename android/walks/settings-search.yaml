@@ -1,4 +1,4 @@
-appId: io.github.shuretokki.sonnet.debug
+appId: io.github.shuretokki.momiji.debug
 ---
 - launchApp:
     clearState: true

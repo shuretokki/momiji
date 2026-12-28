@@ -1,4 +1,4 @@
-# sonnet
+# momiji
 
 Novel reader for Android, web and desktop that loads sources through plugins.
 

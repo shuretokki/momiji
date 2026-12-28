@@ -11,7 +11,7 @@ export interface Plugin {
   /** Identify this plugin release. */
   version: string;
   /** Describe account support, reading behavior, and title format. */
-  sonnet?: PluginDetails;
+  momiji?: PluginDetails;
   /** Define browse controls by key. Omit to offer no filters. */
   filters?: Record<string, Filter>;
   /** Define settings by storage key. Omit to offer no settings. */
@@ -122,7 +122,7 @@ export interface ChapterLink {
   releaseTime?: string;
   /** Give a chapter number, including fractions. Omit if unknown. */
   chapterNumber?: number;
-  /** @deprecated Older plugins set this field. Sonnet ignores it. */
+  /** @deprecated Older plugins set this field. Momiji ignores it. */
   page?: string;
 }
 
@@ -140,7 +140,7 @@ interface ChapterPictures {
   pages: Array<string>;
 }
 
-/** Choose which reader Sonnet opens for a title. */
+/** Choose which reader Momiji opens for a title. */
 export type TitleKind = "novel" | "comic";
 
 /** Control sign-in, chapter prefetch, and reader defaults. */
@@ -151,7 +151,7 @@ export interface PluginDetails {
    * Set true if opening a chapter marks that chapter read on this site.
    *
    * If this behavior is unknown, omit this field.
-   * Sonnet prefetches for signed-in readers only when false.
+   * Momiji prefetches for signed-in readers only when false.
    */
   openingMarksRead?: boolean;
   /** Set a fallback format for titles that omit their own format. */

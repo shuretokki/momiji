@@ -23,7 +23,7 @@ How might we hear about lint errors, freezes and unused libraries before a push 
 ## Recommended Direction
 
 1. Add `just lint-app`. It runs Kotlin style, Detekt for each build type, Android lint, and our TypeScript linter. Run it before a push.
-2. Add a walk that opens a novel and a comic, reads to an ending, and moves to a next chapter. It uses Sonnet Speed, whose sample content needs no network.
+2. Add a walk that opens a novel and a comic, reads to an ending, and moves to a next chapter. It uses Momiji Speed, whose sample content needs no network.
 3. Make `just walk` fail when Android records a freeze or a crash during that walk, and name which app did it.
 4. Run tests in `tools/` with our other unit tests. Bun searched `test/unit` only, which skipped them.
 5. Add Dependency Analysis to find libraries that nothing uses or that hide behind another one. It joins our full check.
@@ -57,7 +57,7 @@ One lint recipe, one reading walk, freeze detection, Dependency Analysis, and wr
 | Tier | Assumption | How to validate |
 |------|------------|-----------------|
 | Must-be-true | `just lint-app` catches each kind of lint error that reached a push | Confirmed. One run named planted errors in Kotlin style, Detekt, Speed code, Android lint and TypeScript |
-| Must-be-true | A freeze fails a walk | Confirmed. An eight second block after a page tap failed a walk and named Sonnet Speed |
+| Must-be-true | A freeze fails a walk | Confirmed. An eight second block after a page tap failed a walk and named Momiji Speed |
 | Should-be-true | `just lint-app` takes under two minutes after a small edit | Confirmed. 42 s after an edit, 11 s unchanged |
 | Should-be-true | All walks end within two minutes | Confirmed once builds are installed: 106 s for three walks. A first run with builds took 199 s |
 
@@ -65,7 +65,7 @@ One lint recipe, one reading walk, freeze detection, Dependency Analysis, and wr
 
 - **New Features this would create:** TBD at design time
 - **Existing Features affected:** none
-- **Dependencies:** Maestro, Sonnet Speed
+- **Dependencies:** Maestro, Momiji Speed
 
 ## Open Questions
 
