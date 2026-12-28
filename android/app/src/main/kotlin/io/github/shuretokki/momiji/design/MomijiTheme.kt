@@ -23,6 +23,7 @@ import androidx.compose.ui.unit.dp
 import androidx.core.view.WindowCompat
 import io.github.shuretokki.momiji.appearance.Appearance
 import io.github.shuretokki.momiji.appearance.Corners
+import io.github.shuretokki.momiji.appearance.KindLabel
 import io.github.shuretokki.momiji.appearance.Mode
 import io.github.shuretokki.momiji.appearance.Scheme.Wallpaper
 import io.github.shuretokki.momiji.appearance.Style
@@ -30,6 +31,7 @@ import io.github.shuretokki.momiji.appearance.Style
 private const val PERCENT = 100f
 private val LocalColors = compositionLocalOf<MomijiColors?> { null }
 private val LocalText = compositionLocalOf<MomijiText?> { null }
+private val LocalKindLabel = compositionLocalOf { KindLabel.Above }
 
 object MomijiTheme {
     val colors
@@ -44,6 +46,10 @@ object MomijiTheme {
         @Composable
         @ReadOnlyComposable
         get() = checkNotNull(LocalText.current)
+    val kindLabel
+        @Composable
+        @ReadOnlyComposable
+        get() = LocalKindLabel.current
 }
 
 /**
@@ -81,6 +87,7 @@ fun MomijiTheme(
     CompositionLocalProvider(
         LocalColors provides colors,
         LocalText provides text,
+        LocalKindLabel provides appearance.kindLabel,
         LocalContentColor provides colors.text,
         LocalHapticFeedback provides touch
     ) {

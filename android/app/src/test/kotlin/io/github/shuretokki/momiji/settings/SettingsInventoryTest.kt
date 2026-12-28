@@ -1,6 +1,7 @@
 package io.github.shuretokki.momiji.settings
 
 import io.github.shuretokki.momiji.R
+import io.github.shuretokki.momiji.appearance.KindLabel
 import java.io.File
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -84,6 +85,19 @@ class SettingsInventoryTest {
                 }
             }
         assertEquals(defaults.toMap(), docs)
+    }
+
+    @Test
+    fun kindLabels_matchAppearanceChoiceOrder() {
+        assertEquals(
+            listOf(
+                "Above name",
+                "Beside chapter",
+                "Word on cover",
+                "Icon on cover"
+            ),
+            KindLabel.entries.map { choice("kind_labels", it.ordinal) }
+        )
     }
 
     private fun text(id: Int) = strings.getValue(names.getValue(id))

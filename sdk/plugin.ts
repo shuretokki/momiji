@@ -88,6 +88,8 @@ export interface NovelLink {
   path: string;
   /** Set a cover address. Omit to show a title in place of a cover. */
   cover?: string;
+  /** Omit to use a saved kind or a plugin default, if available. */
+  kind?: TitleKind;
 }
 
 /** Return title details and chapter links for its first page. */
@@ -108,8 +110,6 @@ export interface SourceNovel extends NovelLink {
   totalPages?: number;
   /** Rate this title from zero to five points. Omit if unknown. */
   rating?: number;
-  /** Choose a title format. Omit to use a plugin default. */
-  kind?: TitleKind;
 }
 
 /** Identify one chapter in a title's chapter list. */

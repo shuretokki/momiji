@@ -5,6 +5,7 @@ Compose:
     allowedCompositionLocals:
       - LocalColors
       - LocalText
+      - LocalKindLabel
       - LocalSharedCover
       - LocalSourceIcon
       - LocalNoticeBar
@@ -155,6 +156,7 @@ style:
         reason: 'Shared parts know no pages.'
     allowedImports:
       - 'io.github.shuretokki.momiji.R'
+      - 'io.github.shuretokki.momiji.appearance.KindLabel'
       - 'io.github.shuretokki.momiji.design.*'
       - 'io.github.shuretokki.momiji.plugin.*'
       - 'io.github.shuretokki.momiji.shared.*'

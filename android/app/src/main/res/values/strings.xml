@@ -220,6 +220,16 @@
     <string name="volume_keys">Volume keys scroll</string>
     <string name="reader">Reader</string>
     <string name="comics">Comics</string>
+    <string name="kind_all">All</string>
+    <string name="kind_novels">Novels</string>
+    <string name="kind_comic">Comic</string>
+    <string name="kind_novel">Novel</string>
+    <string name="kind_title">%1$s, %2$s</string>
+    <string name="kind_note_prefix">%1$s&#160;·&#160;</string>
+    <string name="kind_empty">No titles in this filter</string>
+    <string name="kind_empty_note">Try showing all titles.</string>
+    <string name="kind_show_all">Show all</string>
+    <string name="kind_load_more">Load more titles</string>
     <string name="comic_page_width">Page width</string>
     <string name="comic_picture_gap">Space between pictures</string>
     <string name="comic_color">Color</string>
@@ -260,6 +270,7 @@
     <string name="text_and_navigation">Text and navigation</string>
     <string name="comfort">Comfort</string>
     <string name="start_page">Start page</string>
+    <string name="kind_label">Novel and comic labels</string>
     <string name="less_motion">Less motion</string>
     <string name="vibration">Vibration</string>
     <string name="background">Background</string>
@@ -377,6 +388,12 @@
         <item>Home</item>
         <item>Browse</item>
         <item>Library</item>
+    </string-array>
+    <string-array name="kind_labels">
+        <item>Above name</item>
+        <item>Beside chapter</item>
+        <item>Word on cover</item>
+        <item>Icon on cover</item>
     </string-array>
     <string-array name="check_rates">
         <item>Off</item>

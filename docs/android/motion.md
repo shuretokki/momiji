@@ -191,6 +191,7 @@ chapter title. This count updates as soon as a different chapter shows.
 | Pick mode, appearance style, navigation style, start page, or reader alignment, layout, or ending (T10–T11, T19–T20, T27) | Theme, layout, or selector styling swaps | Same | gap |
 | Pick corner shape or interface text size or font, move a reader text slider, or update reader preview (T12, T18, T24, T26) | Corners, text, and values update directly | Same | instant — live preview follows each edit |
 | Pick application color scheme (T13) | Ring and colors swap without press motion | Same | gap |
+| Pick a novel and comic label style | Label and layout update at once | Same | instant — keep titles readable during a style change |
 | Flat or black option comes and goes (T14) | `FoldRow` folds and fades | Snaps | done |
 | Toggle Flat, Black, Less motion, Vibration, or reader switches (T15–T16, T28) | Material switch slides and changes tint | Snaps once preference takes effect | done |
 | Reader settings sheet settles (T22) | `PersistentSheet` springs to a stop | Snaps expected | done |
@@ -225,6 +226,7 @@ chapter title. This count updates as soon as a different chapter shows.
 
 | Change | Moves by | Less motion | State |
 |---|---|---|---|
+| Show a format filter or pick All, Novels, or Comics in Library, Browse, or Search | Chip fill and format labels update at once. Lists use their existing item motion | List motion snaps | done |
 | Press or release a button, icon, cover, tile, or swatch (P1) | `pressFeedback` shrinks briefly and springs back | Off | done |
 | Press a clickable row, menu option, chip, setting, or standard tab (P2) | Touch ripple | Check platform ripple | done |
 | Button, icon, row, or slider turns on or off (P3) | `dimUnless` changes opacity | Snaps | done |

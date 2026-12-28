@@ -5,6 +5,7 @@ import io.github.shuretokki.momiji.plugin.InstalledPlugin
 import io.github.shuretokki.momiji.plugin.NovelLink
 import io.github.shuretokki.momiji.plugin.NovelPath
 import io.github.shuretokki.momiji.plugin.SourceKey
+import io.github.shuretokki.momiji.plugin.TitleKind
 import io.github.shuretokki.momiji.plugin.source
 import kotlinx.serialization.Serializable
 
@@ -29,7 +30,8 @@ data class NovelPage(
     val source: SourceKey,
     val path: NovelPath,
     val name: String,
-    val cover: String?
+    val cover: String?,
+    val kind: TitleKind? = null
 ) : NavKey
 
 /**
@@ -42,10 +44,10 @@ internal fun InstalledPlugin.page(term: String = "") =
     SourcePage(source, name, term)
 
 /**
- * Carry a novel link's name and cover into its detail route.
+ * Carry a listed title's name, cover, and kind into its detail route.
  *
  * @param source Key of a plugin that serves this novel.
- * @return Navigation key for this novel's detail page.
+ * @return Detail route with a kind if this link or plugin supplies one.
  */
 internal fun NovelLink.page(source: SourceKey) =
-    NovelPage(source, path, name, cover)
+    NovelPage(source, path, name, cover, kind ?: defaultKind)

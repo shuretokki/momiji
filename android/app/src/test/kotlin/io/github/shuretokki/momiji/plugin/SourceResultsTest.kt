@@ -10,6 +10,16 @@ import org.junit.Test
 
 class SourceResultsTest {
     @Test
+    fun decodeFromString_listedTitleKind() {
+        val links = sourceResultJson.decodeFromString<List<NovelLink>>(
+            """[{"name":"One","path":"/one","kind":"comic"},
+                {"name":"Two","path":"/two"}]"""
+        )
+        assertEquals(TitleKind.Comic, links.first().kind)
+        assertNull(links.last().kind)
+    }
+
+    @Test
     fun decodeFromString_optionalTitleKind() {
         for (kind in listOf("\"movie\"", "null")) {
             val meta = sourceResultJson.decodeFromString<PluginDetails>(

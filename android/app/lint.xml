@@ -12,6 +12,6 @@
     <issue id="ComposeUnstableCollections" severity="error" />
     <issue id="ComposeCompositionLocalUsage" severity="error">
         <option name="allowed-composition-locals"
-            value="LocalColors,LocalText,LocalSharedCover,LocalSourceIcon,LocalNoticeBar" />
+            value="LocalColors,LocalText,LocalKindLabel,LocalSharedCover,LocalSourceIcon,LocalNoticeBar" />
     </issue>
 </lint>

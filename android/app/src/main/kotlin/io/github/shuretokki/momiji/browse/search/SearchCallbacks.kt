@@ -30,7 +30,7 @@ internal class SearchActions(
     val onBack: (() -> Unit)?
 )
 
-internal class SearchTabState(
+internal data class SearchTabState(
     val remote: SearchState,
     val shelf: NovelShelf,
     val recent: RecentSearches,

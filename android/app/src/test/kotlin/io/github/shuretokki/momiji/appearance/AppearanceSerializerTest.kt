@@ -21,7 +21,8 @@ class AppearanceSerializerTest {
             textPercent = 120,
             start = StartPage.Library,
             lessMotion = true,
-            vibration = false
+            vibration = false,
+            kindLabel = KindLabel.Icon
         )
         val buf = ByteArrayOutputStream()
         AppearanceSerializer.writeTo(want, buf)
@@ -37,6 +38,7 @@ class AppearanceSerializerTest {
             "{}".byteInputStream()
         )
         assertEquals(Appearance(), got)
+        assertEquals(KindLabel.Above, got.kindLabel)
     }
 
     @Test
@@ -68,7 +70,7 @@ class AppearanceSerializerTest {
             {"mode":"Future","style":"Future","corners":"Future",
              "scheme":"Future","navigation":"Future","font":"Future",
              "start":"Future","black":null,"flat":null,"textPercent":null,
-             "lessMotion":null,"vibration":null}
+             "lessMotion":null,"vibration":null,"kindLabel":"Future"}
         """.trimIndent()
         val got = AppearanceSerializer.readFrom(text.byteInputStream())
         assertEquals(AppearanceSerializer.defaultValue, got)

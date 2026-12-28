@@ -179,7 +179,7 @@ internal fun NovelPage.record(sourceName: String) =
 /**
  * Build a novel route from shelf data without loading its source.
  *
- * @return Route with this novel's source, path, title, and cover.
+ * @return Route with this title's source, path, cover, and known kind.
  */
 internal fun NovelRecord.page() =
-    NovelPage(key.source, key.path, name, cover)
+    NovelPage(key.source, key.path, name, cover, kind)

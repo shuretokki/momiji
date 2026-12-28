@@ -40,6 +40,12 @@ import io.github.shuretokki.momiji.routes.NovelPage
 import io.github.shuretokki.momiji.shared.Dimens
 import io.github.shuretokki.momiji.source.Cover
 import io.github.shuretokki.momiji.source.CoverFace
+import io.github.shuretokki.momiji.source.LabeledCover
+import io.github.shuretokki.momiji.source.LabeledName
+import io.github.shuretokki.momiji.source.LabeledNote
+import io.github.shuretokki.momiji.source.ListCoverOptions
+import io.github.shuretokki.momiji.source.TitleLabelPlace
+import io.github.shuretokki.momiji.source.titleLabels
 
 /**
  * Show a novel's cover and title as a pressable shelf tile.
@@ -58,28 +64,61 @@ internal fun ShelfTile(
     shares: Boolean = true,
     hold: Hold? = null,
     note: @Composable () -> Unit = {}
+) = ShelfTile(
+    novel,
+    onClick,
+    ListCoverOptions(
+        novel.source.coverKey(novel.path).takeIf { shares }
+    ),
+    hold,
+    note
+)
+
+/**
+ * Show a title on a shelf with an optional label on its cover.
+ *
+ * @param novel Page that opens on a tap.
+ * @param onClick Action that runs on a tap.
+ * @param cover Cover transition key and label visibility.
+ * @param hold Action that runs on a long press, or null if absent.
+ * @param note Content to show below this title, if present.
+ */
+@Composable
+internal fun ShelfTile(
+    novel: NovelPage,
+    onClick: () -> Unit,
+    cover: ListCoverOptions,
+    hold: Hold? = null,
+    note: @Composable (() -> Unit)? = null
 ) = Column(
     Modifier.width(CoverSize.tile).pressQuiet(
         hold = hold,
         onClick = onClick
     ).pressFeedback()
 ) {
-    Cover(
-        novel.cover.picture(novel.source),
+    val place = if (note == null) {
+        TitleLabelPlace.TileWithoutNote
+    } else {
+        TitleLabelPlace.TileWithNote
+    }
+    val labels = titleLabels(cover.shownKind, place)
+    LabeledCover(labels) {
+        Cover(
+            novel.cover.picture(novel.source),
+            novel.name,
+            Modifier.fillMaxWidth(),
+            cover.shareKey,
+            face = CoverFace.Glass
+        )
+    }
+    LabeledName(
         novel.name,
-        Modifier.fillMaxWidth(),
-        novel.source.coverKey(novel.path).takeIf { shares },
-        face = CoverFace.Glass
-    )
-    Text(
-        novel.name,
-        Modifier.padding(top = Dimens.spaceSm),
-        color = MomijiTheme.colors.text,
+        labels,
+        MomijiTheme.text.note,
         maxLines = 1,
-        overflow = TextOverflow.Ellipsis,
-        style = MomijiTheme.text.note
+        modifier = Modifier.padding(top = Dimens.spaceSm)
     )
-    note()
+    if (note != null) LabeledNote(labels, note)
 }
 
 /**

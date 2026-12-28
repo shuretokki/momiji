@@ -113,6 +113,7 @@ private fun appearanceDefaults(
             navigation.ordinal
         ),
         R.string.start_page to choice("start_pages", start.ordinal),
+        R.string.kind_label to choice("kind_labels", kindLabel.ordinal),
         R.string.less_motion to lessMotion.onOff(),
         R.string.vibration to vibration.onOff()
     )

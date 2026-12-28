@@ -26,6 +26,8 @@ import io.github.shuretokki.momiji.design.keyedItems
 import io.github.shuretokki.momiji.design.options
 import io.github.shuretokki.momiji.design.tabScroll
 import io.github.shuretokki.momiji.shared.Dimens
+import io.github.shuretokki.momiji.source.ListCoverOptions
+import io.github.shuretokki.momiji.source.shownWhen
 
 /**
  * Show saved and started novels, with a Browse shortcut when empty.
@@ -46,6 +48,7 @@ internal fun LibraryScreen(
 ) {
     val origin = rememberCoverOrigin()
     val list = rememberLazyListState()
+    val choice = rememberKindChoice(shelf.hasBothKinds)
     TabPage(
         remember(list) { list.tabScroll() },
         frame = frame,
@@ -59,13 +62,13 @@ internal fun LibraryScreen(
                     bottom = frame.bottomPadding + Dimens.spaceSm
                 )
         ) {
-            libraryRows(
-                shelf,
-                today,
-                callbacks,
-                origin,
-                actions.onBrowse
-            )
+            item { LibraryTitle() }
+            if (shelf.novels.isEmpty()) {
+                item { EmptyLibrary(actions.onBrowse) }
+            } else {
+                item { LibraryLists(shelf, callbacks) }
+            }
+            libraryRows(shelf, today, callbacks, origin, choice)
         }
     }
 }
@@ -79,26 +82,36 @@ private fun LazyListScope.libraryRows(
     today: Long,
     callbacks: ShelfCallbacks,
     origin: CoverOrigin,
-    onBrowse: () -> Unit
+    choice: KindChoice?
 ) {
-    item {
-        PageTop(
-            stringResource(R.string.library),
-            Modifier.padding(horizontal = Dimens.spaceMd)
-        )
-    }
-    if (shelf.novels.isEmpty()) {
-        item { EmptyLibrary(onBrowse) }
-    } else {
-        item { LibraryLists(shelf, callbacks) }
-    }
-    for (kind in shelfKinds) {
-        val novels = kind.pick(shelf, today).take(SHELF_SIZE)
-        if (novels.isNotEmpty()) {
-            libraryShelf(kind, novels, callbacks, origin)
+    if (choice != null) {
+        item {
+            KindFilter(
+                choice,
+                Modifier.padding(horizontal = Dimens.spaceMd)
+                    .padding(top = Dimens.spaceMd)
+            )
         }
     }
+    val picked = choice?.picked
+    val rails = shelfKinds.associateWith { kind ->
+        kind.pick(shelf, today).asSequence()
+            .filter { picked.matchesKind(it.kind) }
+            .take(SHELF_SIZE).toList()
+    }.filterValues { it.isNotEmpty() }
+    for ((kind, novels) in rails) {
+        libraryShelf(kind, novels, callbacks, origin, choice != null)
+    }
+    if (choice != null && picked != null && rails.isEmpty()) {
+        item { EmptyKind { choice.onPick(null) } }
+    }
 }
+
+@Composable
+private fun LibraryTitle() = PageTop(
+    stringResource(R.string.library),
+    Modifier.padding(horizontal = Dimens.spaceMd)
+)
 
 @Composable
 private fun EmptyLibrary(onBrowse: () -> Unit) = EmptyNotice(
@@ -146,7 +159,8 @@ private fun LazyListScope.libraryShelf(
     kind: ShelfKind,
     novels: List<NovelRecord>,
     callbacks: ShelfCallbacks,
-    origin: CoverOrigin
+    origin: CoverOrigin,
+    showKindLabels: Boolean
 ) = item(kind) {
     Shelf(
         stringResource(kind.title),
@@ -161,7 +175,11 @@ private fun LazyListScope.libraryShelf(
                         origin.set(kind.name)
                         callbacks.onNovel(it.page())
                     },
-                    shares = origin.isFrom(kind.name),
+                    cover = ListCoverOptions(
+                        it.key.source.coverKey(it.key.path)
+                            .takeIf { origin.isFrom(kind.name) },
+                        it.kind.shownWhen(showKindLabels)
+                    ),
                     hold = options { callbacks.onHold(it) }
                 ) { RecordNote(it) }
             }

@@ -5,6 +5,7 @@ import io.github.shuretokki.momiji.library.NovelRecord
 import io.github.shuretokki.momiji.library.NovelShelf
 import io.github.shuretokki.momiji.plugin.NovelPath
 import io.github.shuretokki.momiji.plugin.SourceKey
+import io.github.shuretokki.momiji.plugin.TitleKind
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -26,6 +27,18 @@ class LibraryMatchesTest {
     fun matches_limitsResultsToFive() {
         val shelf = shelf(*Array(7) { "Moon $it" })
         assertEquals(shelf.novels.take(5), shelf.matches("Moon"))
+    }
+
+    @Test
+    fun matches_filtersBeforeLimit() {
+        val shelf = shelf(*Array(7) { "Moon $it" })
+        val comic = shelf.novels.last().copy(saidKind = TitleKind.Comic)
+        val all = shelf.novels.dropLast(1) + comic
+        val mixed = shelf.copy(novels = all)
+        assertEquals(
+            listOf(comic),
+            mixed.matches("Moon", TitleKind.Comic)
+        )
     }
 
     private fun shelf(vararg names: String) = NovelShelf(

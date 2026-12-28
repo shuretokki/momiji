@@ -10,25 +10,27 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import io.github.shuretokki.momiji.shared.Dimens
 
 /**
- * Show a page choice for a row that scrolls sideways.
+ * Show one choice in a row of pages or formats.
  *
- * @param label Visible name of this page.
- * @param active Whether this is a selected page.
- * @param onClick Opens this page when pressed.
+ * @param label Visible name of this choice.
+ * @param active Whether this choice is selected.
+ * @param onClick Action that selects this choice.
  * @param modifier Layout for this chip.
+ * @param shape Outline for this chip.
  */
 @Composable
 internal fun PageChip(
     label: String,
     active: Boolean,
     onClick: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    shape: Shape = MomijiTheme.shapes.small
 ) {
     val c = MomijiTheme.colors
     Box(
@@ -36,18 +38,18 @@ internal fun PageChip(
             selected = active
         }
             .pressArea(
-                MomijiTheme.shapes.small,
+                shape,
                 PaddingValues(vertical = RowSize.chipInset),
                 onClick = onClick
             )
-            .background(if (active) c.hero else SolidColor(c.raised))
+            .background(if (active) c.text else c.raised)
             .heightIn(min = RowSize.chip)
             .padding(horizontal = Dimens.spaceMd),
         Alignment.Center
     ) {
         Text(
             label,
-            color = if (active) c.onHero else c.text,
+            color = if (active) c.page else c.text,
             style = MomijiTheme.text.label
         )
     }
