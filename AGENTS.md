@@ -1,6 +1,6 @@
 # momiji
 
-Novel reader for Android, web and desktop that loads sources through plugins.
+Novel and comic reader for Android.
 
 Read the [contributor guide](.github/CONTRIBUTING.md) before making any change. Run `just check` after following its setup steps.
 Tasks live in `.beads` and change specs in `docs/spec/`. Write a change spec before work that alters tools, recipes or checks. Use `docs/` as the SpecScore project root.
