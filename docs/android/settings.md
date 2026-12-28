@@ -44,7 +44,7 @@ you add or remove one. Each installed plugin defines its own options.
 | Start page | Appearance | Home | `appearance.json` | First tab on app start |
 | Less motion | Appearance | Off | `appearance.json` | Amount of app motion |
 | Vibration | Appearance | On | `appearance.json` | App touch feedback |
-| New chapter checks | Settings | Hourly | `novels.json` | Check frequency for saved novels |
+| New chapter checks | Settings | Hourly | `novels.json` | Check frequency for saved titles |
 | Clear kept pictures | Settings | — | — | Removes cached covers and chapter pictures |
 | Clear history | Settings | — | — | Clears reading history after confirmation |
 | Plugin lists | Plugins | Empty | `plugins.json` | Adds or removes plugin lists |

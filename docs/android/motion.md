@@ -143,6 +143,9 @@ Each row describes a visible change or groups changes with matching motion. When
 
 ## Reader
 
+When reader controls are visible, a comic page count follows its
+chapter title. This count updates as soon as a different chapter shows.
+
 | Change | Moves by | Less motion | State |
 |---|---|---|---|
 | Reader first receives settings and plugin data (R1) | None | Same | instant — initial reading setup |
@@ -184,7 +187,7 @@ Each row describes a visible change or groups changes with matching motion. When
 | Pick check frequency or update stored picture size (T6–T7) | Text swaps | Same | instant — menu already confirms choice and size is compact metadata |
 | Clear History confirmation opens or closes (T8) | `MomijiDialog` uses an Android window | Check window transition | check |
 | Clear history or pictures confirms or offers Undo (T9) | `NoticeHost` slides, fades, and scales a notice | Snaps | done |
-| Show a hidden novel again or undo that change | Keyed rows fade and move. `NoticeHost` offers Undo | Snaps | done |
+| Show a hidden title again or undo that change | Keyed rows fade and move. `NoticeHost` offers Undo | Snaps | done |
 | Pick mode, appearance style, navigation style, start page, or reader alignment, layout, or ending (T10–T11, T19–T20, T27) | Theme, layout, or selector styling swaps | Same | gap |
 | Pick corner shape or interface text size or font, move a reader text slider, or update reader preview (T12, T18, T24, T26) | Corners, text, and values update directly | Same | instant — live preview follows each edit |
 | Pick application color scheme (T13) | Ring and colors swap without press motion | Same | gap |

@@ -3,7 +3,7 @@ appId: io.github.shuretokki.momiji.speed
 - launchApp:
     clearState: true
 - tapOn: "Library"
-- tapOn: "All novels"
+- tapOn: "All titles"
 - tapOn: "A Long Novel"
 - tapOn: "Read.*"
 - assertVisible: "Sample paragraph 1\\..*"

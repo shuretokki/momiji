@@ -17,7 +17,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import io.github.shuretokki.momiji.R.drawable
+import io.github.shuretokki.momiji.R.string
 import io.github.shuretokki.momiji.design.BusyButton
 import io.github.shuretokki.momiji.design.ButtonLook
 import io.github.shuretokki.momiji.design.ButtonSize
@@ -72,7 +74,7 @@ internal val controlSamples = listOf(
         "LinkRow",
         "Opens a page. Use ActionRow for something that happens here."
     ) {
-        LinkRow(drawable.ph_books, "New chapters", "2 novels") {}
+        LinkRow(drawable.ph_books, "New chapters", "2 titles") {}
     },
     Sample("IconCapsule", "Two separate actions share one edge.") {
         IconCapsule {
@@ -95,7 +97,7 @@ internal val controlSamples = listOf(
     ) {
         var tab by remember { mutableIntStateOf(0) }
         WordTabs(
-            arrayOf("Novels", "Authors"),
+            arrayOf("Titles", "Authors"),
             tab,
             onSelect = { tab = it }
         )
@@ -132,7 +134,10 @@ internal val controlSamples = listOf(
         "SearchField",
         "Search or filter a list. It has a clear button."
     ) {
-        SearchField(rememberTextFieldState(), "Find a novel")
+        SearchField(
+            rememberTextFieldState(),
+            stringResource(string.search_novels)
+        )
     },
     Sample(
         "EntryField",
