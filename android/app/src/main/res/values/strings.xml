@@ -239,6 +239,14 @@
     <string name="comic_percent">%1$d%%</string>
     <string name="comic_distance">%1$d dp</string>
     <string name="all_comic_settings">All comic settings</string>
+    <string name="comic_preview_credit">%1$s by %2$s</string>
+    <string name="comic_preview_title" translatable="false">
+        Give My Regards to Black Jack
+    </string>
+    <string name="comic_preview_author" translatable="false">
+        SHUHO SATO
+    </string>
+    <string name="comic_preview_page">Sample comic page %1$d</string>
     <string name="reader_sample_title">A Light at Alder Halt</string>
     <string name="reader_sample_text">
         At dusk, Mina swept cinders from a bench at Alder Halt.
