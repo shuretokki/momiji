@@ -15,7 +15,8 @@ data class Appearance(
     val textPercent: Int = 100,
     val start: StartPage = StartPage.Home,
     val lessMotion: Boolean = false,
-    val vibration: Boolean = true
+    val vibration: Boolean = true,
+    val kindLabel: KindLabel = KindLabel.Above
 ) {
     /** Picked font, or a default. */
     val typeface get() = font ?: Typeface.Inter
@@ -66,4 +67,12 @@ enum class StartPage {
     Home,
     Browse,
     Library
+}
+
+@Serializable
+enum class KindLabel {
+    Above,
+    Beside,
+    Word,
+    Icon
 }

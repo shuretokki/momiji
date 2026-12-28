@@ -21,6 +21,7 @@ import io.github.shuretokki.momiji.plugin.TitleKind
 import io.github.shuretokki.momiji.shared.Dimens
 import io.github.shuretokki.momiji.source.FirstStep
 import io.github.shuretokki.momiji.source.ListCoverOptions
+import io.github.shuretokki.momiji.source.shownWhen
 
 private const val LIBRARY_ORIGIN = "library"
 
@@ -87,7 +88,7 @@ private fun LazyListScope.libraryRows(
     novels: List<NovelRecord>,
     callbacks: ShelfCallbacks,
     origin: CoverOrigin,
-    showComicLabels: Boolean
+    showKindLabels: Boolean
 ) {
     if (novels.isEmpty()) return
     item { SearchHeading(R.string.search_library) }
@@ -98,7 +99,7 @@ private fun LazyListScope.libraryRows(
             callbacks,
             ListCoverOptions(
                 key.takeIf { origin.isFrom(LIBRARY_ORIGIN) },
-                showComicLabels && it.kind == TitleKind.Comic
+                it.kind.shownWhen(showKindLabels)
             )
         ) {
             origin.set(LIBRARY_ORIGIN)
@@ -112,12 +113,12 @@ private fun LazyListScope.remoteRows(
     step: FirstStep?,
     callbacks: SearchCallbacks,
     origin: CoverOrigin,
-    showComicLabels: Boolean
+    showKindLabels: Boolean
 ) {
     if (step != null) {
         item { EmptySearch(step, callbacks.onPlugins) }
     } else {
-        sourceResults(remote, callbacks, origin, showComicLabels)
+        sourceResults(remote, callbacks, origin, showKindLabels)
     }
 }
 

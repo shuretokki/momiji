@@ -42,6 +42,7 @@ you add or remove one. Each installed plugin defines its own options.
 | Text size | Appearance | 100% | `appearance.json` | App text scale |
 | Navigation | Appearance | Label | `appearance.json` | Main tab layout |
 | Start page | Appearance | Home | `appearance.json` | First tab on app start |
+| Novel and comic labels | Appearance | Above name | `appearance.json` | Label position and style when format filters appear |
 | Less motion | Appearance | Off | `appearance.json` | Amount of app motion |
 | Vibration | Appearance | On | `appearance.json` | App touch feedback |
 | New chapter checks | Settings | Hourly | `novels.json` | Check frequency for saved titles |
@@ -53,7 +54,7 @@ you add or remove one. Each installed plugin defines its own options.
 Library, source catalogs, and Search offer All, Novels, and Comics when
 your saved or started titles include both formats. Choices start at All
 on each page and reset when only one format remains. Titles with unknown
-formats appear under All. A Comic label appears on known comic covers
-alongside these filters. If a catalog keeps returning pages without
-matches, use Load more titles to continue or Show all to clear your
-choice.
+formats appear under All. Choose Above name, Beside chapter, Word on
+cover, or Icon on cover to change labels alongside these filters.
+If a catalog keeps returning pages without matches, use Load more titles
+to continue or Show all to clear your choice.

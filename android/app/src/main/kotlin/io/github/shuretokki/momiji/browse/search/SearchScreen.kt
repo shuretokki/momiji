@@ -51,6 +51,7 @@ import io.github.shuretokki.momiji.routes.page
 import io.github.shuretokki.momiji.shared.Dimens
 import io.github.shuretokki.momiji.source.ListCoverOptions
 import io.github.shuretokki.momiji.source.NovelTile
+import io.github.shuretokki.momiji.source.shownWhen
 
 private const val SOURCE_ORIGIN = "sources"
 
@@ -61,13 +62,13 @@ private const val SOURCE_ORIGIN = "sources"
  * @param callbacks Actions for opening sources and opening or
  *     previewing novels.
  * @param origin Cover transition origin to update when a novel opens.
- * @param showComicLabels Whether to mark comic covers in these results.
+ * @param showKindLabels Whether this search shows its format filter.
  */
 internal fun LazyListScope.sourceResults(
     state: SearchState,
     callbacks: SearchCallbacks,
     origin: CoverOrigin,
-    showComicLabels: Boolean
+    showKindLabels: Boolean
 ) {
     keyedItems(state.hits, { it.plugin.rowKey() }) { hit ->
         Box(Modifier.animateItem()) {
@@ -75,7 +76,7 @@ internal fun LazyListScope.sourceResults(
                 hit,
                 callbacks,
                 origin.isFrom(SOURCE_ORIGIN),
-                showComicLabels
+                showKindLabels
             ) {
                 origin.set(SOURCE_ORIGIN)
                 callbacks.shelf.onNovel(it)
@@ -93,7 +94,7 @@ private fun HitRow(
     hit: SearchHit,
     callbacks: SearchCallbacks,
     shares: Boolean,
-    showComicLabels: Boolean,
+    showKindLabels: Boolean,
     onOpen: (NovelPage) -> Unit
 ) = Column(Modifier.padding(top = Dimens.spaceSm)) {
     val p = hit.plugin
@@ -111,7 +112,7 @@ private fun HitRow(
                     { onOpen(link.page(key)) },
                     ListCoverOptions(
                         key.coverKey(link.path).takeIf { shares },
-                        showComicLabels && link.kind == TitleKind.Comic
+                        link.kind.shownWhen(showKindLabels)
                     )
                 ) { callbacks.onPeek(link.page(key)) }
             }

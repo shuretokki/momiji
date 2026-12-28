@@ -38,11 +38,14 @@ import io.github.shuretokki.momiji.design.pressQuiet
 import io.github.shuretokki.momiji.plugin.picture
 import io.github.shuretokki.momiji.routes.NovelPage
 import io.github.shuretokki.momiji.shared.Dimens
-import io.github.shuretokki.momiji.source.ComicCover
 import io.github.shuretokki.momiji.source.Cover
 import io.github.shuretokki.momiji.source.CoverFace
+import io.github.shuretokki.momiji.source.LabeledCover
+import io.github.shuretokki.momiji.source.LabeledName
+import io.github.shuretokki.momiji.source.LabeledNote
 import io.github.shuretokki.momiji.source.ListCoverOptions
-import io.github.shuretokki.momiji.source.comicTitleSemantics
+import io.github.shuretokki.momiji.source.TitleLabelPlace
+import io.github.shuretokki.momiji.source.titleLabels
 
 /**
  * Show a novel's cover and title as a pressable shelf tile.
@@ -86,14 +89,20 @@ internal fun ShelfTile(
     onClick: () -> Unit,
     cover: ListCoverOptions,
     hold: Hold? = null,
-    note: @Composable () -> Unit = {}
+    note: @Composable (() -> Unit)? = null
 ) = Column(
     Modifier.width(CoverSize.tile).pressQuiet(
         hold = hold,
         onClick = onClick
     ).pressFeedback()
 ) {
-    ComicCover(cover.showComicLabel) {
+    val place = if (note == null) {
+        TitleLabelPlace.TileWithoutNote
+    } else {
+        TitleLabelPlace.TileWithNote
+    }
+    val labels = titleLabels(cover.shownKind, place)
+    LabeledCover(labels) {
         Cover(
             novel.cover.picture(novel.source),
             novel.name,
@@ -102,16 +111,14 @@ internal fun ShelfTile(
             face = CoverFace.Glass
         )
     }
-    Text(
+    LabeledName(
         novel.name,
-        Modifier.padding(top = Dimens.spaceSm)
-            .comicTitleSemantics(novel.name, cover.showComicLabel),
-        color = MomijiTheme.colors.text,
+        labels,
+        MomijiTheme.text.note,
         maxLines = 1,
-        overflow = TextOverflow.Ellipsis,
-        style = MomijiTheme.text.note
+        modifier = Modifier.padding(top = Dimens.spaceSm)
     )
-    note()
+    if (note != null) LabeledNote(labels, note)
 }
 
 /**

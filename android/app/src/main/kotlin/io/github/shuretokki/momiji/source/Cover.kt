@@ -190,7 +190,11 @@ internal fun NovelTile(
     ).pressFeedback(),
     Arrangement.spacedBy(Dimens.spaceSm)
 ) {
-    ComicCover(cover.showComicLabel) {
+    val labels = titleLabels(
+        cover.shownKind,
+        TitleLabelPlace.TileWithoutNote
+    )
+    LabeledCover(labels) {
         Cover(
             novel.cover.picture(source),
             novel.name,
@@ -199,12 +203,10 @@ internal fun NovelTile(
             CoverFace.Glass
         )
     }
-    Text(
+    LabeledName(
         novel.name,
-        Modifier.comicTitleSemantics(novel.name, cover.showComicLabel),
-        color = MomijiTheme.colors.text,
-        maxLines = 2,
-        overflow = TextOverflow.Ellipsis,
-        style = MomijiTheme.text.tile
+        labels,
+        MomijiTheme.text.tile,
+        maxLines = 2
     )
 }

@@ -116,4 +116,9 @@ private fun TextAndNavigation(appearance: Appearance, onChange: Edit) {
         R.array.start_pages,
         appearance.start
     ) { picked -> onChange { it.copy(start = picked) } }
+    ChoiceSetting(
+        R.string.kind_label,
+        R.array.kind_labels,
+        appearance.kindLabel
+    ) { picked -> onChange { it.copy(kindLabel = picked) } }
 }

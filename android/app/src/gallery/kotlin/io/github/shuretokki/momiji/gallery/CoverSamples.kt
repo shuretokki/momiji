@@ -2,19 +2,30 @@ package io.github.shuretokki.momiji.gallery
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.width
-import androidx.compose.ui.Alignment
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import io.github.shuretokki.momiji.R
+import io.github.shuretokki.momiji.appearance.KindLabel
 import io.github.shuretokki.momiji.design.COVER_RATIO
-import io.github.shuretokki.momiji.design.ComicLabel
 import io.github.shuretokki.momiji.design.MomijiTheme
 import io.github.shuretokki.momiji.design.PluginIcon
 import io.github.shuretokki.momiji.design.glassRim
 import io.github.shuretokki.momiji.design.titleCover
+import io.github.shuretokki.momiji.library.SoftNote
+import io.github.shuretokki.momiji.plugin.TitleKind
 import io.github.shuretokki.momiji.shared.Dimens
+import io.github.shuretokki.momiji.source.LabeledCover
+import io.github.shuretokki.momiji.source.LabeledName
+import io.github.shuretokki.momiji.source.LabeledNote
+import io.github.shuretokki.momiji.source.ListedKind
+import io.github.shuretokki.momiji.source.TitleLabelPlace
+import io.github.shuretokki.momiji.source.TitleLabels
 
 private val coverSize = Modifier.width(88.dp).aspectRatio(COVER_RATIO)
 
@@ -41,9 +52,33 @@ internal val coverSamples = listOf(
         val mod = Modifier.width(Dimens.spaceXl).aspectRatio(1f)
         PluginIcon("Lantern Library", "", mod)
     },
-    Sample("ComicLabel", "Mark comic covers beside a format filter.") {
-        Box(coverSize.titleCover("Lanterns")) {
-            ComicLabel(Modifier.align(Alignment.TopEnd))
-        }
+    Sample("Above name", "Put a known format above a title.") {
+        LabelSample(KindLabel.Above)
+    },
+    Sample("Beside chapter", "Put a comic icon beside a note.") {
+        LabelSample(KindLabel.Beside)
+    },
+    Sample("ComicLabel", "Put Comic on a cover.") {
+        LabelSample(KindLabel.Word)
+    },
+    Sample("Icon on cover", "Mark a comic cover with a round icon.") {
+        LabelSample(KindLabel.Icon)
     }
 )
+
+@Composable
+private fun LabelSample(look: KindLabel) {
+    val labels = TitleLabels(
+        look,
+        ListedKind(TitleKind.Comic),
+        TitleLabelPlace.TileWithNote
+    )
+    val title = "Lanterns"
+    Column(verticalArrangement = Arrangement.spacedBy(Dimens.spaceXs)) {
+        LabeledCover(labels) { Box(coverSize.titleCover(title)) }
+        LabeledName(title, labels, MomijiTheme.text.note, maxLines = 1)
+        LabeledNote(labels) {
+            SoftNote(stringResource(R.string.chapter_number, "1"))
+        }
+    }
+}

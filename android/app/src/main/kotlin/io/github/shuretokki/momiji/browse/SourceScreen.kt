@@ -54,6 +54,7 @@ import io.github.shuretokki.momiji.shared.Dimens
 import io.github.shuretokki.momiji.source.ListCoverOptions
 import io.github.shuretokki.momiji.source.LocalSourceIcon
 import io.github.shuretokki.momiji.source.NovelTile
+import io.github.shuretokki.momiji.source.shownWhen
 
 /**
  * Show novels from one source with search, filters and paging.
@@ -196,7 +197,7 @@ private fun LazyGridScope.novels(
     state: SourceState,
     callbacks: SourceCallbacks,
     seen: State<Float>,
-    showComicLabels: Boolean
+    showKindLabels: Boolean
 ) {
     keyedItems(state.novels, { it.path.text }) { link ->
         Box(Modifier.graphicsLayer { alpha = seen.value }) {
@@ -206,7 +207,7 @@ private fun LazyGridScope.novels(
                 { callbacks.onOpen(link) },
                 ListCoverOptions(
                     state.sourceKey.coverKey(link.path),
-                    showComicLabels && link.kind == TitleKind.Comic
+                    link.kind.shownWhen(showKindLabels)
                 )
             ) { callbacks.onPeek(link) }
         }

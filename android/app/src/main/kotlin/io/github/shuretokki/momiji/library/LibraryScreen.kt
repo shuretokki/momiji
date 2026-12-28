@@ -25,9 +25,9 @@ import io.github.shuretokki.momiji.design.TabPage
 import io.github.shuretokki.momiji.design.keyedItems
 import io.github.shuretokki.momiji.design.options
 import io.github.shuretokki.momiji.design.tabScroll
-import io.github.shuretokki.momiji.plugin.TitleKind
 import io.github.shuretokki.momiji.shared.Dimens
 import io.github.shuretokki.momiji.source.ListCoverOptions
+import io.github.shuretokki.momiji.source.shownWhen
 
 /**
  * Show saved and started novels, with a Browse shortcut when empty.
@@ -160,7 +160,7 @@ private fun LazyListScope.libraryShelf(
     novels: List<NovelRecord>,
     callbacks: ShelfCallbacks,
     origin: CoverOrigin,
-    showComicLabels: Boolean
+    showKindLabels: Boolean
 ) = item(kind) {
     Shelf(
         stringResource(kind.title),
@@ -178,7 +178,7 @@ private fun LazyListScope.libraryShelf(
                     cover = ListCoverOptions(
                         it.key.source.coverKey(it.key.path)
                             .takeIf { origin.isFrom(kind.name) },
-                        showComicLabels && it.kind == TitleKind.Comic
+                        it.kind.shownWhen(showKindLabels)
                     ),
                     hold = options { callbacks.onHold(it) }
                 ) { RecordNote(it) }
