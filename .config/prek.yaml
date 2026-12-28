@@ -66,6 +66,15 @@ repos:
         language: system
         entry: bunx --no-install commitlint --config .config/text/commitlint.config.ts --edit
         stages: [commit-msg]
+      - id: stale
+        name: Doc comments to reread
+        language: system
+        entry: just stale
+        stages: [pre-push]
+        pass_filenames: false
+        always_run: true
+        # a hook that passes hides its output without this.
+        verbose: true
       - id: check
         name: Project checks
         language: system
