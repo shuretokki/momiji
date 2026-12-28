@@ -55,8 +55,10 @@ class SettingsInventoryTest {
                 "reader/ComicOptions",
                 "reader/ReaderBehavior"
             ),
-            SettingsTopic.Appearance to
-                labels("settings/AppearanceScreen"),
+            SettingsTopic.Appearance to labels(
+                "settings/AppearanceScreen",
+                "settings/LauncherIconSetting"
+            ),
             SettingsTopic.Plugins to pluginLabels()
         )
         val index = topicSettings.mapValues { (_, ids) ->

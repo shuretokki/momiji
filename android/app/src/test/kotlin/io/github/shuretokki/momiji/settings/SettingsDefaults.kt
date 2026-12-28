@@ -108,6 +108,7 @@ private fun appearanceDefaults(
         R.string.colour to choice("appearance_schemes", scheme.ordinal),
         R.string.flat_surfaces to flat.onOff(),
         R.string.black_background to black.onOff(),
+        R.string.launcher_icon to text(LauncherIcon.Glass.label),
         R.string.font to typeface.title(text),
         R.string.text_size to "$textPercent%",
         R.string.appearance_navigation to choice(

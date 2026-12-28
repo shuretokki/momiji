@@ -32,22 +32,7 @@ internal fun LanguageMenu(
 ) {
     val all = stringResource(R.string.all_languages)
     AnchoredMenu({ open ->
-        MomijiButton(
-            open,
-            look = ButtonLook.Quiet,
-            size = ButtonSize.Compact
-        ) {
-            Text(
-                state.selectedLanguage ?: all,
-                Modifier.padding(end = Dimens.spaceSm)
-            )
-            Icon(
-                painterResource(R.drawable.solar_alt_arrow_down),
-                null,
-                Modifier.size(IconSize.small),
-                MomijiTheme.colors.textSoft
-            )
-        }
+        LanguageButton(state.selectedLanguage ?: all, open)
     }) { close ->
         val counts = state.languageCounts
         for (lang in listOf(null) + counts.keys) {
@@ -63,9 +48,30 @@ internal fun LanguageMenu(
                         )
                     )
                 },
-                lang == state.selectedLanguage,
-                "$count"
-            )
+                lang == state.selectedLanguage
+            ) {
+                Text(
+                    "$count",
+                    color = MomijiTheme.colors.textSoft,
+                    style = MomijiTheme.text.note
+                )
+            }
         }
     }
 }
+
+@Composable
+private fun LanguageButton(label: String, open: () -> Unit) =
+    MomijiButton(
+        open,
+        look = ButtonLook.Quiet,
+        size = ButtonSize.Compact
+    ) {
+        Text(label, Modifier.padding(end = Dimens.spaceSm))
+        Icon(
+            painterResource(R.drawable.solar_alt_arrow_down),
+            null,
+            Modifier.size(IconSize.small),
+            MomijiTheme.colors.textSoft
+        )
+    }

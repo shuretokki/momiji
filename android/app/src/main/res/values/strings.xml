@@ -53,6 +53,13 @@
     <string name="back">Back</string>
     <string name="colour">Colour</string>
     <string name="flat_surfaces">Flat cards and buttons</string>
+    <string name="launcher_icon">App icon</string>
+    <string name="choose_launcher_icon">Choose an icon</string>
+    <string name="launcher_glass">Glass</string>
+    <string name="launcher_flat_light">Flat light</string>
+    <string name="launcher_flat_dark">Flat dark</string>
+    <string name="launcher_depth">Depth</string>
+    <string name="launcher_icon_failed">Could not change this icon. Try again.</string>
     <string name="black_background">Black background</string>
     <string name="plugins">Plugins</string>
     <string name="plugins_unreachable">Could not download. Check the address and your connection.</string>
