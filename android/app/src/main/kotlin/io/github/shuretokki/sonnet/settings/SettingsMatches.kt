@@ -58,6 +58,13 @@ internal fun SettingsMatches(
     }
 }
 
+private val sharedReadingSettings = listOf(
+    R.string.next_chapter,
+    R.string.full_screen,
+    R.string.keep_screen_on,
+    R.string.volume_keys
+)
+
 internal val topicSettings = mapOf<SettingsTopic?, List<Int>>(
     SettingsTopic.Reader to listOf(
         R.string.font,
@@ -73,12 +80,14 @@ internal val topicSettings = mapOf<SettingsTopic?, List<Int>>(
         R.string.color_strength,
         R.string.brightness,
         R.string.reading_layout,
-        R.string.next_chapter,
-        R.string.place_and_time,
-        R.string.full_screen,
-        R.string.keep_screen_on,
-        R.string.volume_keys
-    ),
+        R.string.place_and_time
+    ) + sharedReadingSettings,
+    SettingsTopic.Comics to listOf(
+        R.string.comic_page_width,
+        R.string.comic_picture_gap,
+        R.string.comic_color,
+        R.string.comic_dim
+    ) + sharedReadingSettings,
     SettingsTopic.Appearance to listOf(
         R.string.appearance_mode,
         R.string.appearance_style,
@@ -108,6 +117,7 @@ internal val topicSettings = mapOf<SettingsTopic?, List<Int>>(
 internal val SettingsTopic?.label
     get() = when (this) {
         SettingsTopic.Reader -> R.string.reader
+        SettingsTopic.Comics -> R.string.comics
         SettingsTopic.Appearance -> R.string.appearance
         SettingsTopic.Plugins -> R.string.plugins
         SettingsTopic.HiddenNovels -> R.string.hidden_novels

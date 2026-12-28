@@ -27,6 +27,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
@@ -77,29 +78,30 @@ internal fun ReaderScreen(
     val settings = state.settings ?: return
     ChapterChangeFeedback(state.path)
     val app = SonnetTheme.colors
-    val colors = settings.colors(app)
     val place = rememberPlace(state)
     val chrome = rememberReaderChrome(state, place, settings, actions)
-    val gestures =
-        rememberComicGestures(state.opened, chrome::toggleControls)
+    val colors = if (chrome.isComic) app else settings.colors(app)
+    val tint = settings.comic.color.shade
+    val shade = tint.takeIf { chrome.isComic }
+    val page = tint ?: app.page
+    val frame = ChapterFrame(state, place, chrome.canZoom, page)
+    val gestures = rememberComicGestures(
+        state.opened,
+        settings.comic.widthFraction,
+        chrome::toggleControls
+    )
     val label = stringResource(R.string.toggle_controls)
     if (state.allowsChapterPrefetch) LoadAhead(state, place, actions)
-    SystemBars(
-        chrome.hideSystemBars,
-        colors.dark,
-        app.dark,
-        chrome.isComic
-    )
+    ReaderBars(chrome, colors.dark, shade, app.dark)
     RecoloredTheme(colors) {
         Box(
-            modifier.fillMaxSize().background(colors.page)
+            modifier.fillMaxSize().background(shade ?: colors.page)
                 .awake(settings.keepScreenOn)
                 .readingInput(settings, place, chrome)
                 .pressPage(label, gestures.onTap),
             Alignment.Center
         ) {
             PlainWeight {
-                val frame = ChapterFrame(state, place, chrome.canZoom)
                 Chapter(frame, settings, actions, gestures)
             }
             Footer(chrome, state, settings, place, actions)
@@ -115,7 +117,7 @@ internal fun ReaderScreen(
 
 internal class ReaderLinks(
     val onBack: () -> Unit,
-    val onSettings: () -> Unit,
+    val onSettings: (isComic: Boolean) -> Unit,
     val onNovel: () -> Unit
 )
 
@@ -219,7 +221,8 @@ private fun Chapter(
 private data class ChapterFrame(
     val state: ReaderState,
     val place: LazyListState,
-    val canZoomPictures: Boolean
+    val canZoomPictures: Boolean,
+    val comicBackground: Color
 ) {
     val key: Any get() = when (state.blocks) {
         LoadState.Loading -> LoadState.Loading
@@ -293,17 +296,19 @@ private fun ReadyChapterView(
         gestures
     ) ?: return
     val readSizes = pages.readPictureSizes
-    if (rememberComicRestoreReady(strip, place, readSizes)) {
+    val width = settings.comic.widthFraction
+    if (rememberComicRestoreReady(strip, place, readSizes, width)) {
         if (active) {
-            val scale = gestures.zoom.scale
+            val scale = gestures.zoom.pageScale
             KeepPlace(state, place, actions, scale, readSizes)
         }
+        val bg = frame.comicBackground
         val text = ReadingText(
             state,
             strip,
             active,
             frame.canZoomPictures,
-            pages
+            ComicChapterLayout(pages, 0, gestures.zoom, bg)
         )
         val end = if (active) {
             EndCallbacks(actions::move, onList)

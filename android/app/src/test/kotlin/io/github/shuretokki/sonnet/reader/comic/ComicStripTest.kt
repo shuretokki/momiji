@@ -126,6 +126,8 @@ class ComicStripTest {
         assertEquals(5300, restoreComicOffset(text, 5300, emptyMap()))
         assertEquals(0, restoreComicOffset(comic, 5300, emptyMap()))
         assertEquals(5300, restoreComicOffset(comic, 5300, sizes))
+        assertEquals(2650, restoreComicOffset(comic, 5300, sizes, 0.5f))
+        assertEquals(5300, restoreComicOffset(text, 5300, sizes, 0.5f))
     }
 
     @Test
@@ -161,5 +163,21 @@ class ComicStripTest {
         val reset = zoom.move(zoom.toggleFactor(), 25f, 0f, 100f)
         assertEquals(base, reset)
         assertEquals(210f, zoomedScrollOffset(100f, 30f, 20f, 2f), 0f)
+    }
+
+    @Test
+    fun comicZoom_centersNarrowPagesAndPansBeyondViewport() {
+        val width = 1000f
+        val base = ComicZoom(widthFraction = 0.6f)
+        val size = ComicSize(600, 900)
+        assertEquals(-200f, base.viewportLeft(width), 0.001f)
+        val h = size.heightAt(width * base.pageScale)
+        assertEquals(900f, h, 0.001f)
+        val zoom = base.move(2f, 450f, 0f, width)
+        assertEquals(50f, zoom.viewportLeft(width), 0.001f)
+        val right = zoom.move(1f, 450f, -500f, width)
+        assertEquals(200f, right.viewportLeft(width), 0.001f)
+        val fit = right.move(0.5f, 450f, 0f, width)
+        assertEquals(-200f, fit.viewportLeft(width), 0.001f)
     }
 }

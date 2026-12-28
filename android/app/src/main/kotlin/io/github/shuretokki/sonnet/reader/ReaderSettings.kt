@@ -5,6 +5,7 @@ import androidx.datastore.core.Serializer
 import androidx.datastore.core.handlers.ReplaceFileCorruptionHandler
 import androidx.datastore.dataStore
 import io.github.shuretokki.sonnet.appearance.Typeface
+import io.github.shuretokki.sonnet.reader.comic.ComicSettings
 import io.github.shuretokki.sonnet.storage.JsonSerializer
 import java.io.InputStream
 import java.io.OutputStream
@@ -35,7 +36,8 @@ internal data class ReaderSettings(
     val volumeKeys: Boolean = false,
     /** Record whether a person saw how to show controls. */
     val knowsControls: Boolean = false,
-    val custom: CustomPage = CustomPage()
+    val custom: CustomPage = CustomPage(),
+    val comic: ComicSettings = ComicSettings()
 ) {
     /** Text edges that a person picked, or what a layout suits. */
     val edges get() = alignment ?: when (layout) {
@@ -46,8 +48,7 @@ internal data class ReaderSettings(
     /**
      * Bring numeric preferences within supported reading ranges.
      *
-     * @return Settings with bounded values and default spacing where
-     *     line or paragraph spacing is NaN.
+     * @return Bounded settings with defaults for NaN spacing.
      */
     fun clamped() = copy(
         textSizeSp = textSizeSp.coerceIn(readerTextSizeSp),
@@ -57,7 +58,8 @@ internal data class ReaderSettings(
         paragraphSpacing = paragraphSpacing.takeUnless { it.isNaN() }
             ?.coerceIn(readerParagraphSpacing) ?: 1f,
         letterSpacing = letterSpacing.coerceIn(readerLetterSpacing),
-        custom = custom.clamped()
+        custom = custom.clamped(),
+        comic = comic.clamped()
     )
 }
 

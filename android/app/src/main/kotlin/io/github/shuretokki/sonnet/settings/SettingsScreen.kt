@@ -58,18 +58,9 @@ internal fun SettingsScreen(
 
 @Composable
 private fun Topics(state: SettingsState, callbacks: SettingsCallbacks) {
-    val layouts = stringArrayResource(R.array.reader_layouts)
     val schemes = stringArrayResource(R.array.appearance_schemes)
-    val reader = state.reader
     val plugins = state.pluginCount
-    SettingGroup(stringResource(R.string.reading_now)) {
-        LinkSetting(
-            stringResource(R.string.reader),
-            { callbacks.onOpen(SettingsTopic.Reader) },
-            R.drawable.ph_book_open,
-            "${layouts[reader.layout.ordinal]}, ${reader.textSizeSp}"
-        )
-    }
+    ReadingSettings(state.reader, callbacks.onOpen)
     SettingGroup(stringResource(R.string.app)) {
         LinkSetting(
             stringResource(R.string.appearance),
@@ -91,6 +82,29 @@ private fun Topics(state: SettingsState, callbacks: SettingsCallbacks) {
             stringResource(R.string.version),
             icon = R.drawable.ph_info
         ) { SettingNote(state.version) }
+    }
+}
+
+@Composable
+private fun ReadingSettings(
+    reader: ReaderSettings,
+    onOpen: (SettingsTopic) -> Unit
+) {
+    val layouts = stringArrayResource(R.array.reader_layouts)
+    val width = reader.comic.widthPercent
+    SettingGroup(stringResource(R.string.reading_now)) {
+        LinkSetting(
+            stringResource(R.string.reader),
+            { onOpen(SettingsTopic.Reader) },
+            R.drawable.ph_book_open,
+            "${layouts[reader.layout.ordinal]}, ${reader.textSizeSp}"
+        )
+        LinkSetting(
+            stringResource(R.string.comics),
+            { onOpen(SettingsTopic.Comics) },
+            R.drawable.ph_list,
+            stringResource(R.string.comic_percent, width)
+        )
     }
 }
 
@@ -156,6 +170,7 @@ internal data class ContentSettings(
 
 internal enum class SettingsTopic {
     Reader,
+    Comics,
     Appearance,
     Plugins,
     HiddenNovels

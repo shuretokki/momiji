@@ -18,6 +18,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
@@ -42,11 +43,10 @@ import io.github.shuretokki.sonnet.design.SonnetTheme
 import io.github.shuretokki.sonnet.design.keyedItemsIndexed
 import io.github.shuretokki.sonnet.design.rememberFontFamily
 import io.github.shuretokki.sonnet.reader.comic.ComicEnding
-import io.github.shuretokki.sonnet.reader.comic.ComicFrame
 import io.github.shuretokki.sonnet.reader.comic.ComicGestures
 import io.github.shuretokki.sonnet.reader.comic.ComicPages
-import io.github.shuretokki.sonnet.reader.comic.ComicPicture
 import io.github.shuretokki.sonnet.reader.comic.ComicZoom
+import io.github.shuretokki.sonnet.reader.comic.TiledPicture
 import io.github.shuretokki.sonnet.reader.comic.comicGestures
 import io.github.shuretokki.sonnet.reader.comic.endingPictureIndex
 import io.github.shuretokki.sonnet.reader.comic.rememberComicEdge
@@ -61,7 +61,7 @@ internal data class ReadingText(
     val strip: Strip,
     val active: Boolean,
     val canZoomPictures: Boolean,
-    val pages: ComicPages
+    val comic: ComicChapterLayout
 )
 
 /**
@@ -89,7 +89,7 @@ internal fun ChapterView(
     val endingPictureIndex = remember(text.strip) {
         text.strip.endingPictureIndex()
     }
-    val edge = rememberComicEdge(text.pages, endingPictureIndex)
+    val edge = rememberComicEdge(text.comic.pages, endingPictureIndex)
     val zoom = gestures.zoom
     val scroll = Modifier.chapterScroll(text, place, gestures, pull)
     val style = readingStyle(settings)
@@ -106,10 +106,9 @@ internal fun ChapterView(
             Arrangement.Top
         }
     ) {
-        val comic = ComicChapterLayout(text.pages, 0, zoom)
-        chapterItems(text, settings, style, comic) {
+        chapterItems(text, settings, style) {
             if (it.isComic) {
-                ComicEnding(edge, zoom.enlarged) {
+                ComicEnding(edge, zoom, settings.comic.dimFraction) {
                     ChapterEnd(it, ways, pull, callbacks)
                 }
             } else {
@@ -170,7 +169,6 @@ private fun LazyListScope.chapterItems(
     text: ReadingText,
     settings: ReaderSettings,
     style: TextStyle,
-    comic: ComicChapterLayout,
     ending: @Composable (ReadyChapter) -> Unit
 ) {
     val chapters = text.strip.chapters
@@ -182,7 +180,7 @@ private fun LazyListScope.chapterItems(
                 ChapterTitle(chapter, novel, settings, style)
             }
         }
-        val layout = comic.copy(firstItemIndex = first)
+        val layout = text.comic.copy(firstItemIndex = first)
         blocks(chapter, settings, style, layout)
         first += chapter.itemCount
         item("${chapter.path.text} end") {
@@ -240,14 +238,13 @@ internal fun LazyListScope.blocks(
         ) {
             val first = comicLayout.firstItemIndex
             val idx = first + FIRST_CHAPTER_BLOCK_INDEX + i
-            val pages = comicLayout.pages
-            val frame = ComicFrame(
+            TiledPicture(
                 block,
-                pages.readPictureSizes()[block.picture],
-                pages.pageAt(idx),
-                comicLayout.zoom
+                idx,
+                comicLayout,
+                settings.comic,
+                list.getOrNull(i + 1)
             )
-            ComicPicture(frame) { pages.retry(idx) }
         } else if (block is ChapterBlock.Picture) {
             val inset = Modifier.padding(
                 settings.marginDp.dp,
@@ -263,7 +260,8 @@ internal fun LazyListScope.blocks(
 internal data class ComicChapterLayout(
     val pages: ComicPages,
     val firstItemIndex: Int,
-    val zoom: ComicZoom
+    val zoom: ComicZoom,
+    val background: Color
 )
 
 @Composable

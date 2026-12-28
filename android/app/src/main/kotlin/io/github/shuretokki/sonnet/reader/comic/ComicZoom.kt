@@ -6,9 +6,27 @@ private const val TAP_ZOOM = 2f
 
 internal data class ComicZoom(
     val scale: Float = BASE_ZOOM,
-    val leftOffset: Float = 0f
+    val leftOffset: Float = 0f,
+    val widthFraction: Float = BASE_ZOOM
 ) {
     val enlarged get() = scale > BASE_ZOOM
+    val pageScale get() = scale * widthFraction
+
+    /**
+     * Center narrow pages and bound pan for wider pages.
+     *
+     * @param width Available display width in pixels.
+     * @return Offset from picture origin to viewport origin in pixels.
+     *     A negative offset leaves equal space on both sides.
+     */
+    fun viewportLeft(width: Float): Float {
+        val extra = width * (pageScale - BASE_ZOOM)
+        return if (extra < 0f) {
+            extra / 2f
+        } else {
+            leftOffset.coerceIn(0f, extra)
+        }
+    }
 
     /**
      * Apply horizontal pan and scale around a viewport anchor.
@@ -27,9 +45,11 @@ internal data class ComicZoom(
     ): ComicZoom {
         val scale = (scale * factor).coerceIn(BASE_ZOOM, MAX_ZOOM)
         val ratio = scale / this.scale
-        val at = (leftOffset + pivot) * ratio - pivot - pan
-        val edge = viewportWidth * (scale - BASE_ZOOM)
-        return ComicZoom(scale, at.coerceIn(0f, edge))
+        val left = viewportLeft(viewportWidth)
+        val at = (left + pivot) * ratio - pivot - pan
+        val next = copy(scale = scale, leftOffset = at)
+        val pos = next.viewportLeft(viewportWidth).coerceAtLeast(0f)
+        return next.copy(leftOffset = pos)
     }
 
     /**

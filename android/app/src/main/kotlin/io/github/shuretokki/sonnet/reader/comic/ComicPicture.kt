@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -30,8 +31,45 @@ import io.github.shuretokki.sonnet.design.SonnetTheme
 import io.github.shuretokki.sonnet.design.Spinner
 import io.github.shuretokki.sonnet.design.SpinnerSize
 import io.github.shuretokki.sonnet.design.SpokenStatus
+import io.github.shuretokki.sonnet.reader.ChapterBlock
+import io.github.shuretokki.sonnet.reader.ComicChapterLayout
 import io.github.shuretokki.sonnet.reader.PictureRetry
 import kotlin.math.roundToInt
+
+/**
+ * Leave a gap after a comic page when another picture follows.
+ *
+ * @param block Picture to display.
+ * @param listIndex Zero-based index used for loading and retry.
+ * @param layout Page geometry and access to image loading state.
+ * @param settings Comic display preferences.
+ * @param next Following block, or null at a chapter ending.
+ */
+@Composable
+internal fun TiledPicture(
+    block: ChapterBlock.Picture,
+    listIndex: Int,
+    layout: ComicChapterLayout,
+    settings: ComicSettings,
+    next: ChapterBlock?
+) {
+    val pages = layout.pages
+    val frame = ComicFrame(
+        block,
+        pages.readPictureSizes()[block.picture],
+        pages.pageAt(listIndex),
+        layout.zoom,
+        settings.dimFraction
+    )
+    val gap = if (next is ChapterBlock.Picture && next.isComic) {
+        settings.gapDp.dp
+    } else {
+        0.dp
+    }
+    val slot = Modifier.background(layout.background)
+        .padding(bottom = gap)
+    ComicPicture(frame, { pages.retry(listIndex) }, slot)
+}
 
 /**
  * Reserve a zoomed picture slot and draw pixels as they arrive.
@@ -40,9 +78,14 @@ import kotlin.math.roundToInt
  *
  * @param frame Picture, known dimensions, load state, and zoom.
  * @param onRetry Requests another load for this picture.
+ * @param modifier Layout for this slot and its trailing gap.
  */
 @Composable
-internal fun ComicPicture(frame: ComicFrame, onRetry: () -> Unit) {
+private fun ComicPicture(
+    frame: ComicFrame,
+    onRetry: () -> Unit,
+    modifier: Modifier = Modifier
+) {
     val image = frame.page?.image
     val tiles = image as? ComicImage
     val failed = tiles?.tileDecodeFailed == true
@@ -52,13 +95,9 @@ internal fun ComicPicture(frame: ComicFrame, onRetry: () -> Unit) {
     val alt = frame.block.alt.ifBlank {
         stringResource(R.string.chapter_picture)
     }
-    val bg = if (shown != null) {
-        SonnetTheme.colors.page
-    } else {
-        SonnetTheme.colors.raised
-    }
-    BoxWithConstraints(Modifier.fillMaxWidth().background(bg)) {
-        val w = maxWidth.value * frame.zoom.scale
+    BoxWithConstraints(modifier.fillMaxWidth()) {
+        val frac = frame.zoom.pageScale
+        val w = maxWidth.value * frac
         val h = reservedComicHeight(w, frame.pictureSize).dp
         Box(
             Modifier.fillMaxWidth().heightIn(h, h)
@@ -67,9 +106,12 @@ internal fun ComicPicture(frame: ComicFrame, onRetry: () -> Unit) {
         ) {
             val fill = Modifier.matchParentSize()
             if (shown == null) {
-                ComicPlaceholder(loading, onRetry, fill)
+                val panel = Modifier.align(Alignment.Center)
+                    .fillMaxWidth(frac.coerceAtMost(1f)).heightIn(h, h)
+                    .background(SonnetTheme.colors.raised)
+                ComicPlaceholder(loading, onRetry, panel)
             } else {
-                ComicPixels(shown, frame.zoom, fill)
+                ComicPixels(shown, frame.zoom, frame.shadeOpacity, fill)
             }
         }
     }

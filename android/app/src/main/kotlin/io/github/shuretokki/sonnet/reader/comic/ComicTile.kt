@@ -32,8 +32,8 @@ internal fun comicTileDemand(
 ): Map<ComicImage, ComicTileRequest> = buildMap {
     val start = glide?.start ?: zoom
     val width = viewport.width.toFloat()
-    val w = width * start.scale
-    val left = start.leftOffset.coerceIn(0f, w - width)
+    val w = width * start.pageScale
+    val left = start.viewportLeft(width)
     for ((idx, page) in pages) {
         val image = page.image as? ComicImage ?: continue
         val size = ComicSize(image.width, image.height)
@@ -56,17 +56,17 @@ private fun tileRequest(
 ): ComicTileRequest {
     if (glide == null) {
         return ComicTileRequest(
-            comicTilesAtZoom(size, startView, start.scale)
+            comicTilesAtZoom(size, startView, start)
         )
     }
-    val preserve = comicTilesAtZoom(size, startView, start.scale)
+    val preserve = comicTilesAtZoom(size, startView, start)
     val end = glide.zoomAt(glide.endScale)
     val view = startView.zoomedViewport(
         glide.tap.y - viewportTop,
         end.scale / start.scale,
-        end.leftOffset
+        end.viewportLeft(startView.width)
     )
-    val wanted = comicTilesAtZoom(size, view, end.scale)
+    val wanted = comicTilesAtZoom(size, view, end)
     return ComicTileRequest(wanted, preserve)
 }
 
@@ -76,21 +76,22 @@ private fun tileRequest(
  * @param size Source image dimensions in pixels.
  * @param view Viewport in scaled picture pixels, with origin at a
  *     picture's upper left.
- * @param zoom Scale relative to fit-width size.
+ * @param zoom Scale, pan, and configured fit width.
  * @return Tiles needed around this view, or an empty set if none
  *     intersects a requested region.
  */
 internal fun comicTilesAtZoom(
     size: ComicSize,
     view: Rect,
-    zoom: Float
+    zoom: ComicZoom
 ): Set<ComicTile> {
-    val base = view.width / size.width
-    val detail = comicTileBounds(size, view, base * zoom)
-    if (zoom <= 1f) return detail
-    val top = view.center.y / zoom - view.height / 2
-    val wide = Rect(0f, top, view.width, top + view.height)
-    return comicTileBounds(size, wide, base) + detail
+    val width = view.width * zoom.widthFraction
+    val base = width / size.width
+    val tiles = comicTileBounds(size, view, base * zoom.scale)
+    if (!zoom.enlarged) return tiles
+    val top = view.center.y / zoom.scale - view.height / 2
+    val wide = Rect(0f, top, width, top + view.height)
+    return comicTileBounds(size, wide, base) + tiles
 }
 
 /**

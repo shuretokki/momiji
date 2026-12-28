@@ -70,7 +70,7 @@ class ComicTileTest {
     fun comicDrawOrder_drawsFullWidthTilesBeforeDetail() {
         val size = ComicSize(2480, 15000)
         val view = Rect(900f, 9000f, 1980f, 11400f)
-        val tiles = comicTilesAtZoom(size, view, 2f)
+        val tiles = comicTilesAtZoom(size, view, ComicZoom(scale = 2f))
         val order = comicDrawOrder(tiles)
         assertEquals(2, order.first().sampleSize)
         assertEquals(1, order.last().sampleSize)

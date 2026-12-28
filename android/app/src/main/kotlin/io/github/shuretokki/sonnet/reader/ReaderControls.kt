@@ -72,7 +72,7 @@ internal fun ReaderControls(
     links: ReaderLinks
 ) {
     var sheet by rememberSaveable { mutableStateOf<Sheet?>(null) }
-    var exit by remember { mutableStateOf(false) }
+    var exit by remember { mutableStateOf<Sheet?>(null) }
     Column(
         Modifier.navigationBarsPadding().padding(Dimens.spaceMd),
         Arrangement.spacedBy(Dimens.spaceSm),
@@ -83,21 +83,22 @@ internal fun ReaderControls(
         }
         ControlCard(state, place, actions) { sheet = it }
     }
-    when (sheet ?: Sheet.Settings.takeIf { exit }) {
+    when (val shown = sheet ?: exit) {
         Sheet.Chapters -> ChapterSheet(state, actions) { sheet = null }
 
-        Sheet.Settings -> ReaderSheet(
+        Sheet.Settings, Sheet.Comics -> ReaderSheet(
             state.settings ?: return,
             app,
+            shown == Sheet.Comics,
             SheetCallbacks(
                 actions::edit,
                 onAll = {
-                    exit = true
+                    exit = shown
                     sheet = null
-                    links.onSettings()
+                    links.onSettings(shown == Sheet.Comics)
                 },
                 onDismiss = {
-                    exit = false
+                    exit = null
                     sheet = null
                 }
             )
@@ -107,7 +108,7 @@ internal fun ReaderControls(
     }
 }
 
-private enum class Sheet { Chapters, Settings }
+private enum class Sheet { Chapters, Settings, Comics }
 
 internal class SheetCallbacks(
     val onEdit: ((ReaderSettings) -> ReaderSettings) -> Unit,
@@ -160,7 +161,14 @@ private fun ControlCard(
                 onSheet(Sheet.Chapters)
             }
             SheetButton(R.drawable.ph_text_aa, R.string.settings) {
-                onSheet(Sheet.Settings)
+                val idx = place.firstVisibleItemIndex
+                val comic = state.strip?.spot(idx)?.chapter?.isComic
+                val kind = if (comic == true) {
+                    Sheet.Comics
+                } else {
+                    Sheet.Settings
+                }
+                onSheet(kind)
             }
         }
     }

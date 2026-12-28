@@ -19,11 +19,19 @@ you add or remove one. Each installed plugin defines its own options.
 | Strength | Reader | 45% | `reader.json` | Custom background saturation |
 | Brightness | Reader | 16% | `reader.json` | Custom background brightness |
 | Layout | Reader | Book | `reader.json` | Chapter title and paragraph layout |
-| Next chapter | Reader | Card | `reader.json` | How you open a next chapter |
+| Next chapter | Reader | Card | `reader.json` | Shared chapter ending |
 | Place and time left | Reader | On | `reader.json` | Reading progress footer |
-| Full screen | Reader | On | `reader.json` | System bars while reading |
-| Keep screen on | Reader | On | `reader.json` | Screen timeout while reading |
-| Volume keys scroll | Reader | Off | `reader.json` | Volume keys scroll a chapter |
+| Full screen | Reader | On | `reader.json` | Shared system bar setting |
+| Keep screen on | Reader | On | `reader.json` | Shared screen timeout |
+| Volume keys scroll | Reader | Off | `reader.json` | Shared scrolling |
+| Page width | Comics | 100% | `reader.json` | Centered, 50% to 100% |
+| Space between pictures | Comics | 0 dp | `reader.json` | 0 to 32 dp |
+| Color | Comics | Same as app | `reader.json` | Space behind pictures |
+| Dim | Comics | 0% | `reader.json` | Whole percent, 0 to 60% |
+| Full screen | Comics | On | `reader.json` | Shared with Reader |
+| Keep screen on | Comics | On | `reader.json` | Shared with Reader |
+| Volume keys scroll | Comics | Off | `reader.json` | Shared with Reader |
+| Next chapter | Comics | Card | `reader.json` | Shared with Reader |
 | Mode | Appearance | Auto | `appearance.json` | Light or dark theme |
 | Style | Appearance | Crisp | `appearance.json` | App surface style |
 | Corners | Appearance | Round | `appearance.json` | App corner shapes |

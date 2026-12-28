@@ -4,6 +4,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -23,10 +25,11 @@ import io.github.shuretokki.sonnet.shared.Dimens
 import kotlin.math.roundToInt
 
 /**
- * Change what readers change most, with a chapter still in view.
+ * Edit chapter appearance with its content still in view.
  *
- * @param settings Selected text size, font, and page background.
- * @param app Theme colors used for App background preview.
+ * @param settings Preferences for comic pictures or novel text.
+ * @param app Theme colors for novel background choices.
+ * @param isComic Whether to show comic picture settings.
  * @param callbacks Applies edits, opens full settings, or closes this
  *     sheet.
  */
@@ -34,26 +37,42 @@ import kotlin.math.roundToInt
 internal fun ReaderSheet(
     settings: ReaderSettings,
     app: SonnetColors,
+    isComic: Boolean,
     callbacks: SheetCallbacks
 ) = SonnetSheet(callbacks.onDismiss, clear = true) { end ->
     val onEdit = callbacks.onEdit
-    Column(Modifier.padding(bottom = Dimens.spaceSm)) {
-        TextSize(settings.textSizeSp) { size ->
-            onEdit { it.copy(textSizeSp = size) }
+    Column(
+        Modifier.verticalScroll(rememberScrollState())
+            .padding(bottom = Dimens.spaceSm)
+    ) {
+        val label = if (isComic) {
+            ComicOptions(settings.comic, onEdit)
+            R.string.all_comic_settings
+        } else {
+            QuickTextSettings(settings, app, onEdit)
+            R.string.all_reader_settings
         }
-        Backgrounds(
-            settings,
-            app,
-            onEdit,
-            Modifier.padding(Dimens.spaceMd, Dimens.spaceXs)
-        )
-        FontSetting(settings.font, forInterface = false) { picked ->
-            onEdit { it.copy(font = picked) }
-        }
-        LinkSetting(
-            stringResource(R.string.all_reader_settings),
-            { end(callbacks.onAll) }
-        )
+        LinkSetting(stringResource(label), { end(callbacks.onAll) })
+    }
+}
+
+@Composable
+private fun QuickTextSettings(
+    settings: ReaderSettings,
+    app: SonnetColors,
+    onEdit: ReaderEdit
+) {
+    TextSize(settings.textSizeSp) { size ->
+        onEdit { it.copy(textSizeSp = size) }
+    }
+    Backgrounds(
+        settings,
+        app,
+        onEdit,
+        Modifier.padding(Dimens.spaceMd, Dimens.spaceXs)
+    )
+    FontSetting(settings.font, forInterface = false) { picked ->
+        onEdit { it.copy(font = picked) }
     }
 }
 

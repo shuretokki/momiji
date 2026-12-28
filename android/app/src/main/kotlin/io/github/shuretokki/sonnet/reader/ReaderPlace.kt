@@ -5,6 +5,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -35,11 +36,14 @@ internal fun rememberPlace(state: ReaderState) =
     }
 
 /**
- * Request a safe starting offset when restoring a comic position.
+ * Keep a comic position when its picture width changes.
+ *
+ * Restore a saved comic position before first layout.
  *
  * @param strip Loaded chapters that contain this list position.
  * @param place List state whose first visible item is being restored.
  * @param readPictureSizes Supplies known picture dimensions.
+ * @param widthFraction Fit width as a fraction of available width.
  * @return True once no correction is needed or a corrected scroll has
  *     been requested.
  */
@@ -47,27 +51,36 @@ internal fun rememberPlace(state: ReaderState) =
 internal fun rememberComicRestoreReady(
     strip: Strip,
     place: LazyListState,
-    readPictureSizes: () -> Map<SourcePicture, ComicSize>
+    readPictureSizes: () -> Map<SourcePicture, ComicSize>,
+    widthFraction: Float
 ): Boolean {
-    val at = remember(place) {
-        place.correctedOffset(strip, readPictureSizes())
+    var priorWidth by rememberSaveable(place) {
+        mutableFloatStateOf(1f)
+    }
+    val at = remember(place, widthFraction) {
+        val ratio = widthFraction / priorWidth
+        place.correctedOffset(strip, readPictureSizes(), ratio)
     }
     var settled by remember(place) { mutableStateOf(at == null) }
-    SideEffect(place) {
-        if (at == null) return@SideEffect
-        place.requestScrollToItem(place.firstVisibleItemIndex, at)
-        settled = true
+    SideEffect(place, widthFraction) {
+        if (at != null) {
+            place.requestScrollToItem(place.firstVisibleItemIndex, at)
+            settled = true
+        }
+        priorWidth = widthFraction
     }
     return settled
 }
 
 private fun LazyListState.correctedOffset(
     strip: Strip,
-    sizes: Map<SourcePicture, ComicSize>
+    sizes: Map<SourcePicture, ComicSize>,
+    scaleRatio: Float
 ): Int? {
     val pos = firstVisibleItemScrollOffset
     val spot = strip.spot(firstVisibleItemIndex)
-    return restoreComicOffset(spot, pos, sizes).takeIf { it != pos }
+    val at = restoreComicOffset(spot, pos, sizes, scaleRatio)
+    return at.takeIf { it != pos }
 }
 
 /**
@@ -76,30 +89,38 @@ private fun LazyListState.correctedOffset(
  * @param spot Item that opens at a saved position.
  * @param offsetPx Saved offset into that item in pixels.
  * @param sizes Known comic picture dimensions.
+ * @param scaleRatio New comic fit width divided by previous fit width.
  * @return Zero for a comic title or picture with unknown dimensions,
- *     or an unchanged offset elsewhere.
+ *     or a scaled offset into a picture with known dimensions.
+ *     Text and chapter endings keep their offsets.
  */
 internal fun restoreComicOffset(
     spot: Spot,
     offsetPx: Int,
-    sizes: Map<SourcePicture, ComicSize>
+    sizes: Map<SourcePicture, ComicSize>,
+    scaleRatio: Float = 1f
 ): Int {
     val pic = spot.comicPicture
     val title = spot.chapter.isComic &&
         spot.item < FIRST_CHAPTER_BLOCK_INDEX
-    return if (title || (pic != null && pic !in sizes)) 0 else offsetPx
+    return when {
+        title -> 0
+        pic == null -> offsetPx
+        pic !in sizes -> 0
+        else -> (offsetPx * scaleRatio).roundToInt()
+    }
 }
 
 /**
  * Save a visible reading position after scrolling settles or on pause.
  *
- * Wait for chapter content and any initial chapter list. Save
- * comic offsets at base scale for later restoration.
+ * Wait for chapter content and any initial chapter list. Save comic
+ * offsets in pixels at full width and base zoom.
  *
  * @param state Loaded chapters and chapter-list status.
  * @param place List state that reports visible items and offsets.
  * @param actions Saves a position and marks eligible chapters read.
- * @param zoomScale Comic scale factor, with 1 at base size.
+ * @param zoomScale Comic scale relative to unzoomed full width.
  * @param readPictureSizes Supplies known picture dimensions.
  */
 @OptIn(FlowPreview::class)
