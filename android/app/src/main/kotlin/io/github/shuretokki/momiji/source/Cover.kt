@@ -40,6 +40,7 @@ import io.github.shuretokki.momiji.design.pressQuiet
 import io.github.shuretokki.momiji.design.quickLook
 import io.github.shuretokki.momiji.design.sharedCover
 import io.github.shuretokki.momiji.design.timedFade
+import io.github.shuretokki.momiji.design.titleBrush
 import io.github.shuretokki.momiji.design.titleCover
 import io.github.shuretokki.momiji.plugin.SourceKey
 import io.github.shuretokki.momiji.plugin.SourcePicture
@@ -57,8 +58,7 @@ import io.github.shuretokki.momiji.shared.Dimens
  * @param modifier Layout that sets a cover width.
  * @param shareKey Name from [SourceKey.coverKey] when this cover grows
  *     into a novel page, or null for a standalone cover.
- * @param glass Whether its edge bends and catches light in a style
- *     with edges. Covers inside a card or a row stay flat.
+ * @param face What shows besides a picture.
  */
 @Composable
 internal fun Cover(
@@ -66,7 +66,7 @@ internal fun Cover(
     title: String,
     modifier: Modifier = Modifier,
     shareKey: String? = null,
-    glass: Boolean = false
+    face: CoverFace = CoverFace.Plain
 ) = Box(
     modifier.aspectRatio(COVER_RATIO)
         .sharedCover(shareKey, tile = true)
@@ -76,11 +76,11 @@ internal fun Cover(
 ) {
     var missing by remember(picture) { mutableStateOf(picture == null) }
     if (missing) {
-        Box(Modifier.fillMaxSize().rim(glass).titleCover(title))
+        Box(Modifier.fillMaxSize().missingFace(title, face))
         return@Box
     }
     Text(
-        title,
+        if (face == CoverFace.Wordless) "" else title,
         Modifier.padding(Dimens.spaceSm),
         color = MomijiTheme.colors.textSoft,
         textAlign = TextAlign.Center,
@@ -88,10 +88,25 @@ internal fun Cover(
         overflow = TextOverflow.Ellipsis,
         style = MomijiTheme.text.label
     )
-    CoverImage(tileRequest(picture), shareKey, glass) {
+    CoverImage(
+        tileRequest(picture),
+        shareKey,
+        glass = face == CoverFace.Glass
+    ) {
         missing = true
     }
 }
+
+@Composable
+private fun Modifier.missingFace(title: String, face: CoverFace) =
+    when (face) {
+        CoverFace.Plain -> titleCover(title)
+
+        CoverFace.Glass -> rim(on = true).titleCover(title)
+
+        CoverFace.Wordless ->
+            background(remember(title) { titleBrush(title) })
+    }
 
 @Composable
 private fun Modifier.rim(on: Boolean) =
@@ -173,7 +188,13 @@ internal fun NovelTile(
     ).pressFeedback(),
     Arrangement.spacedBy(Dimens.spaceSm)
 ) {
-    Cover(picture, title, Modifier.fillMaxWidth(), shareKey, true)
+    Cover(
+        picture,
+        title,
+        Modifier.fillMaxWidth(),
+        shareKey,
+        CoverFace.Glass
+    )
     Text(
         title,
         color = MomijiTheme.colors.text,
