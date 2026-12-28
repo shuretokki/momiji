@@ -234,7 +234,8 @@ private fun StepButton(
             { onMove(step) }
         } else {
             null
-        }
+        },
+        mirrorInRtl = true
     )
 }
 
