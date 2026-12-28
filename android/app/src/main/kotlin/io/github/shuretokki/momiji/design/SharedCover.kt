@@ -2,6 +2,7 @@ package io.github.shuretokki.momiji.design
 
 import androidx.compose.animation.BoundsTransform
 import androidx.compose.animation.EnterExitState
+import androidx.compose.animation.SharedTransitionScope.PlaceholderSize
 import androidx.compose.animation.SharedTransitionScope.ResizeMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.tween
@@ -31,6 +32,7 @@ import androidx.navigation3.ui.LocalNavAnimatedContentScope
  * @param path Shared key for this cover, or null to use clipping only.
  * @param tile Whether this cover has rounded corners at rest.
  * @param featured Whether square artwork and its shades travel together.
+ * @param placeholderSize How featured bounds size their parent layout.
  * @return Modifier for shared cover travel, or plain clipping when
  *     there is no key or shared transition scope.
  */
@@ -38,13 +40,14 @@ import androidx.navigation3.ui.LocalNavAnimatedContentScope
 internal fun Modifier.sharedCover(
     path: String?,
     tile: Boolean,
-    featured: Boolean = false
+    featured: Boolean = false,
+    placeholderSize: PlaceholderSize = PlaceholderSize.ContentSize
 ): Modifier {
     val rest = if (tile) MomijiTheme.shapes.medium else RectangleShape
     val scope = LocalSharedCover.current
     if (scope == null || path == null) return clip(rest)
     return if (featured) {
-        featuredArtwork(scope, path)
+        featuredArtwork(scope, path, placeholderSize)
     } else {
         sharedPicture(scope, path, tile, rest)
     }
@@ -83,7 +86,8 @@ internal val featuredCoverCrop = BiasAlignment(0f, FEATURED_CROP_BIAS)
 @Composable
 private fun Modifier.featuredArtwork(
     scope: CoverStage,
-    key: String
+    key: String,
+    placeholderSize: PlaceholderSize
 ): Modifier {
     val nav = LocalNavAnimatedContentScope.current
     return with(scope) {
@@ -93,7 +97,8 @@ private fun Modifier.featuredArtwork(
             enter = fadeIn(dockFadeSpring),
             exit = fadeOut(dockFadeSpring),
             boundsTransform = coverBounds,
-            resizeMode = ResizeMode.RemeasureToBounds
+            resizeMode = ResizeMode.RemeasureToBounds,
+            placeholderSize = placeholderSize
         )
     }.clip(RectangleShape)
 }

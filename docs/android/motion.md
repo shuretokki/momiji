@@ -14,7 +14,7 @@ Each row describes a visible change or groups changes with matching motion. When
 | Selected tab changes icon (N5) | Icon swaps | Same | instant — tint already marks selection |
 | Dock tint changes, pill moves, tabs resize, or selected label comes and goes (N4, N6–N8) | Tint uses `tabTintSpring`, pill slides with `dockSpring`, widths use `tabSizeSpring`, label folds and fades | Snaps | done |
 | Dock hides on subpages and comes back (N9) | Slides away with its fade by `pageMoveSpring` | Snaps | done |
-| Continue appears or hides in Pages and Continue | Page tabs move between center and start with `dockSpring`. Continue slides at its end edge and fades with `dockFadeSpring` | Snaps | done |
+| Continue appears or hides in Pages and Continue | Tabs and Continue stay centered as a group. Continue expands or shrinks with a spatial spring and fades with `dockFadeSpring`. On Back, keep its previous Home visibility until layout measures again | Snaps | done |
 | Open or close a standard page (N10) | `pageSlide` slides an incoming page and shifts its underlay | Snaps | done |
 | Open or close an eligible novel or reader page (N11) | Page fades with `timedFade`. A page behind a novel also blurs softly and fades | Snaps, blur off | done |
 | Tap a tab that is already open (N14) | Page scrolls to its top. Search then focuses its field | Scroll snaps | done |
@@ -34,7 +34,7 @@ Each row describes a visible change or groups changes with matching motion. When
 | Hide a pick or undo a hide | Keyed tiles and rows fade and move. `NoticeHost` offers Undo | Snaps | done |
 | Pull to refresh Home | With a cover, content stays in place. Other rows follow a resisted pull and spring back. `StatusPill` fades and slides into its fixed strip. Its ring follows pull distance | Pill snaps. Rows without a cover follow touch, then snap back | done |
 | Scroll Home's cover or choose a format | Artwork scrolls with its page. Mark and system icons switch tint as artwork leaves their strip. A format choice swaps in its cover and returns to top | Same | instant — follow scrolling and format choice |
-| Open a title from Home's featured artwork or return with Back | Artwork and shades travel in square shared bounds with a common crop anchor. Each heading and its buttons fade as one group | Off | done |
+| Open a title from Home's featured artwork or return with Back | Home's artwork, shade, heading, and buttons share square bounds with a common crop anchor. Filters and later rows follow its animated height | Off | done |
 | Home refresh checks and finishes | `StatusPill` changes width with its label. Automatic checks show after 1 s. A manual result stays for 2.5 s | Text swaps at once. Ring stays still | done |
 | Missing source warning, Retry, No News, fresh chapters, and update rows come and go (H15, H19–H21) | `FoldRow` folds and fades | Snaps | done |
 | Missing source names and count change (H16) | Text swaps | Same | instant — source replies come in quick succession |
