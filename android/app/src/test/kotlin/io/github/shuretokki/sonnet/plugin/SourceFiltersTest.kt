@@ -1,6 +1,8 @@
 package io.github.shuretokki.sonnet.plugin
 
+import java.io.File
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.encodeToJsonElement
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -40,6 +42,14 @@ class SourceFiltersTest {
                 SourceFilter.MultiText("Authors", listOf("A", "B"))
         )
         assertEquals(want, decodeSourceFilters(json).toList())
+    }
+
+    @Test
+    fun decodeSourceFilters_keepsEachFieldOfPluginTypes() {
+        val text = File("../../test/samples/filters.json").readText()
+        val json = Json.parseToJsonElement(text)
+        val read = decodeSourceFilters(json)
+        assertEquals(json, sourceResultJson.encodeToJsonElement(read))
     }
 
     @Test

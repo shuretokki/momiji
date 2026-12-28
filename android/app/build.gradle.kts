@@ -156,6 +156,7 @@ tasks.withType<dev.detekt.gradle.Detekt>().configureEach {
 tasks.withType<Test>().configureEach {
     inputs.files(
         "../../docs/android/parts.md",
+        "../../test/samples/filters.json",
         "../../docs/android/motion.md",
         "../../docs/android/settings.md",
         "src/main/res/values/strings.xml",

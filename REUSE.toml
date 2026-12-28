@@ -60,6 +60,7 @@ path = [
   ".config/rules/ast-grep/sgconfig.yml",
   "plugins/**",
   "host/**",
+  "sdk/**",
   "web/**",
   "test/**",
   "shared/**",
