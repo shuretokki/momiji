@@ -35,10 +35,10 @@ you add or remove one. Each installed plugin defines its own options.
 | Mode | Appearance | Auto | `appearance.json` | Light or dark theme |
 | Style | Appearance | Crisp | `appearance.json` | App surface style |
 | Corners | Appearance | Round | `appearance.json` | App corner shapes |
-| Colour | Appearance | Amber | `appearance.json` | App colour scheme |
+| Colour | Appearance | Brown | `appearance.json` | App colour scheme |
 | Flat cards and buttons | Appearance | Off | `appearance.json` | Plain surfaces with an even outline in Crisp dark mode |
 | Black background | Appearance | Off | `appearance.json` | Black background in Soft dark mode |
-| Font | Appearance | Inter | `appearance.json` | App typeface |
+| Font | Appearance | Inter | `appearance.json` | App typeface. With Inter, a title's large name uses Libron |
 | Text size | Appearance | 100% | `appearance.json` | App text scale |
 | Navigation | Appearance | Label | `appearance.json` | Main tab layout |
 | Start page | Appearance | Home | `appearance.json` | First tab on app start |

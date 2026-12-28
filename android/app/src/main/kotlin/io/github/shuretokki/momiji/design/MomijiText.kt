@@ -13,6 +13,7 @@ private const val TIGHT_EM = -0.03f
 @Immutable
 class MomijiText internal constructor(
     private val family: FontFamily,
+    titleFamily: FontFamily,
     heavy: Boolean,
     private val scale: Float
 ) {
@@ -21,10 +22,12 @@ class MomijiText internal constructor(
     } else {
         textStyle(33, FontWeight.Bold)
     }
+
+    /** Large name of a novel or comic on its own page. */
     val display = if (heavy) {
-        textStyle(30, FontWeight.Bold).tight()
+        textStyle(30, FontWeight.Bold, titleFamily).tight()
     } else {
-        textStyle(29, FontWeight.Bold)
+        textStyle(29, FontWeight.Bold, titleFamily)
     }
     val title = if (heavy) {
         textStyle(26, FontWeight.Bold).tight()
@@ -59,8 +62,12 @@ class MomijiText internal constructor(
         labelLarge = label
     )
 
-    private fun textStyle(size: Int, weight: FontWeight) = TextStyle(
-        fontFamily = family,
+    private fun textStyle(
+        size: Int,
+        weight: FontWeight,
+        font: FontFamily = family
+    ) = TextStyle(
+        fontFamily = font,
         fontSize = (size * scale).sp,
         fontWeight = weight
     )

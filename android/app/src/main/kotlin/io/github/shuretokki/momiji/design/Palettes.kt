@@ -32,11 +32,11 @@ internal fun paletteFor(look: Appearance, dark: Boolean): Palette =
  *
  * @param scheme Color scheme selected in appearance settings.
  * @param accent System wallpaper color, or null if unavailable.
- * @return Seed for this scheme, or amber if wallpaper has no accent.
+ * @return Seed for this scheme, or brown if wallpaper has no accent.
  */
 internal fun paletteSeed(scheme: Scheme, accent: Color?) = when {
     scheme != Scheme.Wallpaper -> SchemeSeeds.getValue(scheme)
-    accent == null -> AmberSeed
+    accent == null -> BrownSeed
     else -> wallpaperSeed(accent)
 }
 
@@ -210,10 +210,10 @@ private val SoftLight = Palette(
 
 private const val WALLPAPER_MIN_SATURATION = 0.08f
 private const val WALLPAPER_BASE_DEPTH = 0.8f
-private val AmberSeed = PaletteSeed(
-    hue = 26f,
-    depth = 1.7f,
-    lift = 1.3f
+private val BrownSeed = PaletteSeed(
+    hue = 22f,
+    depth = 1.3f,
+    lift = 0.94f
 )
 private val SchemeSeeds = mapOf(
     Scheme.Green to PaletteSeed(hue = 142f),
@@ -224,7 +224,7 @@ private val SchemeSeeds = mapOf(
     ),
     Scheme.Purple to PaletteSeed(hue = 268f),
     Scheme.Red to PaletteSeed(hue = 8f),
-    Scheme.Amber to AmberSeed,
+    Scheme.Brown to BrownSeed,
     Scheme.Grey to PaletteSeed(hue = 0f, depth = 0f)
 )
 
