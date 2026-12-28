@@ -99,7 +99,7 @@ internal fun MomijiColors.onPage(
  * @param look Style, color scheme, and black background preference.
  * @param dark Whether to use dark mode.
  * @param wallpaperAccent System accent for a wallpaper scheme, or
- *     null to use Momiji amber for that scheme.
+ *     null to use Momiji brown for that scheme.
  * @return Page and control colors. A black page requires support
  *     from this style and mode.
  */

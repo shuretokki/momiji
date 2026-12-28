@@ -7,7 +7,7 @@ data class Appearance(
     val mode: Mode = Mode.System,
     val style: Style = Style.Crisp,
     val corners: Corners = Corners.Round,
-    val scheme: Scheme = Scheme.Amber,
+    val scheme: Scheme = Scheme.Brown,
     val navigation: NavigationStyle = NavigationStyle.Label,
     val black: Boolean = false,
     val flat: Boolean = false,
@@ -20,6 +20,11 @@ data class Appearance(
 ) {
     /** Picked font, or a default. */
     val typeface get() = font ?: Typeface.Inter
+
+    /** Font for a title's large name. A picked font replaces Libron. */
+    val titleTypeface
+        get() = typeface.takeIf { it != Typeface.Inter }
+            ?: Typeface.Libron
 }
 
 internal val textPercents = 80..140
@@ -50,7 +55,7 @@ enum class Scheme {
     Blue,
     Purple,
     Red,
-    Amber,
+    Brown,
     Grey
 }
 

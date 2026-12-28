@@ -74,9 +74,13 @@ fun MomijiTheme(
         momijiColors(appearance, dark, accent)
     }
     val family = rememberFontFamily(appearance.typeface)
-    val text = remember(family, appearance) {
+    val titleFamily = rememberFontFamily(
+        appearance.titleTypeface
+    )
+    val text = remember(family, titleFamily, appearance) {
         MomijiText(
             family,
+            titleFamily,
             heavy = style == Style.Soft,
             scale = appearance.textPercent / PERCENT
         )
