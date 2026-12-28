@@ -1,5 +1,6 @@
 package io.github.shuretokki.momiji.gallery
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -16,6 +17,7 @@ import io.github.shuretokki.momiji.design.COVER_RATIO
 import io.github.shuretokki.momiji.design.MomijiTheme
 import io.github.shuretokki.momiji.design.PluginIcon
 import io.github.shuretokki.momiji.design.glassRim
+import io.github.shuretokki.momiji.design.loadingCoverBrush
 import io.github.shuretokki.momiji.design.titleCover
 import io.github.shuretokki.momiji.library.SoftNote
 import io.github.shuretokki.momiji.plugin.TitleKind
@@ -40,6 +42,12 @@ internal val coverSamples = listOf(
                 Box(coverSize.titleCover(name))
             }
         }
+    },
+    Sample(
+        "loadingCoverBrush",
+        "Tint a waiting cover with a sampled color. Use white text."
+    ) {
+        Box(coverSize.background(loadingCoverBrush(0xFF61436D.toInt())))
     },
     Sample(
         "glassRim",

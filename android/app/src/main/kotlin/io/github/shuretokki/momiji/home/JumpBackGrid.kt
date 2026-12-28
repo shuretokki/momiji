@@ -22,9 +22,9 @@ import io.github.shuretokki.momiji.library.RecordNote
 import io.github.shuretokki.momiji.library.ShelfCallbacks
 import io.github.shuretokki.momiji.library.ShelfHeading
 import io.github.shuretokki.momiji.library.ShelfKind
+import io.github.shuretokki.momiji.library.coverPicture
 import io.github.shuretokki.momiji.library.matchesKind
 import io.github.shuretokki.momiji.plugin.TitleKind
-import io.github.shuretokki.momiji.plugin.picture
 import io.github.shuretokki.momiji.shared.Dimens
 import io.github.shuretokki.momiji.source.Cover
 import io.github.shuretokki.momiji.source.CoverFace
@@ -120,7 +120,7 @@ private fun JumpBackTile(
         titleLabels(cover.shownKind, TitleLabelPlace.TileWithNote)
     LabeledCover(labels) {
         Cover(
-            novel.cover.picture(novel.key.source),
+            novel.coverPicture(),
             novel.name,
             Modifier.fillMaxWidth(),
             cover.shareKey,

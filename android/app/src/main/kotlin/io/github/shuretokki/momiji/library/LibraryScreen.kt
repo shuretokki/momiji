@@ -178,7 +178,8 @@ private fun LazyListScope.libraryShelf(
                     cover = ListCoverOptions(
                         it.key.source.coverKey(it.key.path)
                             .takeIf { origin.isFrom(kind.name) },
-                        it.kind.shownWhen(showKindLabels)
+                        it.kind.shownWhen(showKindLabels),
+                        it.loadingColor
                     ),
                     hold = options { callbacks.onHold(it) }
                 ) { RecordNote(it) }

@@ -4,6 +4,8 @@ Our gallery shows each design part with a note on when to use it. Open "Momiji g
 
 ## Pictures
 
+Loading covers can use a sampled color saved on this phone.
+
 Each gallery sample has a reference picture in dark, in Soft light and at a text size of 140%. `just android` compares them and fails on any difference.
 
 1. Open `android/app/build/reports/tests/testDebugScreenshotTestDefaultTestSuite/index.html` to see old, new and difference side by side.

@@ -21,6 +21,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.MotionDurationScale
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
@@ -35,6 +36,7 @@ import io.github.shuretokki.momiji.design.LocalSharedCover
 import io.github.shuretokki.momiji.design.MomijiTheme
 import io.github.shuretokki.momiji.design.Timing
 import io.github.shuretokki.momiji.design.glassRim
+import io.github.shuretokki.momiji.design.loadingCoverBrush
 import io.github.shuretokki.momiji.design.pressFeedback
 import io.github.shuretokki.momiji.design.pressQuiet
 import io.github.shuretokki.momiji.design.quickLook
@@ -55,7 +57,8 @@ import io.github.shuretokki.momiji.shared.Dimens
  *
  * Name this novel outside this cover for screen readers.
  *
- * @param picture Source picture, or null when a source has none.
+ * @param picture Source picture with a loading color if known. Pass
+ *     null when a title has no picture.
  * @param title Novel name.
  * @param modifier Layout that sets a cover width.
  * @param shareKey Name from [SourceKey.coverKey] when this cover grows
@@ -72,30 +75,42 @@ internal fun Cover(
 ) = Box(
     modifier.aspectRatio(COVER_RATIO)
         .sharedCover(shareKey, tile = true)
-        .background(MomijiTheme.colors.raised)
         .clearAndSetSemantics { },
     Alignment.Center
 ) {
-    var missing by remember(picture) { mutableStateOf(picture == null) }
+    val src = picture?.copy(loadingColor = null)
+    var missing by remember(src) { mutableStateOf(src == null) }
     if (missing) {
         Box(Modifier.fillMaxSize().missingFace(title, face))
         return@Box
     }
-    Text(
-        if (face == CoverFace.Wordless) "" else title,
-        Modifier.padding(Dimens.spaceSm),
-        color = MomijiTheme.colors.textSoft,
-        textAlign = TextAlign.Center,
-        maxLines = 4,
-        overflow = TextOverflow.Ellipsis,
-        style = MomijiTheme.text.label
-    )
+    LoadingFace(title, face, picture?.loadingColor)
     CoverImage(
-        tileRequest(picture),
+        tileRequest(src),
         shareKey,
         glass = face == CoverFace.Glass
     ) {
         missing = true
+    }
+}
+
+@Composable
+private fun LoadingFace(title: String, face: CoverFace, argb: Int?) {
+    val c = MomijiTheme.colors
+    val fill = remember(argb, c.raised) {
+        argb?.let(::loadingCoverBrush) ?: SolidColor(c.raised)
+    }
+    val ink = if (argb == null) c.textSoft else c.onHero
+    Box(Modifier.fillMaxSize().background(fill), Alignment.Center) {
+        Text(
+            if (face == CoverFace.Wordless) "" else title,
+            Modifier.padding(Dimens.spaceSm),
+            color = ink,
+            textAlign = TextAlign.Center,
+            maxLines = 4,
+            overflow = TextOverflow.Ellipsis,
+            style = MomijiTheme.text.label
+        )
     }
 }
 

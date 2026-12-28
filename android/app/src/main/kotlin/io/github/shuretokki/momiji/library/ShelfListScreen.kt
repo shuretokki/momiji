@@ -24,7 +24,6 @@ import io.github.shuretokki.momiji.design.RowPress
 import io.github.shuretokki.momiji.design.headerOffset
 import io.github.shuretokki.momiji.design.keyedItems
 import io.github.shuretokki.momiji.design.options
-import io.github.shuretokki.momiji.plugin.picture
 import io.github.shuretokki.momiji.shared.Dimens
 import io.github.shuretokki.momiji.source.Cover
 import io.github.shuretokki.momiji.source.LabeledCover
@@ -138,11 +137,10 @@ internal fun NovelRow(
     PressRowLayout(gap = Dimens.spaceTile),
     RowPress(hold = options { callbacks.onHold(novel) })
 ) {
-    val source = novel.key.source
     val labels = titleLabels(cover.shownKind, TitleLabelPlace.Row)
     LabeledCover(labels) {
         Cover(
-            novel.cover.picture(source),
+            novel.coverPicture(),
             novel.name,
             Modifier.width(CoverSize.line),
             cover.shareKey

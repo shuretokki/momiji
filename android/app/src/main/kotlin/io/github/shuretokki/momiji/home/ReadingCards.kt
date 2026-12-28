@@ -52,8 +52,8 @@ import io.github.shuretokki.momiji.library.RecordNote
 import io.github.shuretokki.momiji.library.ShelfCallbacks
 import io.github.shuretokki.momiji.library.ShelfHeading
 import io.github.shuretokki.momiji.library.ShelfKind
+import io.github.shuretokki.momiji.library.coverPicture
 import io.github.shuretokki.momiji.library.page
-import io.github.shuretokki.momiji.plugin.picture
 import io.github.shuretokki.momiji.shared.Dimens
 import io.github.shuretokki.momiji.source.Cover
 import io.github.shuretokki.momiji.source.CoverFace
@@ -88,7 +88,7 @@ internal fun ContinueCard(
         novelPress(novel, callbacks)
     ) {
         Cover(
-            novel.cover.picture(novel.key.source),
+            novel.coverPicture(),
             novel.name,
             Modifier.width(CoverSize.card),
             novel.key.source.coverKey(novel.key.path)
@@ -235,7 +235,7 @@ private val coverPart = BiasAlignment.Vertical(bias = -0.5f)
 private fun TileFace(novel: NovelRecord) =
     Box(Modifier.fillMaxWidth().heightIn(min = TILE_HEIGHT)) {
         Cover(
-            novel.cover.picture(novel.key.source),
+            novel.coverPicture(),
             novel.name,
             Modifier.matchParentSize()
                 .wrapContentHeight(coverPart, unbounded = true),

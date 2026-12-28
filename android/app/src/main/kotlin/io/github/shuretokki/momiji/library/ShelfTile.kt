@@ -104,7 +104,8 @@ internal fun ShelfTile(
     val labels = titleLabels(cover.shownKind, place)
     LabeledCover(labels) {
         Cover(
-            novel.cover.picture(novel.source),
+            novel.cover.picture(novel.source)
+                ?.copy(loadingColor = cover.loadingColor),
             novel.name,
             Modifier.fillMaxWidth(),
             cover.shareKey,

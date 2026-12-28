@@ -7,6 +7,7 @@ import io.github.shuretokki.momiji.plugin.SourceKey
 import io.github.shuretokki.momiji.plugin.TitleKind
 import kotlin.math.pow
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.Transient
 
 @Serializable
 internal data class NovelShelf(
@@ -78,10 +79,12 @@ internal data class NovelShelf(
         change: (NovelRecord) -> NovelRecord
     ): NovelShelf {
         val old = find(seed.key)
+        val addr = seed.cover ?: old?.cover
         val base = old?.copy(
             name = seed.name,
             sourceName = seed.sourceName,
-            cover = seed.cover ?: old.cover
+            cover = addr,
+            coverColor = old.coverColor.takeIf { addr == old.cover }
         ) ?: seed
         val rest = novels.filter { it.key != seed.key }
         val next = change(base)
@@ -132,6 +135,7 @@ private const val MAX_READ_DAYS = 30
  * @property completed Whether this source reports a finished novel.
  * @property saidKind Format reported by this source, or null if absent.
  * @property learnedKind Format from chapters, or null if unknown.
+ * @property coverColor Local color sample, or null when unknown.
  */
 @Serializable
 internal data class NovelRecord(
@@ -152,11 +156,14 @@ internal data class NovelRecord(
     val genres: List<String> = emptyList(),
     val completed: Boolean = false,
     val saidKind: TitleKind? = null,
-    val learnedKind: TitleKind? = null
+    val learnedKind: TitleKind? = null,
+    @Transient val coverColor: SavedCoverColor? = null
 ) {
     val kept get() = saved || place != null
     val kind get() = saidKind ?: learnedKind
     val isComic get() = kind == TitleKind.Comic
+    val loadingColor get() = coverColor?.takeIf { it.address == cover }
+        ?.argb
 
     /**
      * Weigh reading days with a half-life of [HALF_LIFE_DAYS] days.

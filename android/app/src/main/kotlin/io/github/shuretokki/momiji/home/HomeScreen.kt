@@ -47,6 +47,7 @@ import io.github.shuretokki.momiji.routes.NovelPage
 import io.github.shuretokki.momiji.routes.page
 import io.github.shuretokki.momiji.shared.Dimens
 import io.github.shuretokki.momiji.source.FirstStep
+import io.github.shuretokki.momiji.source.ListCoverOptions
 
 /**
  * Show reading shortcuts and suggestions on a refreshable Home tab.
@@ -234,7 +235,11 @@ private fun LazyListScope.recordShelf(
                             origin.set(key)
                             callbacks.onNovel(it.page())
                         },
-                        shares = origin.isFrom(key),
+                        cover = ListCoverOptions(
+                            it.key.source.coverKey(it.key.path)
+                                .takeIf { origin.isFrom(key) },
+                            loadingColor = it.loadingColor
+                        ),
                         hold = options { callbacks.onHold(it) }
                     ) { RecordNote(it) }
                 }

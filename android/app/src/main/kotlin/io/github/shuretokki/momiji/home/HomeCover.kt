@@ -29,6 +29,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.painter.ColorPainter
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onSizeChanged
@@ -205,10 +206,15 @@ private fun CoverArtwork(
         } else {
             val pic = novel.cover.picture(novel.key.source)?.original()
             if (pic != null) {
+                val argb = novel.loadingColor
+                val paint = remember(argb) {
+                    argb?.let { ColorPainter(Color(it)) }
+                }
                 AsyncImage(
                     pic,
                     null,
                     Modifier.fillMaxSize(),
+                    placeholder = paint,
                     alignment = coverCrop,
                     contentScale = ContentScale.Crop
                 )

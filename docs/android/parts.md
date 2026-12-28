@@ -56,6 +56,7 @@ Hover comes with our desktop version. Read-only fields come with a page that nee
 - Motion: `FoldRow` folds optional rows. `FadeMark` fades small marks.
   `TurnCaret` turns to show an open row.
 - Pictures fade into a page with `PictureFade`.
+- `loadingCoverBrush` shades a saved color while a cover loads.
 - Settings: `SettingGroup`, `SettingRow`, `SettingNote`, `Track`.
 - Waiting: `Spinner`, `ProgressRing`, `LoadingBar`, `TextBone`, `CoverBone`, `CapsuleBone`.
 - Refresh: `StatusPill` shows pull progress, checking, new chapters,
