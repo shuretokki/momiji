@@ -38,8 +38,15 @@ internal enum class TitleLabelPlace {
     TileWithNote,
     Row,
     TextRow,
+    TextRowWithNote,
     Heading,
     DetailHeading
+}
+
+internal enum class TitlePrefix {
+    Icon,
+    Word,
+    WordWithSeparator
 }
 
 internal data class TitleLabels(
@@ -55,26 +62,58 @@ internal data class TitleLabels(
         place == TitleLabelPlace.DetailHeading
 
     /**
-     * Select a comic label style for a name or note.
+     * Select a comic prefix for one position in a title layout.
      *
-     * @param beforeName Whether this position is before a title name.
-     * @return Label style, or null when this position excludes its style.
+     * @param beforeName True for a position before a title name.
+     * @param hasChapter True if a note displays a nonblank chapter name.
+     * @return Prefix to draw, or null if this position has no prefix.
      */
-    fun prefixLook(beforeName: Boolean): KindLabel? = when (place) {
-        TitleLabelPlace.TileWithoutNote ->
-            KindLabel.Beside.takeIf { beforeName && it == look }
+    fun prefix(
+        beforeName: Boolean,
+        hasChapter: Boolean = false
+    ): TitlePrefix? {
+        if (kind != TitleKind.Comic) return null
+        return when (prefixLook(beforeName)) {
+            KindLabel.Above, null -> null
 
-        TitleLabelPlace.TileWithNote ->
-            KindLabel.Beside.takeIf { !beforeName && it == look }
+            KindLabel.Beside -> if (!beforeName && hasChapter) {
+                TitlePrefix.Icon
+            } else {
+                TitlePrefix.Word
+            }
 
-        TitleLabelPlace.Row ->
-            look.takeIf { !beforeName && it != KindLabel.Icon }
+            KindLabel.Icon -> TitlePrefix.Icon
 
-        TitleLabelPlace.TextRow -> look.takeIf { beforeName }
-
-        TitleLabelPlace.Heading,
-        TitleLabelPlace.DetailHeading -> look.takeIf { !beforeName }
+            KindLabel.Word -> if (place ==
+                TitleLabelPlace.DetailHeading
+            ) {
+                TitlePrefix.Word
+            } else {
+                TitlePrefix.WordWithSeparator
+            }
+        }
     }
+
+    private fun prefixLook(beforeName: Boolean): KindLabel? =
+        when (place) {
+            TitleLabelPlace.TileWithoutNote,
+            TitleLabelPlace.TileWithNote -> KindLabel.Beside.takeIf {
+                it == look &&
+                    beforeName ==
+                    (place == TitleLabelPlace.TileWithoutNote)
+            }
+
+            TitleLabelPlace.Row ->
+                look.takeIf { !beforeName && it != KindLabel.Icon }
+
+            TitleLabelPlace.TextRow -> look.takeIf { beforeName }
+
+            TitleLabelPlace.TextRowWithNote ->
+                look.takeIf { beforeName == (it != KindLabel.Beside) }
+
+            TitleLabelPlace.Heading,
+            TitleLabelPlace.DetailHeading -> look.takeIf { !beforeName }
+        }
 }
 
 /**
@@ -171,14 +210,21 @@ internal fun LabeledName(
  * Show secondary text with any label that belongs beside this note.
  *
  * @param labels Active label look and kind for this title.
+ * @param hasChapter True if this note displays a nonblank chapter name.
  * @param note Content that draws a chapter, count, or source name.
  */
 @Composable
 internal fun LabeledNote(
     labels: TitleLabels,
+    hasChapter: Boolean,
     note: @Composable () -> Unit
 ) = Row(verticalAlignment = Alignment.CenterVertically) {
-    KindPrefix(labels, beforeName = false, MomijiTheme.text.label)
+    KindPrefix(
+        labels,
+        beforeName = false,
+        MomijiTheme.text.label,
+        hasChapter
+    )
     note()
 }
 
@@ -201,16 +247,19 @@ private fun AboveName(labels: TitleLabels) {
 private fun KindPrefix(
     labels: TitleLabels,
     beforeName: Boolean,
-    style: TextStyle
+    style: TextStyle,
+    hasChapter: Boolean = false
 ) {
-    if (labels.kind != TitleKind.Comic) return
-    val row = labels.place == TitleLabelPlace.TextRow
-    val noteStyle = if (row) MomijiTheme.text.label else style
-    val color = labels.color.or(MomijiTheme.colors.textSoft)
-    when (labels.prefixLook(beforeName)) {
-        KindLabel.Above, null -> Unit
+    val prefix = labels.prefix(beforeName, hasChapter) ?: return
+    val noteStyle = when (labels.place) {
+        TitleLabelPlace.TextRow,
+        TitleLabelPlace.TextRowWithNote -> MomijiTheme.text.label
 
-        KindLabel.Beside, KindLabel.Icon -> {
+        else -> style
+    }
+    val color = labels.color.or(MomijiTheme.colors.textSoft)
+    when (prefix) {
+        TitlePrefix.Icon -> {
             val size = with(LocalDensity.current) {
                 noteStyle.fontSize.toDp()
             }
@@ -220,15 +269,18 @@ private fun KindPrefix(
             )
         }
 
-        KindLabel.Word -> {
+        TitlePrefix.Word, TitlePrefix.WordWithSeparator -> {
             val comic = kindText(TitleKind.Comic)
-            val label = when (labels.place) {
-                TitleLabelPlace.DetailHeading -> comic
-                else -> stringResource(R.string.kind_note_prefix, comic)
+            val label = if (prefix == TitlePrefix.WordWithSeparator) {
+                stringResource(R.string.kind_note_prefix, comic)
+            } else {
+                comic
             }
+            val gap = Modifier.padding(end = Dimens.spaceXs)
+            val mod = if (prefix == TitlePrefix.Word) gap else Modifier
             Text(
                 label,
-                Modifier.clearAndSetSemantics {},
+                mod.clearAndSetSemantics {},
                 color = color,
                 maxLines = 1,
                 style = noteStyle

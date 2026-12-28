@@ -242,7 +242,7 @@ private fun LazyListScope.recordShelf(
                             kind = it.kind
                         ),
                         hold = options { callbacks.onHold(it) }
-                    ) { RecordNote(it) }
+                    ) { label -> RecordNote(it, label) }
                 }
             }
         }

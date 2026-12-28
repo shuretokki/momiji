@@ -109,7 +109,7 @@ private fun GenreTitle(title: NovelRecord, onClick: () -> Unit) =
                 MomijiTheme.text.name,
                 maxLines = 2
             )
-            LabeledNote(labels) {
+            LabeledNote(labels, hasChapter = false) {
                 Text(
                     title.sourceName,
                     color = MomijiTheme.colors.textSoft,

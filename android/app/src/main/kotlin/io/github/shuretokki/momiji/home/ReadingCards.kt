@@ -126,9 +126,10 @@ private fun CardNames(novel: NovelRecord) = Column {
         MomijiTheme.text.heading,
         maxLines = 2
     )
-    LabeledNote(label) {
+    val name = novel.place?.name.orEmpty()
+    LabeledNote(label, hasChapter = name.isNotBlank()) {
         Text(
-            novel.place?.name.orEmpty(),
+            name,
             color = color,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
@@ -274,11 +275,12 @@ private fun TileText(
         bottom = Dimens.spaceSm
     )
 ) {
+    val label = titleLabels(novel.kind, TitleLabelPlace.TextRowWithNote)
     LabeledName(
         novel.name,
-        titleLabels(novel.kind, TitleLabelPlace.TextRow),
+        label,
         MomijiTheme.text.tile,
         maxLines = 1
     )
-    RecordNote(novel)
+    RecordNote(novel, label)
 }

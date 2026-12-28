@@ -61,5 +61,7 @@ choices in Cover mode once you start a title. Choices start at All
 on each page and reset when only one format remains. Titles with unknown
 formats appear under All. Choose Above name, Beside chapter, Word on
 cover, or Icon on cover to change labels alongside these filters.
+Beside chapter shows an icon next to a comic chapter name. When a row
+or heading has no chapter name, it shows “Comic” instead.
 If a catalog keeps returning pages without matches, use Load more titles
 to continue or Show all to clear your choice.

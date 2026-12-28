@@ -180,7 +180,7 @@ private fun LazyListScope.libraryShelf(
                         kind = it.kind
                     ),
                     hold = options { callbacks.onHold(it) }
-                ) { RecordNote(it) }
+                ) { label -> RecordNote(it, label) }
             }
         }
     }

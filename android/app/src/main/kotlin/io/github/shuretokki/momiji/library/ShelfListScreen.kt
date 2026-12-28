@@ -28,7 +28,6 @@ import io.github.shuretokki.momiji.shared.Dimens
 import io.github.shuretokki.momiji.source.Cover
 import io.github.shuretokki.momiji.source.LabeledCover
 import io.github.shuretokki.momiji.source.LabeledName
-import io.github.shuretokki.momiji.source.LabeledNote
 import io.github.shuretokki.momiji.source.ListCoverOptions
 import io.github.shuretokki.momiji.source.TitleLabelPlace
 import io.github.shuretokki.momiji.source.titleLabels
@@ -154,7 +153,7 @@ internal fun NovelRow(
             MomijiTheme.text.name,
             maxLines = 2
         )
-        LabeledNote(labels) { RecordNote(novel) }
+        RecordNote(novel, labels)
     }
     PinMark(pinned = novel.pinned)
 }

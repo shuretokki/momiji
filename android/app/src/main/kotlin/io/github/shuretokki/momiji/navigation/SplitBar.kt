@@ -147,9 +147,10 @@ private fun ContinueMenuTitle(title: NovelRecord) {
     }
     Column {
         LabeledName(title.name, label, MomijiTheme.text.name, 2)
-        LabeledNote(label) {
+        val chapter = title.place?.name.orEmpty()
+        LabeledNote(label, hasChapter = chapter.isNotBlank()) {
             Text(
-                title.place?.name.orEmpty(),
+                chapter,
                 color = MomijiTheme.colors.textSoft,
                 style = MomijiTheme.text.note,
                 maxLines = 2,
