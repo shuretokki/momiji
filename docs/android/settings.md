@@ -40,7 +40,7 @@ you add or remove one. Each installed plugin defines its own options.
 | Black background | Appearance | Off | `appearance.json` | Black background in Soft dark mode |
 | Font | Appearance | Inter | `appearance.json` | App typeface. With Inter, a title's large name uses Libron |
 | Text size | Appearance | 100% | `appearance.json` | App text scale |
-| Navigation | Appearance | Label | `appearance.json` | Main tab layout |
+| Navigation | Appearance | Pages and Continue | `appearance.json` | Main tab layout |
 | Start page | Appearance | Home | `appearance.json` | First tab on app start |
 | Home top | Appearance | Cover | `appearance.json` | Large cover for a started title or greeting with a reading card |
 | Novel and comic labels | Appearance | Above name | `appearance.json` | Label position and style when format filters appear |

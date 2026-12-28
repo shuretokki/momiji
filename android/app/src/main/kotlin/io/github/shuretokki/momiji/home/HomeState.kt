@@ -1,5 +1,6 @@
 package io.github.shuretokki.momiji.home
 
+import io.github.shuretokki.momiji.appearance.HomeTop
 import io.github.shuretokki.momiji.library.NovelShelf
 import io.github.shuretokki.momiji.plugin.InstalledPlugin
 import io.github.shuretokki.momiji.source.FirstStep
@@ -13,6 +14,7 @@ import io.github.shuretokki.momiji.source.FirstStep
  * @property step Setup action, or null if a plugin is installed.
  * @property offers What sources answered so far.
  * @property updates Plugins with a newer version in their list.
+ * @property top Layout for a latest title.
  */
 internal data class HomeState(
     val shelf: NovelShelf,
@@ -20,7 +22,8 @@ internal data class HomeState(
     val today: Long,
     val step: FirstStep?,
     val offers: Offers,
-    val updates: List<InstalledPlugin>
+    val updates: List<InstalledPlugin>,
+    val top: HomeTop = HomeTop.Cover
 ) {
     val newsCount get() =
         shelf.fresh.size + updates.size + offers.needsCheck.size

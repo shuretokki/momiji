@@ -41,6 +41,18 @@ class AppearanceSerializerTest {
         assertEquals(Appearance(), got)
         assertEquals(KindLabel.Above, got.kindLabel)
         assertEquals(HomeTop.Cover, got.homeTop)
+        assertEquals(NavigationStyle.Split, got.navigation)
+    }
+
+    @Test
+    fun serializer_loadsLegacyNavigationNames() = runBlocking {
+        for (name in listOf("Label", "Dock", "Bar")) {
+            val json = """{"navigation":"$name"}"""
+            val got = AppearanceSerializer.readFrom(
+                json.byteInputStream()
+            )
+            assertEquals(NavigationStyle.valueOf(name), got.navigation)
+        }
     }
 
     @Test

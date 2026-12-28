@@ -8,7 +8,7 @@ data class Appearance(
     val style: Style = Style.Crisp,
     val corners: Corners = Corners.Round,
     val scheme: Scheme = Scheme.Brown,
-    val navigation: NavigationStyle = NavigationStyle.Label,
+    val navigation: NavigationStyle = NavigationStyle.Split,
     val black: Boolean = false,
     val flat: Boolean = false,
     val font: Typeface? = null,
@@ -62,6 +62,7 @@ enum class Scheme {
 
 @Serializable
 enum class NavigationStyle {
+    Split,
     Label,
     Dock,
     Bar

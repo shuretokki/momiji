@@ -13,18 +13,13 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.shuretokki.momiji.R
-import io.github.shuretokki.momiji.appearance.Appearance
 import io.github.shuretokki.momiji.appearance.HomeTop
-import io.github.shuretokki.momiji.appearance.appearanceStore
 import io.github.shuretokki.momiji.design.EmptyNotice
 import io.github.shuretokki.momiji.design.FoldRow
 import io.github.shuretokki.momiji.design.MomijiButton
@@ -70,18 +65,14 @@ internal fun HomeScreen(
     modifier: Modifier = Modifier,
     frame: TabFrame = TabFrame()
 ) {
-    val store = LocalContext.current.appearanceStore
-    val look by store.data.collectAsStateWithLifecycle<Appearance?>(
-        null
-    )
-    val homeTop = look?.homeTop ?: return
-    val cover = when (homeTop) {
+    val cover = when (state.top) {
         HomeTop.Cover -> state.shelf.latestHomeTitle(null) != null
         HomeTop.Card -> false
     }
     val origin = rememberCoverOrigin()
     val list = rememberLazyListState()
     val reading = rememberHomeReading(state.shelf, list, cover)
+    TrackContinueCard(list, callbacks.pages.onContinueCardVisible)
     val busy = refresh is HomeRefreshState.Checking
     val pull = rememberHomePull(busy, callbacks.requests.refresh)
     val hasHero = reading?.hero != null
@@ -179,24 +170,17 @@ private fun LazyListScope.coverRows(
     val choice = reading.choice
     if (choice != null) {
         item("home-kind-filter") {
-            val gap = if (hero ==
-                null
-            ) {
-                PageSize.strip
-            } else {
-                Dimens.spaceSm
-            }
-            val top =
-                WindowInsets.safeDrawing.only(WindowInsetsSides.Top)
-            val inset = if (hero != null) {
-                Modifier
-            } else {
+            val top = WindowInsets.safeDrawing
+                .only(WindowInsetsSides.Top)
+            val place = if (hero == null) {
                 Modifier.windowInsetsPadding(top)
+                    .padding(top = PageSize.strip)
+            } else {
+                Modifier.padding(top = Dimens.spaceSm)
             }
             KindFilter(
                 choice,
-                inset.padding(top = gap)
-                    .padding(horizontal = Dimens.spaceMd)
+                place.padding(horizontal = Dimens.spaceMd)
             )
         }
     }
@@ -387,5 +371,6 @@ internal class HomeRequests(
 
 internal class HomePageActions(
     val onPlugins: () -> Unit,
-    val onSettings: () -> Unit
+    val onSettings: () -> Unit,
+    val onContinueCardVisible: ((Boolean) -> Unit)? = null
 )

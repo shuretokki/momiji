@@ -25,6 +25,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalDensity
+import androidx.navigation3.runtime.NavKey
 import io.github.shuretokki.momiji.design.FadeMark
 import io.github.shuretokki.momiji.design.FoldRow
 import io.github.shuretokki.momiji.design.MomijiButton
@@ -42,9 +43,22 @@ import io.github.shuretokki.momiji.design.pageSlideSpring
 import io.github.shuretokki.momiji.design.pulse
 import io.github.shuretokki.momiji.design.shapeHeight
 import io.github.shuretokki.momiji.design.timedFade
+import io.github.shuretokki.momiji.library.NovelKey
+import io.github.shuretokki.momiji.library.NovelRecord
+import io.github.shuretokki.momiji.library.ReadingPlace
+import io.github.shuretokki.momiji.navigation.ContinueReading
+import io.github.shuretokki.momiji.navigation.Home
+import io.github.shuretokki.momiji.navigation.SplitBar
+import io.github.shuretokki.momiji.plugin.ChapterPath
+import io.github.shuretokki.momiji.plugin.NovelPath
+import io.github.shuretokki.momiji.plugin.SourceKey
 import io.github.shuretokki.momiji.shared.Dimens
 
 internal val motionSamples = listOf(
+    Sample(
+        "SplitBar",
+        "Tap a tab or hold Continue to pick a reading place."
+    ) { SplitBarSample() },
     Sample(
         "Springs",
         "Anything that moves or changes size. Each name says where."
@@ -129,6 +143,43 @@ internal val motionSamples = listOf(
         MotionSwatch(Modifier.pulse())
     }
 )
+
+@Composable
+private fun SplitBarSample() {
+    var tab by remember { mutableStateOf<NavKey>(Home) }
+    var homeCardVisible by remember { mutableStateOf(false) }
+    var titles by remember {
+        val src = SourceKey("https://example.org/list", "gallery")
+        mutableStateOf(
+            listOf("Pepper & Carrot", "Morning Pages").map {
+                NovelRecord(
+                    NovelKey(src, NovelPath(it)),
+                    it,
+                    "Gallery",
+                    place = ReadingPlace(
+                        ChapterPath("/1"),
+                        "Chapter 1",
+                        1
+                    )
+                )
+            }
+        )
+    }
+    Column {
+        SplitBar(
+            tab,
+            { tab = it },
+            ContinueReading(titles, homeCardVisible) {
+                titles =
+                    listOf(it) + titles.filter { other -> other != it }
+            }
+        )
+        MomijiButton(
+            "Toggle Home card",
+            { homeCardVisible = !homeCardVisible }
+        )
+    }
+}
 
 @Composable
 private fun MotionToggle(boxes: @Composable (Boolean) -> Unit) {

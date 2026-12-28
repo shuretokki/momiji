@@ -2,6 +2,9 @@ package io.github.shuretokki.momiji.home
 
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.snapshotFlow
 import io.github.shuretokki.momiji.library.KindChoice
 import io.github.shuretokki.momiji.library.NovelRecord
 import io.github.shuretokki.momiji.library.NovelShelf
@@ -46,6 +49,39 @@ internal fun rememberHomeReading(
         }
     }
     return HomeReading(shelf.latestHomeTitle(choice?.picked), pick)
+}
+
+/**
+ * Report whether Home's own Continue button is on screen.
+ *
+ * If at least half of a Continue row is visible, report true.
+ * When Home leaves composition, report false.
+ *
+ * @param list Scroll state of Home's rows.
+ * @param emit Receives visibility changes, or null to skip reports.
+ */
+@Composable
+internal fun TrackContinueCard(
+    list: LazyListState,
+    emit: ((Boolean) -> Unit)?
+) {
+    if (emit == null) return
+    DisposableEffect(emit) { onDispose { emit(false) } }
+    LaunchedEffect(list, emit) {
+        snapshotFlow {
+            val info = list.layoutInfo
+            info.visibleItemsInfo.any { row ->
+                val key = row.key as? String
+                val top = maxOf(row.offset, info.viewportStartOffset)
+                val end = minOf(
+                    row.offset + row.size,
+                    info.viewportEndOffset
+                )
+                key?.startsWith("continue:") == true && row.size > 0 &&
+                    (end - top) * 2 >= row.size
+            }
+        }.collect { emit(it) }
+    }
 }
 
 /**

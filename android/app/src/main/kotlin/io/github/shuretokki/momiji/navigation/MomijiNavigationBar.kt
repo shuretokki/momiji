@@ -11,6 +11,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
@@ -21,6 +22,7 @@ import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.wrapContentWidth
@@ -51,6 +53,7 @@ import io.github.shuretokki.momiji.R
 import io.github.shuretokki.momiji.appearance.NavigationStyle
 import io.github.shuretokki.momiji.design.IconSize
 import io.github.shuretokki.momiji.design.MomijiTheme
+import io.github.shuretokki.momiji.design.RowSize
 import io.github.shuretokki.momiji.design.dockFadeSpring
 import io.github.shuretokki.momiji.design.dockSpring
 import io.github.shuretokki.momiji.design.pickQuiet
@@ -64,19 +67,26 @@ import io.github.shuretokki.momiji.shared.Dimens
  * Show Home, Browse, Library, and Search in a bar or floating dock.
  *
  * @param selected Key of a main tab to mark as active.
- * @param style Full-width bar or dock with optional active tab label.
+ * @param style Layout for tabs and any reading shortcut.
  * @param onSelect Action for any tab press, even on an active tab.
  * @param modifier Layout for this navigation bar or dock.
+ * @param reading Reading shortcut and history for Split, if available.
  */
 @Composable
-fun MomijiNavigationBar(
+internal fun MomijiNavigationBar(
     selected: NavKey,
     style: NavigationStyle,
     onSelect: (NavKey) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    reading: ContinueReading? = null
 ) = when (style) {
+    NavigationStyle.Split ->
+        SplitBar(selected, onSelect, reading, modifier)
+
     NavigationStyle.Bar -> TabBar(selected, onSelect, modifier)
+
     NavigationStyle.Dock -> Dock(selected, false, onSelect, modifier)
+
     NavigationStyle.Label -> Dock(selected, true, onSelect, modifier)
 }
 
@@ -92,6 +102,7 @@ private class Tab(
 )
 
 private val TAB_HEIGHT = 50.dp
+internal val DOCK_HEIGHT = TAB_HEIGHT + Dimens.spaceXs * 2
 
 private val navigationTabs = listOf(
     Tab(
@@ -139,7 +150,7 @@ private fun TabBar(
     }
 }
 
-private val barInsets
+internal val barInsets
     @Composable get() = WindowInsets.safeDrawing.only(
         WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom
     )
@@ -213,7 +224,7 @@ private fun Dock(
  * @return Modifier that draws a fade into this theme's page color.
  */
 @Composable
-private fun Modifier.dockFade(): Modifier {
+internal fun Modifier.dockFade(): Modifier {
     val page = MomijiTheme.colors.page
     return drawBehind {
         val top = -DOCK_FADE_RISE.toPx()
@@ -224,6 +235,38 @@ private fun Modifier.dockFade(): Modifier {
         )
         val area = Size(size.width, size.height - top)
         drawRect(fade, Offset(0f, top), area)
+    }
+}
+
+internal val SPLIT_TABS_WIDTH =
+    RowSize.touch * navigationTabs.size + Dimens.spaceXs * 2
+
+/**
+ * Mark an active page with a filled icon in a floating tab group.
+ *
+ * @param selected Key of a main tab to mark as active.
+ * @param onSelect Action for any tab press, including a repeat press.
+ * @param modifier Layout for this capsule.
+ */
+@Composable
+internal fun SplitTabs(
+    selected: NavKey,
+    onSelect: (NavKey) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val colors = MomijiTheme.colors
+    Row(
+        modifier.surface(MomijiTheme.shapes.small, colors.card)
+            .padding(Dimens.spaceXs).selectableGroup()
+    ) {
+        navigationTabs.forEach { tab ->
+            val on = tab.key == selected
+            Box(
+                Modifier.width(RowSize.touch).heightIn(min = TAB_HEIGHT)
+                    .pickQuiet(on, Role.Tab) { onSelect(tab.key) },
+                Alignment.Center
+            ) { TabIcon(tab, on, false, tabTint(on, colors.text)) }
+        }
     }
 }
 

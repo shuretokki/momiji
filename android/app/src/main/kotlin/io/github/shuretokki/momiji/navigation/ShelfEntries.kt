@@ -14,6 +14,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavKey
+import io.github.shuretokki.momiji.appearance.Appearance
 import io.github.shuretokki.momiji.design.TabFrame
 import io.github.shuretokki.momiji.home.HiddenNovel
 import io.github.shuretokki.momiji.home.HomeCallbacks
@@ -55,24 +56,19 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 
 /**
- * Register Home, Library, and full lists with shared shelf actions.
+ * Register Home and connect its reading and shelf actions.
  *
- * @param stack Back stack that receives novel and shelf links.
- * @param frame Live tab layout for Home and Library.
- * @param onBrowse Action for Browse from an empty Library.
+ * @param stack Back stack that receives Home's links.
+ * @param frame Live tab layout for Home.
+ * @param appearance Live preferences that select Home's top layout.
+ * @param onContinueCardVisible Receives true when at least half of
+ *     Home's Continue card is visible. Use null to skip these reports.
  */
-internal fun EntryProviderScope<NavKey>.shelfEntries(
+internal fun EntryProviderScope<NavKey>.homeEntry(
     stack: NavBackStack<NavKey>,
     frame: State<TabFrame>,
-    onBrowse: () -> Unit
-) {
-    homeEntry(stack, frame)
-    libraryEntries(stack, frame, onBrowse)
-}
-
-private fun EntryProviderScope<NavKey>.homeEntry(
-    stack: NavBackStack<NavKey>,
-    frame: State<TabFrame>
+    appearance: State<Appearance>,
+    onContinueCardVisible: ((Boolean) -> Unit)?
 ) {
     entry<Home>(metadata = { mapOf(ROUTE_KEY to it) }) {
         val app = momijiApp()
@@ -85,14 +81,10 @@ private fun EntryProviderScope<NavKey>.homeEntry(
         WithShelf(stack) { shelf, callbacks ->
             val today = app.novels.today()
             val state = homeState(shelf, offers, plugins, today)
+                .copy(top = appearance.value.homeTop)
             val hide = pickSourceName?.let { name ->
                 { p: NovelPage ->
-                    val _ = scope.launch {
-                        val key = NovelKey(p.source, p.path)
-                        val now = System.currentTimeMillis()
-                        val novel = HiddenNovel(key, p.name, name, now)
-                        app.homeCache.setHiddenAloud(novel, app.notices)
-                    }
+                    val _ = scope.launch { app.hideHomePick(p, name) }
                 }
             }
             WithQuickLook(stack, hide) { peek ->
@@ -104,11 +96,27 @@ private fun EntryProviderScope<NavKey>.homeEntry(
                     }
                     peek(p)
                 }
-                val calls = homeCallbacks(stack, model, callbacks, show)
+                val calls = homeCallbacks(
+                    stack,
+                    model,
+                    callbacks,
+                    show,
+                    onContinueCardVisible
+                )
                 HomeScreen(state, calls, refresh, frame = frame.value)
             }
         }
     }
+}
+
+private suspend fun MomijiApplication.hideHomePick(
+    page: NovelPage,
+    sourceName: String
+) {
+    val key = NovelKey(page.source, page.path)
+    val now = System.currentTimeMillis()
+    val novel = HiddenNovel(key, page.name, sourceName, now)
+    homeCache.setHiddenAloud(novel, notices)
 }
 
 private fun homeModel(app: MomijiApplication) = HomeViewModel(
@@ -201,7 +209,8 @@ private fun homeCallbacks(
     stack: NavBackStack<NavKey>,
     model: HomeViewModel,
     callbacks: ShelfCallbacks,
-    peek: (NovelPage, Boolean) -> Unit
+    peek: (NovelPage, Boolean) -> Unit,
+    onContinueCardVisible: ((Boolean) -> Unit)?
 ) = HomeCallbacks(
     callbacks,
     onSource = { stack.open(it.page()) },
@@ -209,11 +218,19 @@ private fun homeCallbacks(
     requests = HomeRequests(model::refresh, model::retry),
     pages = HomePageActions(
         { stack.open(PluginsPage) },
-        { stack.open(Settings) }
+        { stack.open(Settings) },
+        onContinueCardVisible
     )
 )
 
-private fun EntryProviderScope<NavKey>.libraryEntries(
+/**
+ * Register Library and its full shelf lists with shared shelf actions.
+ *
+ * @param stack Back stack that receives library links.
+ * @param frame Live tab layout for Library.
+ * @param onBrowse Action for Browse from an empty Library.
+ */
+internal fun EntryProviderScope<NavKey>.libraryEntries(
     stack: NavBackStack<NavKey>,
     frame: State<TabFrame>,
     onBrowse: () -> Unit
@@ -263,11 +280,7 @@ internal fun WithShelf(
     val callbacks = remember(stack) {
         ShelfCallbacks(
             onNovel = { stack.open(it) },
-            onRead = { novel ->
-                novel.place?.let {
-                    stack.open(ReadPage(novel.page(), it))
-                }
-            },
+            onRead = stack::resumeReading,
             onHold = { held = it },
             onList = { stack.open(ShelfPage(it)) }
         )
@@ -280,4 +293,15 @@ internal fun WithShelf(
             }
         }
     }
+}
+
+/**
+ * Open a title at its saved chapter and position.
+ *
+ * If a title has no saved place, keep this page on top.
+ *
+ * @param novel Title with a saved reading place, if any.
+ */
+internal fun NavBackStack<NavKey>.resumeReading(novel: NovelRecord) {
+    novel.place?.let { open(ReadPage(novel.page(), it)) }
 }

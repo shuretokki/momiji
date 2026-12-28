@@ -77,6 +77,8 @@
     <string name="website">Website</string>
     <string name="read">Read</string>
     <string name="resume">Continue</string>
+    <string name="resume_title">Continue %1$s</string>
+    <string name="switch_title">Switch title</string>
     <string name="save">Save to library</string>
     <string name="unsave">Remove from library</string>
     <string name="pin">Pin</string>
@@ -420,6 +422,7 @@
         <item>Square</item>
     </string-array>
     <string-array name="navigation_styles">
+        <item>Pages and Continue</item>
         <item>Label</item>
         <item>Icons</item>
         <item>Bar</item>

@@ -14,10 +14,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.focus.focusProperties
@@ -81,38 +83,60 @@ private fun AppShell(
     modifier: Modifier = Modifier
 ) {
     val stack = rememberStack(appearance.start)
-    val notices = momijiApp().notices
-    val prefs = rememberUpdatedState(appearance)
-    val bar = remember { BarMotion() }
-    val taps = remember {
-        MutableSharedFlow<Unit>(extraBufferCapacity = 1)
-    }
     // a page change must not stop an undo that already began.
     val scope = rememberCoroutineScope()
     val capsule = remember(stack, scope) {
         NoticeBar(scope, stack::open)
     }
     CompositionLocalProvider(LocalNoticeBar provides capsule) {
-        Scaffold(
-            modifier.fillMaxSize().background(MomijiTheme.colors.page),
-            containerColor = Color.Transparent,
-            contentWindowInsets = WindowInsets(0, 0, 0, 0),
-            snackbarHost = { NoticeHost(notices) },
-            bottomBar = {
-                TabNavigation(stack, appearance.navigation, bar) {
-                    stack.tapTab(it, taps)
-                }
-            }
-        ) { pad ->
-            val space = pad.calculateBottomPadding()
-            val frame = rememberUpdatedState(
-                remember(space, taps) { TabFrame(space, taps) }
-            )
-            val pages =
-                stack.screenEntries(prefs, frame, scope, onChange)
-            CoverTransitions(stack.last()) {
-                AppDisplay(stack, bar, pages)
-            }
+        AppScaffold(stack, appearance, scope, onChange, modifier)
+    }
+}
+
+@Composable
+private fun AppScaffold(
+    stack: NavBackStack<NavKey>,
+    appearance: Appearance,
+    scope: CoroutineScope,
+    onChange: ((Appearance) -> Appearance) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val bar = remember { BarMotion() }
+    var homeCardVisible by remember { mutableStateOf(false) }
+    val emit = remember { { seen: Boolean -> homeCardVisible = seen } }
+    val taps = remember {
+        MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+    }
+    val onContinueCardVisible = emit.takeIf {
+        appearance.navigation == NavigationStyle.Split
+    }
+    Scaffold(
+        modifier.fillMaxSize().background(MomijiTheme.colors.page),
+        containerColor = Color.Transparent,
+        contentWindowInsets = WindowInsets(0, 0, 0, 0),
+        snackbarHost = { NoticeHost(momijiApp().notices) },
+        bottomBar = {
+            TabNavigation(
+                stack,
+                appearance.navigation,
+                bar,
+                homeCardVisible
+            ) { stack.tapTab(it, taps) }
+        }
+    ) { pad ->
+        val space = pad.calculateBottomPadding()
+        val frame = rememberUpdatedState(
+            remember(space, taps) { TabFrame(space, taps) }
+        )
+        val pages = stack.screenEntries(
+            rememberUpdatedState(appearance),
+            frame,
+            scope,
+            onChange,
+            onContinueCardVisible
+        )
+        CoverTransitions(stack.last()) {
+            AppDisplay(stack, bar, pages)
         }
     }
 }
@@ -142,24 +166,49 @@ private fun TabNavigation(
     stack: NavBackStack<NavKey>,
     style: NavigationStyle,
     bar: BarMotion,
+    homeCardVisible: Boolean,
     onSelect: (NavKey) -> Unit
-) = MomijiNavigationBar(
-    stack.last { it in tabs },
-    style,
-    onSelect,
-    Modifier.graphicsLayer {
-        val gone = size.height + DOCK_FADE_RISE.toPx()
-        translationY = (1f - bar.shown()) * gone
-    }.focusProperties { canFocus = stack.last() in tabs }
-)
+) {
+    val selected = stack.last { it in tabs }
+    val reading = if (style == NavigationStyle.Split) {
+        val shelf by momijiApp().novels.shelf
+            .collectAsStateWithLifecycle(null)
+        ContinueReading(
+            titles = remember(shelf) {
+                shelf?.continueTitles().orEmpty()
+            },
+            homeCardVisible = homeCardVisible,
+            onRead = stack::resumeReading
+        )
+    } else {
+        null
+    }
+    MomijiNavigationBar(
+        selected,
+        style,
+        onSelect,
+        Modifier.graphicsLayer {
+            val gone = size.height + DOCK_FADE_RISE.toPx()
+            translationY = (1f - bar.shown()) * gone
+        }.focusProperties { canFocus = stack.last() in tabs },
+        reading
+    )
+}
 
 private fun NavBackStack<NavKey>.screenEntries(
     appearance: State<Appearance>,
     frame: State<TabFrame>,
     scope: CoroutineScope,
-    onChange: ((Appearance) -> Appearance) -> Unit
+    onChange: ((Appearance) -> Appearance) -> Unit,
+    onContinueCardVisible: ((Boolean) -> Unit)?
 ): (NavKey) -> NavEntry<NavKey> = entryProvider {
-    shelfEntries(this@screenEntries, frame) {
+    homeEntry(
+        this@screenEntries,
+        frame,
+        appearance,
+        onContinueCardVisible
+    )
+    libraryEntries(this@screenEntries, frame) {
         selectTab(Browse)
     }
     pluginEntries(this@screenEntries, frame)
