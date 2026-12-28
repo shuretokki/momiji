@@ -1,5 +1,6 @@
 package io.github.shuretokki.momiji.navigation
 
+import io.github.shuretokki.momiji.appearance.NavigationStyle
 import io.github.shuretokki.momiji.library.NovelKey
 import io.github.shuretokki.momiji.library.NovelRecord
 import io.github.shuretokki.momiji.library.NovelShelf
@@ -13,6 +14,14 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class SplitBarTest {
+    @Test
+    fun navigationStyle_enablesContinueOnlyForSplit() {
+        assertEquals(
+            listOf(NavigationStyle.Split),
+            NavigationStyle.entries.filter { it.hasContinue }
+        )
+    }
+
     @Test
     fun showContinue_requiresHistoryOnEveryTab() {
         for (tab in listOf(Home, Browse, Library, Search)) {

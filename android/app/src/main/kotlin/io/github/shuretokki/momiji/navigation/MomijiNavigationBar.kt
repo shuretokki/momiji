@@ -2,13 +2,7 @@ package io.github.shuretokki.momiji.navigation
 
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.expandHorizontally
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -23,14 +17,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -39,14 +30,10 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.drawOutline
-import androidx.compose.ui.graphics.drawscope.translate
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.navigation3.runtime.NavKey
 import io.github.shuretokki.momiji.R
@@ -54,12 +41,9 @@ import io.github.shuretokki.momiji.appearance.NavigationStyle
 import io.github.shuretokki.momiji.design.IconSize
 import io.github.shuretokki.momiji.design.MomijiTheme
 import io.github.shuretokki.momiji.design.RowSize
-import io.github.shuretokki.momiji.design.dockFadeSpring
-import io.github.shuretokki.momiji.design.dockSpring
 import io.github.shuretokki.momiji.design.pickQuiet
 import io.github.shuretokki.momiji.design.pickRow
 import io.github.shuretokki.momiji.design.surface
-import io.github.shuretokki.momiji.design.tabSizeSpring
 import io.github.shuretokki.momiji.design.tabTintSpring
 import io.github.shuretokki.momiji.shared.Dimens
 
@@ -80,17 +64,16 @@ internal fun MomijiNavigationBar(
     modifier: Modifier = Modifier,
     reading: ContinueReading? = null
 ) = when (style) {
-    NavigationStyle.Split ->
-        SplitBar(selected, onSelect, reading, modifier)
+    NavigationStyle.Split, NavigationStyle.Pages -> SplitBar(
+        selected,
+        onSelect,
+        reading,
+        modifier
+    )
 
     NavigationStyle.Bar -> TabBar(selected, onSelect, modifier)
-
-    NavigationStyle.Dock -> Dock(selected, false, onSelect, modifier)
-
-    NavigationStyle.Label -> Dock(selected, true, onSelect, modifier)
 }
 
-private val DOCK_WIDTH = 320.dp
 internal val DOCK_FADE_RISE = 24.dp
 private const val DOCK_FADE_END = 0.4f
 
@@ -181,43 +164,6 @@ private fun BarTab(
     }
 }
 
-@Composable
-private fun Dock(
-    selected: NavKey,
-    labels: Boolean,
-    onSelect: (NavKey) -> Unit,
-    modifier: Modifier = Modifier
-) {
-    val shape = MomijiTheme.shapes.small
-    val textScale = LocalDensity.current.fontScale.coerceAtLeast(1f)
-    Row(
-        modifier.fillMaxWidth().dockFade()
-            .windowInsetsPadding(barInsets).wrapContentWidth().padding(
-                Dimens.spaceSm
-            )
-            .widthIn(max = DOCK_WIDTH * textScale).fillMaxWidth()
-            .surface(shape, MomijiTheme.colors.card)
-            .padding(Dimens.spaceXs).dockHighlight(selected, labels)
-            .selectableGroup()
-    ) {
-        navigationTabs.forEach { tab ->
-            val on = tab.key == selected
-            val label = labels && on
-            val share by animateFloatAsState(
-                if (label) 2f else 1f,
-                dockSpring
-            )
-            DockTab(
-                tab,
-                on,
-                label,
-                onClick = { onSelect(tab.key) },
-                modifier = Modifier.weight(share)
-            )
-        }
-    }
-}
-
 /**
  * Fade content out from just above a floating dock.
  *
@@ -267,72 +213,6 @@ internal fun SplitTabs(
     }
 }
 
-/**
- * Draw one highlight that glides to a selected tab.
- *
- * @param selected Key of a main tab to highlight.
- * @param labels Whether to make this highlight wide enough for a label.
- * @return Modifier that draws a highlight behind this tab's content.
- */
-@Composable
-private fun Modifier.dockHighlight(
-    selected: NavKey,
-    labels: Boolean
-): Modifier {
-    val idx = navigationTabs.indexOfFirst { it.key == selected }
-    val pos by animateFloatAsState(idx.toFloat(), dockSpring)
-    val shape = MomijiTheme.shapes.small
-    val brush = MomijiTheme.colors.hero
-    val span = if (labels) 2 else 1
-    val total = navigationTabs.size + span - 1
-    return drawBehind {
-        val unit = size.width / total
-        val area = Size(unit * span, size.height)
-        val x = unit * pos
-        val rtl = layoutDirection == LayoutDirection.Rtl
-        translate(if (rtl) size.width - area.width - x else x) {
-            val pill = shape.createOutline(area, layoutDirection, this)
-            drawOutline(pill, brush)
-        }
-    }
-}
-
-@Composable
-private fun DockTab(
-    tab: Tab,
-    selected: Boolean,
-    showLabel: Boolean,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    val colors = MomijiTheme.colors
-    val tint = tabTint(selected, colors.onHero)
-    val cell = modifier.heightIn(min = TAB_HEIGHT)
-        .clip(MomijiTheme.shapes.small)
-        .pickQuiet(selected, Role.Tab, onClick = onClick)
-        .padding(Dimens.spaceXs)
-    Row(
-        cell,
-        Arrangement.Center,
-        Alignment.CenterVertically
-    ) {
-        TabIcon(tab, selected, showLabel, tint)
-        AnimatedVisibility(
-            showLabel,
-            enter = fadeIn(dockFadeSpring) +
-                expandHorizontally(tabSizeSpring),
-            exit = fadeOut(dockFadeSpring) +
-                shrinkHorizontally(tabSizeSpring)
-        ) {
-            TabLabel(
-                tab,
-                tint,
-                Modifier.padding(start = Dimens.spaceXs)
-            )
-        }
-    }
-}
-
 @Composable
 private fun tabTint(selected: Boolean, active: Color): Color {
     val soft = MomijiTheme.colors.textSoft
@@ -354,13 +234,8 @@ private fun TabIcon(
 )
 
 @Composable
-private fun TabLabel(
-    tab: Tab,
-    tint: Color,
-    modifier: Modifier = Modifier
-) = Text(
+private fun TabLabel(tab: Tab, tint: Color) = Text(
     stringResource(tab.label),
-    modifier,
     color = tint,
     maxLines = 1,
     softWrap = false,

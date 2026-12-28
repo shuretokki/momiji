@@ -449,8 +449,7 @@
     </string-array>
     <string-array name="navigation_styles">
         <item>Pages and Continue</item>
-        <item>Label</item>
-        <item>Icons</item>
+        <item>Pages</item>
         <item>Bar</item>
     </string-array>
     <string-array name="appearance_schemes">

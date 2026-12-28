@@ -1,6 +1,8 @@
 package io.github.shuretokki.momiji.appearance
 
+import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.JsonNames
 
 @Serializable
 data class Appearance(
@@ -60,12 +62,16 @@ enum class Scheme {
     Grey
 }
 
+@OptIn(ExperimentalSerializationApi::class)
 @Serializable
 enum class NavigationStyle {
     Split,
-    Label,
-    Dock,
-    Bar
+
+    @JsonNames("Label", "Dock")
+    Pages,
+    Bar;
+
+    internal val hasContinue get() = this == Split
 }
 
 /** Page that opens first. */
