@@ -29,7 +29,7 @@ import kotlinx.coroutines.flow.emptyFlow
  * @param modifier Layout for this page within its system insets.
  * @param frame Supplies taps that return this page to its top.
  * @param action Pinned controls at top end, or null for no controls.
- * @param content Scrolling content that starts with an empty strip.
+ * @param content Scrolling content below or behind pinned controls.
  */
 @Composable
 internal fun TabPage(
@@ -39,7 +39,13 @@ internal fun TabPage(
     action: (@Composable () -> Unit)? = null,
     content: @Composable () -> Unit
 ) {
-    val edges = WindowInsetsSides.Top + WindowInsetsSides.Horizontal
+    val top = WindowInsets.safeDrawing.only(WindowInsetsSides.Top)
+    val sides = WindowInsetsSides.Horizontal
+    val edges = if (scroll.underStatusBar) {
+        sides
+    } else {
+        sides + WindowInsetsSides.Top
+    }
     LaunchedEffect(frame.taps, scroll) {
         frame.taps.collect { scroll.toTop() }
     }
@@ -47,12 +53,18 @@ internal fun TabPage(
         modifier.fillMaxSize()
             .windowInsetsPadding(WindowInsets.safeDrawing.only(edges))
     ) {
-        Box(Modifier.softTopEdge(scroll.offset, PageSize.strip)) {
+        val edge = if (scroll.underStatusBar) {
+            Modifier
+        } else {
+            Modifier.softTopEdge(scroll.offset, PageSize.strip)
+        }
+        Box(edge) {
             content()
         }
         if (action != null) {
             Box(
                 Modifier.align(Alignment.TopEnd)
+                    .windowInsetsPadding(top)
                     .padding(horizontal = Dimens.spaceMd)
                     .height(PageSize.strip),
                 Alignment.Center
@@ -75,9 +87,16 @@ internal class TabFrame(
     val taps: Flow<Unit> = emptyFlow()
 )
 
-/** What a tab page needs to know about its scrolling content. */
+/**
+ * Supply scroll behavior for a tab page and its pinned controls.
+ *
+ * @property offset Scroll distance from page start in pixels.
+ * @property underStatusBar Whether content draws behind system icons.
+ * @property toTop Action that returns to page start.
+ */
 internal class TabScroll(
     val offset: () -> Float,
+    val underStatusBar: Boolean = false,
     val toTop: suspend () -> Unit
 )
 
@@ -93,8 +112,9 @@ internal fun ScrollState.tabScroll() =
 /**
  * Connect a lazy list to a tab's header and repeat taps on its tab.
  *
- * @return Tab scroll that uses [headerOffset] and animates back to
- *     its first row.
+ * @receiver List to scroll when a person taps an open tab.
+ * @param underStatusBar Whether content draws behind system icons.
+ * @return Scroll behavior with an infinite offset past item zero.
  */
-internal fun LazyListState.tabScroll() =
-    TabScroll(::headerOffset) { animateScrollToItem(0) }
+internal fun LazyListState.tabScroll(underStatusBar: Boolean = false) =
+    TabScroll(::headerOffset, underStatusBar) { animateScrollToItem(0) }

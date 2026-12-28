@@ -272,6 +272,7 @@
     <string name="text_and_navigation">Text and navigation</string>
     <string name="comfort">Comfort</string>
     <string name="start_page">Start page</string>
+    <string name="home_top">Home top</string>
     <string name="kind_label">Novel and comic labels</string>
     <string name="less_motion">Less motion</string>
     <string name="vibration">Vibration</string>
@@ -390,6 +391,10 @@
         <item>Home</item>
         <item>Browse</item>
         <item>Library</item>
+    </string-array>
+    <string-array name="home_tops">
+        <item>Cover</item>
+        <item>Card</item>
     </string-array>
     <string-array name="kind_labels">
         <item>Above name</item>

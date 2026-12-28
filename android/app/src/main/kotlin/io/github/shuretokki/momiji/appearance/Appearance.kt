@@ -16,7 +16,8 @@ data class Appearance(
     val start: StartPage = StartPage.Home,
     val lessMotion: Boolean = false,
     val vibration: Boolean = true,
-    val kindLabel: KindLabel = KindLabel.Above
+    val kindLabel: KindLabel = KindLabel.Above,
+    val homeTop: HomeTop = HomeTop.Cover
 ) {
     /** Picked font, or a default. */
     val typeface get() = font ?: Typeface.Inter
@@ -81,3 +82,6 @@ enum class KindLabel {
     Word,
     Icon
 }
+
+@Serializable
+enum class HomeTop { Cover, Card }

@@ -49,6 +49,8 @@ Hover comes with our desktop version. Read-only fields come with a page that nee
 ## Parts that show something
 
 - Pages: `TabPage`, `PageTop`, `PageBack`, `WelcomeTop`, `PageTitle`, `PinnedPage`, `SubPage`, `EmptyNotice`, `NoticeHost`, `SpokenStatus`, `CountBadge`.
+- Home cover uses `WelcomeMark` over artwork. Gallery shows artwork,
+  a title gradient fallback, and a long heading.
 - Panels: `MomijiSheet`, `MomijiDialog`, `DialogText`, `AnchoredMenu`.
   Comics use a clear `MomijiSheet` for live picture adjustments.
 - Motion: `FoldRow` folds optional rows. `FadeMark` fades small marks.

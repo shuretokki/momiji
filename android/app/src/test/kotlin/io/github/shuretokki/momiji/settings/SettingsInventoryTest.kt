@@ -1,6 +1,7 @@
 package io.github.shuretokki.momiji.settings
 
 import io.github.shuretokki.momiji.R
+import io.github.shuretokki.momiji.appearance.HomeTop
 import io.github.shuretokki.momiji.appearance.KindLabel
 import java.io.File
 import org.junit.Assert.assertEquals
@@ -99,6 +100,14 @@ class SettingsInventoryTest {
                 "Icon on cover"
             ),
             KindLabel.entries.map { choice("kind_labels", it.ordinal) }
+        )
+    }
+
+    @Test
+    fun homeTop_matchesAppearanceChoiceOrder() {
+        assertEquals(
+            listOf("Cover", "Card"),
+            HomeTop.entries.map { choice("home_tops", it.ordinal) }
         )
     }
 

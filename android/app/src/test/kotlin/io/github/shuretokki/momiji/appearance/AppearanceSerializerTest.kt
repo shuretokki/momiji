@@ -22,7 +22,8 @@ class AppearanceSerializerTest {
             start = StartPage.Library,
             lessMotion = true,
             vibration = false,
-            kindLabel = KindLabel.Icon
+            kindLabel = KindLabel.Icon,
+            homeTop = HomeTop.Card
         )
         val buf = ByteArrayOutputStream()
         AppearanceSerializer.writeTo(want, buf)
@@ -39,6 +40,7 @@ class AppearanceSerializerTest {
         )
         assertEquals(Appearance(), got)
         assertEquals(KindLabel.Above, got.kindLabel)
+        assertEquals(HomeTop.Cover, got.homeTop)
     }
 
     @Test

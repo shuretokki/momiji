@@ -42,6 +42,7 @@ you add or remove one. Each installed plugin defines its own options.
 | Text size | Appearance | 100% | `appearance.json` | App text scale |
 | Navigation | Appearance | Label | `appearance.json` | Main tab layout |
 | Start page | Appearance | Home | `appearance.json` | First tab on app start |
+| Home top | Appearance | Cover | `appearance.json` | Large cover for a started title or greeting with a reading card |
 | Novel and comic labels | Appearance | Above name | `appearance.json` | Label position and style when format filters appear |
 | Less motion | Appearance | Off | `appearance.json` | Amount of app motion |
 | Vibration | Appearance | On | `appearance.json` | App touch feedback |
@@ -52,7 +53,8 @@ you add or remove one. Each installed plugin defines its own options.
 | Check all | Plugins | — | — | Checks installed plugins |
 
 Library, source catalogs, and Search offer All, Novels, and Comics when
-your saved or started titles include both formats. Choices start at All
+your saved or started titles include both formats. Home offers these
+choices in Cover mode once you start a title. Choices start at All
 on each page and reset when only one format remains. Titles with unknown
 formats appear under All. Choose Above name, Beside chapter, Word on
 cover, or Icon on cover to change labels alongside these filters.

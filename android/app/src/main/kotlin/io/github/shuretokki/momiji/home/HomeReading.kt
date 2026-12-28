@@ -1,0 +1,73 @@
+package io.github.shuretokki.momiji.home
+
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.runtime.Composable
+import io.github.shuretokki.momiji.library.KindChoice
+import io.github.shuretokki.momiji.library.NovelRecord
+import io.github.shuretokki.momiji.library.NovelShelf
+import io.github.shuretokki.momiji.library.filterLinks
+import io.github.shuretokki.momiji.library.hasBothKinds
+import io.github.shuretokki.momiji.library.rememberKindChoice
+import io.github.shuretokki.momiji.library.resolveLinkKind
+import io.github.shuretokki.momiji.plugin.TitleKind
+import io.github.shuretokki.momiji.plugin.source
+
+/**
+ * Describe reading shortcuts when Home uses a full-width cover.
+ *
+ * @property hero Featured title, or null if none matches a format.
+ * @property choice Format controls, or null without both kinds.
+ */
+internal class HomeReading(
+    val hero: NovelRecord?,
+    val choice: KindChoice?
+)
+
+/**
+ * Keep a format choice and find a matching title by last reading time.
+ *
+ * @param shelf Records that determine available formats and artwork.
+ * @param list Scroll state to reset when a format changes.
+ * @param enabled Whether Home uses its cover layout.
+ * @return Cover and controls, or null for greeting and card layout.
+ */
+@Composable
+internal fun rememberHomeReading(
+    shelf: NovelShelf,
+    list: LazyListState,
+    enabled: Boolean
+): HomeReading? {
+    if (!enabled) return null
+    val choice = rememberKindChoice(shelf.hasBothKinds)
+    val pick = choice?.let {
+        KindChoice(it.picked) { kind ->
+            it.onPick(kind)
+            list.requestScrollToItem(0)
+        }
+    }
+    return HomeReading(shelf.latestHomeTitle(choice?.picked), pick)
+}
+
+/**
+ * Keep matching Home titles in their original order.
+ *
+ * @receiver Full Home state, including both formats and source notices.
+ * @param kind Selected format, or null to keep every title.
+ * @return Home state with matching titles and all source notices.
+ */
+internal fun HomeState.forKind(kind: TitleKind?): HomeState {
+    if (kind == null) return this
+    val mixed = suggestions.mixed.filter {
+        shelf.resolveLinkKind(it.link, it.source) == kind
+    }
+    val rails = suggestions.rails.mapNotNull {
+        val links = shelf.filterLinks(it.novels, it.plugin.source, kind)
+        if (links.isEmpty()) null else it.copy(novels = links)
+    }
+    return copy(
+        shelf = shelf.copy(
+            novels = shelf.novels.filter { it.kind == kind }
+        ),
+        suggestions = Suggestions(mixed, rails)
+    )
+}

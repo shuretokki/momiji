@@ -99,6 +99,7 @@ internal val topicSettings = mapOf<SettingsTopic?, List<Int>>(
         R.string.text_size,
         R.string.appearance_navigation,
         R.string.start_page,
+        R.string.home_top,
         R.string.kind_label,
         R.string.less_motion,
         R.string.vibration

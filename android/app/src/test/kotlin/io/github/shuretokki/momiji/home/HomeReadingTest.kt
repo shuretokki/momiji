@@ -1,0 +1,110 @@
+package io.github.shuretokki.momiji.home
+
+import io.github.shuretokki.momiji.library.NovelKey
+import io.github.shuretokki.momiji.library.NovelRecord
+import io.github.shuretokki.momiji.library.NovelShelf
+import io.github.shuretokki.momiji.library.ReadingPlace
+import io.github.shuretokki.momiji.plugin.ChapterPath
+import io.github.shuretokki.momiji.plugin.NovelLink
+import io.github.shuretokki.momiji.plugin.NovelPath
+import io.github.shuretokki.momiji.plugin.SourceKey
+import io.github.shuretokki.momiji.plugin.TitleKind
+import io.github.shuretokki.momiji.plugin.healthTestPlugin
+import io.github.shuretokki.momiji.plugin.source
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Test
+
+class HomeReadingTest {
+    @Test
+    fun latestHomeTitle_usesLastReadWithinKind() {
+        val novel = record(1, TitleKind.Novel).copy(pinned = true)
+        val comic = record(2, TitleKind.Comic)
+        val newer = record(3, TitleKind.Novel)
+        val saved = record(4, TitleKind.Comic).copy(place = null)
+        val shelf = NovelShelf(listOf(comic, novel, saved, newer))
+
+        assertEquals(newer, shelf.latestHomeTitle(null))
+        assertEquals(newer, shelf.latestHomeTitle(TitleKind.Novel))
+        assertEquals(comic, shelf.latestHomeTitle(TitleKind.Comic))
+    }
+
+    @Test
+    fun latestHomeTitle_omitsUnstartedKindAndKeepsUnknownInAll() {
+        val known = record(1, TitleKind.Novel)
+        val peek =
+            known.copy(place = known.place?.copy(sample = true))
+        val unknown = record(2, null)
+        val shelf = NovelShelf(listOf(peek, unknown))
+
+        assertNull(shelf.latestHomeTitle(TitleKind.Novel))
+        assertNull(shelf.latestHomeTitle(TitleKind.Comic))
+        assertEquals(unknown, shelf.latestHomeTitle(null))
+        assertNull(NovelShelf().latestHomeTitle(null))
+    }
+
+    @Test
+    fun jumpBackTitles_limitsDistinctMatchingRecordsInShelfOrder() {
+        val novels = (1..8).map { record(it, TitleKind.Novel) }
+        val first = novels.first().copy(pinned = true)
+        val hero = novels.last()
+        val comic = record(9, TitleKind.Comic)
+        val shelf = NovelShelf(listOf(first, comic) + novels)
+
+        assertEquals(
+            listOf(first) + novels.subList(2, 7).reversed(),
+            shelf.jumpBackTitles(0, hero, TitleKind.Novel)
+        )
+        assertEquals(
+            listOf(comic),
+            shelf.jumpBackTitles(
+                0,
+                hero,
+                TitleKind.Comic
+            )
+        )
+    }
+
+    @Test
+    fun forKind_filtersRecordsAndSuggestionsUsingKnownFormats() {
+        val plugin = healthTestPlugin
+        val comic = record(1, TitleKind.Comic).copy(
+            key = NovelKey(plugin.source, NovelPath("comic"))
+        )
+        val novel = record(2, TitleKind.Novel)
+        val link = NovelLink(comic.name, comic.key.path)
+        val other =
+            NovelLink(novel.name, novel.key.path, kind = novel.kind)
+        val pick = Offer(plugin, link)
+        val state = HomeState(
+            NovelShelf(listOf(novel, comic)),
+            Suggestions(
+                listOf(Offer(plugin, other), pick),
+                listOf(Popular(plugin, listOf(other, link)))
+            ),
+            today = 0,
+            step = null,
+            offers = Offers(),
+            updates = emptyList()
+        )
+        val shown = state.forKind(TitleKind.Comic)
+
+        assertEquals(state, state.forKind(null))
+        assertEquals(listOf(comic), shown.shelf.novels)
+        assertEquals(listOf(pick), shown.suggestions.mixed)
+        assertEquals(
+            listOf(link.copy(kind = TitleKind.Comic)),
+            shown.suggestions.rails.single().novels
+        )
+    }
+
+    private fun record(n: Int, kind: TitleKind?) = NovelRecord(
+        NovelKey(SourceKey("", "sample"), NovelPath("title-$n")),
+        "Title $n",
+        "Sample",
+        saved = true,
+        place = ReadingPlace(ChapterPath("chapter-1"), "Chapter 1", 1),
+        readAtMs = n.toLong(),
+        saidKind = kind
+    )
+}

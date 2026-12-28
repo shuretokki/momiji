@@ -139,7 +139,7 @@ private fun CheckNews(
  * @param state Shelf with unread chapter counts for saved novels.
  */
 @Composable
-internal fun HomeTop(state: HomeState) {
+internal fun HomeGreeting(state: HomeState) {
     var hour by remember { mutableIntStateOf(LocalTime.now().hour) }
     LifecycleResumeEffect(Unit) {
         hour = LocalTime.now().hour
