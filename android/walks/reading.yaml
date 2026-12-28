@@ -1,4 +1,4 @@
-appId: io.github.shuretokki.sonnet.speed
+appId: io.github.shuretokki.momiji.speed
 ---
 - launchApp:
     clearState: true

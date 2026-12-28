@@ -78,7 +78,7 @@ export interface Plugin {
   imageRequestInit?: unknown;
   filters?: Record<string, FilterDefinition>;
   pluginSettings?: unknown;
-  sonnet?: unknown;
+  momiji?: unknown;
   popularNovels: (
     page: number,
     options: {
@@ -211,7 +211,7 @@ const declared = {
   filters: (target: Plugin): Json => ({ ...target.filters }),
   settings: (target: Plugin) =>
     parseSettingDefinitions(target.pluginSettings),
-  details: (target: Plugin) => parseDetails(target.sonnet),
+  details: (target: Plugin) => parseDetails(target.momiji),
   pictureHeaders: (target: Plugin): Json =>
     pictureHeadersSchema.safeParse(target.imageRequestInit).data
       ?.headers ?? {},
@@ -328,7 +328,7 @@ async function answer(json: string, id: number) {
 
 Object.assign(globalThis, {
   fetch: fetchApi,
-  sonnet: {
+  momiji: {
     configure,
     load: (evaluate: Evaluate) => {
       const module: PluginModule = { exports: {} };

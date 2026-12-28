@@ -48,9 +48,9 @@ declare module "@libs/fetch" {
     | Array<Json>
     | { [key: string]: Json };
 
-  /** Configure a page request sent through Sonnet. */
+  /** Configure a page request sent through Momiji. */
   export interface FetchOptions {
-    /** Set an HTTP method. If you omit this field, Sonnet sends GET. */
+    /** Set an HTTP method. If you omit this field, Momiji sends GET. */
     method?: string;
     /** Send headers using Headers or a record of text values. */
     headers?: Headers | Record<string, string>;
@@ -76,7 +76,7 @@ declare module "@libs/fetch" {
     status: number;
     /** Give this response's URL after redirects. */
     url: string;
-    /** Look up response headers. Sonnet removes Set-Cookie headers. */
+    /** Look up response headers. Momiji removes Set-Cookie headers. */
     headers: ResponseHeaders;
 
     /**
@@ -95,7 +95,7 @@ declare module "@libs/fetch" {
   }
 
   /**
-   * Request a page through Sonnet.
+   * Request a page through Momiji.
    *
    * @param url - Page address to request.
    * @param options - Optional HTTP method, headers, and body.
@@ -174,7 +174,7 @@ declare module "@libs/pluginError" {
   }
 
   /**
-   * Build a failure that Sonnet can classify by code.
+   * Build a failure that Momiji can classify by code.
    *
    * @param code - Failure category, also used as default text.
    * @param message - Optional text that describes this failure.

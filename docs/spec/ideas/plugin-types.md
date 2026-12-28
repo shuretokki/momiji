@@ -32,8 +32,8 @@ Plugin methods currently promise JSON. TypeScript accepts misspelled fields, and
 ## Alternatives Considered
 
 - Keep JSON return types. Authors would still find mistakes at runtime.
-- Generate types from host schemas. Generators can keep hover text. Direct generation would expose loose values that Sonnet accepts for older plugins and add a dependency and build step for a small set of types. Hand-written types keep those legacy values out of author contracts. A compile-time check keeps those contracts aligned with host schemas.
-- Bundle declarations with `dts-bundle-generator`. Version 10.0.0 needs TypeScript below 7. Sonnet uses TypeScript 7.1. Our SDK can ship by folder copy without a bundler.
+- Generate types from host schemas. Generators can keep hover text. Direct generation would expose loose values that Momiji accepts for older plugins and add a dependency and build step for a small set of types. Hand-written types keep those legacy values out of author contracts. A compile-time check keeps those contracts aligned with host schemas.
+- Bundle declarations with `dts-bundle-generator`. Version 10.0.0 needs TypeScript below 7. Momiji uses TypeScript 7.1. Our SDK can ship by folder copy without a bundler.
 
 ## MVP Scope
 

@@ -31,7 +31,7 @@ const savedGlobals = {
   setTimeout: globalThis.setTimeout,
 };
 const hostSchema = z.object({
-  sonnet: z.object({
+  momiji: z.object({
     load: z.custom<(evaluate: Evaluate) => string>(),
     start: z.custom<(json: string) => string>(),
   }),
@@ -62,7 +62,7 @@ beforeAll(async () => {
   ]);
   const run = z.custom<Evaluate>().parse(fn);
   await import("#host/host.ts");
-  expect(hostSchema.parse(globalThis).sonnet.load(run)).toBe(
+  expect(hostSchema.parse(globalThis).momiji.load(run)).toBe(
     "pepper-carrot",
   );
 });
@@ -75,7 +75,7 @@ const receive = async () =>
   messageSchema.parse(JSON.parse(await next()));
 
 function start(call: PluginCall): void {
-  hostSchema.parse(globalThis).sonnet.start(JSON.stringify(call));
+  hostSchema.parse(globalThis).momiji.start(JSON.stringify(call));
 }
 
 async function answerPage(path: string, body: string): Promise<void> {

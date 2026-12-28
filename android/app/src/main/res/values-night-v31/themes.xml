@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="Theme.Sonnet" parent="android:Theme.Material.NoActionBar">
+    <style name="Theme.Momiji" parent="android:Theme.Material.NoActionBar">
         <item name="android:windowBackground">@color/start_background</item>
         <item name="android:windowSplashScreenAnimatedIcon">@drawable/ic_start_dark</item>
     </style>

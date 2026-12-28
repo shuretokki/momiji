@@ -10,10 +10,10 @@ plugins {
 }
 
 android {
-    namespace = "io.github.shuretokki.sonnet"
+    namespace = "io.github.shuretokki.momiji"
     compileSdk { version = release(37) { minorApiLevel = 2 } }
     defaultConfig {
-        applicationId = "io.github.shuretokki.sonnet"
+        applicationId = "io.github.shuretokki.momiji"
         minSdk = 26
         targetSdk = 37
         versionCode = 1

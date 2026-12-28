@@ -24,7 +24,7 @@ Our buttons cannot show that they are working, our fields cannot show an error, 
 
 Keep one table in `docs/android/parts.md` with a row for each design part and a column for each state. A unit test reads it. A new part without a row fails, and so does a row whose part is gone. Each cell holds `yes`, `later` or `no`.
 
-Finish states that current pages or downloads use. An action that is null turns a part off everywhere, as `SonnetButton` already does. Pages use shared spinners, bars and dividers, and our `material` rule stops allowing Google's own.
+Finish states that current pages or downloads use. An action that is null turns a part off everywhere, as `MomijiButton` already does. Pages use shared spinners, bars and dividers, and our `material` rule stops allowing Google's own.
 
 ## Alternatives Considered
 

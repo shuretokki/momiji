@@ -4,7 +4,7 @@ import path from "node:path";
 import StyleDictionary from "style-dictionary";
 import type { TransformedToken } from "style-dictionary/types";
 
-const kotlinPackage = "io.github.shuretokki.sonnet.shared";
+const kotlinPackage = "io.github.shuretokki.momiji.shared";
 const kotlinDir = "android/app/src/generated/kotlin";
 const webDir = "web/generated";
 const generatedPaths = [
@@ -69,7 +69,7 @@ async function generate(root: string) {
 }
 
 async function findStale() {
-  const root = await mkdtemp(path.join(tmpdir(), "sonnet-sync-"));
+  const root = await mkdtemp(path.join(tmpdir(), "momiji-sync-"));
   try {
     await generate(root.replaceAll("\\", "/"));
     const same = await Promise.all(

@@ -1,23 +1,23 @@
 import { expect, test } from "bun:test";
 import { parseWalkFailures } from "./walk.ts";
 
-test("reads Sonnet ANRs and crashes in log order", () => {
+test("reads Momiji ANRs and crashes in log order", () => {
   const log = [
     "--------- beginning of events",
-    "I/am_anr  : [0,1824,io.github.shuretokki.sonnet.speed,0," +
+    "I/am_anr  : [0,1824,io.github.shuretokki.momiji.speed,0," +
       "Input dispatching timed out (reader, 5000 ms)]",
-    "I/am_crash: [0,1830,io.github.shuretokki.sonnet.debug:worker,0," +
+    "I/am_crash: [0,1830,io.github.shuretokki.momiji.debug:worker,0," +
       "java.lang.IllegalStateException,Bad chapter, 1,Reader.kt,42,0]",
   ].join("\r\n");
   expect(parseWalkFailures(log)).toEqual([
     {
       tag: "am_anr",
-      app: "io.github.shuretokki.sonnet.speed",
+      app: "io.github.shuretokki.momiji.speed",
       reason: "Input dispatching timed out (reader, 5000 ms)",
     },
     {
       tag: "am_crash",
-      app: "io.github.shuretokki.sonnet.debug:worker",
+      app: "io.github.shuretokki.momiji.debug:worker",
       reason: "java.lang.IllegalStateException,Bad chapter, 1",
     },
   ]);
@@ -25,12 +25,12 @@ test("reads Sonnet ANRs and crashes in log order", () => {
 
 test("reads crash events without a recoverable flag", () => {
   const log =
-    "I/am_crash: [0,1830,io.github.shuretokki.sonnet,0," +
+    "I/am_crash: [0,1830,io.github.shuretokki.momiji,0," +
     "java.lang.Error,,Reader.kt,42]";
   expect(parseWalkFailures(log)).toEqual([
     {
       tag: "am_crash",
-      app: "io.github.shuretokki.sonnet",
+      app: "io.github.shuretokki.momiji",
       reason: "java.lang.Error,",
     },
   ]);
@@ -38,14 +38,14 @@ test("reads crash events without a recoverable flag", () => {
 
 test("detects a crash with a log message across several lines", () => {
   const log = [
-    "I/am_crash: [0,1830,io.github.shuretokki.sonnet,0," +
+    "I/am_crash: [0,1830,io.github.shuretokki.momiji,0," +
       "java.lang.Error,Bad chapter",
     "I/am_crash: Missing title,Reader.kt,42,0]",
   ].join("\n");
   expect(parseWalkFailures(log)).toEqual([
     {
       tag: "am_crash",
-      app: "io.github.shuretokki.sonnet",
+      app: "io.github.shuretokki.momiji",
       reason: "java.lang.Error,Bad chapter",
     },
   ]);
@@ -53,12 +53,12 @@ test("detects a crash with a log message across several lines", () => {
 
 test("ignores other apps, tags, and incomplete events", () => {
   const log = [
-    "I/am_anr  : [0,1824,com.example.other,0,Sonnet was open]",
+    "I/am_anr  : [0,1824,com.example.other,0,Momiji was open]",
     "I/am_crash: [0,1830,com.example.other,0," +
-      "java.lang.Error,io.github.shuretokki.sonnet,Reader.kt,42,0]",
-    "I/am_kill : [0,1824,io.github.shuretokki.sonnet,0,Force stop]",
-    "I/am_anr  : [0,1824,io.github.shuretokki.sonnet,0]",
-    "E/AndroidRuntime: I/am_anr: [0,1,io.github.shuretokki.sonnet,0,x]",
+      "java.lang.Error,io.github.shuretokki.momiji,Reader.kt,42,0]",
+    "I/am_kill : [0,1824,io.github.shuretokki.momiji,0,Force stop]",
+    "I/am_anr  : [0,1824,io.github.shuretokki.momiji,0]",
+    "E/AndroidRuntime: I/am_anr: [0,1,io.github.shuretokki.momiji,0,x]",
   ].join("\n");
   expect(parseWalkFailures(log)).toEqual([]);
 });

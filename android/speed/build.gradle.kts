@@ -5,7 +5,7 @@ plugins {
 }
 
 android {
-    namespace = "io.github.shuretokki.sonnet.speed.benchmark"
+    namespace = "io.github.shuretokki.momiji.speed.benchmark"
     compileSdk { version = release(37) { minorApiLevel = 2 } }
     targetProjectPath = ":app"
     experimentalProperties["android.experimental.self-instrumenting"] =

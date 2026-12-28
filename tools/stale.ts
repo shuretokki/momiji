@@ -86,7 +86,7 @@ async function showStale() {
   const files = run([...diff, "--no-renames", base, "--", root])
     .split("\n")
     .filter(Boolean);
-  const dir = await mkdtemp(join(tmpdir(), "sonnet-stale-"));
+  const dir = await mkdtemp(join(tmpdir(), "momiji-stale-"));
   try {
     await Promise.all(
       files.map((file) => {

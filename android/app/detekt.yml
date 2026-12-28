@@ -71,11 +71,11 @@ style:
         reason: 'Use sharedCover.'
       - value: 'androidx.compose.foundation.layout.height'
         reason: 'Text grows. Use heightIn, or shapeHeight without text.'
-      - value: 'io.github.shuretokki.sonnet.design.outlined'
+      - value: 'io.github.shuretokki.momiji.design.outlined'
         reason: 'Use surface.'
       - value: 'androidx.compose.foundation.shape.RoundedCornerShape'
-        reason: 'Use a shape from SonnetTheme.shapes.'
-      - value: 'io.github.shuretokki.sonnet.design.pressRow'
+        reason: 'Use a shape from MomijiTheme.shapes.'
+      - value: 'io.github.shuretokki.momiji.design.pressRow'
         reason: 'Use PressRow, ActionRow or LinkRow.'
   ForbiddenImport/material:
     active: true
@@ -102,134 +102,134 @@ style:
     excludes: ['**/design/**', '**/test/**', '**/reader/Chapter*.kt']
     forbiddenImports:
       - value: 'androidx.compose.ui.text.font.FontWeight'
-        reason: 'Use a style from SonnetTheme.text.'
+        reason: 'Use a style from MomijiTheme.text.'
   ForbiddenImport/text-size:
     active: true
     excludes: ['**/design/**', '**/reader/Chapter*.kt']
     forbiddenImports:
       - value: 'androidx.compose.ui.unit.sp'
-        reason: 'Use a style from SonnetTheme.text.'
+        reason: 'Use a style from MomijiTheme.text.'
       - value: 'androidx.compose.ui.unit.em'
-        reason: 'Use a style from SonnetTheme.text.'
+        reason: 'Use a style from MomijiTheme.text.'
   ForbiddenImport/base:
     active: true
     includes:
-      - '**/main/**/sonnet/shared/**'
-      - '**/main/**/sonnet/storage/**'
-      - '**/main/**/sonnet/verify/**'
+      - '**/main/**/momiji/shared/**'
+      - '**/main/**/momiji/storage/**'
+      - '**/main/**/momiji/verify/**'
     forbiddenImports:
-      - value: 'io.github.shuretokki.sonnet.*'
+      - value: 'io.github.shuretokki.momiji.*'
         reason: 'Base packages stand alone.'
   ForbiddenImport/data:
     active: true
     includes:
-      - '**/main/**/sonnet/appearance/**'
-      - '**/main/**/sonnet/content/**'
-      - '**/main/**/sonnet/plugin/**'
-      - '**/main/**/sonnet/routes/**'
+      - '**/main/**/momiji/appearance/**'
+      - '**/main/**/momiji/content/**'
+      - '**/main/**/momiji/plugin/**'
+      - '**/main/**/momiji/routes/**'
     forbiddenImports:
-      - value: 'io.github.shuretokki.sonnet.*'
+      - value: 'io.github.shuretokki.momiji.*'
         reason: 'Data packages hold no interface.'
     allowedImports:
-      - 'io.github.shuretokki.sonnet.plugin.*'
-      - 'io.github.shuretokki.sonnet.storage.*'
-      - 'io.github.shuretokki.sonnet.verify.*'
+      - 'io.github.shuretokki.momiji.plugin.*'
+      - 'io.github.shuretokki.momiji.storage.*'
+      - 'io.github.shuretokki.momiji.verify.*'
   ForbiddenImport/design:
     active: true
     includes:
-      - '**/main/**/sonnet/design/**'
+      - '**/main/**/momiji/design/**'
     forbiddenImports:
-      - value: 'io.github.shuretokki.sonnet.*'
+      - value: 'io.github.shuretokki.momiji.*'
         reason: 'Design parts know no sources or pages.'
     allowedImports:
-      - 'io.github.shuretokki.sonnet.R'
-      - 'io.github.shuretokki.sonnet.appearance.*'
-      - 'io.github.shuretokki.sonnet.shared.*'
+      - 'io.github.shuretokki.momiji.R'
+      - 'io.github.shuretokki.momiji.appearance.*'
+      - 'io.github.shuretokki.momiji.shared.*'
   ForbiddenImport/parts:
     active: true
     includes:
-      - '**/main/**/sonnet/chapters/**'
-      - '**/main/**/sonnet/source/**'
+      - '**/main/**/momiji/chapters/**'
+      - '**/main/**/momiji/source/**'
     forbiddenImports:
-      - value: 'io.github.shuretokki.sonnet.*'
+      - value: 'io.github.shuretokki.momiji.*'
         reason: 'Shared parts know no pages.'
     allowedImports:
-      - 'io.github.shuretokki.sonnet.R'
-      - 'io.github.shuretokki.sonnet.design.*'
-      - 'io.github.shuretokki.sonnet.plugin.*'
-      - 'io.github.shuretokki.sonnet.shared.*'
-      - 'io.github.shuretokki.sonnet.verify.*'
+      - 'io.github.shuretokki.momiji.R'
+      - 'io.github.shuretokki.momiji.design.*'
+      - 'io.github.shuretokki.momiji.plugin.*'
+      - 'io.github.shuretokki.momiji.shared.*'
+      - 'io.github.shuretokki.momiji.verify.*'
   ForbiddenImport/library:
     active: true
     includes:
-      - '**/main/**/sonnet/library/**'
+      - '**/main/**/momiji/library/**'
     forbiddenImports:
-      - value: 'io.github.shuretokki.sonnet.*'
+      - value: 'io.github.shuretokki.momiji.*'
         reason: 'Pages use library. Library uses no page.'
     allowedImports:
-      - 'io.github.shuretokki.sonnet.R'
-      - 'io.github.shuretokki.sonnet.design.*'
-      - 'io.github.shuretokki.sonnet.plugin.*'
-      - 'io.github.shuretokki.sonnet.routes.*'
-      - 'io.github.shuretokki.sonnet.shared.*'
-      - 'io.github.shuretokki.sonnet.source.*'
-      - 'io.github.shuretokki.sonnet.storage.*'
+      - 'io.github.shuretokki.momiji.R'
+      - 'io.github.shuretokki.momiji.design.*'
+      - 'io.github.shuretokki.momiji.plugin.*'
+      - 'io.github.shuretokki.momiji.routes.*'
+      - 'io.github.shuretokki.momiji.shared.*'
+      - 'io.github.shuretokki.momiji.source.*'
+      - 'io.github.shuretokki.momiji.storage.*'
   ForbiddenImport/pages:
     active: true
     includes:
-      - '**/main/**/sonnet/home/**'
-      - '**/main/**/sonnet/novel/**'
-      - '**/main/**/sonnet/reader/**'
-      - '**/main/**/sonnet/settings/**'
+      - '**/main/**/momiji/home/**'
+      - '**/main/**/momiji/novel/**'
+      - '**/main/**/momiji/reader/**'
+      - '**/main/**/momiji/settings/**'
     forbiddenImports:
-      - value: 'io.github.shuretokki.sonnet.MainActivity'
+      - value: 'io.github.shuretokki.momiji.MainActivity'
         reason: 'Open other pages through a callback.'
-      - value: 'io.github.shuretokki.sonnet.navigation.*'
+      - value: 'io.github.shuretokki.momiji.navigation.*'
         reason: 'Open other pages through a callback.'
-      - value: 'io.github.shuretokki.sonnet.runtime.*'
+      - value: 'io.github.shuretokki.momiji.runtime.*'
         reason: 'Open other pages through a callback.'
-      - value: 'io.github.shuretokki.sonnet.browse.*'
+      - value: 'io.github.shuretokki.momiji.browse.*'
         reason: 'Open other pages through a callback.'
-      - value: 'io.github.shuretokki.sonnet.home.*'
+      - value: 'io.github.shuretokki.momiji.home.*'
         reason: 'Open other pages through a callback.'
-      - value: 'io.github.shuretokki.sonnet.novel.*'
+      - value: 'io.github.shuretokki.momiji.novel.*'
         reason: 'Open other pages through a callback.'
-      - value: 'io.github.shuretokki.sonnet.settings.*'
+      - value: 'io.github.shuretokki.momiji.settings.*'
         reason: 'Open other pages through a callback.'
   ForbiddenImport/browse:
     active: true
     includes:
-      - '**/main/**/sonnet/browse/**'
+      - '**/main/**/momiji/browse/**'
     forbiddenImports:
-      - value: 'io.github.shuretokki.sonnet.MainActivity'
+      - value: 'io.github.shuretokki.momiji.MainActivity'
         reason: 'Open other pages through a callback.'
-      - value: 'io.github.shuretokki.sonnet.navigation.*'
+      - value: 'io.github.shuretokki.momiji.navigation.*'
         reason: 'Open other pages through a callback.'
-      - value: 'io.github.shuretokki.sonnet.runtime.*'
+      - value: 'io.github.shuretokki.momiji.runtime.*'
         reason: 'Open other pages through a callback.'
-      - value: 'io.github.shuretokki.sonnet.home.*'
+      - value: 'io.github.shuretokki.momiji.home.*'
         reason: 'Open other pages through a callback.'
-      - value: 'io.github.shuretokki.sonnet.novel.*'
+      - value: 'io.github.shuretokki.momiji.novel.*'
         reason: 'Open other pages through a callback.'
-      - value: 'io.github.shuretokki.sonnet.reader.*'
+      - value: 'io.github.shuretokki.momiji.reader.*'
         reason: 'Open other pages through a callback.'
-      - value: 'io.github.shuretokki.sonnet.settings.*'
+      - value: 'io.github.shuretokki.momiji.settings.*'
         reason: 'Open other pages through a callback.'
   ForbiddenImport/runtime:
     active: true
     includes:
-      - '**/main/**/sonnet/runtime/**'
+      - '**/main/**/momiji/runtime/**'
     forbiddenImports:
-      - value: 'io.github.shuretokki.sonnet.MainActivity'
+      - value: 'io.github.shuretokki.momiji.MainActivity'
         reason: 'Navigation starts from runtime.'
-      - value: 'io.github.shuretokki.sonnet.navigation.*'
+      - value: 'io.github.shuretokki.momiji.navigation.*'
         reason: 'Navigation starts from runtime.'
   ForbiddenImport/navigation:
     active: true
     includes:
-      - '**/main/**/sonnet/navigation/**'
+      - '**/main/**/momiji/navigation/**'
     forbiddenImports:
-      - value: 'io.github.shuretokki.sonnet.MainActivity'
+      - value: 'io.github.shuretokki.momiji.MainActivity'
         reason: 'Only Android opens our activity.'
 comments:
   OutdatedDocumentation:

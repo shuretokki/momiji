@@ -17,7 +17,7 @@ const plugin = {
   site,
   lang: "en",
   version: "1.0.0",
-  sonnet: { hasAccounts: false, kind: "comic" },
+  momiji: { hasAccounts: false, kind: "comic" },
   popularNovels: (page: number) =>
     Promise.resolve(page === 1 ? [comic] : []),
   searchNovels: (term: string, page: number) => {

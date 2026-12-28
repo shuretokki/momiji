@@ -22,7 +22,7 @@ Sources can mix comics and novels. Novels can have illustrated pages.
 
 ## Recommended Direction
 
-Set `sonnet.kind` to `comic` or `novel` for a source. Return `kind`
+Set `momiji.kind` to `comic` or `novel` for a source. Return `kind`
 from `parseNovel` to override that source default for one title.
 Both fields are optional. Invalid values count as absent.
 

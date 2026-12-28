@@ -18,7 +18,7 @@ How might we make pages line up without checking every number by hand?
 
 ## Context
 
-Sonnet used 49 different sizes, about 180 of them typed straight into pages. Gaps of 14, 15, 16 and 18 look almost alike and never line up. Icons came in six small sizes, fades in 15 strengths. Library and Browse used an older settings row than Settings did.
+Momiji used 49 different sizes, about 180 of them typed straight into pages. Gaps of 14, 15, 16 and 18 look almost alike and never line up. Icons came in six small sizes, fades in 15 strengths. Library and Browse used an older settings row than Settings did.
 
 ## Recommended Direction
 

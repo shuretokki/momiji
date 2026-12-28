@@ -2,7 +2,7 @@
 
 Each part in our design folder has a line here. A unit test fails when a part is missing from this page, or when this page names a part that is gone.
 
-Pick a part here, then read its note in "Sonnet gallery". Add a state when a page needs it, with a sample, and change its cell.
+Pick a part here, then read its note in "Momiji gallery". Add a state when a page needs it, with a sample, and change its cell.
 
 ## Parts a person uses
 
@@ -17,9 +17,9 @@ Pick a part here, then read its note in "Sonnet gallery". Add a state when a pag
 
 | Part | Focus | Pressed | Picked | Off | Busy | Error |
 |---|---|---|---|---|---|---|
-| `SonnetButton` | yes | yes | no | yes | no | no |
+| `MomijiButton` | yes | yes | no | yes | no | no |
 | `BusyButton` | yes | yes | no | no | yes | no |
-| `SonnetIconButton` | yes | yes | no | yes | later | no |
+| `MomijiIconButton` | yes | yes | no | yes | later | no |
 | `PlainIconButton` | yes | yes | no | yes | later | no |
 | `IconCapsule` | yes | yes | no | yes | no | no |
 | `SettingsGear` | yes | yes | no | no | no | no |
@@ -49,8 +49,8 @@ Hover comes with our desktop version. Read-only fields come with a page that nee
 ## Parts that show something
 
 - Pages: `TabPage`, `PageTop`, `PageBack`, `WelcomeTop`, `PageTitle`, `PinnedPage`, `SubPage`, `EmptyNotice`, `NoticeHost`, `SpokenStatus`, `CountBadge`.
-- Panels: `SonnetSheet`, `SonnetDialog`, `DialogText`, `AnchoredMenu`.
-  Comics use a clear `SonnetSheet` for live picture adjustments.
+- Panels: `MomijiSheet`, `MomijiDialog`, `DialogText`, `AnchoredMenu`.
+  Comics use a clear `MomijiSheet` for live picture adjustments.
 - Motion: `FoldRow` folds optional rows. `FadeMark` fades small marks.
   `TurnCaret` turns to show an open row.
 - Pictures fade into a page with `PictureFade`.
@@ -58,7 +58,7 @@ Hover comes with our desktop version. Read-only fields come with a page that nee
 - Waiting: `Spinner`, `ProgressRing`, `LoadingBar`, `TextBone`, `CoverBone`, `CapsuleBone`.
 - Refresh: `StatusPill` shows pull progress, checking, new chapters,
   failed sites, or an up-to-date result.
-- Small pieces: `PluginIcon`, `SonnetDivider`.
+- Small pieces: `PluginIcon`, `MomijiDivider`.
 - Surfaces: `surface` clips, fills and outlines a shape.
 
 ## References
