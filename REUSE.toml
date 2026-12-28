@@ -80,6 +80,18 @@ SPDX-FileCopyrightText = "Tri Rianto Utomo"
 SPDX-License-Identifier = "Apache-2.0"
 
 [[annotations]]
+path = ["docs/readme/**"]
+precedence = "override"
+SPDX-FileCopyrightText = "Tri Rianto Utomo"
+SPDX-License-Identifier = "Apache-2.0"
+
+[[annotations]]
+path = ["docs/readme/hero-*.webp"]
+precedence = "override"
+SPDX-FileCopyrightText = ["SHUHO SATO", "Tri Rianto Utomo"]
+SPDX-License-Identifier = "Apache-2.0 AND CC0-1.0 AND LicenseRef-Black-Jack-Free-Reuse"
+
+[[annotations]]
 path = ["android/**"]
 precedence = "aggregate"
 SPDX-FileCopyrightText = [
