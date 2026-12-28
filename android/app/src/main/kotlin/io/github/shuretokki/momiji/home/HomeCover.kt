@@ -21,10 +21,10 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.BiasAlignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.graphics.Brush
@@ -47,6 +47,7 @@ import io.github.shuretokki.momiji.design.MomijiButton
 import io.github.shuretokki.momiji.design.MomijiTheme
 import io.github.shuretokki.momiji.design.PageSize
 import io.github.shuretokki.momiji.design.PlainIconButton
+import io.github.shuretokki.momiji.design.featuredCoverCrop
 import io.github.shuretokki.momiji.design.options
 import io.github.shuretokki.momiji.design.overCover
 import io.github.shuretokki.momiji.design.pressQuiet
@@ -61,6 +62,7 @@ import io.github.shuretokki.momiji.library.matchesKind
 import io.github.shuretokki.momiji.library.page
 import io.github.shuretokki.momiji.plugin.TitleKind
 import io.github.shuretokki.momiji.plugin.picture
+import io.github.shuretokki.momiji.routes.NovelPage
 import io.github.shuretokki.momiji.shared.Dimens
 import io.github.shuretokki.momiji.source.LabeledName
 import io.github.shuretokki.momiji.source.LabeledNote
@@ -74,8 +76,6 @@ private const val CLEAR_STOP = 0.3f
 private const val TOP_SHADE = 0.66f
 private const val NAME_SHADE = 0.66f
 private const val NOTE_SHADE = 0.92f
-private const val CROP_BIAS = -0.25f
-private val coverCrop = BiasAlignment(0f, CROP_BIAS)
 
 /**
  * Pick a title by last reading time within a format.
@@ -108,7 +108,7 @@ internal fun LazyListScope.homeCover(
         val actions = HomeCoverActions(
             open = {
                 origin.set(COVER_ORIGIN)
-                callbacks.onNovel(novel.page())
+                callbacks.onNovel(novel.homeCoverPage())
             },
             read = { callbacks.onRead(novel) },
             hold = options { callbacks.onHold(novel) }
@@ -121,6 +121,15 @@ internal fun LazyListScope.homeCover(
         )
     }
 }
+
+/**
+ * Keep artwork identity on a title route through Back and restoration.
+ *
+ * @receiver Title featured on Home.
+ * @return Title route with a featured origin if artwork is available.
+ */
+internal fun NovelRecord.homeCoverPage(): NovelPage =
+    page().copy(fromHomeCover = !cover.isNullOrBlank())
 
 /**
  * Supply actions for a featured title and its reading controls.
@@ -159,32 +168,61 @@ internal fun HomeCover(
     val textHeight = remember { mutableIntStateOf(0) }
     val page = MomijiTheme.colors.page
     val inset = WindowInsets.safeDrawing.only(WindowInsetsSides.Top)
-    val shade = with(LocalDensity.current) {
-        inset.getTop(this) + PageSize.strip.toPx() / 2
+    val moves = shareKey != null && !novel.cover.isNullOrBlank()
+    val fade = Modifier.coverFade(page, coverShade(inset)) {
+        textHeight.intValue
     }
     Box(
         modifier.fillMaxWidth().heightIn(min = min)
             .pressQuiet(hold = actions.hold, onClick = actions.open)
     ) {
-        CoverArtwork(
+        HomeArtwork(
             novel,
             artwork,
             shareKey,
-            Modifier.matchParentSize()
-        )
-        Box(
-            Modifier.matchParentSize().overCover()
-                .coverFade(page, shade) { textHeight.intValue }
+            Modifier.matchParentSize(),
+            fadeModifier = fade
         )
         CoverCopy(
             novel,
             actions,
-            Modifier.align(Alignment.BottomStart).overCover()
+            Modifier.align(Alignment.BottomStart)
+                .overCover(featured = moves)
                 .windowInsetsPadding(inset)
                 .padding(top = PageSize.strip + Dimens.spaceXl)
                 .padding(horizontal = Dimens.spaceMd)
                 .onSizeChanged { textHeight.intValue = it.height }
         )
+    }
+}
+
+@Composable
+@ReadOnlyComposable
+private fun coverShade(inset: WindowInsets): Float =
+    with(LocalDensity.current) {
+        inset.getTop(this) + PageSize.strip.toPx() / 2
+    }
+
+@Composable
+private fun HomeArtwork(
+    novel: NovelRecord,
+    artwork: Painter?,
+    shareKey: String?,
+    modifier: Modifier = Modifier,
+    fadeModifier: Modifier = Modifier
+) {
+    val key = shareKey?.takeUnless { novel.cover.isNullOrBlank() }
+    val stage = modifier.sharedCover(key, tile = false, featured = true)
+    Box(stage) {
+        CoverArtwork(
+            novel,
+            artwork,
+            shareKey.takeIf { key == null },
+            Modifier.fillMaxSize()
+        )
+        val shade = Modifier.matchParentSize()
+        val layer = if (key == null) shade.overCover() else shade
+        Box(layer.then(fadeModifier))
     }
 }
 
@@ -202,7 +240,7 @@ private fun CoverArtwork(
                 artwork,
                 null,
                 Modifier.fillMaxSize(),
-                coverCrop,
+                featuredCoverCrop,
                 ContentScale.Crop
             )
         } else {
@@ -217,7 +255,7 @@ private fun CoverArtwork(
                     null,
                     Modifier.fillMaxSize(),
                     placeholder = paint,
-                    alignment = coverCrop,
+                    alignment = featuredCoverCrop,
                     contentScale = ContentScale.Crop
                 )
             }

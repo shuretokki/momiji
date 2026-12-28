@@ -34,6 +34,7 @@ Each row describes a visible change or groups changes with matching motion. When
 | Hide a pick or undo a hide | Keyed tiles and rows fade and move. `NoticeHost` offers Undo | Snaps | done |
 | Pull to refresh Home | With a cover, content stays in place. Other rows follow a resisted pull and spring back. `StatusPill` fades and slides into its fixed strip. Its ring follows pull distance | Pill snaps. Rows without a cover follow touch, then snap back | done |
 | Scroll Home's cover or choose a format | Artwork scrolls with its page. Mark and system icons switch tint as artwork leaves their strip. A format choice swaps in its cover and returns to top | Same | instant — follow scrolling and format choice |
+| Open a title from Home's featured artwork or return with Back | Artwork and shades travel in square shared bounds with a common crop anchor. Each heading and its buttons fade as one group | Off | done |
 | Home refresh checks and finishes | `StatusPill` changes width with its label. Automatic checks show after 1 s. A manual result stays for 2.5 s | Text swaps at once. Ring stays still | done |
 | Missing source warning, Retry, No News, fresh chapters, and update rows come and go (H15, H19–H21) | `FoldRow` folds and fades | Snaps | done |
 | Missing source names and count change (H16) | Text swaps | Same | instant — source replies come in quick succession |

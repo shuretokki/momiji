@@ -4,6 +4,7 @@ import io.github.shuretokki.momiji.library.NovelKey
 import io.github.shuretokki.momiji.library.NovelRecord
 import io.github.shuretokki.momiji.library.NovelShelf
 import io.github.shuretokki.momiji.library.ReadingPlace
+import io.github.shuretokki.momiji.library.page
 import io.github.shuretokki.momiji.plugin.ChapterPath
 import io.github.shuretokki.momiji.plugin.NovelLink
 import io.github.shuretokki.momiji.plugin.NovelPath
@@ -11,11 +12,42 @@ import io.github.shuretokki.momiji.plugin.SourceKey
 import io.github.shuretokki.momiji.plugin.TitleKind
 import io.github.shuretokki.momiji.plugin.healthTestPlugin
 import io.github.shuretokki.momiji.plugin.source
+import io.github.shuretokki.momiji.routes.NovelPage
+import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class HomeReadingTest {
+    @Test
+    fun homeCoverPage_keepsFeaturedOriginAfterRestore() {
+        val novel = record(1, TitleKind.Novel).copy(cover = "cover.jpg")
+        val page = novel.homeCoverPage()
+        val saved = Json.decodeFromString<NovelPage>(
+            Json.encodeToString(page)
+        )
+
+        assertTrue(saved.fromHomeCover)
+        assertEquals(novel.cover, saved.cover)
+        assertEquals(novel.key.path, saved.path)
+    }
+
+    @Test
+    fun homeCoverPage_defaultsForMissingArtworkAndOrdinaryRoutes() {
+        val novel = record(1, TitleKind.Novel)
+        assertFalse(novel.homeCoverPage().fromHomeCover)
+        val blank = novel.copy(cover = " ").homeCoverPage()
+        assertFalse(blank.fromHomeCover)
+
+        val page = novel.copy(cover = "cover.jpg").page()
+        val json = Json.encodeToString(page)
+        assertFalse(json.contains("fromHomeCover"))
+        val saved = Json.decodeFromString<NovelPage>(json)
+        assertFalse(saved.fromHomeCover)
+    }
+
     @Test
     fun latestHomeTitle_usesLastReadWithinKind() {
         val novel = record(1, TitleKind.Novel).copy(pinned = true)
