@@ -1,11 +1,10 @@
 package io.github.shuretokki.momiji.navigation
 
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInHorizontally
-import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -17,28 +16,23 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.BiasAlignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.IntOffset
-import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.navigation3.runtime.NavKey
 import io.github.shuretokki.momiji.R
@@ -48,7 +42,6 @@ import io.github.shuretokki.momiji.design.IconSize
 import io.github.shuretokki.momiji.design.MomijiTheme
 import io.github.shuretokki.momiji.design.PressRow
 import io.github.shuretokki.momiji.design.dockFadeSpring
-import io.github.shuretokki.momiji.design.dockSpring
 import io.github.shuretokki.momiji.design.momijiMotion
 import io.github.shuretokki.momiji.design.pressFeedback
 import io.github.shuretokki.momiji.design.pressQuiet
@@ -66,11 +59,11 @@ private val CONTINUE_COVER_SIZE = 44.dp
 private val CONTINUE_INSET = 6.dp
 private val MENU_COVER_WIDTH = 32.dp
 private const val CONTINUE_TITLE_LIMIT = 5
-private val CONTINUE_SLIDE_SPRING =
-    momijiMotion.defaultSpatialSpec<IntOffset>()
+private val CONTINUE_WIDTH_SPRING =
+    momijiMotion.defaultSpatialSpec<IntSize>()
 
 /**
- * Center page tabs when a separate reading shortcut is unavailable.
+ * Center page tabs together with a reading shortcut when it shows.
  *
  * @param selected Active main tab.
  * @param onSelect Action for any tab press, including a repeat press.
@@ -91,46 +84,29 @@ internal fun SplitBar(
         reading.homeCardVisible,
         reading.titles.isNotEmpty()
     )
-    val bias by animateFloatAsState(if (show) -1f else 0f, dockSpring)
     val scale = MomijiTheme.text.scale * LocalDensity.current.fontScale
     val compact =
         maxWidth < COMPACT_WIDTH || scale >= COMPACT_TEXT_SCALE
-    val room = maxWidth - SPLIT_TABS_WIDTH - Dimens.spaceSm * 3
-    Box(Modifier.fillMaxWidth().padding(Dimens.spaceSm)) {
-        SplitTabs(
-            selected,
-            onSelect,
-            Modifier.align(BiasAlignment(bias, 0f))
-        )
+    Row(
+        Modifier.fillMaxWidth().padding(Dimens.spaceSm),
+        Arrangement.Center,
+        Alignment.CenterVertically
+    ) {
+        SplitTabs(selected, onSelect)
         if (reading != null) {
-            SlidingContinue(
-                reading,
+            AnimatedVisibility(
                 show,
-                compact,
-                Modifier.align(Alignment.CenterEnd)
-                    .widthIn(max = room.coerceAtLeast(0.dp))
-            )
+                enter = expandHorizontally(CONTINUE_WIDTH_SPRING) +
+                    fadeIn(dockFadeSpring),
+                exit = shrinkHorizontally(CONTINUE_WIDTH_SPRING) +
+                    fadeOut(dockFadeSpring)
+            ) {
+                Box(Modifier.padding(start = Dimens.spaceSm)) {
+                    ContinueCapsule(reading, compact)
+                }
+            }
         }
     }
-}
-
-@Composable
-private fun SlidingContinue(
-    reading: ContinueReading,
-    show: Boolean,
-    compact: Boolean,
-    modifier: Modifier = Modifier
-) {
-    val ltr = LocalLayoutDirection.current == LayoutDirection.Ltr
-    val edge: (Int) -> Int = { if (ltr) it else -it }
-    AnimatedVisibility(
-        show,
-        modifier,
-        enter = slideInHorizontally(CONTINUE_SLIDE_SPRING, edge) +
-            fadeIn(dockFadeSpring),
-        exit = slideOutHorizontally(CONTINUE_SLIDE_SPRING, edge) +
-            fadeOut(dockFadeSpring)
-    ) { ContinueCapsule(reading, compact) }
 }
 
 @Composable

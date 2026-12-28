@@ -238,9 +238,6 @@ internal fun Modifier.dockFade(): Modifier {
     }
 }
 
-internal val SPLIT_TABS_WIDTH =
-    RowSize.touch * navigationTabs.size + Dimens.spaceXs * 2
-
 /**
  * Mark an active page with a filled icon in a floating tab group.
  *
