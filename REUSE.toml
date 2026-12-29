@@ -197,6 +197,21 @@ SPDX-License-Identifier = "CC-BY-4.0"
 
 [[annotations]]
 path = [
+  "android/app/src/main/res/drawable-nodpi/comic_sample_6.webp",
+  "android/app/src/main/res/drawable-nodpi/comic_sample_7.webp",
+]
+precedence = "override"
+SPDX-FileCopyrightText = "SHUHO SATO"
+SPDX-License-Identifier = "LicenseRef-Black-Jack-Free-Reuse"
+
+[[annotations]]
+path = ["android/app/src/screenshotTestDefaultDebug/reference/**/*_Comic-sheet,*.png"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "SHUHO SATO"
+SPDX-License-Identifier = "LicenseRef-Black-Jack-Free-Reuse"
+
+[[annotations]]
+path = [
   "REUSE.toml",
   ".config/text/typos.toml",
   ".gitignore",

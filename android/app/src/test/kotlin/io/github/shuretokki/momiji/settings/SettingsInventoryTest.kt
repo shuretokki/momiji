@@ -55,8 +55,10 @@ class SettingsInventoryTest {
                 "reader/ComicOptions",
                 "reader/ReaderBehavior"
             ),
-            SettingsTopic.Appearance to
-                labels("settings/AppearanceScreen"),
+            SettingsTopic.Appearance to labels(
+                "settings/AppearanceScreen",
+                "settings/LauncherIconSetting"
+            ),
             SettingsTopic.Plugins to pluginLabels()
         )
         val index = topicSettings.mapValues { (_, ids) ->
@@ -116,29 +118,26 @@ class SettingsInventoryTest {
     fun navigationStyles_matchAppearanceChoiceOrder() {
         val labels = mapOf(
             NavigationStyle.Split to "Pages and Continue",
-            NavigationStyle.Label to "Label",
-            NavigationStyle.Dock to "Icons",
+            NavigationStyle.Pages to "Pages",
             NavigationStyle.Bar to "Bar"
         )
+        assertEquals(labels.keys.toList(), NavigationStyle.entries)
         assertEquals(
-            NavigationStyle.Split,
-            NavigationStyle.entries.first()
+            labels.values.toList(),
+            choices(NAVIGATION_CHOICE_KEY).toList()
         )
-        for ((style, label) in labels) {
-            assertEquals(
-                label,
-                choice(NAVIGATION_CHOICE_KEY, style.ordinal)
-            )
-        }
     }
 
     private fun text(id: Int) = strings.getValue(names.getValue(id))
 
-    private fun choice(array: String, index: Int): String {
+    private fun choice(array: String, index: Int) =
+        choices(array).elementAt(index)
+
+    private fun choices(array: String): Sequence<String> {
         val body = xml.substringAfter("<string-array name=\"$array\">")
             .substringBefore("</string-array>")
         return Regex("<item>(.*?)</item>").findAll(body)
-            .elementAt(index).groupValues[1]
+            .map { it.groupValues[1] }
     }
 
     private fun labels(vararg files: String): Set<String> {

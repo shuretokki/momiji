@@ -3,6 +3,9 @@ package io.github.shuretokki.momiji.appearance
 import androidx.datastore.core.CorruptionException
 import java.io.ByteArrayOutputStream
 import kotlinx.coroutines.runBlocking
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -45,13 +48,40 @@ class AppearanceSerializerTest {
     }
 
     @Test
-    fun serializer_loadsLegacyNavigationNames() = runBlocking {
-        for (name in listOf("Label", "Dock", "Bar")) {
-            val json = """{"navigation":"$name"}"""
+    fun serializer_migratesNavigationAndKeepsSettings() = runBlocking {
+        val cases = mapOf(
+            "Label" to NavigationStyle.Pages,
+            "Dock" to NavigationStyle.Pages,
+            "Pages" to NavigationStyle.Pages,
+            "Split" to NavigationStyle.Split,
+            "Bar" to NavigationStyle.Bar
+        )
+        for ((name, style) in cases) {
+            val json = """
+                {"navigation":"$name","mode":"Dark","start":"Browse"}
+            """.trimIndent()
             val got = AppearanceSerializer.readFrom(
                 json.byteInputStream()
             )
-            assertEquals(NavigationStyle.valueOf(name), got.navigation)
+            assertEquals(
+                name,
+                Appearance(
+                    mode = Mode.Dark,
+                    navigation = style,
+                    start = StartPage.Browse
+                ),
+                got
+            )
+            val buf = ByteArrayOutputStream()
+            AppearanceSerializer.writeTo(got, buf)
+            val saved = Json.parseToJsonElement(
+                buf.toByteArray().decodeToString()
+            ).jsonObject
+            assertEquals(
+                name,
+                style.name,
+                saved.getValue("navigation").jsonPrimitive.content
+            )
         }
     }
 

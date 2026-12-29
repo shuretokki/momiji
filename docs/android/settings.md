@@ -38,9 +38,10 @@ you add or remove one. Each installed plugin defines its own options.
 | Colour | Appearance | Brown | `appearance.json` | App colour scheme |
 | Flat cards and buttons | Appearance | Off | `appearance.json` | Plain surfaces with an even outline in Crisp dark mode |
 | Black background | Appearance | Off | `appearance.json` | Black background in Soft dark mode |
+| App icon | Appearance | Glass | Android | Home screen and app drawer icon |
 | Font | Appearance | Inter | `appearance.json` | App typeface. With Inter, a title's large name uses Libron |
 | Text size | Appearance | 100% | `appearance.json` | App text scale |
-| Navigation | Appearance | Pages and Continue | `appearance.json` | Main tab layout |
+| Navigation | Appearance | Pages and Continue | `appearance.json` | Centered tabs with Continue, centered tabs only (Pages), or a full-width Bar |
 | Start page | Appearance | Home | `appearance.json` | First tab on app start |
 | Home top | Appearance | Cover | `appearance.json` | Large cover for a started title or greeting with a reading card |
 | Novel and comic labels | Appearance | Above name | `appearance.json` | Label position and style when format filters appear |
@@ -52,11 +53,15 @@ you add or remove one. Each installed plugin defines its own options.
 | Plugin lists | Plugins | Empty | `plugins.json` | Adds or removes plugin lists |
 | Check all | Plugins | — | — | Checks installed plugins |
 
+Saved Label and Icons choices now open as Pages.
+
 Library, source catalogs, and Search offer All, Novels, and Comics when
 your saved or started titles include both formats. Home offers these
 choices in Cover mode once you start a title. Choices start at All
 on each page and reset when only one format remains. Titles with unknown
 formats appear under All. Choose Above name, Beside chapter, Word on
 cover, or Icon on cover to change labels alongside these filters.
+Beside chapter shows an icon next to a comic chapter name. When a row
+or heading has no chapter name, it shows “Comic” instead.
 If a catalog keeps returning pages without matches, use Load more titles
 to continue or Show all to clear your choice.

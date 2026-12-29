@@ -1,0 +1,15 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group
+        android:scaleX="0.08182"
+        android:scaleY="0.08182"
+        android:translateX="13.09"
+        android:translateY="13.09">
+        <path
+            android:fillColor="@color/ic_launcher_flat_leaf"
+            android:pathData="@string/ic_launcher_leaf_path" />
+    </group>
+</vector>

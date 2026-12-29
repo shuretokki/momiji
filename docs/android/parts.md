@@ -65,9 +65,10 @@ Hover comes with our desktop version. Read-only fields come with a page that nee
 - Title formats: `ComicLabel` marks comic covers in Word on cover mode.
   Library's format filter offers Show all when no titles match.
 - Surfaces: `surface` clips, fills and outlines a shape.
-- Navigation: Pages and Continue pairs icon tabs with a Continue
-  shortcut. Tabs center when Continue is hidden. Hold Continue to switch
-  titles.
+- Pages shows centered icon tabs. Pages and Continue adds a shortcut
+  when a saved reading place is available. On Home, this shortcut hides
+  when at least half of its Continue card shows. Hold Continue to switch
+  titles. Bar shows full-width tabs with icons and labels.
 
 ## References
 

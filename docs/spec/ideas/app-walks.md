@@ -43,6 +43,8 @@ Mark our main page as an INFO activity in builds that carry our gallery. Tools t
 
 Walk through main tabs, find and change a setting, and verify that its value persists. Use offline samples in Momiji Speed to read a chapter of text and a comic, then open a second chapter from a chapter ending.
 
+Wait for “A Long Novel” on Speed Home before tapping Library. During startup, another app can still expose a Library label. Run this walk after changing a launcher icon to check that transition.
+
 ## Not Doing (and Why)
 
 - Walks inside `just check` — they need a running device

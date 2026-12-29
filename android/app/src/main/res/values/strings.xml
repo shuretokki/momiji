@@ -16,6 +16,18 @@
     </string>
     <string name="first_plugin">Install a plugin</string>
     <string name="browse_empty">No titles to browse</string>
+    <string name="browse_search">Search all sources</string>
+    <string name="browse_all_sources">All sources</string>
+    <string name="browse_source_count">%d</string>
+    <string name="browse_genres">Genres</string>
+    <string name="browse_no_genres">No genres to show</string>
+    <string name="browse_no_genres_note">
+        Browse a source and save a title to see its genres here.
+    </string>
+    <plurals name="browse_updates">
+        <item quantity="one">%d update</item>
+        <item quantity="other">%d updates</item>
+    </plurals>
     <string name="library_empty">Your library is empty</string>
     <string name="library_empty_note">
         Saved titles will appear here.
@@ -53,6 +65,13 @@
     <string name="back">Back</string>
     <string name="colour">Colour</string>
     <string name="flat_surfaces">Flat cards and buttons</string>
+    <string name="launcher_icon">App icon</string>
+    <string name="choose_launcher_icon">Choose an icon</string>
+    <string name="launcher_glass">Glass</string>
+    <string name="launcher_flat_light">Flat light</string>
+    <string name="launcher_flat_dark">Flat dark</string>
+    <string name="launcher_depth">Depth</string>
+    <string name="launcher_icon_failed">Could not change this icon. Try again.</string>
     <string name="black_background">Black background</string>
     <string name="plugins">Plugins</string>
     <string name="plugins_unreachable">Could not download. Check the address and your connection.</string>
@@ -239,6 +258,14 @@
     <string name="comic_percent">%1$d%%</string>
     <string name="comic_distance">%1$d dp</string>
     <string name="all_comic_settings">All comic settings</string>
+    <string name="comic_preview_credit">%1$s by %2$s</string>
+    <string name="comic_preview_title" translatable="false">
+        Give My Regards to Black Jack
+    </string>
+    <string name="comic_preview_author" translatable="false">
+        SHUHO SATO
+    </string>
+    <string name="comic_preview_page">Sample comic page %1$d</string>
     <string name="reader_sample_title">A Light at Alder Halt</string>
     <string name="reader_sample_text">
         At dusk, Mina swept cinders from a bench at Alder Halt.
@@ -354,7 +381,6 @@
     <string name="allow_site">Allow %1$s?</string>
     <string name="allow_sites">Allow these sites?</string>
     <string name="allow_note">%1$s also loads pages from here, including subdomains. Momiji asks once for each plugin.</string>
-    <string name="sources">Sources</string>
     <string name="search_recent">Recent</string>
     <string name="search_remove_recent">Remove %1$s from recent searches</string>
     <string name="search_library">In your library</string>
@@ -423,8 +449,7 @@
     </string-array>
     <string-array name="navigation_styles">
         <item>Pages and Continue</item>
-        <item>Label</item>
-        <item>Icons</item>
+        <item>Pages</item>
         <item>Bar</item>
     </string-array>
     <string-array name="appearance_schemes">

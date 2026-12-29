@@ -17,7 +17,7 @@ import io.github.shuretokki.momiji.design.SubPage
 import io.github.shuretokki.momiji.design.SwitchSetting
 
 /**
- * Customize this app's theme, text, navigation, motion, and vibration.
+ * Customize this app's look, launcher icon, and controls.
  *
  * Show extra surface options in dark mode, according to theme style.
  *
@@ -89,6 +89,7 @@ private fun Look(appearance: Appearance, onChange: Edit) {
             onChange = { on -> onChange { it.copy(black = on) } }
         )
     }
+    LauncherIconSetting()
 }
 
 private const val TEXT_SCALE_STEP = 5

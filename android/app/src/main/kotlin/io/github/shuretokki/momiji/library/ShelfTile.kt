@@ -46,6 +46,7 @@ import io.github.shuretokki.momiji.source.LabeledName
 import io.github.shuretokki.momiji.source.LabeledNote
 import io.github.shuretokki.momiji.source.ListCoverOptions
 import io.github.shuretokki.momiji.source.TitleLabelPlace
+import io.github.shuretokki.momiji.source.TitleLabels
 import io.github.shuretokki.momiji.source.titleLabels
 
 /**
@@ -74,7 +75,13 @@ internal fun ShelfTile(
         kind = novel.kind ?: TitleKind.Novel
     ),
     hold,
-    note
+    if (note == null) {
+        null
+    } else {
+        { label ->
+            LabeledNote(label, hasChapter = false, note)
+        }
+    }
 )
 
 /**
@@ -84,7 +91,8 @@ internal fun ShelfTile(
  * @param onClick Action that runs on a tap.
  * @param cover Format and cover options for this title.
  * @param hold Action that runs on a long press, or null if absent.
- * @param note Content to show below this title, if present.
+ * @param note Content below this title that receives label options.
+ *     Pass null to omit this row.
  */
 @Composable
 internal fun ShelfTile(
@@ -92,7 +100,7 @@ internal fun ShelfTile(
     onClick: () -> Unit,
     cover: ListCoverOptions,
     hold: Hold? = null,
-    note: @Composable (() -> Unit)? = null
+    note: @Composable ((TitleLabels) -> Unit)? = null
 ) = Column(
     Modifier.width(CoverSize.tile).pressQuiet(
         hold = hold,
@@ -122,7 +130,7 @@ internal fun ShelfTile(
         maxLines = 1,
         modifier = Modifier.padding(top = Dimens.spaceSm)
     )
-    if (note != null) LabeledNote(labels, note)
+    note?.invoke(labels)
 }
 
 /**
@@ -222,25 +230,30 @@ internal fun SoftNote(text: String, modifier: Modifier = Modifier) =
     )
 
 /**
- * Say how many chapters are new, or where reading stopped.
+ * Show a new chapter count, reading position, or source name.
  *
- * With no new chapters or reading place, show this novel's source name.
+ * If new chapters exist, show their count. If this title has no new
+ * chapters and no reading position, show its source name.
  *
  * @param novel Record whose reading or source details supply this note.
+ * @param labels Active label look and kind for this title.
  */
 @Composable
-internal fun RecordNote(novel: NovelRecord) {
+internal fun RecordNote(novel: NovelRecord, labels: TitleLabels) {
     val count = novel.newCount
-    if (count == 0) {
-        SoftNote(novel.place?.name ?: novel.sourceName)
-        return
+    val name = if (count == 0) novel.place?.name else null
+    LabeledNote(labels, hasChapter = !name.isNullOrBlank()) {
+        if (count == 0) {
+            SoftNote(name ?: novel.sourceName)
+        } else {
+            Text(
+                pluralStringResource(R.plurals.new_count, count, count),
+                color = MomijiTheme.colors.action,
+                maxLines = 1,
+                style = MomijiTheme.text.label
+            )
+        }
     }
-    Text(
-        pluralStringResource(R.plurals.new_count, count, count),
-        color = MomijiTheme.colors.action,
-        maxLines = 1,
-        style = MomijiTheme.text.label
-    )
 }
 
 /**

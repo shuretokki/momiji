@@ -88,7 +88,7 @@ private fun LabelSample(look: KindLabel) = CompositionLocalProvider(
     Column(verticalArrangement = Arrangement.spacedBy(Dimens.spaceXs)) {
         LabeledCover(labels) { Box(coverSize.titleCover(title)) }
         LabeledName(title, labels, MomijiTheme.text.note, maxLines = 1)
-        LabeledNote(labels) {
+        LabeledNote(labels, hasChapter = true) {
             SoftNote(stringResource(R.string.chapter_number, "1"))
         }
     }

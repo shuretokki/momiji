@@ -12,9 +12,9 @@ Each row describes a visible change or groups changes with matching motion. When
 | Switch between Home, Browse, Library, and Search (N2) | Incoming page rises and fades with `dockSpring` and `dockFadeSpring`. Previous page hides at once | Snaps | done |
 | Tap a floating dock tab (N3) | No press motion | Same | gap |
 | Selected tab changes icon (N5) | Icon swaps | Same | instant — tint already marks selection |
-| Dock tint changes, pill moves, tabs resize, or selected label comes and goes (N4, N6–N8) | Tint uses `tabTintSpring`, pill slides with `dockSpring`, widths use `tabSizeSpring`, label folds and fades | Snaps | done |
+| Selected tab changes tint (N4) | Tint uses `tabTintSpring` | Snaps | done |
 | Dock hides on subpages and comes back (N9) | Slides away with its fade by `pageMoveSpring` | Snaps | done |
-| Continue appears or hides in Pages and Continue | Tabs and Continue stay centered as a group. Continue expands or shrinks with a spatial spring and fades with `dockFadeSpring`. On Back, keep its previous Home visibility until layout measures again | Snaps | done |
+| Continue appears or hides in Pages and Continue | Tabs and Continue stay centered as a group. Continue expands or shrinks with `tabSizeSpring` and fades with `dockFadeSpring`. On Back, keep its previous Home visibility until layout measures again | Snaps | done |
 | Open or close a standard page (N10) | `pageSlide` slides an incoming page and shifts its underlay | Snaps | done |
 | Open or close an eligible novel or reader page (N11) | Page fades with `timedFade`. A page behind a novel also blurs softly and fades | Snaps, blur off | done |
 | Tap a tab that is already open (N14) | Page scrolls to its top. Search then focuses its field | Scroll snaps | done |
@@ -194,6 +194,7 @@ chapter title. This count updates as soon as a different chapter shows.
 | Pick mode, appearance style, navigation style, start page, Home top, or reader alignment, layout, or ending (T10–T11, T19–T20, T27) | Theme, layout, or selector styling swaps | Same | gap |
 | Pick corner shape or interface text size or font, move a reader text slider, or update reader preview (T12, T18, T24, T26) | Corners, text, and values update directly | Same | instant — live preview follows each edit |
 | Pick application color scheme (T13) | Ring and colors swap without press motion | Same | gap |
+| Pick an app icon | Selection changes as its menu closes | Menu snaps | done |
 | Pick a novel and comic label style | Label and layout update at once | Same | instant — keep titles readable during a style change |
 | Flat or black option comes and goes (T14) | `FoldRow` folds and fades | Snaps | done |
 | Toggle Flat, Black, Less motion, Vibration, or reader switches (T15–T16, T28) | Material switch slides and changes tint | Snaps once preference takes effect | done |

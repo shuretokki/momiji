@@ -115,7 +115,7 @@ private fun AppScaffold(
         MutableSharedFlow<Unit>(extraBufferCapacity = 1)
     }
     val onContinueCardVisible = emit.takeIf {
-        appearance.navigation == NavigationStyle.Split
+        appearance.navigation.hasContinue
     }
     Scaffold(
         modifier.fillMaxSize().background(MomijiTheme.colors.page),
@@ -177,7 +177,7 @@ private fun TabNavigation(
     onSelect: (NavKey) -> Unit
 ) {
     val selected = stack.last { it in tabs }
-    val reading = if (style == NavigationStyle.Split) {
+    val reading = if (style.hasContinue) {
         val shelf by momijiApp().novels.shelf
             .collectAsStateWithLifecycle(null)
         ContinueReading(

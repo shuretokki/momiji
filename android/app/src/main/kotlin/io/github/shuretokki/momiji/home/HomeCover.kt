@@ -298,9 +298,10 @@ private fun CoverCopy(
         MomijiTheme.text.display,
         maxLines = 3
     )
-    LabeledNote(label) {
+    val name = novel.place?.name.orEmpty()
+    LabeledNote(label, hasChapter = name.isNotBlank()) {
         Text(
-            novel.place?.name.orEmpty(),
+            name,
             color = colors.textSoft,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,

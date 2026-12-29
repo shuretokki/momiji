@@ -30,7 +30,6 @@ import io.github.shuretokki.momiji.source.Cover
 import io.github.shuretokki.momiji.source.CoverFace
 import io.github.shuretokki.momiji.source.LabeledCover
 import io.github.shuretokki.momiji.source.LabeledName
-import io.github.shuretokki.momiji.source.LabeledNote
 import io.github.shuretokki.momiji.source.TitleLabelPlace
 import io.github.shuretokki.momiji.source.titleLabels
 
@@ -125,5 +124,5 @@ private fun JumpBackTile(
         maxLines = 1,
         modifier = Modifier.padding(top = Dimens.spaceSm)
     )
-    LabeledNote(labels) { RecordNote(novel) }
+    RecordNote(novel, labels)
 }

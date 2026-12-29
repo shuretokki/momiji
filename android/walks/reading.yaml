@@ -2,6 +2,7 @@ appId: io.github.shuretokki.momiji.speed
 ---
 - launchApp:
     clearState: true
+- assertVisible: "A Long Novel"
 - tapOn: "Library"
 - tapOn: "All titles"
 - tapOn: "A Long Novel"

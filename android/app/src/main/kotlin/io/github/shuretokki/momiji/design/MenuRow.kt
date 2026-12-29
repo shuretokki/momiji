@@ -27,16 +27,16 @@ import io.github.shuretokki.momiji.shared.Dimens
  * @param label Text of this line.
  * @param onClick Action that this line starts.
  * @param selected Whether this choice is active. Null marks an action.
- * @param note Trailing text, or null to leave out this text.
  * @param family Font for this label, or null to use its text style.
+ * @param content Content after this label, or null for none.
  */
 @Composable
 internal fun MenuRow(
     label: String,
     onClick: () -> Unit,
     selected: Boolean? = null,
-    note: String? = null,
-    family: FontFamily? = null
+    family: FontFamily? = null,
+    content: @Composable (() -> Unit)? = null
 ) = Row(
     Modifier.fillMaxWidth().heightIn(min = RowSize.touch)
         .menuChoice(selected, onClick)
@@ -64,9 +64,7 @@ internal fun MenuRow(
         fontFamily = family,
         style = MomijiTheme.text.name
     )
-    note?.let {
-        Text(it, color = c.textSoft, style = MomijiTheme.text.note)
-    }
+    content?.invoke()
 }
 
 private fun Modifier.menuChoice(

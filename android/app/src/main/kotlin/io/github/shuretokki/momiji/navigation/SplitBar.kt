@@ -32,7 +32,6 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.navigation3.runtime.NavKey
 import io.github.shuretokki.momiji.R
@@ -42,10 +41,10 @@ import io.github.shuretokki.momiji.design.IconSize
 import io.github.shuretokki.momiji.design.MomijiTheme
 import io.github.shuretokki.momiji.design.PressRow
 import io.github.shuretokki.momiji.design.dockFadeSpring
-import io.github.shuretokki.momiji.design.momijiMotion
 import io.github.shuretokki.momiji.design.pressFeedback
 import io.github.shuretokki.momiji.design.pressQuiet
 import io.github.shuretokki.momiji.design.surface
+import io.github.shuretokki.momiji.design.tabSizeSpring
 import io.github.shuretokki.momiji.library.NovelRecord
 import io.github.shuretokki.momiji.library.NovelShelf
 import io.github.shuretokki.momiji.plugin.picture
@@ -64,8 +63,6 @@ private val CONTINUE_COVER_SIZE = 44.dp
 private val CONTINUE_INSET = 6.dp
 private val MENU_COVER_WIDTH = 32.dp
 private const val CONTINUE_TITLE_LIMIT = 5
-private val CONTINUE_WIDTH_SPRING =
-    momijiMotion.defaultSpatialSpec<IntSize>()
 
 /**
  * Center page tabs together with a reading shortcut when it shows.
@@ -101,9 +98,9 @@ internal fun SplitBar(
         if (reading != null) {
             AnimatedVisibility(
                 show,
-                enter = expandHorizontally(CONTINUE_WIDTH_SPRING) +
+                enter = expandHorizontally(tabSizeSpring) +
                     fadeIn(dockFadeSpring),
-                exit = shrinkHorizontally(CONTINUE_WIDTH_SPRING) +
+                exit = shrinkHorizontally(tabSizeSpring) +
                     fadeOut(dockFadeSpring)
             ) {
                 Box(Modifier.padding(start = Dimens.spaceSm)) {
@@ -150,9 +147,10 @@ private fun ContinueMenuTitle(title: NovelRecord) {
     }
     Column {
         LabeledName(title.name, label, MomijiTheme.text.name, 2)
-        LabeledNote(label) {
+        val chapter = title.place?.name.orEmpty()
+        LabeledNote(label, hasChapter = chapter.isNotBlank()) {
             Text(
-                title.place?.name.orEmpty(),
+                chapter,
                 color = MomijiTheme.colors.textSoft,
                 style = MomijiTheme.text.note,
                 maxLines = 2,
