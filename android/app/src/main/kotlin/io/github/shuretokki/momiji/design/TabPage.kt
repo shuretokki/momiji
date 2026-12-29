@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
@@ -40,37 +41,39 @@ internal fun TabPage(
     content: @Composable () -> Unit
 ) {
     val top = WindowInsets.safeDrawing.only(WindowInsetsSides.Top)
-    val sides = WindowInsetsSides.Horizontal
-    val edges = if (scroll.underStatusBar) {
-        sides
-    } else {
-        sides + WindowInsetsSides.Top
-    }
     LaunchedEffect(frame.taps, scroll) {
         frame.taps.collect { scroll.toTop() }
     }
-    Box(
-        modifier.fillMaxSize()
-            .windowInsetsPadding(WindowInsets.safeDrawing.only(edges))
-    ) {
-        val edge = if (scroll.underStatusBar) {
+    val sides = WindowInsets.safeDrawing
+        .only(WindowInsetsSides.Horizontal)
+    Box(modifier.fillMaxSize().windowInsetsPadding(sides)) {
+        val body = if (scroll.underStatusBar) {
             Modifier
         } else {
-            Modifier.softTopEdge(scroll.offset, PageSize.strip)
+            Modifier.windowInsetsPadding(top)
         }
-        Box(edge) {
-            content()
+        Box(body) { content() }
+        val shade = if (scroll.underStatusBar) {
+            Modifier
+        } else {
+            Modifier.topBarShade(scroll.offset)
         }
+        TabControls(action, shade.windowInsetsPadding(top))
+    }
+}
+
+@Composable
+private fun TabControls(
+    action: (@Composable () -> Unit)?,
+    modifier: Modifier = Modifier
+) {
+    Box(
+        modifier.fillMaxWidth().height(PageSize.strip)
+            .padding(horizontal = Dimens.spaceMd),
+        Alignment.CenterEnd
+    ) {
         if (action != null) {
-            Box(
-                Modifier.align(Alignment.TopEnd)
-                    .windowInsetsPadding(top)
-                    .padding(horizontal = Dimens.spaceMd)
-                    .height(PageSize.strip),
-                Alignment.Center
-            ) {
-                Box(Modifier.height(PageSize.button)) { action() }
-            }
+            Box(Modifier.height(PageSize.button)) { action() }
         }
     }
 }

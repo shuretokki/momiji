@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
@@ -44,9 +45,9 @@ import io.github.shuretokki.momiji.design.WelcomeTop
 import io.github.shuretokki.momiji.design.mirrorInRtl
 import io.github.shuretokki.momiji.design.searchResultText
 import io.github.shuretokki.momiji.design.softBar
-import io.github.shuretokki.momiji.design.softTopEdge
 import io.github.shuretokki.momiji.design.surface
 import io.github.shuretokki.momiji.design.tabScroll
+import io.github.shuretokki.momiji.design.topBarShade
 import io.github.shuretokki.momiji.shared.Dimens
 
 private val PAGE_SAMPLE_HEIGHT_DP = 216.dp
@@ -62,14 +63,14 @@ internal val foundationSamples = listOf(
     Sample("PageTitle", "Scrolls away on a page with Back.") {
         PageTitle("Appearance")
     },
-    Sample("PinnedPage", "Scroll to bring a title beside Back.") {
+    Sample("PinnedPage", "Scroll to shade Back and show a title.") {
         Box(Modifier.heightIn(max = PAGE_SAMPLE_HEIGHT_DP)) {
             SubPage("Reading lists from your favorite sources", {}) {
                 repeat(SAMPLE_ROWS) { Text("A light at Alder Halt") }
             }
         }
     },
-    Sample("TabPage", "Buttons stay while a tab scrolls below.") {
+    Sample("TabPage", "Scroll to shade behind pinned buttons.") {
         val scroll = rememberScrollState()
         Box(Modifier.heightIn(max = PAGE_SAMPLE_HEIGHT_DP)) {
             TabPage(remember(scroll) { scroll.tabScroll() }, action = {
@@ -87,9 +88,25 @@ internal val foundationSamples = listOf(
     Sample("PageBack", "Back, for pages that draw their own bar.") {
         PageBack({})
     },
-    Sample("softBar", "A bar over content. softTopEdge shades below.") {
-        val mod = Modifier.softBar(MomijiTheme.colors.page)
-        Box(Modifier.softTopEdge({ 1f })) { PageBack({}, mod) }
+    Sample("softBar", "Use a solid backing over chapter content.") {
+        val c = MomijiTheme.colors
+        Box(Modifier.background(c.raised)) {
+            PageBack({}, Modifier.fillMaxWidth().softBar(c.page))
+        }
+    },
+    Sample("topBarShade", "A top bar at rest and after scrolling.") {
+        val c = MomijiTheme.colors
+        Column(
+            verticalArrangement = Arrangement.spacedBy(Dimens.spaceSm)
+        ) {
+            for (px in listOf(0f, Float.POSITIVE_INFINITY)) {
+                PageBack(
+                    {},
+                    Modifier.fillMaxWidth().background(c.raised)
+                        .topBarShade { px }
+                )
+            }
+        }
     },
     Sample("Colors", "Pages read colors from MomijiTheme only.") {
         Colors()

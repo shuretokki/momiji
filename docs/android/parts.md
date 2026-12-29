@@ -51,6 +51,11 @@ Hover comes with our desktop version. Read-only fields come with a page that nee
 - Pages: `TabPage`, `PageTop`, `PageBack`, `WelcomeTop`, `PageTitle`, `PinnedPage`, `SubPage`, `EmptyNotice`, `NoticeHost`, `SpokenStatus`, `CountBadge`.
 - Home cover uses `WelcomeMark` over artwork. Gallery shows artwork,
   a title gradient fallback, and a long heading.
+- `topBarShade` is clear at rest. With scroll, it fades in across a
+  pinned bar and its status inset. Page color goes from 50% opacity at
+  its top edge to clear at its bottom edge after 52 dp of scroll.
+- `softBar` backs reader and chapter controls that need a solid fill
+  over text or pictures.
 - Panels: `MomijiSheet`, `MomijiDialog`, `DialogText`, `AnchoredMenu`.
   Comics use a clear `MomijiSheet` for live picture adjustments.
 - Motion: `FoldRow` folds optional rows. `FadeMark` fades small marks.
