@@ -15,6 +15,7 @@ import io.github.shuretokki.momiji.R
 import io.github.shuretokki.momiji.design.ActionRow
 import io.github.shuretokki.momiji.design.LinkSetting
 import io.github.shuretokki.momiji.design.MenuRow
+import io.github.shuretokki.momiji.design.MenuRows
 import io.github.shuretokki.momiji.design.MenuSetting
 import io.github.shuretokki.momiji.design.SettingGroup
 import io.github.shuretokki.momiji.design.SettingNote
@@ -70,11 +71,15 @@ private fun ReadingSettings() {
             theme,
             R.drawable.solar_notebook_minimalistic
         ) { close ->
-            for (name in listOf("System", "Light")) {
-                MenuRow(name, selected = theme == name, onClick = {
-                    theme = name
-                    close()
-                })
+            MenuRows(listOf("System", "Light")) { name ->
+                MenuRow(
+                    name,
+                    onClick = {
+                        theme = name
+                        close()
+                    },
+                    selected = theme == name
+                )
             }
         }
         LinkSetting("Reading history", { wide = !wide })

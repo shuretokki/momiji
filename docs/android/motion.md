@@ -199,8 +199,8 @@ chapter title. This count updates as soon as a different chapter shows.
 | Pick application color scheme (T13) | Ring and colors swap without press motion | Same | gap |
 | Pick an app icon | Selection changes as its menu closes | Menu snaps | done |
 | Pick a novel and comic label style | Labels update as `AnchoredMenu` closes | Menu snaps | done |
-| Flat or black option comes and goes (T14) | `FoldRow` folds and fades | Snaps | done |
-| Toggle Flat, Black, Continue in navigation, Less motion, Vibration, or reader switches (T15–T16, T28) | Material switch slides and changes tint | Snaps once preference takes effect | done |
+| Highlight or Black background option comes and goes (T14) | `FoldRow` folds and fades | Snaps | done |
+| Toggle Highlight, Black background, Continue in navigation, Less motion, Vibration, or reader switches (T15–T16, T28) | Material switch slides and changes tint | Snaps once preference takes effect | done |
 | Reader settings sheet settles (T22) | `PersistentSheet` springs to a stop | Snaps expected | done |
 | Drag handle or group names (T23) | Sheet resizes | Direct | done |
 | Pick a reader settings group | Scroll by `dockSpring` | Snaps | done |

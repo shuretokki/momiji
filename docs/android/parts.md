@@ -57,6 +57,9 @@ Hover comes with our desktop version. Read-only fields come with a page that nee
 - `softBar` backs reader and chapter controls that need a solid fill
   over text or pictures.
 - Panels: `MomijiSheet`, `MomijiDialog`, `DialogText`, `AnchoredMenu`.
+  Setting menus show their name above their choices. `MenuRows` adds
+  thin dividers. A check at a row's end marks a picked choice. Action rows
+  have no check.
   Comics use a clear `MomijiSheet` for live picture adjustments.
 - Motion: `FoldRow` folds optional rows. `FadeMark` fades small marks.
   `TurnCaret` turns to show an open row.

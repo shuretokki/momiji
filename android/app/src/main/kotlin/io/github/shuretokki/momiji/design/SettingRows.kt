@@ -120,6 +120,14 @@ internal fun SettingRow(
     content()
 }
 
+/**
+ * Draw an inset divider along a row's top edge.
+ *
+ * @param shown If true, draw a divider.
+ * @param afterIcon If true, start a divider after a leading icon.
+ * @return If [shown] is true, return a modifier that draws a divider.
+ *     Otherwise, return this modifier.
+ */
 @Composable
 @ReadOnlyComposable
 private fun Modifier.lineOnTop(
@@ -312,4 +320,4 @@ internal fun MenuSetting(
             MomijiTheme.colors.textSoft
         )
     }
-}, content = content)
+}, title = label, content = content)

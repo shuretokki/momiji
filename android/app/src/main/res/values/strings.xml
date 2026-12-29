@@ -64,7 +64,7 @@
     <string name="continue_in_navigation">Continue in navigation</string>
     <string name="back">Back</string>
     <string name="colour">Colour</string>
-    <string name="flat_surfaces">Flat cards and buttons</string>
+    <string name="highlight_surfaces">Highlight</string>
     <string name="launcher_icon">App icon</string>
     <string name="choose_launcher_icon">Choose an icon</string>
     <string name="launcher_glass">Glass</string>
@@ -83,6 +83,7 @@
     <string name="plugins_address_note">Momiji ships with no list. The owner of a list decides what is in it.</string>
     <string name="plugins_add_list">Add a plugin list</string>
     <string name="plugins_search">Search plugins</string>
+    <string name="language">Language</string>
     <string name="all_languages">All languages</string>
     <string name="install">Install</string>
     <string name="uninstall">Uninstall</string>
@@ -327,6 +328,7 @@
     <string name="color_strength">Strength</string>
     <string name="brightness">Brightness</string>
     <string name="font_system">System</string>
+    <string name="font_default">Default</string>
     <string name="font_system_serif">System serif</string>
     <string name="font">Font</string>
     <string name="alignment">Alignment</string>

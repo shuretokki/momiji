@@ -34,6 +34,7 @@ import io.github.shuretokki.momiji.design.AnchoredMenu
 import io.github.shuretokki.momiji.design.ButtonLook
 import io.github.shuretokki.momiji.design.ButtonSize
 import io.github.shuretokki.momiji.design.MenuRow
+import io.github.shuretokki.momiji.design.MenuRows
 import io.github.shuretokki.momiji.design.MomijiButton
 import io.github.shuretokki.momiji.design.MomijiDivider
 import io.github.shuretokki.momiji.design.MomijiIconButton
@@ -193,19 +194,20 @@ private fun ChapterSearch(
 }
 
 @Composable
-private fun ChapterMenu(state: ChapterBrowserState, count: Int) =
+private fun ChapterMenu(state: ChapterBrowserState, count: Int) {
+    val title = stringResource(R.string.chapter_order)
     AnchoredMenu({ open ->
         MomijiIconButton(
             R.drawable.solar_sort_from_bottom_to_top,
-            stringResource(R.string.chapter_order),
+            title,
             open
         )
-    }) { close ->
+    }, title = title) { close ->
         val orders = listOf(
             R.string.oldest_first to false,
             R.string.newest_first to true
         )
-        for ((label, newest) in orders) {
+        MenuRows(orders) { (label, newest) ->
             MenuRow(
                 stringResource(label),
                 {
@@ -220,7 +222,7 @@ private fun ChapterMenu(state: ChapterBrowserState, count: Int) =
             R.string.first_chapter to false,
             R.string.last_chapter to true
         )
-        for ((label, last) in edges) {
+        MenuRows(edges) { (label, last) ->
             MenuRow(
                 stringResource(label),
                 {
@@ -230,6 +232,7 @@ private fun ChapterMenu(state: ChapterBrowserState, count: Int) =
             )
         }
     }
+}
 
 /**
  * Mark a one-line chapter label as an accessibility heading.

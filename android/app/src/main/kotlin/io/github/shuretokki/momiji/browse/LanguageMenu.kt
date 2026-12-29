@@ -14,6 +14,7 @@ import io.github.shuretokki.momiji.design.ButtonLook
 import io.github.shuretokki.momiji.design.ButtonSize
 import io.github.shuretokki.momiji.design.IconSize
 import io.github.shuretokki.momiji.design.MenuRow
+import io.github.shuretokki.momiji.design.MenuRows
 import io.github.shuretokki.momiji.design.MomijiButton
 import io.github.shuretokki.momiji.design.MomijiTheme
 import io.github.shuretokki.momiji.shared.Dimens
@@ -33,9 +34,9 @@ internal fun LanguageMenu(
     val all = stringResource(R.string.all_languages)
     AnchoredMenu({ open ->
         LanguageButton(state.selectedLanguage ?: all, open)
-    }) { close ->
+    }, title = stringResource(R.string.language)) { close ->
         val counts = state.languageCounts
-        for (lang in listOf(null) + counts.keys) {
+        MenuRows(listOf(null) + counts.keys) { lang ->
             val count = counts[lang] ?: counts.values.sum()
             MenuRow(
                 lang ?: all,

@@ -14,6 +14,7 @@ import io.github.shuretokki.momiji.design.ChoiceSetting
 import io.github.shuretokki.momiji.design.FoldRow
 import io.github.shuretokki.momiji.design.FontSetting
 import io.github.shuretokki.momiji.design.MenuRow
+import io.github.shuretokki.momiji.design.MenuRows
 import io.github.shuretokki.momiji.design.MenuSetting
 import io.github.shuretokki.momiji.design.MomijiTheme
 import io.github.shuretokki.momiji.design.SettingGroup
@@ -83,9 +84,9 @@ private fun Look(appearance: Appearance, onChange: Edit) {
     val soft = appearance.style == Style.Soft
     FoldRow(Unit.takeIf { dark && !soft }) {
         SwitchSetting(
-            stringResource(R.string.flat_surfaces),
-            appearance.flat,
-            onChange = { on -> onChange { it.copy(flat = on) } }
+            stringResource(R.string.highlight_surfaces),
+            !appearance.flat,
+            onChange = { on -> onChange { it.copy(flat = !on) } }
         )
     }
     FoldRow(Unit.takeIf { dark && soft }) {
@@ -147,7 +148,7 @@ private fun KindLabelSetting(
         names[picked.ordinal],
         pickedBelowLabel = true
     ) { close ->
-        for (kind in KindLabel.entries) {
+        MenuRows(KindLabel.entries) { kind ->
             MenuRow(
                 names[kind.ordinal],
                 onClick = {

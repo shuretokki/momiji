@@ -3,6 +3,7 @@ package io.github.shuretokki.momiji.settings
 import io.github.shuretokki.momiji.R
 import io.github.shuretokki.momiji.appearance.AppearanceSerializer
 import io.github.shuretokki.momiji.appearance.Typeface
+import io.github.shuretokki.momiji.design.labelResource
 import io.github.shuretokki.momiji.library.NovelShelfSerializer
 import io.github.shuretokki.momiji.plugin.pluginSerializer
 import io.github.shuretokki.momiji.reader.ReaderLayout
@@ -106,7 +107,7 @@ private fun appearanceDefaults(
             corners.ordinal
         ),
         R.string.colour to choice("appearance_schemes", scheme.ordinal),
-        R.string.flat_surfaces to flat.onOff(),
+        R.string.highlight_surfaces to (!flat).onOff(),
         R.string.black_background to black.onOff(),
         R.string.launcher_icon to text(LauncherIcon.Glass.label),
         R.string.font to typeface.title(text),
@@ -122,10 +123,5 @@ private fun appearanceDefaults(
 
 private fun Boolean.onOff() = if (this) "On" else "Off"
 
-private fun Typeface.title(text: (Int) -> String) = label ?: text(
-    if (this == Typeface.Serif) {
-        R.string.font_system_serif
-    } else {
-        R.string.font_system
-    }
-)
+private fun Typeface.title(text: (Int) -> String) =
+    labelResource?.let(text) ?: label.orEmpty()
