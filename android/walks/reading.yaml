@@ -13,7 +13,10 @@ appId: io.github.shuretokki.momiji.speed
     centerElement: true
     speed: 90
     timeout: 60000
-- tapOn: "Up next.*"
+- tapOn:
+    text: "Chapter 2"
+    below: "Up next.*"
+    retryTapIfNoChange: true
 - extendedWaitUntil:
     visible: "Chapter two starts at dawn\\."
     timeout: 15000
