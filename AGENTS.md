@@ -4,7 +4,16 @@ Novel and comic reader for Android.
 
 Read the [contributor guide](.github/CONTRIBUTING.md) before making any change. Run `just check` after following its setup steps.
 Tasks live in `.beads` and change specs in `docs/spec/`. Write a change spec before work that alters tools, recipes or checks. Use `docs/` as the SpecScore project root.
-Use the `pm` Just module for issue and change commands.
+Use `just pm` for issue and change commands.
+
+## Feature specifications
+
+Before changing a feature, find its scope in our [feature index](docs/spec/features/README.md) and read its specification.
+Update requirements and acceptance criteria in that same change when behavior changes.
+Internal refactors that preserve documented behavior need no specification edit.
+For future desktop reading, reuse shared Reader requirements and describe desktop interactions separately.
+Give future public site behavior its own feature specification.
+See our [specification guide](docs/spec/README.md) for pre-commit validation.
 
 ## Before building interface
 

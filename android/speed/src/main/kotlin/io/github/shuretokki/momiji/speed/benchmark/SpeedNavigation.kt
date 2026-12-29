@@ -22,7 +22,7 @@ internal fun MacrobenchmarkScope.openHome() {
                 Intent.FLAG_ACTIVITY_CLEAR_TASK
         )
     }
-    val _ = awaitElement(By.text("Home"))
+    val _ = awaitElement(By.desc("Home"))
 }
 
 internal fun MacrobenchmarkScope.openSavedNovels() {
