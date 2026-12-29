@@ -4,6 +4,7 @@ import androidx.datastore.core.CorruptionException
 import java.io.ByteArrayOutputStream
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.boolean
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import org.junit.Assert.assertEquals
@@ -26,7 +27,8 @@ class AppearanceSerializerTest {
             lessMotion = true,
             vibration = false,
             kindLabel = KindLabel.Icon,
-            homeTop = HomeTop.Card
+            homeTop = HomeTop.Card,
+            continueInNavigation = true
         )
         val buf = ByteArrayOutputStream()
         AppearanceSerializer.writeTo(want, buf)
@@ -38,37 +40,37 @@ class AppearanceSerializerTest {
 
     @Test
     fun serializer_emptyObjectUsesDefaults() = runBlocking {
-        val got = AppearanceSerializer.readFrom(
-            "{}".byteInputStream()
-        )
+        val got = AppearanceSerializer.readFrom("{}".byteInputStream())
         assertEquals(Appearance(), got)
         assertEquals(KindLabel.Above, got.kindLabel)
         assertEquals(HomeTop.Cover, got.homeTop)
         assertEquals(NavigationStyle.Split, got.navigation)
+        assertEquals(true, got.continueInNavigation)
     }
 
     @Test
     fun serializer_migratesNavigationAndKeepsSettings() = runBlocking {
         val cases = mapOf(
-            "Label" to NavigationStyle.Pages,
-            "Dock" to NavigationStyle.Pages,
-            "Pages" to NavigationStyle.Pages,
-            "Split" to NavigationStyle.Split,
-            "Bar" to NavigationStyle.Bar
+            "Label" to (NavigationStyle.Pages to false),
+            "Dock" to (NavigationStyle.Pages to false),
+            "Pages" to (NavigationStyle.Pages to false),
+            "Split" to (NavigationStyle.Split to true),
+            "Bar" to (NavigationStyle.Bar to false)
         )
-        for ((name, style) in cases) {
+        for ((name, want) in cases) {
+            val (style, on) = want
             val json = """
                 {"navigation":"$name","mode":"Dark","start":"Browse"}
             """.trimIndent()
-            val got = AppearanceSerializer.readFrom(
-                json.byteInputStream()
-            )
+            val got =
+                AppearanceSerializer.readFrom(json.byteInputStream())
             assertEquals(
                 name,
                 Appearance(
                     mode = Mode.Dark,
                     navigation = style,
-                    start = StartPage.Browse
+                    start = StartPage.Browse,
+                    continueInNavigation = on
                 ),
                 got
             )
@@ -77,11 +79,28 @@ class AppearanceSerializerTest {
             val saved = Json.parseToJsonElement(
                 buf.toByteArray().decodeToString()
             ).jsonObject
-            assertEquals(
-                name,
-                style.name,
-                saved.getValue("navigation").jsonPrimitive.content
-            )
+            val nav = saved.getValue("navigation").jsonPrimitive
+            val shown =
+                saved.getValue("continueInNavigation").jsonPrimitive
+            assertEquals(name, style.name, nav.content)
+            assertEquals(name, on, shown.boolean)
+        }
+    }
+
+    @Test
+    fun serializer_prefersExplicitContinueChoice() = runBlocking {
+        for (style in NavigationStyle.entries) {
+            for (on in listOf(false, true)) {
+                val json = """
+                    {"navigation":"${style.name}",
+                     "continueInNavigation":$on}
+                """.trimIndent()
+                val saved = AppearanceSerializer.readFrom(
+                    json.byteInputStream()
+                )
+                assertEquals(style, saved.navigation)
+                assertEquals(on, saved.continueInNavigation)
+            }
         }
     }
 

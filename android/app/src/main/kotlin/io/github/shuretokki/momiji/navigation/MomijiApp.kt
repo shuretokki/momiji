@@ -39,7 +39,6 @@ import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.scene.Scene
 import androidx.navigation3.ui.NavDisplay
 import io.github.shuretokki.momiji.appearance.Appearance
-import io.github.shuretokki.momiji.appearance.NavigationStyle
 import io.github.shuretokki.momiji.appearance.StartPage
 import io.github.shuretokki.momiji.appearance.appearanceStore
 import io.github.shuretokki.momiji.design.LocalNoticeBar
@@ -115,7 +114,7 @@ private fun AppScaffold(
         MutableSharedFlow<Unit>(extraBufferCapacity = 1)
     }
     val onContinueCardVisible = emit.takeIf {
-        appearance.navigation.hasContinue
+        appearance.continueInNavigation
     }
     Scaffold(
         modifier.fillMaxSize().background(MomijiTheme.colors.page),
@@ -125,7 +124,7 @@ private fun AppScaffold(
         bottomBar = {
             TabNavigation(
                 stack,
-                appearance.navigation,
+                appearance.continueInNavigation,
                 bar,
                 homeCardVisible
             ) { stack.tapTab(it, taps) }
@@ -171,13 +170,13 @@ private val tabContentKeys =
 @Composable
 private fun TabNavigation(
     stack: NavBackStack<NavKey>,
-    style: NavigationStyle,
+    continueInNavigation: Boolean,
     bar: BarMotion,
     homeCardVisible: Boolean,
     onSelect: (NavKey) -> Unit
 ) {
     val selected = stack.last { it in tabs }
-    val reading = if (style.hasContinue) {
+    val reading = if (continueInNavigation) {
         val shelf by momijiApp().novels.shelf
             .collectAsStateWithLifecycle(null)
         ContinueReading(
@@ -190,15 +189,14 @@ private fun TabNavigation(
     } else {
         null
     }
-    MomijiNavigationBar(
+    SplitBar(
         selected,
-        style,
         onSelect,
+        reading,
         Modifier.graphicsLayer {
             val gone = size.height + DOCK_FADE_RISE.toPx()
             translationY = (1f - bar.shown()) * gone
-        }.focusProperties { canFocus = stack.last() in tabs },
-        reading
+        }.focusProperties { canFocus = stack.last() in tabs }
     )
 }
 

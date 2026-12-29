@@ -41,7 +41,7 @@ you add or remove one. Each installed plugin defines its own options.
 | App icon | Appearance | Glass | Android | Home screen and app drawer icon |
 | Font | Appearance | Inter | `appearance.json` | App typeface. With Inter, a title's large name uses Libron |
 | Text size | Appearance | 100% | `appearance.json` | App text scale |
-| Navigation | Appearance | Pages and Continue | `appearance.json` | Centered tabs with Continue, centered tabs only (Pages), or a full-width Bar |
+| Continue in navigation | Appearance | On | `appearance.json` | Reading shortcut beside page tabs |
 | Start page | Appearance | Home | `appearance.json` | First tab on app start |
 | Home top | Appearance | Cover | `appearance.json` | Large cover for a started title or greeting with a reading card |
 | Novel and comic labels | Appearance | Above name | `appearance.json` | Label position and style when format filters appear |
@@ -53,7 +53,9 @@ you add or remove one. Each installed plugin defines its own options.
 | Plugin lists | Plugins | Empty | `plugins.json` | Adds or removes plugin lists |
 | Check all | Plugins | — | — | Checks installed plugins |
 
-Saved Label and Icons choices now open as Pages.
+Navigation uses centered page tabs. Saved Split choices start with
+Continue on. Saved Pages, Bar, Label, and Dock choices start with Continue
+off. Your switch choice takes priority once saved.
 
 Library, source catalogs, and Search offer All, Novels, and Comics when
 your saved or started titles include both formats. Home offers these

@@ -99,7 +99,7 @@ internal fun SettingRow(
     label,
     modifier.lineOnTop(line, afterIcon = icon != null),
     icon,
-    content
+    content = content
 )
 
 /**
@@ -146,6 +146,7 @@ private fun SettingRowContent(
     label: String,
     modifier: Modifier = Modifier,
     @DrawableRes icon: Int? = null,
+    note: String? = null,
     content: @Composable RowScope.() -> Unit
 ) {
     val c = MomijiTheme.colors
@@ -165,12 +166,20 @@ private fun SettingRowContent(
                 c.text
             )
         }
-        Text(
-            label,
-            Modifier.weight(1f).padding(vertical = Dimens.spaceXs),
-            color = c.text,
-            style = MomijiTheme.text.setting
-        )
+        Column(Modifier.weight(1f).padding(vertical = Dimens.spaceXs)) {
+            Text(
+                label,
+                color = c.text,
+                style = MomijiTheme.text.setting
+            )
+            if (note != null) {
+                Text(
+                    note,
+                    color = c.textSoft,
+                    style = MomijiTheme.text.note
+                )
+            }
+        }
         Row(
             horizontalArrangement = Arrangement.spacedBy(gap),
             verticalAlignment = Alignment.CenterVertically,
@@ -276,6 +285,8 @@ internal fun SwitchSetting(
  * @param label Visible name of this setting.
  * @param picked Choice in use.
  * @param icon Drawable resource before this name, or null for no icon.
+ * @param pickedBelowLabel If true, show this choice below its setting
+ *     label and let this choice wrap.
  * @param content Menu rows that receive a function to close this menu.
  */
 @Composable
@@ -283,14 +294,17 @@ internal fun MenuSetting(
     label: String,
     picked: String,
     @DrawableRes icon: Int? = null,
+    pickedBelowLabel: Boolean = false,
     content: @Composable ColumnScope.(close: () -> Unit) -> Unit
 ) = AnchoredMenu({ open ->
-    SettingRow(
+    SettingRowContent(
         label,
-        Modifier.clickable(role = Role.DropdownList, onClick = open),
-        icon
+        Modifier.clickable(role = Role.DropdownList, onClick = open)
+            .lineOnTop(true, afterIcon = icon != null),
+        icon,
+        note = picked.takeIf { pickedBelowLabel }
     ) {
-        SettingNote(picked)
+        if (!pickedBelowLabel) SettingNote(picked)
         Icon(
             painterResource(R.drawable.solar_chevrons_up_down),
             null,

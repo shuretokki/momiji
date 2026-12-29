@@ -1,14 +1,20 @@
 package io.github.shuretokki.momiji.settings
 
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import io.github.shuretokki.momiji.R
 import io.github.shuretokki.momiji.appearance.Appearance
+import io.github.shuretokki.momiji.appearance.KindLabel
 import io.github.shuretokki.momiji.appearance.Style
 import io.github.shuretokki.momiji.appearance.textPercents
 import io.github.shuretokki.momiji.design.ChoiceSetting
 import io.github.shuretokki.momiji.design.FoldRow
 import io.github.shuretokki.momiji.design.FontSetting
+import io.github.shuretokki.momiji.design.MenuRow
+import io.github.shuretokki.momiji.design.MenuSetting
 import io.github.shuretokki.momiji.design.MomijiTheme
 import io.github.shuretokki.momiji.design.SettingGroup
 import io.github.shuretokki.momiji.design.StepSetting
@@ -107,11 +113,13 @@ private fun TextAndNavigation(appearance: Appearance, onChange: Edit) {
             TEXT_SCALE_STEP
         ) { "$it%" }
     ) { size -> onChange { it.copy(textPercent = size) } }
-    ChoiceSetting(
-        R.string.appearance_navigation,
-        R.array.navigation_styles,
-        appearance.navigation
-    ) { picked -> onChange { it.copy(navigation = picked) } }
+    SwitchSetting(
+        stringResource(R.string.continue_in_navigation),
+        appearance.continueInNavigation,
+        onChange = { on ->
+            onChange { it.copy(continueInNavigation = on) }
+        }
+    )
     ChoiceSetting(
         R.string.start_page,
         R.array.start_pages,
@@ -122,9 +130,37 @@ private fun TextAndNavigation(appearance: Appearance, onChange: Edit) {
         R.array.home_tops,
         appearance.homeTop
     ) { picked -> onChange { it.copy(homeTop = picked) } }
-    ChoiceSetting(
-        R.string.kind_label,
-        R.array.kind_labels,
-        appearance.kindLabel
-    ) { picked -> onChange { it.copy(kindLabel = picked) } }
+    KindLabelSetting(appearance.kindLabel) { kind ->
+        onChange { it.copy(kindLabel = kind) }
+    }
+}
+
+@Composable
+private fun KindLabelSetting(
+    picked: KindLabel,
+    onPick: (KindLabel) -> Unit
+) {
+    val names = stringArrayResource(R.array.kind_labels)
+    val haptic = LocalHapticFeedback.current
+    MenuSetting(
+        stringResource(R.string.kind_label),
+        names[picked.ordinal],
+        pickedBelowLabel = true
+    ) { close ->
+        for (kind in KindLabel.entries) {
+            MenuRow(
+                names[kind.ordinal],
+                onClick = {
+                    close()
+                    if (kind != picked) {
+                        haptic.performHapticFeedback(
+                            HapticFeedbackType.SegmentTick
+                        )
+                        onPick(kind)
+                    }
+                },
+                selected = kind == picked
+            )
+        }
+    }
 }

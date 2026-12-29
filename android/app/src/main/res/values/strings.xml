@@ -61,7 +61,7 @@
     <string name="appearance_mode">Mode</string>
     <string name="appearance_style">Style</string>
     <string name="appearance_corners">Corners</string>
-    <string name="appearance_navigation">Navigation</string>
+    <string name="continue_in_navigation">Continue in navigation</string>
     <string name="back">Back</string>
     <string name="colour">Colour</string>
     <string name="flat_surfaces">Flat cards and buttons</string>
@@ -285,8 +285,12 @@
     <string name="app">App</string>
     <string name="data">Data</string>
     <string name="about">About</string>
-    <string name="icons">Icons</string>
+    <string name="about_app_license">Apache-2.0 © Tri Rianto Utomo</string>
+    <string name="about_credits">Credits</string>
+    <string name="about_prints_credit">Japanese prints from Cleveland Museum of Art Open Access (CC0)</string>
     <string name="icons_credit">Solar by 480 Design, CC BY 4.0</string>
+    <string name="about_fonts_license">Bundled fonts (OFL-1.1)</string>
+    <string name="about_reuse">Full credits and licenses</string>
     <string name="version">Version</string>
     <string name="check_rate">New chapter checks</string>
     <string name="clear">Clear</string>
@@ -446,11 +450,6 @@
     <string-array name="corners">
         <item>Round</item>
         <item>Square</item>
-    </string-array>
-    <string-array name="navigation_styles">
-        <item>Pages and Continue</item>
-        <item>Pages</item>
-        <item>Bar</item>
     </string-array>
     <string-array name="appearance_schemes">
         <item>Wallpaper</item>
