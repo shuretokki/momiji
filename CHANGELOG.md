@@ -1,3 +1,14 @@
+## 0.0.4 (2026-12-29)
+
+### Features
+
+- translate chapters on device with paired paragraphs (#109)
+
+### Fixes
+
+- turn pull arrows into checks (#107)
+- preload at 80 percent of each chapter (#108)
+
 ## 0.0.3 (2026-12-29)
 
 ### Features
