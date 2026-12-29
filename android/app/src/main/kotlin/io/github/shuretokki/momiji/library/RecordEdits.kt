@@ -7,6 +7,10 @@ import io.github.shuretokki.momiji.design.NoticeAction
 import io.github.shuretokki.momiji.design.Notices
 import io.github.shuretokki.momiji.design.undo
 import java.io.IOException
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 
 /**
  * Change one novel, and say what happened.
@@ -14,9 +18,9 @@ import java.io.IOException
  * A removal offers undo. If a write fails, keep this record as before
  * and offer a retry in a failure notice.
  *
- * Only bookmark changes and removal of a reading place get a notice.
+ * Only bookmark changes and removal of reading history get a notice.
  *
- * @param seed Record to start from when this novel is unknown.
+ * @param seed Display data and bookmark for an unknown novel.
  * @param notices Where a message goes.
  * @param change New record from an old one.
  */
@@ -28,15 +32,16 @@ internal suspend fun NovelLibrary.editAloud(
     try {
         var old: NovelRecord? = null
         lateinit var new: NovelRecord
-        updateShelf { shelf ->
+        editHistory(seed.key) { shelf ->
             old = shelf.find(seed.key)
-            shelf.edit(seed) { change(it).also { next -> new = next } }
+            val base = seed.forgotten().copy(
+                tracksFinished = seed.tracksFinished
+            )
+            shelf.edit(base) { change(it).also { next -> new = next } }
         }
-        newsBetween(old, new) {
-            old?.let {
-                restoreAloud(notices, listOf(RecordUndo(it, new)))
-            }
-        }?.let(notices::show)
+        val back = old?.let { ShelfUndo(listOf(RecordUndo(it, new))) }
+        newsBetween(old, new) { back?.apply(this, notices) }
+            ?.let(notices::show)
     } catch (_: IOException) {
         notices.show(
             saveFailed { editAloud(seed, notices, change) }
@@ -45,7 +50,7 @@ internal suspend fun NovelLibrary.editAloud(
 }
 
 /**
- * Forget all reading places and offer to restore that history.
+ * Forget reading places and elapsed time, and offer to restore history.
  *
  * If saving fails, show a notice with a retry action.
  *
@@ -54,16 +59,17 @@ internal suspend fun NovelLibrary.editAloud(
 internal suspend fun NovelLibrary.clearHistoryAloud(notices: Notices) {
     try {
         var edits = emptyList<RecordUndo>()
-        updateShelf { shelf ->
+        editHistory { shelf ->
             edits = shelf.novels.map { RecordUndo(it, it.forgotten()) }
             shelf.withoutHistory()
         }
+        val back = ShelfUndo(edits)
         notices.show(
             Notice(
                 R.string.history_cleared,
                 R.drawable.solar_history,
                 News.Removed,
-                action = undo { restoreAloud(notices, edits) }
+                action = undo { back.apply(this, notices) }
             )
         )
     } catch (_: IOException) {
@@ -72,7 +78,7 @@ internal suspend fun NovelLibrary.clearHistoryAloud(notices: Notices) {
 }
 
 /**
- * Choose a notice for a bookmark change or removal of a reading place.
+ * Choose a notice for a bookmark change or removal of reading history.
  *
  * @param old Record before editing, or null if previously unknown.
  * @param new Record after editing, even if removed from a shelf.
@@ -99,7 +105,7 @@ private fun newsBetween(
             action = undo(back)
         )
 
-        old?.place != null && new.place == null -> Notice(
+        old?.hasHistory == true && !new.hasHistory -> Notice(
             R.string.removed_history,
             R.drawable.solar_history,
             News.Removed,
@@ -110,23 +116,32 @@ private fun newsBetween(
     }
 }
 
-private suspend fun NovelLibrary.restoreAloud(
-    notices: Notices,
-    edits: List<RecordUndo>
-) {
-    try {
-        updateShelf { shelf ->
-            val byKey =
-                shelf.novels.associateByTo(linkedMapOf()) { it.key }
-            for (edit in edits) {
-                val key = edit.old.key
-                val now = byKey[key] ?: edit.new.takeUnless { it.kept }
-                if (now != null) byKey[key] = edit.restore(now)
+private class ShelfUndo(private val edits: List<RecordUndo>) {
+    private val lock = Mutex()
+    private var applied = false
+
+    suspend fun apply(library: NovelLibrary, notices: Notices) {
+        try {
+            lock.withLock {
+                if (applied) return
+                withContext(NonCancellable) {
+                    library.updateShelf(::restore)
+                    applied = true
+                }
             }
-            shelf.copy(novels = byKey.values.filter { it.kept })
+        } catch (_: IOException) {
+            notices.show(saveFailed { apply(library, notices) })
         }
-    } catch (_: IOException) {
-        notices.show(saveFailed { restoreAloud(notices, edits) })
+    }
+
+    private fun restore(shelf: NovelShelf): NovelShelf {
+        val byKey = shelf.novels.associateByTo(linkedMapOf()) { it.key }
+        for (edit in edits) {
+            val key = edit.old.key
+            val now = byKey[key] ?: edit.new.takeUnless { it.kept }
+            if (now != null) byKey[key] = edit.restore(now)
+        }
+        return shelf.copy(novels = byKey.values.filter { it.kept })
     }
 }
 
@@ -145,6 +160,8 @@ private class RecordUndo(val old: NovelRecord, val new: NovelRecord) {
         readAtMs = prior(now.readAtMs, new.readAtMs, old.readAtMs),
         readDays = (old.readDays - new.readDays.toSet())
             .plus(now.readDays).distinct().sorted(),
+        readingDurationMs = now.readingDurationMs +
+            (old.readingDurationMs - new.readingDurationMs),
         seenCount = prior(now.seenCount, new.seenCount, old.seenCount),
         newCount = prior(now.newCount, new.newCount, old.newCount),
         finished = now.finished + (old.finished - new.finished) -

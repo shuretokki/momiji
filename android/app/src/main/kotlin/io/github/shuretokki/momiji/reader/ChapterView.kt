@@ -250,7 +250,12 @@ internal fun LazyListScope.blocks(
                 settings.marginDp.dp,
                 Dimens.spaceSm
             ).clip(MomijiTheme.shapes.medium)
-            ChapterPicture(block, if (comic) Modifier else inset)
+            val shown = comicLayout?.let { page ->
+                val idx = page.firstItemIndex +
+                    FIRST_CHAPTER_BLOCK_INDEX + i
+                page.rememberPictureVisibility(idx)
+            }
+            ChapterPicture(block, if (comic) Modifier else inset, shown)
         } else {
             Block(block, settings, style)
         }
@@ -261,8 +266,27 @@ internal data class ComicChapterLayout(
     val pages: ComicPages,
     val firstItemIndex: Int,
     val zoom: ComicZoom,
-    val background: Color
-)
+    val background: Color,
+    val pictures: MutableMap<Int, Unit>
+) {
+    /**
+     * Keep a visibility callback stable between row recompositions.
+     *
+     * @param listIndex Zero-based index in this strip.
+     * @return Callback that updates visibility for this picture's row.
+     */
+    @Composable
+    fun rememberPictureVisibility(listIndex: Int): (Boolean) -> Unit =
+        remember(pictures, listIndex) {
+            { shown ->
+                if (shown) {
+                    pictures[listIndex] = Unit
+                } else {
+                    val _ = pictures.remove(listIndex)
+                }
+            }
+        }
+}
 
 @Composable
 private fun Block(

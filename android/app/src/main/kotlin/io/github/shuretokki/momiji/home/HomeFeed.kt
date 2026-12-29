@@ -47,7 +47,7 @@ private const val MAX_GENRE_REQUESTS_PER_SOURCE = 2
 /**
  * Fetch genres for a limited batch of novels eligible for Home picks.
  *
- * Skip lookups without reading history or for sources awaiting a check.
+ * Skip lookups without a reading place or for sources awaiting a check.
  * If a source asks for a check, skip further requests to that source.
  *
  * @param offers Cached genres, hidden novels, and sources to skip.
@@ -61,7 +61,7 @@ internal suspend fun HomeFeed.learnGenres(
     now: Long
 ): List<LearnedGenres> = coroutineScope {
     val shelf = shelf.first()
-    if (shelf.history.isEmpty()) return@coroutineScope emptyList()
+    if (shelf.current == null) return@coroutineScope emptyList()
     val skip = offers.cache.hiddenKeys + shelf.novels.map { it.key } +
         offers.cache.genres.map { it.key }
     val gated = offers.needsCheck.map { it.source }.toSet()

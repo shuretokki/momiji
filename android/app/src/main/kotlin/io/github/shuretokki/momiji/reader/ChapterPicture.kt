@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
@@ -16,6 +17,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.boundsInWindow
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -37,47 +40,61 @@ import io.github.shuretokki.momiji.shared.Dimens
  *
  * @param block Picture source and optional accessibility text.
  * @param modifier Layout for this image or its retry row.
+ * @param onPixelsVisible Receives true when a loaded image is in view.
  */
 @Composable
 internal fun ChapterPicture(
     block: ChapterBlock.Picture,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onPixelsVisible: ((Boolean) -> Unit)? = null
 ) {
     val context = LocalContext.current
     var tries by remember(block) { mutableIntStateOf(0) }
     var error by remember(block, tries) { mutableStateOf(false) }
     var ready by remember(block, tries) { mutableStateOf(false) }
-    val disk = if (tries == 0) {
-        CachePolicy.ENABLED
-    } else {
-        CachePolicy.WRITE_ONLY
+    if (error) {
+        PictureRetry(onRetry = { tries++ }, modifier = modifier)
+        return
     }
+    val disk =
+        if (tries == 0) CachePolicy.ENABLED else CachePolicy.WRITE_ONLY
     val req = remember(context, block, tries) {
         ImageRequest.Builder(context).data(block.picture)
             .diskCachePolicy(disk).build()
     }
-    if (error) {
-        PictureRetry(onRetry = { tries++ }, modifier = modifier)
-    } else {
-        val fill = modifier.fillMaxWidth()
-        val frame = if (ready) {
-            fill
-        } else {
-            fill.heightIn(min = PICTURE_MIN_HEIGHT_DP.dp)
-                .background(MomijiTheme.colors.raised)
-        }
-        key(tries) {
-            AsyncImage(
-                model = req,
-                contentDescription = block.alt.ifBlank {
-                    stringResource(R.string.chapter_picture)
-                },
-                modifier = frame,
-                contentScale = ContentScale.FillWidth,
-                onSuccess = { ready = true },
-                onError = { error = true }
-            )
-        }
+    val fill = modifier.fillMaxWidth()
+    val frame = when {
+        !ready -> fill.heightIn(min = PICTURE_MIN_HEIGHT_DP.dp)
+            .background(MomijiTheme.colors.raised)
+
+        onPixelsVisible != null ->
+            fill.loadedPictureBounds(onPixelsVisible)
+
+        else -> fill
+    }
+    key(tries) {
+        AsyncImage(
+            model = req,
+            contentDescription = block.alt.ifBlank {
+                stringResource(R.string.chapter_picture)
+            },
+            modifier = frame,
+            contentScale = ContentScale.FillWidth,
+            onSuccess = { ready = true },
+            onError = { error = true }
+        )
+    }
+}
+
+@Composable
+private fun Modifier.loadedPictureBounds(
+    onPixelsVisible: (Boolean) -> Unit
+): Modifier {
+    DisposableEffect(onPixelsVisible) {
+        onDispose { onPixelsVisible(false) }
+    }
+    return onGloballyPositioned {
+        onPixelsVisible(!it.boundsInWindow().isEmpty)
     }
 }
 

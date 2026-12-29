@@ -20,7 +20,7 @@ import io.github.shuretokki.momiji.shared.Dimens
 /**
  * Offer what a person can do with one kept novel.
  *
- * Offer to forget reading only when this novel has a reading place.
+ * Offer to forget reading when this novel has local history.
  *
  * @param novel Novel that a person held.
  * @param onClose Action that hides this sheet.
@@ -62,7 +62,7 @@ private fun ColumnScope.KeepRows(
     novel: NovelRecord,
     onEdit: ((NovelRecord) -> NovelRecord) -> Unit
 ) {
-    val started = novel.place != null
+    val started = novel.hasHistory
     val (icon, label) = if (novel.saved) {
         R.drawable.solar_bookmark_fill to R.string.unsave
     } else {

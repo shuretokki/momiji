@@ -34,6 +34,8 @@ class KeepPlaceTest {
 
         override suspend fun progress() = ReaderProgress(old, finished)
 
+        override suspend fun addDuration(elapsedMs: Long) = Unit
+
         override suspend fun keep(
             place: ReadingPlace,
             finished: Set<ChapterPath>,

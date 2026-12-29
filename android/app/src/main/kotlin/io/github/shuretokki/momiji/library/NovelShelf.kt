@@ -6,6 +6,7 @@ import io.github.shuretokki.momiji.plugin.NovelPath
 import io.github.shuretokki.momiji.plugin.SourceKey
 import io.github.shuretokki.momiji.plugin.TitleKind
 import kotlin.math.pow
+import kotlinx.serialization.EncodeDefault
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.Transient
 
@@ -14,9 +15,9 @@ internal data class NovelShelf(
     val novels: List<NovelRecord> = emptyList(),
     val checks: CheckRate = CheckRate.Hourly
 ) {
-    val history get() = novels.filter { it.place != null }
+    val history get() = novels.filter { it.hasHistory }
         .sortedByDescending { it.readAtMs }
-    val current get() = history.firstOrNull()
+    val current get() = history.firstOrNull { it.place != null }
     val saved get() = novels.filter { it.saved }
         .sortedWith(
             compareByDescending<NovelRecord> { it.pinned }
@@ -68,8 +69,8 @@ internal data class NovelShelf(
     /**
      * Forget all reading, and keep saved novels.
      *
-     * @return Shelf copy with reading places and completed chapters
-     *     cleared. Unsaved novels drop out.
+     * @return Shelf copy with reading places, completed chapters and
+     *     elapsed time cleared. Unsaved novels drop out.
      */
     fun withoutHistory() =
         copy(novels = novels.map { it.forgotten() }.filter { it.kept })
@@ -80,20 +81,23 @@ internal data class NovelShelf(
      * @param today Local date as days since January 1, 1970.
      * @return Ranked records, or an empty list without reading history.
      */
-    fun reading(today: Long): List<NovelRecord> = history.sortedWith(
-        compareByDescending<NovelRecord> { it.pinned }
-            .thenByDescending { it.habit(today) }
-    )
+    fun reading(today: Long): List<NovelRecord> = history
+        .filter { it.place != null }
+        .sortedWith(
+            compareByDescending<NovelRecord> { it.pinned }
+                .thenByDescending { it.habit(today) }
+        )
 
     /**
-     * Edit a novel and drop its record if unsaved and without progress.
+     * Edit a novel and drop its record if unsaved and without history.
      *
      * For a known novel, use fresh display names and keep its old cover
      * when a new one is absent.
      *
      * @param seed Novel identity and fresh display data.
      * @param change Edit to apply to this novel's record.
-     * @return Shelf copy with this novel if saved or started.
+     * @return Shelf copy that keeps this novel when a bookmark or
+     *     reading history exists.
      */
     fun edit(
         seed: NovelRecord,
@@ -156,6 +160,7 @@ private const val MAX_READ_DAYS = 30
  * @property completed Whether this source reports a finished novel.
  * @property saidKind Format reported by this source, or null if absent.
  * @property learnedKind Format from chapters, or null if unknown.
+ * @property readingDurationMs Total milliseconds with visible content.
  * @property coverColor Local color sample, or null when unknown.
  * @property sourceKind Inferred source format. This field stays in
  *     memory.
@@ -180,10 +185,13 @@ internal data class NovelRecord(
     val completed: Boolean = false,
     val saidKind: TitleKind? = null,
     val learnedKind: TitleKind? = null,
+    @EncodeDefault(EncodeDefault.Mode.NEVER)
+    val readingDurationMs: Long = 0,
     @Transient val coverColor: SavedCoverColor? = null,
     @Transient val sourceKind: TitleKind = TitleKind.Novel
 ) {
-    val kept get() = saved || place != null
+    val hasHistory get() = place != null || readingDurationMs > 0
+    val kept get() = saved || hasHistory
     val knownKind get() = saidKind ?: learnedKind
     val kind get() = knownKind ?: sourceKind
     val isComic get() = kind == TitleKind.Comic
@@ -233,7 +241,7 @@ internal data class NovelRecord(
     )
 
     /**
-     * Leave out where and when this novel was read.
+     * Leave out where, when and for how long this novel was read.
      *
      * @return Record copy with reading history cleared.
      */
@@ -241,6 +249,7 @@ internal data class NovelRecord(
         place = null,
         readAtMs = 0,
         readDays = emptyList(),
+        readingDurationMs = 0,
         finished = emptySet(),
         tracksFinished = true
     )

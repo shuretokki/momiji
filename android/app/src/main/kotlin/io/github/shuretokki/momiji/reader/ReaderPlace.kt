@@ -13,6 +13,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.lifecycle.compose.LifecycleResumeEffect
+import io.github.shuretokki.momiji.plugin.ChapterPath
 import io.github.shuretokki.momiji.plugin.SourcePicture
 import io.github.shuretokki.momiji.reader.comic.ComicSize
 import kotlin.math.roundToInt
@@ -173,4 +174,81 @@ private fun LazyListState.visiblePlace(
         spot.canFinishChapter(seen.index, sizes),
         sizes
     )
+}
+
+/**
+ * Measure time while a resumed reader displays loaded chapter content.
+ *
+ * Count pictures when their renderers report visible pixels.
+ *
+ * @param strip Loaded chapters corresponding to list indices.
+ * @param place List state with positions of visible content.
+ * @param isPictureVisible Checks for visible pixels at a row index.
+ * @param duration Receives visible chapter changes.
+ */
+@Composable
+internal fun KeepDuration(
+    strip: Strip,
+    place: LazyListState,
+    isPictureVisible: (Int) -> Boolean,
+    duration: ReadingDuration
+) {
+    val surface = remember(place, duration) { Any() }
+    val chapters by rememberUpdatedState(strip)
+    val shown by rememberUpdatedState(isPictureVisible)
+    var resumed by remember(surface) { mutableStateOf(false) }
+    LifecycleResumeEffect(surface) {
+        resumed = true
+        val path = place.visibleChapter(chapters, shown)
+        duration.setVisibleChapter(surface, path)
+        onPauseOrDispose {
+            resumed = false
+            duration.setVisibleChapter(surface, null)
+        }
+    }
+    LaunchedEffect(surface) {
+        snapshotFlow {
+            if (resumed) place.visibleChapter(chapters, shown) else null
+        }.collect {
+            if (resumed) duration.setVisibleChapter(surface, it)
+        }
+    }
+}
+
+private fun LazyListState.visibleChapter(
+    strip: Strip,
+    isPictureVisible: (Int) -> Boolean
+) = layoutInfo.run {
+    visibleItemsInfo.firstNotNullOfOrNull { item ->
+        val shown = item.size > 0 &&
+            item.offset < viewportEndOffset &&
+            item.offset + item.size > viewportStartOffset
+        if (!shown) return@firstNotNullOfOrNull null
+        strip.readableChapter(item.index, isPictureVisible)
+    }
+}
+
+/**
+ * Find a chapter whose visible row has readable content.
+ *
+ * @param index Row index in this strip.
+ * @param isPictureVisible Checks for visible pixels at a row index.
+ * @return Chapter path, or null for placeholders and decorative rows.
+ */
+internal fun Strip.readableChapter(
+    index: Int,
+    isPictureVisible: (Int) -> Boolean
+): ChapterPath? {
+    val spot = spot(index)
+    val idx = spot.item - FIRST_CHAPTER_BLOCK_INDEX
+    val block = spot.chapter.blocks.getOrNull(idx) ?: return null
+    val count = when (block) {
+        is ChapterBlock.Picture -> isPictureVisible(index)
+
+        ChapterBlock.Separator -> false
+
+        is ChapterBlock.Heading, is ChapterBlock.Paragraph,
+        is ChapterBlock.Quote -> true
+    }
+    return spot.chapter.path.takeIf { count }
 }

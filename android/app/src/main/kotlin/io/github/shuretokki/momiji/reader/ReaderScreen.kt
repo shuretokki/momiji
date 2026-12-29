@@ -20,6 +20,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -66,6 +67,7 @@ private const val LOAD_AHEAD_SHARE = 0.8f
  * @param state Chapter content, loading status, and preferences.
  * @param actions Changes chapters, settings, and saved progress.
  * @param links Navigation out of this reader to other screens.
+ * @param isTopEntry True when this reader is on top of its back stack.
  * @param modifier Layout for this reading surface.
  */
 @Composable
@@ -73,6 +75,7 @@ internal fun ReaderScreen(
     state: ReaderState,
     actions: ReaderActions,
     links: ReaderLinks,
+    isTopEntry: Boolean,
     modifier: Modifier = Modifier
 ) {
     val settings = state.settings ?: return
@@ -102,7 +105,7 @@ internal fun ReaderScreen(
             Alignment.Center
         ) {
             PlainWeight {
-                Chapter(frame, settings, actions, gestures)
+                Chapter(frame, settings, actions, gestures, isTopEntry)
             }
             Footer(chrome, state, settings, place, actions)
             Overlay(chrome.controlsVisible, Alignment.TopCenter) {
@@ -188,7 +191,8 @@ private fun Chapter(
     frame: ChapterFrame,
     settings: ReaderSettings,
     actions: ReaderActions,
-    gestures: ComicGestures
+    gestures: ComicGestures,
+    isTopEntry: Boolean
 ) {
     val state = frame.state
     var list by rememberSaveable { mutableStateOf(false) }
@@ -208,7 +212,8 @@ private fun Chapter(
             if (!shown) hideFromAccessibility()
         }
         Box(mod, Alignment.Center) {
-            val controls = ChapterControls(live, gestures) {
+            val count = live && isTopEntry && !list
+            val controls = ChapterControls(live, count, gestures) {
                 actions.showListPage(state.openPage.page)
                 list = true
             }
@@ -248,6 +253,7 @@ private fun shownChapter(frame: ChapterFrame): ChapterFrame? {
 
 private data class ChapterControls(
     val active: Boolean,
+    val countTime: Boolean,
     val gestures: ComicGestures,
     val onList: () -> Unit
 )
@@ -287,7 +293,7 @@ private fun ReadyChapterView(
     val state = frame.state
     val strip = state.strip ?: return
     val place = frame.place
-    val (active, gestures, onList) = controls
+    val (active, _, gestures, onList) = controls
     val layout = remember(place) { { place.layoutInfo } }
     val pages = rememberComicPages(
         strip,
@@ -295,21 +301,22 @@ private fun ReadyChapterView(
         layout,
         gestures
     ) ?: return
-    val readSizes = pages.readPictureSizes
+    val sizes = pages.readPictureSizes
     val width = settings.comic.widthFraction
-    if (rememberComicRestoreReady(strip, place, readSizes, width)) {
+    if (rememberComicRestoreReady(strip, place, sizes, width)) {
+        val pics = remember(place) { mutableStateMapOf<Int, Unit>() }
+        if (controls.countTime) {
+            val time = actions.duration
+            KeepDuration(strip, place, pics::containsKey, time)
+        }
+        val zoom = gestures.zoom
         if (active) {
-            val scale = gestures.zoom.pageScale
-            KeepPlace(state, place, actions, scale, readSizes)
+            KeepPlace(state, place, actions, zoom.pageScale, sizes)
         }
         val bg = frame.comicBackground
-        val text = ReadingText(
-            state,
-            strip,
-            active,
-            frame.canZoomPictures,
-            ComicChapterLayout(pages, 0, gestures.zoom, bg)
-        )
+        val comic = ComicChapterLayout(pages, 0, zoom, bg, pics)
+        val canZoom = frame.canZoomPictures
+        val text = ReadingText(state, strip, active, canZoom, comic)
         val end = if (active) {
             EndCallbacks(actions::move, onList)
         } else {
