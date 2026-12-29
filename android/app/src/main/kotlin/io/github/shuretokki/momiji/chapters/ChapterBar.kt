@@ -90,7 +90,8 @@ internal fun ChapterBar(
     }
     // one button stays through this change. a second one would blink.
     val back = if (shown) Modifier else size
-    PageBack(onBack, back.overCover().statusBarsPadding())
+    val layer = if (heading.fromHomeCover) back else back.overCover()
+    PageBack(onBack, layer.statusBarsPadding())
 }
 
 /** Room for Back, then a gap. */

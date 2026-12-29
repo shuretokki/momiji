@@ -8,8 +8,6 @@ import androidx.compose.animation.SharedTransitionScope.PlaceholderSize
 import androidx.compose.animation.SharedTransitionScope.ResizeMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.shape.CornerBasedShape
 import androidx.compose.foundation.shape.CornerSize
 import androidx.compose.runtime.Composable
@@ -80,8 +78,10 @@ internal val featuredCoverCrop = BiasAlignment(0f, FEATURED_CROP_BIAS)
 /**
  * Blend a novel banner over its featured Home cover as both resize.
  *
+ * Draw each banner in its page layer to keep pinned controls visible.
+ *
  * @param coverKey Key shared by both banners, or null to skip matching.
- * @param side Artwork and fade behavior for its side of travel.
+ * @param side Page whose placeholder sets banner space during travel.
  * @return Modifier with shared bounds, plain clipping without a scope,
  *     or its receiver without a key.
  */
@@ -99,36 +99,21 @@ internal fun Modifier.featuredCover(
         sharedBounds(
             rememberSharedContentState(FeaturedArtworkKey(coverKey)),
             nav,
-            enter = side.enter,
-            exit = side.exit,
+            enter = EnterTransition.None,
+            exit = ExitTransition.None,
             boundsTransform = coverBounds,
             resizeMode = ResizeMode.RemeasureToBounds,
             placeholderSize = side.placeholder,
-            zIndexInOverlay = side.z
+            renderInOverlayDuringTransition = false
         )
     }.clip(RectangleShape)
 }
 
-private const val FEATURED_BANNER_OVERLAY_Z_INDEX = 0.5f
-
 internal enum class FeaturedCoverSide(
-    val enter: EnterTransition,
-    val exit: ExitTransition,
-    val placeholder: PlaceholderSize,
-    val z: Float
+    val placeholder: PlaceholderSize
 ) {
-    Home(
-        fadeIn(dockFadeSpring),
-        fadeOut(dockFadeSpring),
-        PlaceholderSize.AnimatedSize,
-        0f
-    ),
-    Novel(
-        fadeIn(dockFadeSpring),
-        fadeOut(dockFadeSpring),
-        PlaceholderSize.ContentSize,
-        FEATURED_BANNER_OVERLAY_Z_INDEX
-    )
+    Home(PlaceholderSize.AnimatedSize),
+    Novel(PlaceholderSize.ContentSize)
 }
 
 private data class FeaturedArtworkKey(val key: String)

@@ -273,9 +273,11 @@ private fun AnimatedContentTransitionScope<Scene<NavKey>>.pageMotion(
     val from = initialState.entries.last()
     val to = targetState.entries.last()
     val isTab = from.contentKey in tabContentKeys
+    val lower = if (isPop) to.route else from.route
+    val upper = if (isPop) from.route else to.route
     return when {
         isFadeMotion(from.route, to.route, isPop) ->
-            routeFade(isPop)
+            routeFade(isPop, isFeaturedHomeMotion(lower, upper))
 
         isTab && to.contentKey in tabContentKeys ->
             EnterTransition.None togetherWith ExitTransition.None

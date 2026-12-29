@@ -68,7 +68,7 @@ internal fun LazyListScope.jumpBackGrid(
     item("jump-back-grid") {
         ShelfHeading(
             stringResource(R.string.jump_back_in),
-            Modifier.animateItem().shelfGap(true)
+            Modifier.animateItem(placementSpec = null).shelfGap(true)
         ) { callbacks.onList(ShelfKind.Reading) }
     }
     for ((i, row) in novels.chunked(GRID_COLUMNS).withIndex()) {
@@ -78,7 +78,8 @@ internal fun LazyListScope.jumpBackGrid(
         item(key) {
             val gap = if (i == 0) 0.dp else Dimens.spaceTile
             Row(
-                Modifier.animateItem().fillMaxWidth().padding(top = gap)
+                Modifier.animateItem(placementSpec = null)
+                    .fillMaxWidth().padding(top = gap)
                     .padding(horizontal = Dimens.spaceMd),
                 Arrangement.spacedBy(Dimens.spaceTile)
             ) {

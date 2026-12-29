@@ -33,7 +33,6 @@ import io.github.shuretokki.momiji.design.headerOffset
 import io.github.shuretokki.momiji.design.shapeHeight
 import io.github.shuretokki.momiji.shared.Dimens
 
-private const val BAR_SHADE = 0.65f
 private const val BAR_SOLID_FRACTION = 0.5f
 private const val STATUS_ICON_SWITCH_LUMINANCE = 0.179f
 private const val MARK_MIN_CONTRAST_RATIO = 4.5f
@@ -52,17 +51,18 @@ internal fun HomeCoverBar(list: LazyListState, hasCover: Boolean) {
         PageSize.strip.roundToPx() + inset.getTop(this)
     }
     val c = MomijiTheme.colors
-    val blend = remember(list, hasCover, strip) {
+    val tint = remember(list, hasCover, strip, c.page) {
         derivedStateOf {
-            if (hasCover) list.coverBarBlend(strip) else 1f
+            if (hasCover) {
+                coverBarTint(c.page, list.coverBarBlend(strip))
+            } else {
+                c.page
+            }
         }
-    }
-    val tint = remember(blend, c.page) {
-        derivedStateOf { coverBarTint(c.page, blend.value) }
     }
     val light = remember(tint) {
         derivedStateOf(structuralEqualityPolicy()) {
-            tint.value.luminance() < STATUS_ICON_SWITCH_LUMINANCE
+            needsLightForeground(tint.value)
         }
     }
     val mark = remember(hasCover, tint, c.text) {
@@ -73,7 +73,7 @@ internal fun HomeCoverBar(list: LazyListState, hasCover: Boolean) {
     if (hasCover && !c.dark && light.value) CoverStatusIcons()
     Box(
         Modifier.fillMaxWidth()
-            .barShade(list, hasCover, { tint.value }) { blend.value }
+            .barShade(list, hasCover) { tint.value }
             .windowInsetsPadding(inset).shapeHeight(PageSize.strip)
             .padding(horizontal = Dimens.spaceMd),
         contentAlignment = Alignment.CenterStart
@@ -83,24 +83,51 @@ internal fun HomeCoverBar(list: LazyListState, hasCover: Boolean) {
 }
 
 private fun LazyListState.coverBarBlend(strip: Int): Float {
-    val first = layoutInfo.visibleItemsInfo.firstOrNull()
-    val above = (first?.let { it.offset + it.size } ?: 0) - strip
-    return when {
-        strip == 0 -> 1f
-        first == null -> 0f
-        first.index != 0 -> 1f
-        else -> 1f - (above.toFloat() / strip).coerceIn(0f, 1f)
+    val hero = layoutInfo.visibleItemsInfo.firstOrNull() ?: return 0f
+    return if (hero.index == 0) {
+        coverBarBlend(hero.size, hero.offset, strip)
+    } else {
+        1f
     }
 }
 
-private fun coverBarTint(page: Color, mix: Float): Color {
-    val scrim = Color.Black.copy(alpha = BAR_SHADE)
-    val base = scrim.compositeOver(page)
-    if (mix < BAR_SOLID_FRACTION) {
-        return lerp(scrim, base, mix / BAR_SOLID_FRACTION)
+/**
+ * Measure cover scroll as a fraction of its travel to pinned controls.
+ *
+ * If a cover fits inside its strip, use one pixel of travel.
+ *
+ * @param coverHeight Height of a cover row in pixels.
+ * @param coverTop Cover offset from list start in pixels.
+ * @param stripHeight Pinned height with status inset in pixels.
+ * @return Zero at rest and one once cover and strip bottom edges meet.
+ */
+internal fun coverBarBlend(
+    coverHeight: Int,
+    coverTop: Int,
+    stripHeight: Int
+): Float {
+    if (coverTop >= 0) return 0f
+    val span = (coverHeight - stripHeight).coerceAtLeast(1) // px
+    return (-coverTop.toFloat() / span).coerceAtMost(1f)
+}
+
+/**
+ * Keep bright covers dark enough for a light mark during initial scroll.
+ *
+ * @param page Opaque page color.
+ * @param scrollFraction Cover travel from zero at rest to one at its strip.
+ * @return Scrim at rest and page color after scrolling.
+ */
+internal fun coverBarTint(page: Color, scrollFraction: Float): Color {
+    val scrim = Color.Black.copy(alpha = HOME_COVER_TOP_SHADE)
+    if (scrollFraction < BAR_SOLID_FRACTION) {
+        val alpha = scrollFraction / BAR_SOLID_FRACTION
+        return scrim.compositeOver(page.copy(alpha = alpha))
     }
-    val fade = (mix - BAR_SOLID_FRACTION) / (1f - BAR_SOLID_FRACTION)
-    return lerp(base, page, fade)
+    val fade =
+        (scrollFraction - BAR_SOLID_FRACTION) /
+            (1f - BAR_SOLID_FRACTION)
+    return lerp(scrim.compositeOver(page), page, fade)
 }
 
 private fun coverMarkTint(scrim: Color, mark: Color): Color {
@@ -110,16 +137,18 @@ private fun coverMarkTint(scrim: Color, mark: Color): Color {
     val ratio = maxOf(shade, text) / minOf(shade, text)
     return when {
         scrim.alpha == 1f && ratio >= MARK_MIN_CONTRAST_RATIO -> mark
-        bg < STATUS_ICON_SWITCH_LUMINANCE -> Color.White
+        needsLightForeground(scrim) -> Color.White
         else -> Color.Black
     }
 }
 
+private fun needsLightForeground(tint: Color) =
+    tint.alpha < 1f || tint.luminance() < STATUS_ICON_SWITCH_LUMINANCE
+
 private fun Modifier.barShade(
     list: LazyListState,
     hasCover: Boolean,
-    tint: () -> Color,
-    blend: () -> Float
+    tint: () -> Color
 ) = drawWithCache {
     val end = size.height + Dimens.spaceLg.toPx()
     val fade = Brush.verticalGradient(
@@ -127,10 +156,13 @@ private fun Modifier.barShade(
         startY = size.height,
         endY = end
     )
+    val edge = Dimens.spaceSm.toPx()
     onDrawBehind {
-        val shade = (list.headerOffset() / Dimens.spaceSm.toPx())
-            .coerceIn(0f, 1f)
-        val alpha = if (hasCover) maxOf(blend(), shade) else shade
+        val alpha = if (hasCover) {
+            1f
+        } else {
+            (list.headerOffset() / edge).coerceIn(0f, 1f)
+        }
         drawRect(
             fade,
             size = size.copy(height = end),

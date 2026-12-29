@@ -250,7 +250,8 @@ internal data class NovelChapterHeading(
     val title: String?,
     val precedingRows: Int,
     val showEmpty: Boolean,
-    val coverText: IntState
+    val coverText: IntState,
+    val fromHomeCover: Boolean
 )
 
 internal class ChapterBrowserState(
