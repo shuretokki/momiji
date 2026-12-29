@@ -43,6 +43,19 @@ Back returns to a previous chapter position when available. Leaving a
 reader returns to its entry screen. Sampling another chapter preserves
 established reading progress until a reading action replaces it.
 
+#### REQ: pull-to-next-chapter
+
+In Pull mode, a novel or comic follows an upward drag past its end
+with growing resistance. After 150 dp of pull, its ring fills, grows,
+and shows a check. Its instruction crossfades to “Release for”.
+Give one threshold tick per gesture when Vibration is on. Restore
+its arrow and “Pull for” when a drag retreats below that distance.
+Release at full to open a next chapter and slide it up as it becomes
+ready. A short release springs its ring and chapter back. Tapping
+its ending also opens a next chapter. A pinch or zoomed comic pan
+keeps its normal behavior. With Less motion on, keep ring progress,
+labels, and icons, and skip chapter movement and ring scaling.
+
 #### REQ: reading-time
 
 Count time only while a resumed reader shows loaded text or rendered
@@ -83,6 +96,25 @@ and entry-point consistency in a device walk.
 Back returns to that chapter, **then** restore its previous position.
 
 Evidence: `KeepPlaceTest`.
+
+### AC: release-chapter-pull
+
+**Given** a novel or unzoomed comic with a next chapter in Pull mode,
+**when** a reader drags past its end, **then** its ring follows touch
+while its chapter moves with growing resistance. At full, show a check,
+crossfade to “Release for”, and tick once when Vibration is on. A
+retreat below full restores its arrow and instruction. Release below
+full to spring back, release at full to slide a next chapter into view,
+or tap to open it directly.
+
+### AC: calm-chapter-pull
+
+**Given** Less motion is on, **when** a reader pulls and releases at a
+chapter ending, **then** show ring progress and swap its icon and
+instruction, with chapter movement and ring scaling off.
+
+Evidence: `PullStateTest` covers distance, threshold, release, and
+cancellation. Check visual motion, zoom, and vibration on Android.
 
 ### AC: count-visible-reading
 

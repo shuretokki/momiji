@@ -15,11 +15,12 @@ import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -51,17 +52,21 @@ import io.github.shuretokki.momiji.reader.comic.comicGestures
 import io.github.shuretokki.momiji.reader.comic.endingPictureIndex
 import io.github.shuretokki.momiji.reader.comic.rememberComicEdge
 import io.github.shuretokki.momiji.shared.Dimens
+import io.github.shuretokki.momiji.source.LoadState
 
 private val FIRST_LINE_INSET = 116.dp
 private const val HUNDREDTHS = 100f
 private const val HEADING_SCALE = 1.3f
+private const val LOAD_AHEAD_SHARE = 0.8f
 
 internal data class ReadingText(
     val state: ReaderState,
     val strip: Strip,
     val active: Boolean,
     val canZoomPictures: Boolean,
-    val comic: ComicChapterLayout
+    val comic: ComicChapterLayout,
+    val slideIn: Boolean,
+    val onPull: () -> Unit
 )
 
 /**
@@ -83,15 +88,14 @@ internal fun ChapterView(
 ) {
     val first = text.strip.chapters.first()
     val ways = text.state.ways
-    val pull = rememberPull(first.path) { callbacks.onMove(1) }.takeIf {
-        settings.ending == ChapterEnding.Pull && ways.next != null
-    }
+    val pull = rememberPull(text, settings.ending, gestures)
     val endingPictureIndex = remember(text.strip) {
         text.strip.endingPictureIndex()
     }
     val edge = rememberComicEdge(text.comic.pages, endingPictureIndex)
     val zoom = gestures.zoom
-    val scroll = Modifier.chapterScroll(text, place, gestures, pull)
+    val scroll = Modifier.pullArrival(text.slideIn)
+        .chapterScroll(text, place, gestures, pull)
     val style = readingStyle(settings)
     LazyColumn(
         scroll,
@@ -130,15 +134,44 @@ private fun Modifier.chapterScroll(
     } else {
         this
     }
-    return touch.fillMaxSize().pulls(
-        pull.takeUnless {
-            text.canZoomPictures && gestures.zoom.enlarged
-        }
-    )
+    val list = touch.fillMaxSize()
+    return if (pull == null) list else list.chapterPull(pull)
 }
 
-private fun Modifier.pulls(pull: PullState?) =
-    if (pull == null) this else nestedScroll(pull)
+/**
+ * Prepare a next chapter when visible items pass 80% of a loaded strip.
+ *
+ * @param state Current chapter, list status, and ending preference.
+ * @param place Position of visible items in a strip.
+ * @param actions Appends a chapter in Scroll mode or loads a chapter ahead.
+ */
+@Composable
+internal fun LoadAhead(
+    state: ReaderState,
+    place: LazyListState,
+    actions: ReaderActions
+) = LaunchedEffect(
+    place,
+    state.listLoad,
+    state.strip,
+    state.settings?.ending
+) {
+    if (state.blocks !is LoadState.Ready) return@LaunchedEffect
+    snapshotFlow {
+        val info = place.layoutInfo
+        val last = info.visibleItemsInfo.lastOrNull()?.index ?: 0
+        last > info.totalItemsCount * LOAD_AHEAD_SHARE
+    }.collect { near ->
+        when {
+            !near -> Unit
+
+            state.settings?.ending == ChapterEnding.Scroll ->
+                actions.extend()
+
+            else -> actions.loadAhead()
+        }
+    }
+}
 
 /** Leave space for an ending above system navigation and controls. */
 @OptIn(ExperimentalLayoutApi::class)

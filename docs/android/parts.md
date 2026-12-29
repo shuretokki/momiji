@@ -64,6 +64,9 @@ Hover comes with our desktop version. Read-only fields come with a page that nee
 - `loadingCoverBrush` shades a saved color while a cover loads.
 - Settings: `SettingGroup`, `SettingRow`, `SettingNote`, `Track`.
 - Waiting: `Spinner`, `ProgressRing`, `LoadingBar`, `TextBone`, `CoverBone`, `CapsuleBone`.
+- Reader pull uses `ProgressRing` inside a `PressRow`. A full ring
+  grows and shows a check plus a release instruction. Tapping opens
+  a next chapter at any ring progress.
 - Refresh: `StatusPill` shows pull progress, checking, new chapters,
   failed sites, or an up-to-date result.
 - Small pieces: `PluginIcon`, `MomijiDivider`.

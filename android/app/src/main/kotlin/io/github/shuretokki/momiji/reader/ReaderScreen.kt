@@ -25,7 +25,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -56,7 +55,6 @@ import io.github.shuretokki.momiji.source.ProblemNotice
 import kotlinx.coroutines.delay
 
 private const val SPINNER_DELAY_MS = 300L
-private const val LOAD_AHEAD_SHARE = 0.8f
 
 /**
  * Show a chapter reader with navigation and controls over its content.
@@ -196,6 +194,9 @@ private fun Chapter(
 ) {
     val state = frame.state
     var list by rememberSaveable { mutableStateOf(false) }
+    var pull by remember { mutableStateOf<PullAdvance?>(null) }
+    val req = pull
+    if (req?.expired(state) == true) SideEffect { pull = null }
     AnimatedContent(
         shownChapter(frame),
         Modifier.fillMaxSize(),
@@ -212,8 +213,16 @@ private fun Chapter(
             if (!shown) hideFromAccessibility()
         }
         Box(mod, Alignment.Center) {
-            val count = live && isTopEntry && !list
-            val controls = ChapterControls(live, count, gestures) {
+            val controls = ChapterControls(
+                live,
+                live && isTopEntry && !list,
+                gestures,
+                req?.matches(chapter.state) == true,
+                onPull = {
+                    pull = PullAdvance(state)
+                    actions.move(1)
+                }
+            ) {
                 actions.showListPage(state.openPage.page)
                 list = true
             }
@@ -255,6 +264,8 @@ private data class ChapterControls(
     val active: Boolean,
     val countTime: Boolean,
     val gestures: ComicGestures,
+    val slideIn: Boolean,
+    val onPull: () -> Unit,
     val onList: () -> Unit
 )
 
@@ -290,10 +301,9 @@ private fun ReadyChapterView(
     actions: ReaderActions,
     controls: ChapterControls
 ) {
-    val state = frame.state
+    val (state, place, canZoom, bg) = frame
     val strip = state.strip ?: return
-    val place = frame.place
-    val (active, _, gestures, onList) = controls
+    val (active, _, gestures, slide, onPull) = controls
     val layout = remember(place) { { place.layoutInfo } }
     val pages = rememberComicPages(
         strip,
@@ -313,44 +323,21 @@ private fun ReadyChapterView(
         if (active) {
             KeepPlace(state, place, actions, zoom.pageScale, sizes)
         }
-        val bg = frame.comicBackground
-        val comic = ComicChapterLayout(pages, 0, zoom, bg, pics)
-        val canZoom = frame.canZoomPictures
-        val text = ReadingText(state, strip, active, canZoom, comic)
+        val text = ReadingText(
+            state,
+            strip,
+            active,
+            canZoom,
+            ComicChapterLayout(pages, 0, zoom, bg, pics),
+            slide,
+            onPull
+        )
         val end = if (active) {
-            EndCallbacks(actions::move, onList)
+            EndCallbacks(actions::move, controls.onList)
         } else {
             EndCallbacks({}, {})
         }
         ChapterView(text, settings, place, end, gestures)
-    }
-}
-
-@Composable
-private fun LoadAhead(
-    state: ReaderState,
-    place: LazyListState,
-    actions: ReaderActions
-) = LaunchedEffect(
-    place,
-    state.listLoad,
-    state.strip,
-    state.settings?.ending
-) {
-    if (state.blocks !is LoadState.Ready) return@LaunchedEffect
-    snapshotFlow {
-        val info = place.layoutInfo
-        val last = info.visibleItemsInfo.lastOrNull()?.index ?: 0
-        last > info.totalItemsCount * LOAD_AHEAD_SHARE
-    }.collect { near ->
-        when {
-            !near -> Unit
-
-            state.settings?.ending == ChapterEnding.Scroll ->
-                actions.extend()
-
-            else -> actions.loadAhead()
-        }
     }
 }
 
