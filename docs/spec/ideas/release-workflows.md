@@ -28,6 +28,7 @@ Turn on three options of our project template: Knope releases, Renovate updates 
 - Before that, a separate job builds our app, signs it, checks its signature and passes on three files: an APK, its checksum and a mapping file for crash reports. Only this job reads our signing key.
 - `version.txt` holds our version. Gradle derives a version code from it: 0.1.0 becomes 101.
 - App walks run on an emulator for each release pull request, or by hand.
+- Run dependency-cruiser with Node on Windows and Linux. Fail if a dependency check scans zero modules.
 - Git must preserve execute permission on `android/gradlew`. A clean Linux checkout must run `./gradlew --version` from `android/` without a permission change.
 - GitHub's Linux job also runs Detekt and a library check, and bundles our plugin host. Pictures stay on Windows, where we record them.
 - Our image runs text, workflow and TypeScript checks. Android builds need an Android SDK and stay outside it.
