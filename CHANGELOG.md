@@ -1,3 +1,9 @@
+## 0.0.5 (2026-12-29)
+
+### Fixes
+
+- restore small builds, fix translation and add update checks (#111)
+
 ## 0.0.4 (2026-12-29)
 
 ### Features
