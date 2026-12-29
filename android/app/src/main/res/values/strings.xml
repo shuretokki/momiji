@@ -61,7 +61,7 @@
     <string name="appearance_mode">Mode</string>
     <string name="appearance_style">Style</string>
     <string name="appearance_corners">Corners</string>
-    <string name="appearance_navigation">Navigation</string>
+    <string name="continue_in_navigation">Continue in navigation</string>
     <string name="back">Back</string>
     <string name="colour">Colour</string>
     <string name="flat_surfaces">Flat cards and buttons</string>
@@ -124,7 +124,21 @@
     <string name="removed_saved">Removed from library</string>
     <string name="removed_history">Removed from history</string>
     <string name="controls_hint">Tap a page to show controls</string>
-    <string name="backup_note">Your phone\'s backup can include your library and history.</string>
+    <string name="backup_note">A library backup includes saved titles and reading history. Reinstall any missing plugins separately.</string>
+    <string name="library_export">Export library</string>
+    <string name="library_import">Import library</string>
+    <string name="library_import_action">Import</string>
+    <string name="library_import_question">Import library?</string>
+    <string name="library_import_note">Momiji will combine saved titles and reading history from this file with your library. Reinstall any missing plugins separately.</string>
+    <string name="library_exported">Library exported</string>
+    <string name="library_imported">Library imported</string>
+    <string name="library_export_failed">Could not export your library. Choose a save location and try again.</string>
+    <string name="library_open_failed">Could not open this backup. Check file access and try again.</string>
+    <string name="library_import_failed">Could not import your library. Try again.</string>
+    <string name="library_backup_invalid">This backup is invalid. Choose a Momiji library backup.</string>
+    <string name="library_backup_unsupported">This backup format is unsupported. Choose a compatible Momiji backup.</string>
+    <string name="library_backup_too_large">This backup exceeds 16 MiB. Try a smaller backup.</string>
+    <string name="library_picker_failed">Could not open Android’s file picker. Check that a file app is available.</string>
     <string name="home_waiting">Loading titles</string>
     <string name="novel_waiting">Loading title details</string>
     <plurals name="home_missing">
@@ -285,8 +299,12 @@
     <string name="app">App</string>
     <string name="data">Data</string>
     <string name="about">About</string>
-    <string name="icons">Icons</string>
+    <string name="about_app_license">Apache-2.0 © Tri Rianto Utomo</string>
+    <string name="about_credits">Credits</string>
+    <string name="about_prints_credit">Japanese prints from Cleveland Museum of Art Open Access (CC0)</string>
     <string name="icons_credit">Solar by 480 Design, CC BY 4.0</string>
+    <string name="about_fonts_license">Bundled fonts (OFL-1.1)</string>
+    <string name="about_reuse">Full credits and licenses</string>
     <string name="version">Version</string>
     <string name="check_rate">New chapter checks</string>
     <string name="clear">Clear</string>
@@ -318,7 +336,6 @@
     <string name="full_screen">Full screen</string>
     <string name="bold_word_starts">Bold word starts</string>
     <string name="verify_open">Open site to verify</string>
-    <string name="verify_title">Browser check</string>
     <string name="verify_done">Done</string>
     <string name="clear_search">Clear search</string>
     <string name="plugins_no_lists">No plugin lists</string>
@@ -446,11 +463,6 @@
     <string-array name="corners">
         <item>Round</item>
         <item>Square</item>
-    </string-array>
-    <string-array name="navigation_styles">
-        <item>Pages and Continue</item>
-        <item>Pages</item>
-        <item>Bar</item>
     </string-array>
     <string-array name="appearance_schemes">
         <item>Wallpaper</item>

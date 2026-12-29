@@ -255,4 +255,4 @@ internal fun showContinue(
  * @return Reading history, newest first, or an empty list.
  */
 internal fun NovelShelf.continueTitles() =
-    history.take(CONTINUE_TITLE_LIMIT)
+    history.filter { it.place != null }.take(CONTINUE_TITLE_LIMIT)

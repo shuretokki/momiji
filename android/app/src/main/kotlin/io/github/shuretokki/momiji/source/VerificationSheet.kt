@@ -6,8 +6,6 @@ import android.webkit.CookieManager
 import android.webkit.WebView
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -15,15 +13,9 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
 import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
-import io.github.shuretokki.momiji.R
 import io.github.shuretokki.momiji.design.MomijiSheet
-import io.github.shuretokki.momiji.design.MomijiTheme
-import io.github.shuretokki.momiji.shared.Dimens
 import io.github.shuretokki.momiji.verify.VerificationCheck
 import okhttp3.HttpUrl
 
@@ -52,13 +44,6 @@ internal fun VerificationSheet(
     MomijiSheet(close) {
         LaunchedEffect(check) { check.poll { done() } }
         Column(Modifier.fillMaxHeight(SHEET_HEIGHT_FRACTION)) {
-            Text(
-                stringResource(R.string.verify_title),
-                Modifier.padding(horizontal = Dimens.spaceMd)
-                    .semantics { heading() },
-                color = MomijiTheme.colors.text,
-                style = MomijiTheme.text.heading
-            )
             VerificationBrowser(
                 url.host,
                 { check.finish(done) }

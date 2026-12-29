@@ -134,7 +134,7 @@ internal enum class CheckRate(val intervalMs: Long?) {
 }
 
 private const val HALF_LIFE_DAYS = 7.0
-private const val MAX_READ_DAYS = 30
+internal const val MAX_READ_DAYS = 30
 
 /**
  * Keep a novel's reading history and last known source details.
