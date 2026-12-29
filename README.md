@@ -55,13 +55,15 @@ Momiji comes without any plugins. Its [example plugin](plugins/pepper-carrot/) r
   </picture>
 </h2>
 
-Until a first release, build Momiji yourself. Follow [these setup steps](.github/CONTRIBUTING.md#set-up), connect a phone or start an emulator, then run:
+Download a signed APK from [Releases](https://github.com/shuretokki/momiji/releases) when available.
+
+To build Momiji yourself, follow [these setup steps](.github/CONTRIBUTING.md#set-up), connect a phone or start an emulator, then run:
 
 ```sh
 mise exec -- just try
 ```
 
-Momiji needs Android 8.0 or later.
+Momiji needs Android 8.0 or later. Android installs Momiji separately from Sonnet. Keep Sonnet installed if you still need its library or reading history.
 
 <h2 id="contribute">
   <picture>
