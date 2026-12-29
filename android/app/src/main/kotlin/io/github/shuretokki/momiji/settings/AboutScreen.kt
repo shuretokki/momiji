@@ -19,27 +19,32 @@ private const val REPOSITORY_FILES_URL =
  * Show Momiji's installed version and links for credited works.
  *
  * @param version Version name from Android's installed package.
+ * @param updates Manual update check for published builds.
  * @param onBack Action when a person taps Back.
  */
 @Composable
-internal fun AboutScreen(version: String, onBack: () -> Unit) =
-    SubPage(stringResource(R.string.about), onBack) {
-        val browser = LocalUriHandler.current
-        SettingGroup(null) {
-            SettingRow(stringResource(R.string.version)) {
-                SettingNote(version)
-            }
-            LinkSetting(
-                stringResource(R.string.about_app_license),
-                {
-                    browser.openUri(
-                        "$REPOSITORY_FILES_URL/LICENSES/Apache-2.0.txt"
-                    )
-                }
-            )
+internal fun AboutScreen(
+    version: String,
+    updates: @Composable () -> Unit,
+    onBack: () -> Unit
+) = SubPage(stringResource(R.string.about), onBack) {
+    val browser = LocalUriHandler.current
+    SettingGroup(null) {
+        SettingRow(stringResource(R.string.version)) {
+            SettingNote(version)
         }
-        Credits()
+        updates()
+        LinkSetting(
+            stringResource(R.string.about_app_license),
+            {
+                browser.openUri(
+                    "$REPOSITORY_FILES_URL/LICENSES/Apache-2.0.txt"
+                )
+            }
+        )
     }
+    Credits()
+}
 
 @Composable
 private fun Credits() {

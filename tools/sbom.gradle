@@ -1,0 +1,25 @@
+initscript {
+    repositories {
+        gradlePluginPortal()
+        mavenCentral()
+    }
+    dependencies {
+        classpath 'org.cyclonedx.bom:org.cyclonedx.bom.gradle.plugin:3.6.1'
+    }
+}
+
+afterProject { project ->
+    if (project.path == ':app') {
+        project.pluginManager.apply(org.cyclonedx.gradle.CyclonedxPlugin)
+        def edition = project.providers.gradleProperty('edition').get()
+        assert edition in ['release', 'offline']
+        def version = project.android.defaultConfig.versionName
+        project.tasks.named('cyclonedxDirectBom') {
+            includeConfigs = ["${edition}RuntimeClasspath".toString()]
+            failOnUnresolvedDependencies = true
+            componentName = edition == 'offline' ? 'momiji-offline' : 'momiji'
+            componentVersion = version
+            projectType = org.cyclonedx.model.Component.Type.APPLICATION
+        }
+    }
+}

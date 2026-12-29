@@ -341,6 +341,17 @@
     <string name="about_fonts_license">Bundled fonts (OFL-1.1)</string>
     <string name="about_reuse">Full credits and licenses</string>
     <string name="version">Version</string>
+    <string name="update_check">Check for updates</string>
+    <string name="update_checking">Checking for updates…</string>
+    <string name="update_current">Momiji is up to date</string>
+    <string name="update_check_failed">Could not check for updates. Try again later.</string>
+    <string name="update_offer">Download %1$s from GitHub? You can keep reading while it downloads.</string>
+    <string name="update_download">Download</string>
+    <string name="update_cancel">Cancel update download</string>
+    <string name="update_downloading">Downloading update…</string>
+    <string name="update_download_failed">Could not download or verify this update. Try again in About.</string>
+    <string name="update_ready">Android will ask you to confirm. If prompted, allow installs from Momiji, then tap Install again.</string>
+    <string name="update_install_failed">Could not open this update. Try again in About.</string>
     <string name="check_rate">New chapter checks</string>
     <string name="clear">Clear</string>
     <string name="clear_pictures">Clear kept pictures</string>
@@ -547,29 +558,4 @@
         <item quantity="one">%1$d new</item>
         <item quantity="other">%1$d new</item>
     </plurals>
-    <string name="translate_chapter">Translate chapter</string>
-    <string name="translate_source">Translate from</string>
-    <string name="translate_target">Translate to</string>
-    <string name="translate_consent">
-        Google Translate runs on this device. Tap Translate to download
-        any missing language packs over Wi-Fi and translate this chapter.
-        Each pack is about 30 MB.
-    </string>
-    <string name="translate_action">Translate</string>
-    <string name="translate_wait">Waiting for language packs on Wi-Fi…</string>
-    <string name="translate_progress">Translating %1$d of %2$d…</string>
-    <string name="translate_error">
-        Translation failed. Check Wi-Fi and available storage, then retry.
-    </string>
-    <string name="translate_badge">Powered by Google Translate</string>
-    <string name="translate_layout">Reading view</string>
-    <string name="translate_full">Full chapter</string>
-    <string name="translate_pairs">Paragraph pairs</string>
-    <string name="translate_original">Original</string>
-    <string name="translate_terms" translatable="false">
-        THIS SERVICE MAY CONTAIN TRANSLATIONS POWERED BY GOOGLE. GOOGLE
-        DISCLAIMS ALL WARRANTIES RELATED TO THE TRANSLATIONS, EXPRESS OR IMPLIED,
-        INCLUDING ANY WARRANTIES OF ACCURACY, RELIABILITY, AND ANY IMPLIED WARRANTIES OF
-        MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
-    </string>
 </resources>

@@ -23,3 +23,5 @@ node = "24.16.0"
 "github:gregoryraymond/just-shellcheck" = "0.1.0"
 "github:mobile-dev-inc/maestro" = "cli-2.14.0"
 "pipx:yamllint" = "1.37.1"
+"github:cdxgen/cdxgen" = { version = "13.12.0", matching_regex = "^cdxgen-(windows|linux|darwin)-(amd64|arm64)([.]exe)?$", bin = "cdxgen" }
+"aqua:CycloneDX/cyclonedx-cli" = "0.33.1"

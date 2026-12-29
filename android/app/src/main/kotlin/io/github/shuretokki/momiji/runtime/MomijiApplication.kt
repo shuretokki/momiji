@@ -38,6 +38,7 @@ import io.github.shuretokki.momiji.plugin.Sources
 import io.github.shuretokki.momiji.plugin.pluginStore
 import io.github.shuretokki.momiji.plugin.publicNetwork
 import io.github.shuretokki.momiji.storage.RecoveryListener
+import io.github.shuretokki.momiji.update.AppUpdates
 import java.io.IOException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
@@ -62,6 +63,13 @@ class MomijiApplication :
     }
     val sources by lazy { Sources(this, pageLoader, pluginLibrary) }
     internal val notices = Notices()
+    internal val appUpdates by lazy {
+        if (packageName == "io.github.shuretokki.momiji") {
+            AppUpdates(this, http, notices)
+        } else {
+            null
+        }
+    }
     internal val novels by lazy {
         NovelLibrary(novelStore, colorStore = coverColorStore())
     }

@@ -189,3 +189,6 @@ jobs:
       - name: Check and build Android
         if: steps.changes.outputs.skip != 'true'
         run: just android android-release
+      - name: Build and validate both inventories
+        run: just sbom
+        if: steps.changes.outputs.skip != 'true'

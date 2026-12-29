@@ -56,6 +56,17 @@ you add or remove one. Each installed plugin defines its own options.
 | Check all | Plugins | — | — | Checks installed plugins |
 
 About is Data's last row in Settings and shows your installed version.
+In published builds, **Check for updates** checks GitHub immediately.
+Momiji also checks when it opens if 24 hours have passed since its last
+attempt. Automatic failures stay quiet. Manual checks report a failure
+or confirm that Momiji is up to date.
+
+Each edition offers only its own stable APK. Check its version and size
+before tapping **Download**. Cancel or Back dismisses this offer without
+downloading. Momiji checks file size, SHA-256, package name and version
+before offering **Install**. Android handles install permission and
+final confirmation. If you leave and Momiji closes, check again in About.
+
 Updates keep saved choices, including your previous layout, font, chapter
 ending, and Crisp surfaces.
 

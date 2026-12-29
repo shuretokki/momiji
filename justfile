@@ -263,7 +263,7 @@ depcruise:
 # Scan plugin host and Kotlin code, then test the ast-grep rules.
 [group("checks")]
 ast-grep:
-    bunx --no-install ast-grep scan --config .config/rules/ast-grep/sgconfig.yml host sdk android/app/src/main/kotlin
+    bunx --no-install ast-grep scan --config .config/rules/ast-grep/sgconfig.yml host sdk android/app/src/main/kotlin android/app/src/translation/kotlin android/app/src/standard/kotlin
     bunx --no-install ast-grep test --config .config/rules/ast-grep/sgconfig.yml --skip-snapshot-tests
 
 # List Kotlin functions whose code changed below an unchanged doc comment.
@@ -309,11 +309,17 @@ _lint-android: plugin-host
 android: plugin-host
     {{ gradle }} --quiet ktlintCheck detektDebug lintDebug testDebugUnitTest testDebugScreenshotTestDefaultTestSuite assembleDebug buildHealth
 
-# Build a shrunk release file, unsigned.
+# build unsigned standard and offline APKs.
 [group("checks")]
 [working-directory("android")]
 android-release: plugin-host
-    {{ gradle }} --quiet assembleRelease
+    {{ gradle }} --quiet :app:assembleRelease :app:assembleOffline
+    pwsh -NoProfile -File ../tools/check-apks.ps1
+
+# Validate Android and JavaScript inventories for both editions.
+[group("checks")]
+sbom:
+    pwsh -NoProfile -File tools/sbom.ps1
 
 # Start an Android emulator. MOMIJI_AVD names its device.
 [group("app")]

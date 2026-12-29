@@ -38,7 +38,7 @@ repos:
           --rules ac-heading-format,feature-index-row-sync,feature-source-ideas-required,format-field,oq-section
         files: >-
           (?x) ^docs/(spec/features/|specscore\.yaml$)
-          | ^android/app/src/main/kotlin/io/github/shuretokki/momiji/
+          | ^android/app/src/(main|translation|standard)/kotlin/io/github/shuretokki/momiji/
           (reader/.*|source/Verification[^/]*)\.kt$
         pass_filenames: false
       - id: gitleaks

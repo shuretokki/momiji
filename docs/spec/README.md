@@ -34,6 +34,29 @@ rules. With a valid tree, try a Reader path, a verification path, and a feature
 document. Each should run this hook. An ideas-only path should skip it. Remove a
 required section in a disposable copy and confirm that a matching path fails.
 
+### Change note for Android packages
+
+Build standard and offline APKs from one commit. Sign both with one key
+and keep their package name and version identical. Publish separate
+checksums and mapping files. Keep translation libraries out of standard
+builds. Inspect both optimized APKs before signing. Fail on a missing
+translation registrar constructor or a native translator in a standard APK.
+
+Both editions check GitHub on foreground entry at most once per 24 hours.
+An explicit check in About bypasses this limit. Only offer a matching,
+newer stable APK. Dismissing a prompt must make no APK request. Verify
+size, digest, package and version before asking Android to install it.
+An unavailable or invalid asset must never switch editions.
+
+### Change note for release verification
+
+Generate a CycloneDX JSON bill of materials for each edition from its
+Android runtime dependencies and bundled JavaScript dependencies. Reject
+empty inventories and check for ML Kit translation only in offline builds.
+Produce GitHub build provenance for signed APKs. Bind each inventory to
+its matching APK with a separate attestation. Publish proof bundles and
+inventories alongside APKs. Stop publication if verification fails.
+
 ## Open Questions
 
 None at this time.

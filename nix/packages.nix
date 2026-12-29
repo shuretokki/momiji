@@ -3,6 +3,8 @@ pkgs:
 # Add each tool of this project here. Pin the same tool in .config/mise.toml.
 [
   pkgs.actionlint
+  pkgs.cdxgen
+  pkgs.cyclonedx-cli
   pkgs.copier
   pkgs.deadnix
   pkgs.git

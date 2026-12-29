@@ -67,7 +67,7 @@ internal fun EntryProviderScope<NavKey>.settingsEntries(
         })
     }
     entry<AboutPage> {
-        AboutScreen(rememberVersion()) {
+        AboutScreen(rememberVersion(), { CheckForUpdates() }) {
             val _ = stack.remove(AboutPage)
         }
     }
