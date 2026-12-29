@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.grid.LazyGridState
-import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableIntStateOf
@@ -21,7 +20,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.onSizeChanged
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -37,7 +35,6 @@ import io.github.shuretokki.momiji.shared.Dimens
 private val TITLE_TOP = 20.dp
 private val TITLE_BOTTOM = 14.dp
 private val WELCOME_GAP = 12.dp
-private val MARK_SIZE = 36.dp
 
 /**
  * Start a main tab with room for a button, then its title.
@@ -69,14 +66,7 @@ internal fun WelcomeTop(
 ) = Column(modifier) {
     val c = MomijiTheme.colors
     val text = MomijiTheme.text
-    TopStrip(navigation = {
-        Icon(
-            painterResource(R.drawable.momiji_mark),
-            null,
-            Modifier.size(MARK_SIZE),
-            c.text
-        )
-    })
+    TopStrip(navigation = { WelcomeMark(c.text) })
     Column(Modifier.padding(vertical = WELCOME_GAP)) {
         Text(
             greeting,
@@ -140,7 +130,7 @@ internal fun PinnedPage(
         action,
         navigation = {
             MomijiIconButton(
-                R.drawable.ph_arrow_left,
+                R.drawable.solar_arrow_left,
                 stringResource(R.string.back),
                 onBack,
                 mirrorInRtl = true
@@ -238,7 +228,7 @@ internal fun PageBack(
     Alignment.Center
 ) {
     MomijiIconButton(
-        R.drawable.ph_arrow_left,
+        R.drawable.solar_arrow_left,
         stringResource(R.string.back),
         onBack,
         Modifier.size(PageSize.button),

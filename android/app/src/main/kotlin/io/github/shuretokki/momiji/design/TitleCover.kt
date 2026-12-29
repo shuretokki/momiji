@@ -57,6 +57,7 @@ private const val TOP_SATURATION = 0.5f
 private const val TOP_BRIGHTNESS = 0.34f
 private const val BASE_SATURATION = 0.55f
 private const val BASE_BRIGHTNESS = 0.16f
+private const val LOADING_SHADE_SHARE = 0.35f
 private const val TITLE_SHARE = 0.12f
 private const val LETTER_SHARE = 0.5f
 private const val MARGIN_SHARE = 0.1f
@@ -99,6 +100,20 @@ internal fun titleBrush(title: String): Brush {
             Color.hsv(hue, BASE_SATURATION, BASE_BRIGHTNESS)
         )
     )
+}
+
+/**
+ * Shade a sampled cover color for a loading tile.
+ *
+ * @param argb Opaque sRGB color with at least 4.5 to 1 contrast
+ *     against white text.
+ * @return Gradient from sampled color to a darker shade.
+ */
+internal fun loadingCoverBrush(argb: Int): Brush {
+    val top = Color(argb)
+    val k = 1f - LOADING_SHADE_SHARE
+    val end = Color(top.red * k, top.green * k, top.blue * k)
+    return Brush.linearGradient(listOf(top, end))
 }
 
 private fun CacheDrawScope.lettering(

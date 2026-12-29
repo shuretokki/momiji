@@ -15,7 +15,7 @@ class MomijiText internal constructor(
     private val family: FontFamily,
     titleFamily: FontFamily,
     heavy: Boolean,
-    private val scale: Float
+    internal val scale: Float
 ) {
     val page = if (heavy) {
         textStyle(34, FontWeight.Bold).tight()

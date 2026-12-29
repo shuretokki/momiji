@@ -7,6 +7,7 @@ import io.github.shuretokki.momiji.plugin.SourceKey
 import io.github.shuretokki.momiji.plugin.TitleKind
 import kotlin.math.pow
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.Transient
 
 @Serializable
 internal data class NovelShelf(
@@ -23,6 +24,27 @@ internal data class NovelShelf(
         )
     val fresh get() = saved.filter { it.newCount > 0 }
     val unread get() = saved.filter { it.place == null }
+
+    private val sourceKinds by lazy {
+        novels.groupBy { it.key.source }.mapValues { (_, group) ->
+            val known = group.mapNotNull { it.knownKind }.toSet()
+            if (known == setOf(TitleKind.Comic)) {
+                TitleKind.Comic
+            } else {
+                TitleKind.Novel
+            }
+        }
+    }
+
+    /**
+     * Infer a source's format from its declared or learned kinds.
+     *
+     * @param source Plugin that serves these titles.
+     * @return Comic if at least one format is known and all known
+     *     formats are Comic. Return Novel otherwise.
+     */
+    fun sourceKind(source: SourceKey): TitleKind =
+        sourceKinds[source] ?: TitleKind.Novel
 
     /**
      * Weigh how much a person reads from one source.
@@ -78,10 +100,12 @@ internal data class NovelShelf(
         change: (NovelRecord) -> NovelRecord
     ): NovelShelf {
         val old = find(seed.key)
+        val addr = seed.cover ?: old?.cover
         val base = old?.copy(
             name = seed.name,
             sourceName = seed.sourceName,
-            cover = seed.cover ?: old.cover
+            cover = addr,
+            coverColor = old.coverColor.takeIf { addr == old.cover }
         ) ?: seed
         val rest = novels.filter { it.key != seed.key }
         val next = change(base)
@@ -132,6 +156,9 @@ private const val MAX_READ_DAYS = 30
  * @property completed Whether this source reports a finished novel.
  * @property saidKind Format reported by this source, or null if absent.
  * @property learnedKind Format from chapters, or null if unknown.
+ * @property coverColor Local color sample, or null when unknown.
+ * @property sourceKind Inferred source format. This field stays in
+ *     memory.
  */
 @Serializable
 internal data class NovelRecord(
@@ -152,11 +179,16 @@ internal data class NovelRecord(
     val genres: List<String> = emptyList(),
     val completed: Boolean = false,
     val saidKind: TitleKind? = null,
-    val learnedKind: TitleKind? = null
+    val learnedKind: TitleKind? = null,
+    @Transient val coverColor: SavedCoverColor? = null,
+    @Transient val sourceKind: TitleKind = TitleKind.Novel
 ) {
     val kept get() = saved || place != null
-    val kind get() = saidKind ?: learnedKind
+    val knownKind get() = saidKind ?: learnedKind
+    val kind get() = knownKind ?: sourceKind
     val isComic get() = kind == TitleKind.Comic
+    val loadingColor get() = coverColor?.takeIf { it.address == cover }
+        ?.argb
 
     /**
      * Weigh reading days with a half-life of [HALF_LIFE_DAYS] days.

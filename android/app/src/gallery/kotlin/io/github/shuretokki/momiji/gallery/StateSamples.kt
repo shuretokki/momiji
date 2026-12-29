@@ -51,11 +51,15 @@ internal val stateSamples = listOf(
         val note = if (tried) "Still empty." else "Try again."
         Column(Modifier, Arrangement.spacedBy(Dimens.spaceSm)) {
             EmptyNotice(
-                R.drawable.ph_books,
+                R.drawable.solar_notebook_bookmark,
                 "Library",
                 stringResource(R.string.library_empty_note)
             )
-            EmptyNotice(R.drawable.ph_books, "No chapters", note) {
+            EmptyNotice(
+                R.drawable.solar_notebook_bookmark,
+                "No chapters",
+                note
+            ) {
                 MomijiButton("Retry", { tried = true })
             }
         }
@@ -75,9 +79,17 @@ private fun Messages() {
     val scope = rememberCoroutineScope()
     val bar = remember(scope) { NoticeBar(scope) {} }
     val posts = listOf(
-        Notice(R.string.added_saved, R.drawable.ph_check),
-        Notice(R.string.removed_saved, R.drawable.ph_x, News.Removed),
-        Notice(R.string.save_failed, R.drawable.ph_x, News.Failed)
+        Notice(R.string.added_saved, R.drawable.solar_check),
+        Notice(
+            R.string.removed_saved,
+            R.drawable.solar_close,
+            News.Removed
+        ),
+        Notice(
+            R.string.save_failed,
+            R.drawable.solar_close,
+            News.Failed
+        )
     )
     CompositionLocalProvider(LocalNoticeBar provides bar) {
         Column(Modifier, Arrangement.spacedBy(Dimens.spaceSm)) {

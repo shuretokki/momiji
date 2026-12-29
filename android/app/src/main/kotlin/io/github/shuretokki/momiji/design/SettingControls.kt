@@ -202,9 +202,9 @@ private fun StepButton(
     val next = steps.value + sign * steps.size
     val on = next in steps.range
     val (icon, name) = if (sign < 0) {
-        R.drawable.ph_minus to R.string.less_of
+        R.drawable.solar_minus to R.string.less_of
     } else {
-        R.drawable.ph_plus to R.string.more_of
+        R.drawable.solar_add to R.string.more_of
     }
     val tint = MomijiTheme.colors.text
     Box(

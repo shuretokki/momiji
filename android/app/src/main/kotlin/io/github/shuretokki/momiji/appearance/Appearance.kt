@@ -8,7 +8,7 @@ data class Appearance(
     val style: Style = Style.Crisp,
     val corners: Corners = Corners.Round,
     val scheme: Scheme = Scheme.Brown,
-    val navigation: NavigationStyle = NavigationStyle.Label,
+    val navigation: NavigationStyle = NavigationStyle.Split,
     val black: Boolean = false,
     val flat: Boolean = false,
     val font: Typeface? = null,
@@ -16,7 +16,8 @@ data class Appearance(
     val start: StartPage = StartPage.Home,
     val lessMotion: Boolean = false,
     val vibration: Boolean = true,
-    val kindLabel: KindLabel = KindLabel.Above
+    val kindLabel: KindLabel = KindLabel.Above,
+    val homeTop: HomeTop = HomeTop.Cover
 ) {
     /** Picked font, or a default. */
     val typeface get() = font ?: Typeface.Inter
@@ -61,6 +62,7 @@ enum class Scheme {
 
 @Serializable
 enum class NavigationStyle {
+    Split,
     Label,
     Dock,
     Bar
@@ -81,3 +83,6 @@ enum class KindLabel {
     Word,
     Icon
 }
+
+@Serializable
+enum class HomeTop { Cover, Card }

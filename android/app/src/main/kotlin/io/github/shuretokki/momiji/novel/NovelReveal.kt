@@ -27,12 +27,13 @@ import io.github.shuretokki.momiji.design.timedFade
 /**
  * Start a clock for a novel page's first entrance.
  *
+ * @param featured Whether artwork already drives this entrance.
  * @return A function that reads elapsed milliseconds, or null when
  *     content appears at once.
  */
 @Composable
-internal fun rememberNovelReveal(): (() -> Float)? {
-    if (!novelOpening()) return null
+internal fun rememberNovelReveal(featured: Boolean): (() -> Float)? {
+    if (!novelOpening() || featured) return null
     val clock = remember { Animatable(0f) }
     LaunchedEffect(clock) {
         val _ = clock.animateTo(

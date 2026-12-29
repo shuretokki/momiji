@@ -65,14 +65,14 @@ private fun Topics(state: SettingsState, callbacks: SettingsCallbacks) {
         LinkSetting(
             stringResource(R.string.appearance),
             { callbacks.onOpen(SettingsTopic.Appearance) },
-            R.drawable.ph_paint_brush,
+            R.drawable.solar_palette,
             schemes[state.scheme.ordinal]
         )
         ChecksSetting(state.content.checks, callbacks.onChecks)
         LinkSetting(
             stringResource(R.string.plugins),
             { callbacks.onOpen(SettingsTopic.Plugins) },
-            R.drawable.ph_puzzle_piece,
+            R.drawable.solar_puzzle,
             pluralStringResource(R.plurals.installed, plugins, plugins)
         )
     }
@@ -80,8 +80,12 @@ private fun Topics(state: SettingsState, callbacks: SettingsCallbacks) {
     SettingGroup(stringResource(R.string.about)) {
         SettingRow(
             stringResource(R.string.version),
-            icon = R.drawable.ph_info
+            icon = R.drawable.solar_info_circle
         ) { SettingNote(state.version) }
+        SettingRow(
+            stringResource(R.string.icons),
+            icon = R.drawable.solar_gallery_wide
+        ) { SettingNote(stringResource(R.string.icons_credit)) }
     }
 }
 
@@ -96,13 +100,13 @@ private fun ReadingSettings(
         LinkSetting(
             stringResource(R.string.reader),
             { onOpen(SettingsTopic.Reader) },
-            R.drawable.ph_book_open,
+            R.drawable.solar_notebook_minimalistic,
             "${layouts[reader.layout.ordinal]}, ${reader.textSizeSp}"
         )
         LinkSetting(
             stringResource(R.string.comics),
             { onOpen(SettingsTopic.Comics) },
-            R.drawable.ph_list,
+            R.drawable.solar_hamburger_menu,
             stringResource(R.string.comic_percent, width)
         )
     }
@@ -117,7 +121,7 @@ private fun ChecksSetting(
     MenuSetting(
         stringResource(R.string.check_rate),
         names[picked.ordinal],
-        R.drawable.ph_arrow_clockwise
+        R.drawable.solar_restart
     ) { close ->
         for (rate in CheckRate.entries) {
             MenuRow(
@@ -142,7 +146,7 @@ private fun DataSettings(
         LinkSetting(
             stringResource(R.string.hidden_novels),
             { callbacks.onOpen(SettingsTopic.HiddenNovels) },
-            R.drawable.ph_books,
+            R.drawable.solar_notebook_bookmark,
             content.hiddenCount.toString()
         )
     }

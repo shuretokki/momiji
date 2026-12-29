@@ -24,7 +24,6 @@ import io.github.shuretokki.momiji.design.RowPress
 import io.github.shuretokki.momiji.design.headerOffset
 import io.github.shuretokki.momiji.design.keyedItems
 import io.github.shuretokki.momiji.design.options
-import io.github.shuretokki.momiji.plugin.picture
 import io.github.shuretokki.momiji.shared.Dimens
 import io.github.shuretokki.momiji.source.Cover
 import io.github.shuretokki.momiji.source.LabeledCover
@@ -32,7 +31,6 @@ import io.github.shuretokki.momiji.source.LabeledName
 import io.github.shuretokki.momiji.source.LabeledNote
 import io.github.shuretokki.momiji.source.ListCoverOptions
 import io.github.shuretokki.momiji.source.TitleLabelPlace
-import io.github.shuretokki.momiji.source.shownWhen
 import io.github.shuretokki.momiji.source.titleLabels
 
 /**
@@ -96,7 +94,7 @@ private fun LazyListScope.shelfRows(
                 EmptyKind { choice.onPick(null) }
             } else {
                 EmptyNotice(
-                    R.drawable.ph_books,
+                    R.drawable.solar_notebook_bookmark,
                     stringResource(R.string.shelf_empty),
                     stringResource(R.string.library_empty_note)
                 )
@@ -108,8 +106,7 @@ private fun LazyListScope.shelfRows(
             it,
             callbacks,
             ListCoverOptions(
-                it.key.source.coverKey(it.key.path),
-                it.kind.shownWhen(choice != null)
+                it.key.source.coverKey(it.key.path)
             ),
             Modifier.animateItem()
         )
@@ -121,7 +118,7 @@ private fun LazyListScope.shelfRows(
  *
  * @param novel Record with display data and reading status.
  * @param callbacks Actions for opening a novel page or record options.
- * @param cover Cover transition key and label visibility.
+ * @param cover Cover transition options.
  * @param modifier Layout for this row.
  * @param onClick Action on press, which opens this novel by default.
  */
@@ -138,11 +135,10 @@ internal fun NovelRow(
     PressRowLayout(gap = Dimens.spaceTile),
     RowPress(hold = options { callbacks.onHold(novel) })
 ) {
-    val source = novel.key.source
-    val labels = titleLabels(cover.shownKind, TitleLabelPlace.Row)
+    val labels = titleLabels(novel.kind, TitleLabelPlace.Row)
     LabeledCover(labels) {
         Cover(
-            novel.cover.picture(source),
+            novel.coverPicture(),
             novel.name,
             Modifier.width(CoverSize.line),
             cover.shareKey

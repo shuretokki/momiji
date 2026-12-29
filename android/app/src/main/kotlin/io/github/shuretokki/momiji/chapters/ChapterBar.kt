@@ -156,7 +156,7 @@ internal fun ChapterTools(
     } else {
         Box(Modifier.weight(1f)) { title() }
         MomijiIconButton(
-            R.drawable.ph_magnifying_glass,
+            R.drawable.solar_magnifier,
             stringResource(R.string.search_chapters),
             state::openSearch
         )
@@ -195,7 +195,7 @@ private fun ChapterSearch(
 private fun ChapterMenu(state: ChapterBrowserState, count: Int) =
     AnchoredMenu({ open ->
         MomijiIconButton(
-            R.drawable.ph_sort_ascending,
+            R.drawable.solar_sort_from_bottom_to_top,
             stringResource(R.string.chapter_order),
             open
         )

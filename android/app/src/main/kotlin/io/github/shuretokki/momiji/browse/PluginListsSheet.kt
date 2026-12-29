@@ -115,7 +115,7 @@ private fun SavedList(
     enabled: Boolean,
     onRemove: () -> Unit,
     modifier: Modifier = Modifier
-) = ListRow(R.drawable.ph_list_bullets, modifier) {
+) = ListRow(R.drawable.solar_list, modifier) {
     val count = list.count?.let {
         pluralStringResource(R.plurals.plugins, it, it)
     }
@@ -125,7 +125,7 @@ private fun SavedList(
         Modifier.weight(1f)
     )
     PlainIconButton(
-        R.drawable.ph_trash,
+        R.drawable.solar_trash_bin_minimalistic,
         stringResource(R.string.remove_list, list.name),
         if (enabled) onRemove else null,
         MomijiTheme.colors.textSoft
@@ -194,7 +194,7 @@ private fun NewList(
         if (url.isNotEmpty() && !saved && !state.status.busy) onAdd(url)
     }
     SideEffect(saved) { if (saved) field.clearText() }
-    ListRow(R.drawable.ph_plus, modifier) {
+    ListRow(R.drawable.solar_add, modifier) {
         PlainField(
             field,
             stringResource(R.string.plugins_address),
@@ -230,7 +230,7 @@ private fun PasteButton(field: TextFieldState) {
         }
     }
     PlainIconButton(
-        R.drawable.ph_clipboard_text,
+        R.drawable.solar_clipboard_text,
         stringResource(R.string.paste),
         paste,
         MomijiTheme.colors.action
@@ -239,7 +239,7 @@ private fun PasteButton(field: TextFieldState) {
 
 @Composable
 private fun AddingList(url: String, modifier: Modifier = Modifier) =
-    ListRow(R.drawable.ph_list_bullets, modifier) {
+    ListRow(R.drawable.solar_list, modifier) {
         ListText(
             PluginList(url).name,
             stringResource(R.string.plugins_adding),

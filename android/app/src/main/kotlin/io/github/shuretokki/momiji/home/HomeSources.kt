@@ -25,6 +25,7 @@ import io.github.shuretokki.momiji.design.keyedItemsIndexed
 import io.github.shuretokki.momiji.design.quickLook
 import io.github.shuretokki.momiji.library.ShelfHeading
 import io.github.shuretokki.momiji.library.TitleRow
+import io.github.shuretokki.momiji.plugin.TitleKind
 import io.github.shuretokki.momiji.plugin.source
 import io.github.shuretokki.momiji.routes.page
 import io.github.shuretokki.momiji.shared.Dimens
@@ -109,6 +110,7 @@ internal fun LazyListScope.titleShelf(
         val novel = link.page(plugin.source)
         TitleRow(
             link.name,
+            link.kind ?: TitleKind.Novel,
             onClick = { callbacks.shelf.onNovel(novel) },
             modifier = Modifier.animateItem()
                 .padding(horizontal = Dimens.spaceMd)

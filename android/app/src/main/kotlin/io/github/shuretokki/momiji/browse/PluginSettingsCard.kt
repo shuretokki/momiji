@@ -165,7 +165,7 @@ private fun SelectLine(
             )
         }
         Icon(
-            painterResource(R.drawable.ph_caret_down),
+            painterResource(R.drawable.solar_alt_arrow_down),
             null,
             Modifier.size(IconSize.medium),
             c.textSoft

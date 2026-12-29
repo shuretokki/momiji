@@ -4,6 +4,7 @@ import io.github.shuretokki.momiji.library.NovelShelfSerializer
 import io.github.shuretokki.momiji.plugin.ChapterPath
 import io.github.shuretokki.momiji.plugin.NovelPath
 import io.github.shuretokki.momiji.plugin.PluginSite
+import io.github.shuretokki.momiji.plugin.TitleKind
 import io.github.shuretokki.momiji.plugin.pluginSerializer
 import java.io.ByteArrayOutputStream
 import kotlinx.coroutines.runBlocking
@@ -40,7 +41,7 @@ class SavedAddressesTest {
             NovelShelfSerializer.readFrom(json.byteInputStream())
         val novel = shelf.history.single()
         assertEquals(NovelPath("/novels/one"), novel.key.path)
-        assertNull(novel.kind)
+        assertEquals(TitleKind.Novel, novel.kind)
         assertNull(novel.saidKind)
         assertNull(novel.learnedKind)
         val at = checkNotNull(novel.place)

@@ -58,37 +58,16 @@ class SourceViewModelTest {
         assertEquals(3, vm.state.value.page)
     }
 
-    @Test(timeout = 5000)
-    fun loadMore_pausesAfterHiddenPages() = runBlocking {
-        val comic = NovelLink(
-            "Comic",
-            NovelPath("/comic"),
-            kind = TitleKind.Comic
-        )
-        val vm = SourceViewModel(
-            "Source",
-            gateway,
-            { _, page ->
-                if (page == 5) {
-                    listOf(comic)
-                } else {
-                    listOf(
-                        NovelLink("Title $page", NovelPath("/$page"))
-                    )
-                }
-            },
-            scope = this
-        )
+    @Test
+    fun mayLoadAhead_requiresVisibleTitlesAndCapsFilteredRequests() {
+        val comic = TitleKind.Comic
+        assertFalse(mayLoadAhead(0, 0, comic, 0))
+        assertFalse(mayLoadAhead(0, 0, null, 0))
         repeat(3) { n ->
-            val links = vm.ready().novels
-            assertTrue(links.none { it.kind == comic.kind })
-            assertTrue(mayLoadAhead(0, 0, comic.kind, n))
-            vm.loadMore()
+            assertTrue(mayLoadAhead(1, 0, comic, n))
         }
-        assertEquals(4, vm.ready().page)
-        assertFalse(mayLoadAhead(0, 0, comic.kind, 3))
-        vm.loadMore()
-        assertEquals(comic, vm.ready().novels.last())
+        assertFalse(mayLoadAhead(1, 0, comic, 3))
+        assertTrue(mayLoadAhead(1, 0, null, 3))
     }
 
     @Test(timeout = 5000)

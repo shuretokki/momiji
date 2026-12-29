@@ -37,7 +37,7 @@ internal fun LinkRow(
         Text(note, color = c.textSoft, style = MomijiTheme.text.note)
     }
     Icon(
-        painterResource(R.drawable.ph_caret_right),
+        painterResource(R.drawable.solar_alt_arrow_right),
         null,
         Modifier.size(IconSize.small).mirrorInRtl(),
         c.textSoft

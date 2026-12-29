@@ -86,7 +86,7 @@ private fun PullContent(
             trackColor = ink.track
         )
         Icon(
-            painterResource(R.drawable.ph_caret_down),
+            painterResource(R.drawable.solar_alt_arrow_down),
             null,
             Modifier.size(IconSize.large).scale(1f, -1f),
             ink.action

@@ -73,7 +73,7 @@ internal val foundationSamples = listOf(
         val scroll = rememberScrollState()
         Box(Modifier.heightIn(max = PAGE_SAMPLE_HEIGHT_DP)) {
             TabPage(remember(scroll) { scroll.tabScroll() }, action = {
-                MomijiIconButton(R.drawable.ph_plus, "Add", {})
+                MomijiIconButton(R.drawable.solar_add, "Add", {})
             }) {
                 Column(Modifier.verticalScroll(scroll)) {
                     PageTop("Library")
@@ -131,7 +131,9 @@ internal val foundationSamples = listOf(
                     LocalLayoutDirection provides dir
                 ) {
                     Icon(
-                        painterResource(R.drawable.ph_caret_right),
+                        painterResource(
+                            R.drawable.solar_alt_arrow_right
+                        ),
                         null,
                         Modifier.size(IconSize.medium).mirrorInRtl()
                     )
@@ -243,7 +245,7 @@ private fun IconSizes() {
     ) {
         for ((name, size) in sizes) {
             Icon(
-                painterResource(R.drawable.ph_books),
+                painterResource(R.drawable.solar_notebook_bookmark),
                 null,
                 Modifier.size(size)
             )

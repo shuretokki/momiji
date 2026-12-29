@@ -18,8 +18,8 @@ internal fun SettingsGear(
 ) {
     val label = stringResource(R.string.settings)
     if (inCapsule) {
-        PlainIconButton(R.drawable.ph_gear_six, label, onClick)
+        PlainIconButton(R.drawable.solar_settings, label, onClick)
     } else {
-        MomijiIconButton(R.drawable.ph_gear_six, label, onClick)
+        MomijiIconButton(R.drawable.solar_settings, label, onClick)
     }
 }

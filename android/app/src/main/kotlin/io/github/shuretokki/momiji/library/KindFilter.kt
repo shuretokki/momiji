@@ -62,7 +62,7 @@ internal fun KindFilter(
  */
 @Composable
 internal fun EmptyKind(onShowAll: () -> Unit) = EmptyNotice(
-    R.drawable.ph_books,
+    R.drawable.solar_notebook_bookmark,
     stringResource(R.string.kind_empty),
     stringResource(R.string.kind_empty_note)
 ) {

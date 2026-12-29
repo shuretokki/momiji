@@ -4,6 +4,7 @@ import android.app.Application
 import android.content.Context
 import android.net.ConnectivityManager
 import android.os.SystemClock
+import coil3.EventListener
 import coil3.ImageLoader
 import coil3.SingletonImageLoader
 import coil3.imageLoader
@@ -17,8 +18,10 @@ import io.github.shuretokki.momiji.browse.health.PluginHealth
 import io.github.shuretokki.momiji.design.News
 import io.github.shuretokki.momiji.design.Notice
 import io.github.shuretokki.momiji.design.Notices
+import io.github.shuretokki.momiji.library.CoverColorWorker
 import io.github.shuretokki.momiji.library.NovelLibrary
 import io.github.shuretokki.momiji.library.SHELF_FILE
+import io.github.shuretokki.momiji.library.coverColorStore
 import io.github.shuretokki.momiji.library.novelStore
 import io.github.shuretokki.momiji.plugin.HostCheck
 import io.github.shuretokki.momiji.plugin.HostRules
@@ -36,7 +39,10 @@ import io.github.shuretokki.momiji.plugin.pluginStore
 import io.github.shuretokki.momiji.plugin.publicNetwork
 import io.github.shuretokki.momiji.storage.RecoveryListener
 import java.io.IOException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import okhttp3.OkHttp
 import okhttp3.OkHttpClient
 import okhttp3.Request
@@ -56,7 +62,12 @@ class MomijiApplication :
     }
     val sources by lazy { Sources(this, pageLoader, pluginLibrary) }
     internal val notices = Notices()
-    internal val novels by lazy { NovelLibrary(novelStore) }
+    internal val novels by lazy {
+        NovelLibrary(novelStore, colorStore = coverColorStore())
+    }
+    private val coverColorWorker by lazy {
+        CoverColorWorker(this, novels)
+    }
     internal val pluginHealth by lazy {
         PluginHealth(pluginStore, ::isConnected) { key, run ->
             HealthProbe(sources, key, run, ::decodesCover).start()
@@ -74,6 +85,9 @@ class MomijiApplication :
         super.onCreate()
         // some phones skip the startup provider that OkHttp relies on.
         OkHttp.initialize(this)
+        val _ = CoroutineScope(SupervisorJob()).launch {
+            coverColorWorker.watch(imageLoader)
+        }
     }
 
     override fun onRecovered(fileName: String, restored: Boolean) {
@@ -85,7 +99,7 @@ class MomijiApplication :
             else -> R.string.plugins_reset
         }
         notices.show(
-            Notice(text, R.drawable.ph_warning_circle, News.Failed)
+            Notice(text, R.drawable.solar_danger_circle, News.Failed)
         )
     }
 
@@ -111,17 +125,25 @@ class MomijiApplication :
         InstalledSource(sources, pluginLibrary, key)
 
     override fun newImageLoader(context: Context): ImageLoader =
-        ImageLoader.Builder(context).components {
-            val _ = add(
-                SourcePictureLoader(
-                    http,
-                    { browserAgent },
-                    sources,
-                    ::pictureRules
+        ImageLoader.Builder(context)
+            .eventListenerFactory {
+                if (it.data is SourcePicture) {
+                    coverColorWorker
+                } else {
+                    EventListener.NONE
+                }
+            }
+            .components {
+                val _ = add(
+                    SourcePictureLoader(
+                        http,
+                        { browserAgent },
+                        sources,
+                        ::pictureRules
+                    )
                 )
-            )
-            val _ = add(OkHttpNetworkFetcherFactory(http))
-        }.build()
+                val _ = add(OkHttpNetworkFetcherFactory(http))
+            }.build()
 
     private suspend fun pictureRules(key: SourceKey): HostRules =
         pluginStore.data.first().find(key)?.hosts

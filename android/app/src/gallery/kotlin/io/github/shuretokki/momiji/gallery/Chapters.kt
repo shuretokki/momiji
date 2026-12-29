@@ -7,6 +7,7 @@ internal val chapters = listOf(
     Chapter("Press and pick", pressSamples),
     Chapter("Covers", coverSamples),
     Chapter("Titles", novelSamples),
+    Chapter("Home", homeSamples),
     Chapter("Reading", readingSamples),
     Chapter("States and messages", stateSamples),
     Chapter("Indicators", indicatorSamples),

@@ -35,22 +35,23 @@ internal val NovelShelf.hasBothKinds: Boolean
  *
  * @param link Listed title with an optional kind and plugin default.
  * @param source Plugin that serves this title.
- * @return Link kind, record kind, plugin default, or null, in order.
+ * @return First available kind from this link, its record, its default,
+ *     or [NovelShelf.sourceKind].
  */
 internal fun NovelShelf.resolveLinkKind(
     link: NovelLink,
     source: SourceKey
-) = link.kind ?: find(NovelKey(source, link.path))?.kind
-    ?: link.defaultKind
+): TitleKind = link.kind ?: find(NovelKey(source, link.path))?.knownKind
+    ?: link.defaultKind ?: sourceKind(source)
 
 /**
  * Decide whether All or a specific kind includes a title.
  *
  * @receiver Selected kind, or null for All.
- * @param kind Known kind of this title, or null if unknown.
+ * @param kind Kind of this title.
  * @return True for All or a matching known kind.
  */
-internal fun TitleKind?.matchesKind(kind: TitleKind?) =
+internal fun TitleKind?.matchesKind(kind: TitleKind) =
     this == null || this == kind
 
 /**

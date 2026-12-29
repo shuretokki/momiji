@@ -45,6 +45,7 @@ import io.github.shuretokki.momiji.design.searchResultText
 import io.github.shuretokki.momiji.library.KindChoice
 import io.github.shuretokki.momiji.library.KindFilter
 import io.github.shuretokki.momiji.library.NovelShelf
+import io.github.shuretokki.momiji.library.TitleKinds
 import io.github.shuretokki.momiji.library.filterLinks
 import io.github.shuretokki.momiji.library.hasBothKinds
 import io.github.shuretokki.momiji.library.rememberKindChoice
@@ -54,7 +55,6 @@ import io.github.shuretokki.momiji.shared.Dimens
 import io.github.shuretokki.momiji.source.ListCoverOptions
 import io.github.shuretokki.momiji.source.LocalSourceIcon
 import io.github.shuretokki.momiji.source.NovelTile
-import io.github.shuretokki.momiji.source.shownWhen
 
 /**
  * Show novels from one source with search, filters and paging.
@@ -76,17 +76,27 @@ internal fun SourceScreen(
     modifier: Modifier = Modifier
 ) = Box(modifier.fillMaxSize()) {
     var filtering by rememberSaveable { mutableStateOf(false) }
-    val choice = rememberKindChoice(shelf.hasBothKinds)
-    val visible = remember(state, shelf, choice?.picked) {
-        state.copy(
-            novels = shelf.filterLinks(
-                state.novels,
-                state.sourceKey,
-                choice?.picked
-            )
-        )
+    val links = remember(state.novels, state.sourceKey, shelf) {
+        shelf.filterLinks(state.novels, state.sourceKey, null)
     }
-    SourceGrid(visible, actions, callbacks, choice) { filtering = true }
+    val choice = rememberKindChoice(
+        shelf.hasBothKinds &&
+            TitleKinds.known.all { kind ->
+                links.any { it.kind == kind }
+            }
+    )
+    val pick = choice?.picked
+    val shown = remember(links, pick) {
+        if (pick == null) {
+            links
+        } else {
+            links.filter { it.kind == pick }
+        }
+    }
+    val page = state.copy(novels = shown)
+    SourceGrid(page, actions, callbacks, choice) {
+        filtering = true
+    }
     if (filtering) {
         SourceFilters(state, actions::show) { filtering = false }
     }
@@ -108,13 +118,10 @@ private fun SourceGrid(
         )
     }
     val picked = choice?.picked
-    val paused = rememberPagingPaused(
-        grid,
+    val status = catalogStatus(
         state,
-        picked,
-        actions::loadMore
+        rememberPagingPaused(grid, state, picked, actions::loadMore)
     )
-    val status = catalogStatus(state, picked, paused)
     PinnedPage(state.title, callbacks.onBack, {
         grid.headerOffset()
     }) { top ->
@@ -124,16 +131,10 @@ private fun SourceGrid(
             if (status == CatalogStatus.Skeleton) {
                 bones()
             } else {
-                novels(state, callbacks, seen, choice != null)
+                novels(state, callbacks, seen)
             }
             wide {
-                SourceFooter(
-                    status,
-                    state,
-                    actions,
-                    callbacks.recovery,
-                    choice
-                )
+                SourceFooter(status, state, actions, callbacks.recovery)
             }
         }
         SourceStatus(state, picked, status)
@@ -196,8 +197,7 @@ private fun AuthorNote(sourceName: String) = Text(
 private fun LazyGridScope.novels(
     state: SourceState,
     callbacks: SourceCallbacks,
-    seen: State<Float>,
-    showKindLabels: Boolean
+    seen: State<Float>
 ) {
     keyedItems(state.novels, { it.path.text }) { link ->
         Box(Modifier.graphicsLayer { alpha = seen.value }) {
@@ -206,8 +206,7 @@ private fun LazyGridScope.novels(
                 state.sourceKey,
                 { callbacks.onOpen(link) },
                 ListCoverOptions(
-                    state.sourceKey.coverKey(link.path),
-                    link.kind.shownWhen(showKindLabels)
+                    state.sourceKey.coverKey(link.path)
                 )
             ) { callbacks.onPeek(link) }
         }
@@ -240,7 +239,7 @@ private fun SourceStatus(
         mutableStateOf<Int?>(null)
     }
     val track = state.page == 1 || picked != null
-    val speak = (status as? CatalogStatus.Ready)?.announceCount == true
+    val speak = status is CatalogStatus.Ready
     if (!state.browsing && track && speak) {
         SideEffect { count = state.novels.size }
     }

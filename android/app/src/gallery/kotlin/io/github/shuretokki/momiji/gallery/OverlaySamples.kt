@@ -87,11 +87,11 @@ private fun SheetButton(label: String, clear: Boolean) {
     if (!shown) return
     MomijiSheet({ shown = false }, clear) { end ->
         ActionRow(
-            R.drawable.ph_check,
+            R.drawable.solar_check,
             "Mark as read",
             { end {} }
         )
-        ActionRow(R.drawable.ph_x, "Remove", { end {} })
+        ActionRow(R.drawable.solar_close, "Remove", { end {} })
     }
 }
 
