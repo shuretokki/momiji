@@ -8,6 +8,8 @@ appId: io.github.shuretokki.momiji.speed
 - tapOn: "A Long Novel"
 - tapOn: "Read.*"
 - assertVisible: "Sample paragraph 1\\..*"
+- tapOn: "Sample paragraph 1\\..*"
+- assertNotVisible: "Back"
 - scrollUntilVisible:
     element: "Up next.*"
     centerElement: true
