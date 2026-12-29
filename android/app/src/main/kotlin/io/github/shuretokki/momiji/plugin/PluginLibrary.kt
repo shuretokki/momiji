@@ -33,6 +33,8 @@ class PluginLibrary(
     /** Observe loaded lists by address for this app session. */
     val lists = mutableLists.asStateFlow()
 
+    internal val snapshots get() = store.data
+
     /**
      * Register an HTTPS list address once, without fetching its list.
      *

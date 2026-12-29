@@ -154,7 +154,11 @@ private fun SettingsList(
                 }
             },
             libraryTransfer = {
-                BackupSettings(app.novels, app.notices)
+                BackupSettings(
+                    app.novels,
+                    app.pluginLibrary,
+                    app.notices
+                )
             }
         ),
         onBack = { val _ = stack.remove(Settings) }

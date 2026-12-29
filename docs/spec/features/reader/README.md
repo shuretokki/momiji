@@ -88,6 +88,42 @@ host is open or loading, a loading indicator, Reload, and Done. Its
 embedded browser keeps site session state. When verification succeeds or
 someone taps Done or dismisses this sheet, Momiji retries its source request.
 
+### Library transfer
+
+#### REQ: backup-plugin-identities
+
+Export saved titles and history with plugin list addresses and installed
+plugin identities. An identity pairs its list address or file marker with
+its plugin ID. Export only this plugin metadata. Keep backups within
+16 MiB and require HTTPS list addresses without embedded credentials.
+Import version 1 files with an empty set of plugin identities. Older
+versions reject version 2 because its `plugins` field is unknown.
+
+#### REQ: confirm-plugin-restore
+
+Show missing list addresses and plugin identities before import. Mark
+missing file plugins for manual reinstall. Wait for confirmation before
+merging titles and history, fetching lists, or installing plugins. A
+missing plugin can require restoring its list even if someone removed
+that list before backup.
+
+#### REQ: restore-plugins-independently
+
+Merge titles and history first. Skip lists and plugins already present.
+Use standard list and install paths, including code verification and
+host approval when a plugin requests a new host. Report failed lists,
+missing or failed plugins, and file plugins still to reinstall. Keep
+imported library records when a plugin fails.
+
+#### REQ: restore-app-settings-by-choice
+
+Include appearance, launcher icon, reader and comic settings, and new
+chapter check frequency in version 3 backups. Exclude sign-ins, tokens,
+caches, and per-plugin secrets. When a backup includes app settings, show
+an off-by-default switch to replace them. Apply this choice separately
+from library and plugin import. Keep each current value when its backup
+value is missing, unknown, or invalid.
+
 ### Planned changes
 
 - Select novel text, copy it, or explicitly search for it on a web page.
@@ -189,6 +225,36 @@ someone taps Done or dismisses it, **then** close this sheet and retry with
 its site session.
 
 Check on Android with a local fixture that requests verification.
+
+### AC: round-trip-plugin-identities
+
+**Given** an installation with registered lists and installed plugins,
+**when** someone exports and opens a backup, **then** version 2 and later
+carry its list addresses and plugin identities. Reject invalid addresses
+and read version 1 files with no plugin changes.
+
+### AC: preview-restore
+
+**Given** a backup lists a new plugin list, a missing remote plugin, and
+a missing file plugin, **when** someone opens it, **then** show each
+pending change and ask before applying it. Cancel leaves both stores
+untouched and starts no downloads.
+
+### AC: keep-library-on-plugin-failure
+
+**Given** a confirmed backup contains available and missing plugins,
+**when** Momiji imports it, **then** report missing or failed plugins
+and keep imported titles and history. A repeat import skips lists and
+plugins that succeeded. A restored plugin uses normal host approval.
+
+### AC: keep-or-replace-app-settings
+
+**Given** a backup with app settings, **when** someone confirms import
+with Replace app settings off, **then** keep current settings. When
+someone enables this switch, apply valid backup values and keep current
+values for missing, unknown, or invalid fields. Library and plugin
+import run with either choice. When a backup has no app settings, omit
+this switch.
 
 ## Open Questions
 

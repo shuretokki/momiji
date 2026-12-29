@@ -5,28 +5,42 @@ import io.github.shuretokki.momiji.plugin.OWN_FILES
 import io.github.shuretokki.momiji.plugin.TitleKind
 import io.github.shuretokki.momiji.plugin.isHttps
 import java.io.InputStream
+import kotlinx.serialization.EncodeDefault
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonElement
 import okio.buffer
 import okio.source
 
 private const val BACKUP_FORMAT = "momiji-library"
-private const val BACKUP_VERSION = 1
+private const val LEGACY_BACKUP_VERSION = 1
+private const val PLUGIN_BACKUP_VERSION = 2
+private const val BACKUP_VERSION = 3
 internal const val MAX_BACKUP_BYTES = 16 * 1024 * 1024
 private const val MAX_READING_DURATION_MS = 1000 * 366 * DAY_MS
 
 /**
- * Encode saved titles and history for transfer between installations.
+ * Encode library records and plugin identities for transfer.
  *
- * @return UTF-8 JSON with library data and source identities.
+ * @param plugins List addresses and installed plugin identities.
+ * @param settings Portable app preferences, or null for version 2.
+ * @return UTF-8 JSON within [MAX_BACKUP_BYTES].
  * @throws IllegalArgumentException If a stored record is invalid.
  * @throws BackupTooLarge If this snapshot exceeds our import limit.
  */
-internal fun NovelShelf.encodeBackup(): ByteArray {
+internal fun NovelShelf.encodeBackup(
+    plugins: BackupPlugins = BackupPlugins(),
+    settings: JsonElement? = null
+): ByteArray {
     val rows = novels.filter { it.kept }.map(::BackupNovel)
-    require(rows.all(BackupNovel::isValid))
-    val doc = LibraryBackup(BACKUP_FORMAT, BACKUP_VERSION, rows)
+    val ver = if (settings == null) {
+        PLUGIN_BACKUP_VERSION
+    } else {
+        BACKUP_VERSION
+    }
+    val doc = LibraryBackup(BACKUP_FORMAT, ver, rows, plugins, settings)
+    doc.validate()
     val json = Json.encodeToString(LibraryBackup.serializer(), doc)
     val bytes = json.encodeToByteArray()
     if (bytes.size > MAX_BACKUP_BYTES) throw BackupTooLarge()
@@ -56,37 +70,53 @@ internal fun readLibraryBackup(stream: InputStream): LibraryBackup {
     val text = bytes.decodeToString(throwOnInvalidSequence = true)
     val backup = Json.decodeFromString(LibraryBackup.serializer(), text)
     if (backup.formatId != BACKUP_FORMAT ||
-        backup.version != BACKUP_VERSION
+        backup.version !in LEGACY_BACKUP_VERSION..BACKUP_VERSION
     ) {
         throw UnsupportedBackup()
     }
-    require(backup.novels.all(BackupNovel::isValid))
+    backup.validate()
     return backup
+}
+
+private fun LibraryBackup.validate() {
+    require(novels.all(BackupNovel::isValid))
+    require(plugins.isValid())
+    require(
+        version != LEGACY_BACKUP_VERSION || plugins == BackupPlugins()
+    )
 }
 
 /**
  * Apply one confirmed backup against this library's latest shelf.
  *
  * @param backup Validated library and history to merge.
+ * @param checks Confirmed frequency, or null to keep saved checks.
  */
-internal suspend fun NovelLibrary.importBackup(backup: LibraryBackup) {
-    updateShelf { it.mergeBackup(backup) }
+internal suspend fun NovelLibrary.importBackup(
+    backup: LibraryBackup,
+    checks: CheckRate? = null
+) {
+    updateShelf { it.mergeBackup(backup, checks ?: it.checks) }
 }
 
 /**
- * Retain preferences when merging titles by source and path.
+ * Merge titles by source and path and keep saved checks by default.
  *
  * @param backup Validated library and history to merge.
- * @return Shelf copy with destination preferences and combined records.
+ * @param checks Check frequency to save with this merge.
+ * @return Combined shelf with its selected check frequency.
  */
-internal fun NovelShelf.mergeBackup(backup: LibraryBackup): NovelShelf {
+internal fun NovelShelf.mergeBackup(
+    backup: LibraryBackup,
+    checks: CheckRate = this.checks
+): NovelShelf {
     val byKey = linkedMapOf<NovelKey, NovelRecord>()
     val rows = backup.novels.asSequence().map(BackupNovel::toRecord)
     for (entry in novels.asSequence() + rows) {
         val old = byKey[entry.key]
         byKey[entry.key] = old?.merge(entry) ?: entry
     }
-    return copy(novels = byKey.values.toList())
+    return copy(novels = byKey.values.toList(), checks = checks)
 }
 
 private fun NovelRecord.merge(other: NovelRecord): NovelRecord {
@@ -125,7 +155,9 @@ internal class UnsupportedBackup : IllegalArgumentException()
 internal data class LibraryBackup(
     @SerialName("format") val formatId: String,
     val version: Int,
-    val novels: List<BackupNovel>
+    val novels: List<BackupNovel>,
+    @EncodeDefault val plugins: BackupPlugins = BackupPlugins(),
+    val settings: JsonElement? = null
 )
 
 @Serializable

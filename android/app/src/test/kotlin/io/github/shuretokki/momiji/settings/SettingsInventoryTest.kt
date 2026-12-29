@@ -41,7 +41,8 @@ class SettingsInventoryTest {
                 "plugins",
                 "hidden_novels",
                 "about",
-                "backup_note"
+                "backup_note",
+                "library_replace_settings"
             ),
             SettingsTopic.Reader to labels(
                 "reader/ReaderSettingsScreen",

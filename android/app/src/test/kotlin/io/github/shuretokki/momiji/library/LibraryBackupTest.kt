@@ -168,7 +168,7 @@ class LibraryBackupTest {
     @Test
     fun readLibraryBackup_rejectsUnsupportedAndOversizedFiles() {
         val json = """
-            {"format":"momiji-library","version":2,"novels":[]}
+            {"format":"momiji-library","version":4,"novels":[]}
         """.trimIndent()
         val _ = assertThrows(UnsupportedBackup::class.java) {
             val _ = readLibraryBackup(json.byteInputStream())
@@ -194,6 +194,23 @@ class LibraryBackupTest {
         assertEquals(saved, store.data.value.novels.single())
         lib.importBackup(doc)
         assertEquals(saved, store.data.value.novels.single())
+    }
+
+    @Test
+    fun importBackup_appliesConfirmedChecksWithLibrary() = runBlocking {
+        val db = ShelfStore()
+        val lib = NovelLibrary(db)
+        val doc = transfer(novel)
+        db.data.value = NovelShelf(checks = CheckRate.Daily)
+
+        lib.importBackup(doc)
+        assertEquals(CheckRate.Daily, db.data.value.checks)
+        assertEquals(listOf(novel), db.data.value.novels)
+
+        lib.importBackup(doc, CheckRate.Off)
+        assertEquals(CheckRate.Off, db.data.value.checks)
+        assertEquals(listOf(novel), db.data.value.novels)
+        assertEquals(2, db.writes)
     }
 
     private fun transfer(vararg rows: NovelRecord): LibraryBackup =
