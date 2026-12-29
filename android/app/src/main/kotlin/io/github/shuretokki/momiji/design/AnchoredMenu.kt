@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -29,6 +30,8 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntRect
@@ -52,12 +55,14 @@ private const val CLOSED_SCALE = 0.92f
  *
  * @param anchor Button content that receives a function to open a menu.
  * @param width Preferred width in dp, limited by window width.
+ * @param title If present, show this setting name above menu rows.
  * @param content Menu rows that receive a function to close a menu.
  */
 @Composable
 internal fun AnchoredMenu(
     anchor: @Composable (open: () -> Unit) -> Unit,
     width: Dp = MENU_WIDTH,
+    title: String? = null,
     content: @Composable ColumnScope.(close: () -> Unit) -> Unit
 ) {
     val shown = remember { MutableTransitionState(false) }
@@ -85,7 +90,7 @@ internal fun AnchoredMenu(
                 remember(room) { BesideAnchor(room) },
                 close,
                 PopupProperties(focusable = true)
-            ) { MenuCard(shown, room, width) { content(close) } }
+            ) { MenuCard(shown, room, width, title) { content(close) } }
         }
     }
 }
@@ -146,6 +151,7 @@ private fun MenuCard(
     shown: MutableTransitionState<Boolean>,
     room: Room,
     width: Dp,
+    title: String?,
     content: @Composable ColumnScope.() -> Unit
 ) {
     val origin = TransformOrigin(
@@ -169,8 +175,18 @@ private fun MenuCard(
                     MomijiTheme.colors.raised
                 )
                 .verticalScroll(rememberScrollState())
-                .padding(vertical = Dimens.spaceSm),
-            content = content
-        )
+                .padding(vertical = Dimens.spaceSm)
+        ) {
+            if (title != null) {
+                Text(
+                    title,
+                    Modifier.padding(Dimens.spaceMd, Dimens.spaceSm)
+                        .semantics { heading() },
+                    color = MomijiTheme.colors.textSoft,
+                    style = MomijiTheme.text.label
+                )
+            }
+            content()
+        }
     }
 }

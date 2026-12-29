@@ -199,7 +199,8 @@ private fun settingsState(
                 it.hidden.size,
                 Formatter.formatShortFileSize(app, pictures.bytes)
             ),
-            plugins.installed.size
+            plugins.installed.size,
+            version = rememberVersion()
         )
     }
 }

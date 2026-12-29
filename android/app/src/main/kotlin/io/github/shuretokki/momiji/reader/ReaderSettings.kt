@@ -18,15 +18,15 @@ import kotlinx.serialization.Serializable
 @Serializable
 internal data class ReaderSettings(
     val background: ReaderBackground = ReaderBackground.App,
-    val font: Typeface = Typeface.Serif,
+    val font: Typeface = Typeface.Libron,
     val textSizeSp: Int = 19,
     val lineSpacing: Float = DEFAULT_LINE_SPACING,
     val marginDp: Int = 24,
     @SerialName("edges") val alignment: ReaderAlignment? = null,
     val fullScreen: Boolean = true,
     val boldWordStarts: Boolean = false,
-    val layout: ReaderLayout = ReaderLayout.Book,
-    val ending: ChapterEnding = ChapterEnding.Card,
+    val layout: ReaderLayout = ReaderLayout.Web,
+    val ending: ChapterEnding = ChapterEnding.Pull,
     /** Set a gap after each paragraph in text heights. */
     val paragraphSpacing: Float = 1f,
     /** Add space between letters in hundredths of an em. */

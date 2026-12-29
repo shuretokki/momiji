@@ -5,10 +5,54 @@ import io.github.shuretokki.momiji.reader.comic.ComicColor
 import io.github.shuretokki.momiji.reader.comic.ComicSettings
 import java.io.ByteArrayOutputStream
 import kotlinx.coroutines.runBlocking
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class ReaderSettingsSerializerTest {
+    @Test
+    fun serializer_usesAndWritesNewDefaults() = runBlocking {
+        val prefs = ReaderSettingsSerializer.defaultValue
+        assertEquals(Typeface.Libron, prefs.font)
+        assertEquals(ReaderLayout.Web, prefs.layout)
+        assertEquals(ReaderAlignment.Start, prefs.edges)
+        assertEquals(ChapterEnding.Pull, prefs.ending)
+
+        val buf = ByteArrayOutputStream()
+        ReaderSettingsSerializer.writeTo(prefs, buf)
+        val saved = Json.parseToJsonElement(
+            buf.toByteArray().decodeToString()
+        ).jsonObject
+        assertEquals(
+            "Libron",
+            saved.getValue("font").jsonPrimitive.content
+        )
+        assertEquals(
+            "Web",
+            saved.getValue("layout").jsonPrimitive.content
+        )
+        assertEquals(
+            "Pull",
+            saved.getValue("ending").jsonPrimitive.content
+        )
+    }
+
+    @Test
+    fun serializer_keepsSavedPreviousDefaults() = runBlocking {
+        val text = """
+            {"font":"Serif","layout":"Book","ending":"Card"}
+        """.trimIndent()
+        val got = ReaderSettingsSerializer.readFrom(
+            text.byteInputStream()
+        )
+        assertEquals(Typeface.Serif, got.font)
+        assertEquals(ReaderLayout.Book, got.layout)
+        assertEquals(ReaderAlignment.Justified, got.edges)
+        assertEquals(ChapterEnding.Card, got.ending)
+    }
+
     @Test
     fun serializer_roundTrip() = runBlocking {
         val want = ReaderSettings(
@@ -21,7 +65,7 @@ class ReaderSettingsSerializerTest {
             fullScreen = false,
             boldWordStarts = true,
             layout = ReaderLayout.Web,
-            ending = ChapterEnding.Pull,
+            ending = ChapterEnding.Scroll,
             paragraphSpacing = 0.5f,
             letterSpacing = 4,
             footer = false,

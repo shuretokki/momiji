@@ -15,6 +15,7 @@ import io.github.shuretokki.momiji.R
 import io.github.shuretokki.momiji.appearance.Scheme
 import io.github.shuretokki.momiji.design.LinkSetting
 import io.github.shuretokki.momiji.design.MenuRow
+import io.github.shuretokki.momiji.design.MenuRows
 import io.github.shuretokki.momiji.design.MenuSetting
 import io.github.shuretokki.momiji.design.MomijiTheme
 import io.github.shuretokki.momiji.design.SearchField
@@ -73,13 +74,8 @@ private fun Topics(state: SettingsState, callbacks: SettingsCallbacks) {
             R.drawable.solar_puzzle,
             pluralStringResource(R.plurals.installed, plugins, plugins)
         )
-        LinkSetting(
-            stringResource(R.string.about),
-            { callbacks.onOpen(SettingsTopic.About) },
-            R.drawable.solar_info_circle
-        )
     }
-    DataSettings(state.content, callbacks)
+    DataSettings(state.content, state.version, callbacks)
 }
 
 @Composable
@@ -116,7 +112,7 @@ private fun ChecksSetting(
         names[picked.ordinal],
         R.drawable.solar_restart
     ) { close ->
-        for (rate in CheckRate.entries) {
+        MenuRows(CheckRate.entries) { rate ->
             MenuRow(
                 names[rate.ordinal],
                 {
@@ -132,6 +128,7 @@ private fun ChecksSetting(
 @Composable
 private fun DataSettings(
     content: ContentSettings,
+    version: String,
     callbacks: SettingsCallbacks
 ) = Column {
     SettingGroup(stringResource(R.string.data)) {
@@ -142,6 +139,12 @@ private fun DataSettings(
             { callbacks.onOpen(SettingsTopic.HiddenNovels) },
             R.drawable.solar_notebook_bookmark,
             content.hiddenCount.toString()
+        )
+        LinkSetting(
+            stringResource(R.string.about),
+            { callbacks.onOpen(SettingsTopic.About) },
+            R.drawable.solar_info_circle,
+            version
         )
     }
     Text(
@@ -156,7 +159,8 @@ internal data class SettingsState(
     val reader: ReaderSettings,
     val scheme: Scheme,
     val content: ContentSettings,
-    val pluginCount: Int
+    val pluginCount: Int,
+    val version: String
 )
 
 internal data class ContentSettings(

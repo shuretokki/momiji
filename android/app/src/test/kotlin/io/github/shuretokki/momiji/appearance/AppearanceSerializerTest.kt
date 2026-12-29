@@ -20,7 +20,7 @@ class AppearanceSerializerTest {
             scheme = Scheme.Purple,
             navigation = NavigationStyle.Bar,
             black = true,
-            flat = true,
+            flat = false,
             font = Typeface.Outfit,
             textPercent = 120,
             start = StartPage.Library,
@@ -42,10 +42,32 @@ class AppearanceSerializerTest {
     fun serializer_emptyObjectUsesDefaults() = runBlocking {
         val got = AppearanceSerializer.readFrom("{}".byteInputStream())
         assertEquals(Appearance(), got)
+        assertEquals(Style.Crisp, got.style)
+        assertEquals(true, got.flat)
         assertEquals(KindLabel.Above, got.kindLabel)
         assertEquals(HomeTop.Cover, got.homeTop)
         assertEquals(NavigationStyle.Split, got.navigation)
         assertEquals(true, got.continueInNavigation)
+
+        val buf = ByteArrayOutputStream()
+        AppearanceSerializer.writeTo(got, buf)
+        val saved = Json.parseToJsonElement(
+            buf.toByteArray().decodeToString()
+        ).jsonObject
+        assertEquals(true, saved.getValue("flat").jsonPrimitive.boolean)
+    }
+
+    @Test
+    fun serializer_keepsSavedSurfaceChoices() = runBlocking {
+        for (flat in listOf(false, true)) {
+            val text = """{"flat":$flat,"font":"Inter"}"""
+            val got = AppearanceSerializer.readFrom(
+                text.byteInputStream()
+            )
+            assertEquals(flat, got.flat)
+            assertEquals(Typeface.Inter, got.typeface)
+            assertEquals(Typeface.Libron, got.titleTypeface)
+        }
     }
 
     @Test

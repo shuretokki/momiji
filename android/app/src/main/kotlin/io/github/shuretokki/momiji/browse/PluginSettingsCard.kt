@@ -23,6 +23,7 @@ import io.github.shuretokki.momiji.design.EntryField
 import io.github.shuretokki.momiji.design.FieldKeyboard
 import io.github.shuretokki.momiji.design.IconSize
 import io.github.shuretokki.momiji.design.MenuRow
+import io.github.shuretokki.momiji.design.MenuRows
 import io.github.shuretokki.momiji.design.MomijiTheme
 import io.github.shuretokki.momiji.design.PressRow
 import io.github.shuretokki.momiji.design.RowSize
@@ -130,8 +131,8 @@ private fun SelectRow(
 ) = AnchoredMenu({ open ->
     val label = setting.options.find { it.value == picked }?.label
     SelectLine(setting.label, label ?: picked, open, modifier)
-}) { close ->
-    for (opt in setting.options) {
+}, title = setting.label) { close ->
+    MenuRows(setting.options) { opt ->
         MenuRow(
             opt.label,
             {

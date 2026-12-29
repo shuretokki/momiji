@@ -6,7 +6,7 @@ you add or remove one. Each installed plugin defines its own options.
 
 | Setting | Page | Default | Kept | Changes |
 |---|---|---|---|---|
-| Font | Reader | System serif | `reader.json` | Chapter typeface |
+| Font | Reader | Libron | `reader.json` | Chapter typeface |
 | Text size | Reader | 19 sp | `reader.json` | Chapter text size |
 | Alignment | Reader | Both sides in Book, Left in Web novel | `reader.json` | Paragraph alignment |
 | Bold word starts | Reader | Off | `reader.json` | Emphasis at word starts |
@@ -18,8 +18,8 @@ you add or remove one. Each installed plugin defines its own options.
 | Colour | Reader | 215° | `reader.json` | Custom background hue |
 | Strength | Reader | 45% | `reader.json` | Custom background saturation |
 | Brightness | Reader | 16% | `reader.json` | Custom background brightness |
-| Layout | Reader | Book | `reader.json` | Chapter title and paragraph layout |
-| Next chapter | Reader | Card | `reader.json` | Shared chapter ending |
+| Layout | Reader | Web novel | `reader.json` | Chapter title and paragraph layout |
+| Next chapter | Reader | Pull | `reader.json` | Shared chapter ending |
 | Place and time left | Reader | On | `reader.json` | Reading progress footer |
 | Full screen | Reader | On | `reader.json` | Shared system bar setting |
 | Keep screen on | Reader | On | `reader.json` | Shared screen timeout |
@@ -31,15 +31,15 @@ you add or remove one. Each installed plugin defines its own options.
 | Full screen | Comics | On | `reader.json` | Shared with Reader |
 | Keep screen on | Comics | On | `reader.json` | Shared with Reader |
 | Volume keys scroll | Comics | Off | `reader.json` | Shared with Reader |
-| Next chapter | Comics | Card | `reader.json` | Shared with Reader |
+| Next chapter | Comics | Pull | `reader.json` | Shared with Reader |
 | Mode | Appearance | Auto | `appearance.json` | Light or dark theme |
 | Style | Appearance | Crisp | `appearance.json` | App surface style |
 | Corners | Appearance | Round | `appearance.json` | App corner shapes |
 | Colour | Appearance | Brown | `appearance.json` | App colour scheme |
-| Flat cards and buttons | Appearance | Off | `appearance.json` | Plain surfaces with an even outline in Crisp dark mode |
+| Highlight | Appearance | Off | `appearance.json` | Adds shine and a brighter top outline to cards and buttons in Crisp dark mode |
 | Black background | Appearance | Off | `appearance.json` | Black background in Soft dark mode |
 | App icon | Appearance | Glass | Android | Home screen and app drawer icon |
-| Font | Appearance | Inter | `appearance.json` | App typeface. With Inter, a title's large name uses Libron |
+| Font | Appearance | Default | `appearance.json` | Default uses Inter for app text and Libron for large title names |
 | Text size | Appearance | 100% | `appearance.json` | App text scale |
 | Continue in navigation | Appearance | On | `appearance.json` | Reading shortcut beside page tabs |
 | Start page | Appearance | Home | `appearance.json` | First tab on app start |
@@ -54,6 +54,10 @@ you add or remove one. Each installed plugin defines its own options.
 | Clear history | Settings | — | — | Clears reading history after confirmation |
 | Plugin lists | Plugins | Empty | `plugins.json` | Adds or removes plugin lists |
 | Check all | Plugins | — | — | Checks installed plugins |
+
+About is Data's last row in Settings and shows your installed version.
+Updates keep saved choices, including your previous layout, font, chapter
+ending, and Crisp surfaces.
 
 Navigation uses centered page tabs. Saved Split choices start with
 Continue on. Saved Pages, Bar, Label, and Dock choices start with Continue

@@ -19,6 +19,7 @@ import io.github.shuretokki.momiji.design.DialogChoices
 import io.github.shuretokki.momiji.design.DialogText
 import io.github.shuretokki.momiji.design.LinkSetting
 import io.github.shuretokki.momiji.design.MenuRow
+import io.github.shuretokki.momiji.design.MenuRows
 import io.github.shuretokki.momiji.design.MomijiButton
 import io.github.shuretokki.momiji.design.MomijiDialog
 import io.github.shuretokki.momiji.design.MomijiSheet
@@ -56,9 +57,14 @@ internal val overlaySamples = listOf(
     },
     Sample(
         "AnchoredMenu and MenuRow",
-        "Four or more choices beside their button. Use Track for two " +
-            "or three short ones."
-    ) { SortMenu() }
+        "Show a name above choices and a check beside your pick. " +
+            "Use MenuRows to put dividers between choices or actions."
+    ) {
+        FlowRow(Modifier, Arrangement.spacedBy(Dimens.spaceSm)) {
+            SortMenu()
+            ActionsMenu()
+        }
+    }
 )
 
 @Composable
@@ -119,12 +125,25 @@ private fun SortMenu() {
     var order by remember { mutableStateOf(orders.first()) }
     AnchoredMenu({ open ->
         MomijiButton(order, open, look = ButtonLook.Quiet)
-    }) { close ->
-        for (name in orders) {
-            MenuRow(name, selected = name == order, onClick = {
-                order = name
-                close()
-            })
+    }, title = "Sort by") { close ->
+        MenuRows(orders) { name ->
+            MenuRow(
+                name,
+                onClick = {
+                    order = name
+                    close()
+                },
+                selected = name == order
+            )
         }
+    }
+}
+
+@Composable
+private fun ActionsMenu() = AnchoredMenu({ open ->
+    MomijiButton("Chapter actions", open, look = ButtonLook.Quiet)
+}) { close ->
+    MenuRows(listOf("First chapter", "Last chapter")) { name ->
+        MenuRow(name, close)
     }
 }
