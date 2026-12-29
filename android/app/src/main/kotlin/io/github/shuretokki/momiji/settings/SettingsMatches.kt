@@ -98,7 +98,7 @@ internal val topicSettings = mapOf<SettingsTopic?, List<Int>>(
         R.string.launcher_icon,
         R.string.font,
         R.string.text_size,
-        R.string.appearance_navigation,
+        R.string.continue_in_navigation,
         R.string.start_page,
         R.string.home_top,
         R.string.kind_label,
@@ -124,5 +124,6 @@ internal val SettingsTopic?.label
         SettingsTopic.Appearance -> R.string.appearance
         SettingsTopic.Plugins -> R.string.plugins
         SettingsTopic.HiddenNovels -> R.string.hidden_novels
+        SettingsTopic.About -> R.string.about
         null -> R.string.settings
     }

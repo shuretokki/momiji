@@ -3,7 +3,6 @@ package io.github.shuretokki.momiji.settings
 import io.github.shuretokki.momiji.R
 import io.github.shuretokki.momiji.appearance.HomeTop
 import io.github.shuretokki.momiji.appearance.KindLabel
-import io.github.shuretokki.momiji.appearance.NavigationStyle
 import java.io.File
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -40,9 +39,7 @@ class SettingsInventoryTest {
                 "appearance",
                 "plugins",
                 "hidden_novels",
-                "version",
-                "icons",
-                "icons_credit",
+                "about",
                 "backup_note"
             ),
             SettingsTopic.Reader to labels(
@@ -111,20 +108,6 @@ class SettingsInventoryTest {
         assertEquals(
             listOf("Cover", "Card"),
             HomeTop.entries.map { choice("home_tops", it.ordinal) }
-        )
-    }
-
-    @Test
-    fun navigationStyles_matchAppearanceChoiceOrder() {
-        val labels = mapOf(
-            NavigationStyle.Split to "Pages and Continue",
-            NavigationStyle.Pages to "Pages",
-            NavigationStyle.Bar to "Bar"
-        )
-        assertEquals(labels.keys.toList(), NavigationStyle.entries)
-        assertEquals(
-            labels.values.toList(),
-            choices(NAVIGATION_CHOICE_KEY).toList()
         )
     }
 

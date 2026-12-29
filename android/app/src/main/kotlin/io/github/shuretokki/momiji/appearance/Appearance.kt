@@ -19,7 +19,9 @@ data class Appearance(
     val lessMotion: Boolean = false,
     val vibration: Boolean = true,
     val kindLabel: KindLabel = KindLabel.Above,
-    val homeTop: HomeTop = HomeTop.Cover
+    val homeTop: HomeTop = HomeTop.Cover,
+    val continueInNavigation: Boolean = navigation ==
+        NavigationStyle.Split
 ) {
     /** Picked font, or a default. */
     val typeface get() = font ?: Typeface.Inter
@@ -69,9 +71,7 @@ enum class NavigationStyle {
 
     @JsonNames("Label", "Dock")
     Pages,
-    Bar;
-
-    internal val hasContinue get() = this == Split
+    Bar
 }
 
 /** Page that opens first. */
