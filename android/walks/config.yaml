@@ -1,0 +1,7 @@
+executionOrder:
+  continueOnFailure: true
+  flowsOrder:
+    - tabs
+    - launcher-icon
+    - settings-search
+    - reading

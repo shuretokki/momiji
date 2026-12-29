@@ -45,7 +45,7 @@ Walk through main tabs, find and change a setting, and verify that its value per
 
 Wait for “A Long Novel” on Speed Home before tapping Library. During startup, another app can still expose a Library label. Run this walk after changing a launcher icon to check that transition.
 
-Tap chapter one's first visible paragraph to hide reader controls. Verify that Back disappears before scrolling to Up next. Center Up next and tap its chapter name. Retry if this tap leaves your screen unchanged. Verify chapter two opens by its unique first paragraph. Verify Back returns to title details. After Back, wait up to 15 seconds for Continue on each title. Report whether a missing saved place affects text or comics. When a hosted walk fails, print Maestro command statuses. Keep UI captures local.
+Tap chapter one's first visible paragraph to hide reader controls. Verify that Back disappears before scrolling to Up next. Center Up next and tap its chapter name. Retry if this tap leaves your screen unchanged. Verify chapter two opens by its unique first paragraph. Verify Back returns to title details. After Back, wait up to 15 seconds for Continue on each title. Report whether a missing saved place affects text or comics. When a hosted walk fails, print Maestro command statuses. Run reading last. After a hosted failure, report only matching fixture markers from a device UI query. Keep full UI captures local.
 
 ## Not Doing (and Why)
 
