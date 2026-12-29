@@ -22,13 +22,15 @@ private val highlightInset = PaddingValues(4.dp)
  * @param label What a press does, for a screen reader.
  * @param onClick Action, or null to dim this button and ignore presses.
  * @param tint Color of its icon.
+ * @param mirrorInRtl Whether to flip this icon in right-to-left layout.
  */
 @Composable
 internal fun PlainIconButton(
     @DrawableRes icon: Int,
     label: String,
     onClick: (() -> Unit)?,
-    tint: Color = MomijiTheme.colors.text
+    tint: Color = MomijiTheme.colors.text,
+    mirrorInRtl: Boolean = false
 ) = Box(
     Modifier.size(RowSize.touch).dimUnless(onClick != null)
         .pressWhen(onClick != null).pressArea(
@@ -39,10 +41,11 @@ internal fun PlainIconButton(
         ),
     Alignment.Center
 ) {
+    val mod = Modifier.size(IconSize.large)
     Icon(
         painterResource(icon),
         label,
-        Modifier.size(IconSize.large),
+        if (mirrorInRtl) mod.mirrorInRtl() else mod,
         tint
     )
 }

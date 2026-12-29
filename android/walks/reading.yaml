@@ -30,4 +30,4 @@ appId: io.github.shuretokki.momiji.speed
 - back
 - back
 - tapOn: "Home"
-- assertVisible: "Good .*"
+- assertVisible: "Jump back in"

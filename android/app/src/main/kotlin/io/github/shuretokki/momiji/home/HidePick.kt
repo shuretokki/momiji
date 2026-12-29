@@ -42,7 +42,7 @@ internal suspend fun DataStore<HomeCache>.setHiddenAloud(
         notices.show(
             Notice(
                 R.string.save_failed,
-                R.drawable.ph_warning_circle,
+                R.drawable.solar_danger_circle,
                 News.Failed,
                 action = NoticeAction(R.string.retry) {
                     setHiddenAloud(novel, notices, hide, offerUndo)
@@ -56,14 +56,14 @@ private fun visibilityNotice(hide: Boolean, action: NoticeAction) =
     if (hide) {
         Notice(
             R.string.hidden_from_home,
-            R.drawable.ph_minus,
+            R.drawable.solar_minus,
             News.Removed,
             action = action
         )
     } else {
         Notice(
             R.string.shown_on_home,
-            R.drawable.ph_check,
+            R.drawable.solar_check,
             action = action
         )
     }

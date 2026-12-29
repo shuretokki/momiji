@@ -31,7 +31,9 @@ data class NovelPage(
     val path: NovelPath,
     val name: String,
     val cover: String?,
-    val kind: TitleKind? = null
+    val kind: TitleKind? = null,
+    /** Restore Home cover motion after Android recreates this route. */
+    val fromHomeCover: Boolean = false
 ) : NavKey
 
 /**

@@ -9,13 +9,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextOverflow
 import io.github.shuretokki.momiji.R
 import io.github.shuretokki.momiji.design.ActionRow
 import io.github.shuretokki.momiji.design.ButtonSize
@@ -27,6 +23,9 @@ import io.github.shuretokki.momiji.design.pressQuiet
 import io.github.shuretokki.momiji.plugin.picture
 import io.github.shuretokki.momiji.shared.Dimens
 import io.github.shuretokki.momiji.source.Cover
+import io.github.shuretokki.momiji.source.LabeledName
+import io.github.shuretokki.momiji.source.TitleLabelPlace
+import io.github.shuretokki.momiji.source.titleLabels
 
 /**
  * Show what a novel is about without leaving a page.
@@ -58,7 +57,7 @@ internal fun QuickLookSheet(
         Loading(state, actions, chapters = false)
         if (onHide != null) {
             ActionRow(
-                R.drawable.ph_minus,
+                R.drawable.solar_minus,
                 stringResource(R.string.not_interested),
                 { end(onHide) }
             )
@@ -98,13 +97,11 @@ private fun Heading(
         Modifier.weight(1f),
         Arrangement.spacedBy(Dimens.spaceXs)
     ) {
-        Text(
+        LabeledName(
             state.title,
-            Modifier.semantics { heading() },
-            color = MomijiTheme.colors.text,
-            maxLines = 3,
-            overflow = TextOverflow.Ellipsis,
-            style = MomijiTheme.text.heading
+            titleLabels(state.kind, TitleLabelPlace.DetailHeading),
+            MomijiTheme.text.heading,
+            maxLines = 3
         )
         AuthorAndFacts(state, onAuthor)
     }

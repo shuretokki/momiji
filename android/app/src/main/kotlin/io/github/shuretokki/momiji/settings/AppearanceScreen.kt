@@ -117,6 +117,11 @@ private fun TextAndNavigation(appearance: Appearance, onChange: Edit) {
         appearance.start
     ) { picked -> onChange { it.copy(start = picked) } }
     ChoiceSetting(
+        R.string.home_top,
+        R.array.home_tops,
+        appearance.homeTop
+    ) { picked -> onChange { it.copy(homeTop = picked) } }
+    ChoiceSetting(
         R.string.kind_label,
         R.array.kind_labels,
         appearance.kindLabel

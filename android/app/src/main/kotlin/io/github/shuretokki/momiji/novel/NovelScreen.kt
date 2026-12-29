@@ -60,7 +60,7 @@ internal fun NovelScreen(
 ) = Box(modifier.fillMaxSize()) {
     val count = state.chapters.size
     val total = state.totalPages
-    val enter = rememberNovelReveal()
+    val enter = rememberNovelReveal(state.route.fromHomeCover)
     val cover = state.route.cover ?: state.cover
     NovelBackdrop(cover.picture(state.route.source), enter)
     val title = if (total == 1 && count > 0) {

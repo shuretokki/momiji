@@ -73,7 +73,7 @@ private val BADGE_TOP = 7.dp
 @Composable
 private fun NewsBell(count: Int, onClick: () -> Unit) = Box {
     val label = pluralStringResource(R.plurals.news_count, count, count)
-    PlainIconButton(R.drawable.ph_bell, label, onClick)
+    PlainIconButton(R.drawable.solar_bell, label, onClick)
     CountBadge(
         count,
         Modifier.align(Alignment.TopCenter)
@@ -93,7 +93,7 @@ private fun NoNews() = Text(
 private fun FreshNews(novels: Int, chapters: Int, open: () -> Unit) =
     FoldRow((novels to chapters).takeIf { novels > 0 }) { (n, ch) ->
         LinkRow(
-            R.drawable.ph_book_open,
+            R.drawable.solar_notebook_minimalistic,
             pluralStringResource(R.plurals.news_chapters, ch, ch),
             pluralStringResource(R.plurals.news_saved, n, n),
             open
@@ -104,7 +104,7 @@ private fun FreshNews(novels: Int, chapters: Int, open: () -> Unit) =
 private fun UpdateNews(count: Int, names: String, open: () -> Unit) =
     FoldRow((count to names).takeIf { count > 0 }) { (n, text) ->
         LinkRow(
-            R.drawable.ph_arrow_clockwise,
+            R.drawable.solar_restart,
             pluralStringResource(R.plurals.news_updates, n, n),
             text,
             open
@@ -120,7 +120,7 @@ private fun CheckNews(
     Column {
         for (p in rows) {
             LinkRow(
-                R.drawable.ph_warning_circle,
+                R.drawable.solar_danger_circle,
                 stringResource(R.string.news_check, p.name),
                 stringResource(R.string.news_open_once)
             ) {
@@ -139,7 +139,7 @@ private fun CheckNews(
  * @param state Shelf with unread chapter counts for saved novels.
  */
 @Composable
-internal fun HomeTop(state: HomeState) {
+internal fun HomeGreeting(state: HomeState) {
     var hour by remember { mutableIntStateOf(LocalTime.now().hour) }
     LifecycleResumeEffect(Unit) {
         hour = LocalTime.now().hour

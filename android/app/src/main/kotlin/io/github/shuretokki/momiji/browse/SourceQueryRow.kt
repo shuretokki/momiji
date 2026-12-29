@@ -76,6 +76,6 @@ private fun FilterButton(count: Int, onClick: () -> Unit) = Box {
     } else {
         pluralStringResource(R.plurals.filters_on, count, count)
     }
-    MomijiIconButton(R.drawable.ph_sliders_horizontal, label, onClick)
+    MomijiIconButton(R.drawable.solar_tuning_2, label, onClick)
     CountBadge(count, Modifier.align(Alignment.TopEnd))
 }

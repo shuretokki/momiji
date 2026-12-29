@@ -54,7 +54,7 @@ internal fun HiddenNovelsScreen(
             if (state.rows.isEmpty()) {
                 item {
                     EmptyNotice(
-                        R.drawable.ph_books,
+                        R.drawable.solar_notebook_bookmark,
                         stringResource(R.string.shelf_empty),
                         stringResource(R.string.no_hidden_novels)
                     )

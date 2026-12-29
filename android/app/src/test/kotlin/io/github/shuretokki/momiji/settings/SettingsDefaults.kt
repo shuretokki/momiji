@@ -10,6 +10,8 @@ import io.github.shuretokki.momiji.reader.ReaderSettingsSerializer
 
 private typealias ChoiceLabel = (String, Int) -> String
 
+internal const val NAVIGATION_CHOICE_KEY = "navigation_styles"
+
 internal fun settingsDefaults(
     choice: ChoiceLabel,
     text: (Int) -> String
@@ -109,10 +111,11 @@ private fun appearanceDefaults(
         R.string.font to typeface.title(text),
         R.string.text_size to "$textPercent%",
         R.string.appearance_navigation to choice(
-            "navigation_styles",
+            NAVIGATION_CHOICE_KEY,
             navigation.ordinal
         ),
         R.string.start_page to choice("start_pages", start.ordinal),
+        R.string.home_top to choice("home_tops", homeTop.ordinal),
         R.string.kind_label to choice("kind_labels", kindLabel.ordinal),
         R.string.less_motion to lessMotion.onOff(),
         R.string.vibration to vibration.onOff()

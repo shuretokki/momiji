@@ -220,7 +220,7 @@ internal fun NextRow(next: ChapterName, onClick: () -> Unit) = Row(
         Alignment.Center
     ) {
         Icon(
-            painterResource(R.drawable.ph_caret_right_bold),
+            painterResource(R.drawable.solar_alt_arrow_right),
             null,
             Modifier.size(IconSize.medium).mirrorInRtl(),
             Color.Black

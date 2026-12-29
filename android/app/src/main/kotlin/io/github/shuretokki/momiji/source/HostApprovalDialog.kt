@@ -67,7 +67,7 @@ private fun PluginToSite(sourceName: String) = Row(
     LocalSourceIcon.current?.let { url ->
         PluginIcon(sourceName, url, Modifier.size(DIALOG_ICON_SIZE))
         Icon(
-            painterResource(R.drawable.ph_caret_right),
+            painterResource(R.drawable.solar_alt_arrow_right),
             null,
             Modifier.size(IconSize.small).mirrorInRtl(),
             c.textSoft
@@ -79,7 +79,7 @@ private fun PluginToSite(sourceName: String) = Row(
         Alignment.Center
     ) {
         Icon(
-            painterResource(R.drawable.ph_globe),
+            painterResource(R.drawable.solar_global),
             null,
             Modifier.size(IconSize.large),
             c.text

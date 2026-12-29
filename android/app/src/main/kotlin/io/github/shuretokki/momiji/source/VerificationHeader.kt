@@ -60,7 +60,7 @@ internal fun VerificationHeader(
     )
     AddressBar(host, loading, Modifier.weight(1f))
     PlainIconButton(
-        R.drawable.ph_arrow_clockwise,
+        R.drawable.solar_restart,
         stringResource(R.string.reload),
         onReload,
         MomijiTheme.colors.action
@@ -85,7 +85,9 @@ private fun AddressBar(
             Alignment.CenterVertically
         ) {
             Icon(
-                painterResource(R.drawable.ph_lock_simple),
+                painterResource(
+                    R.drawable.solar_lock_keyhole_minimalistic
+                ),
                 null,
                 Modifier.size(IconSize.small),
                 c.textSoft

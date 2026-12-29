@@ -115,7 +115,8 @@ private fun LoadedNovel(
     val shelf by app.novels.shelf.collectAsStateWithLifecycle(null)
     val record = shelf?.find(NovelKey(route.source, route.path))
     WithSourceIcon(plugin) {
-        content(state.copy(record = record), model)
+        val kind = shelf?.sourceKind(route.source) ?: state.sourceKind
+        content(state.copy(record = record, sourceKind = kind), model)
     }
 }
 

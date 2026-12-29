@@ -4,6 +4,8 @@ Our gallery shows each design part with a note on when to use it. Open "Momiji g
 
 ## Pictures
 
+Loading covers can use a sampled color saved on this phone.
+
 Each gallery sample has a reference picture in dark, in Soft light and at a text size of 140%. `just android` compares them and fails on any difference.
 
 1. Open `android/app/build/reports/tests/testDebugScreenshotTestDefaultTestSuite/index.html` to see old, new and difference side by side.
@@ -14,8 +16,11 @@ Each gallery sample has a reference picture in dark, in Soft light and at a text
 
 Start below system insets with a 52 dp strip for buttons. Leave 20 dp
 above a bold title and 14 dp below it. Titles can wrap to two lines.
-Home uses `WelcomeTop` instead: our mark in its strip, then a 22 sp
-greeting with 12 dp above and below, and a plain page color behind it.
+Home in Cover mode starts with artwork behind system icons and pinned
+controls. Its cover scrolls with shelves and fades into page color behind
+its heading and reading actions. Jump back in uses three equal columns.
+Card mode and Home without reading history use `WelcomeTop`: our mark,
+then a 22 sp greeting with 12 dp above and below on plain page color.
 Main tabs scroll as one. On pages with a back button, pin its strip and
 fade from a large heading to a compact title as content scrolls. Keep a
 search field beside Back when it serves as a page title. Leave 28 dp

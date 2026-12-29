@@ -27,7 +27,6 @@ import io.github.shuretokki.momiji.design.options
 import io.github.shuretokki.momiji.design.tabScroll
 import io.github.shuretokki.momiji.shared.Dimens
 import io.github.shuretokki.momiji.source.ListCoverOptions
-import io.github.shuretokki.momiji.source.shownWhen
 
 /**
  * Show saved and started novels, with a Browse shortcut when empty.
@@ -100,7 +99,7 @@ private fun LazyListScope.libraryRows(
             .take(SHELF_SIZE).toList()
     }.filterValues { it.isNotEmpty() }
     for ((kind, novels) in rails) {
-        libraryShelf(kind, novels, callbacks, origin, choice != null)
+        libraryShelf(kind, novels, callbacks, origin)
     }
     if (choice != null && picked != null && rails.isEmpty()) {
         item { EmptyKind { choice.onPick(null) } }
@@ -115,7 +114,7 @@ private fun LibraryTitle() = PageTop(
 
 @Composable
 private fun EmptyLibrary(onBrowse: () -> Unit) = EmptyNotice(
-    R.drawable.ph_books,
+    R.drawable.solar_notebook_bookmark,
     stringResource(R.string.library_empty),
     stringResource(R.string.library_empty_note)
 ) {
@@ -129,13 +128,13 @@ private fun LibraryLists(shelf: NovelShelf, callbacks: ShelfCallbacks) =
         Modifier.padding(horizontal = Dimens.spaceMd)
     ) {
         ListRow(
-            R.drawable.ph_books,
+            R.drawable.solar_notebook_bookmark,
             ShelfKind.All,
             shelf.saved.size,
             callbacks
         )
         ListRow(
-            R.drawable.ph_clock_counter_clockwise,
+            R.drawable.solar_history,
             ShelfKind.History,
             shelf.history.size,
             callbacks
@@ -159,8 +158,7 @@ private fun LazyListScope.libraryShelf(
     kind: ShelfKind,
     novels: List<NovelRecord>,
     callbacks: ShelfCallbacks,
-    origin: CoverOrigin,
-    showKindLabels: Boolean
+    origin: CoverOrigin
 ) = item(kind) {
     Shelf(
         stringResource(kind.title),
@@ -178,7 +176,8 @@ private fun LazyListScope.libraryShelf(
                     cover = ListCoverOptions(
                         it.key.source.coverKey(it.key.path)
                             .takeIf { origin.isFrom(kind.name) },
-                        it.kind.shownWhen(showKindLabels)
+                        it.loadingColor,
+                        kind = it.kind
                     ),
                     hold = options { callbacks.onHold(it) }
                 ) { RecordNote(it) }

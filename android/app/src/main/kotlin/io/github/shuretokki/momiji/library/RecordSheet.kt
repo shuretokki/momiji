@@ -46,7 +46,7 @@ internal fun RecordSheet(
             style = MomijiTheme.text.heading
         )
         ActionRow(
-            R.drawable.ph_push_pin_fill,
+            R.drawable.solar_pin_fill,
             stringResource(
                 if (novel.pinned) R.string.unpin else R.string.pin
             ),
@@ -64,9 +64,9 @@ private fun ColumnScope.KeepRows(
 ) {
     val started = novel.place != null
     val (icon, label) = if (novel.saved) {
-        R.drawable.ph_bookmark_simple_fill to R.string.unsave
+        R.drawable.solar_bookmark_fill to R.string.unsave
     } else {
-        R.drawable.ph_bookmark_simple to R.string.save
+        R.drawable.solar_bookmark to R.string.save
     }
     ActionRow(
         icon,
@@ -76,7 +76,7 @@ private fun ColumnScope.KeepRows(
     )
     if (started) {
         ActionRow(
-            R.drawable.ph_clock_counter_clockwise,
+            R.drawable.solar_history,
             stringResource(R.string.forget),
             { onEdit { it.forgotten() } },
             Modifier.cardRow(first = false, last = true),

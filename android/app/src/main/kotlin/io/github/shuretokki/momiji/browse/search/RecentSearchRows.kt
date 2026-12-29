@@ -91,7 +91,7 @@ private fun RecentRow(
 ) {
     PressRow(onSearch, Modifier.weight(1f)) {
         Icon(
-            painterResource(R.drawable.ph_clock_counter_clockwise),
+            painterResource(R.drawable.solar_history),
             null,
             Modifier.size(IconSize.medium),
             MomijiTheme.colors.textSoft
@@ -105,7 +105,7 @@ private fun RecentRow(
         )
     }
     PlainIconButton(
-        R.drawable.ph_x,
+        R.drawable.solar_close,
         stringResource(R.string.search_remove_recent, term),
         onRemove
     )

@@ -61,7 +61,11 @@ internal val controlSamples = listOf(
             "sits inside a row or card that already has an edge."
     ) {
         var read by remember { mutableStateOf(false) }
-        val id = if (read) drawable.ph_check else drawable.ph_book_open
+        val id = if (read) {
+            drawable.solar_check
+        } else {
+            drawable.solar_notebook_minimalistic
+        }
         Row(Modifier, Arrangement.spacedBy(Dimens.spaceSm)) {
             MomijiIconButton(id, "Read", { read = !read })
             MomijiIconButton(id, "Read", null)
@@ -77,19 +81,23 @@ internal val controlSamples = listOf(
         "LinkRow",
         "Opens a page. Use ActionRow for something that happens here."
     ) {
-        LinkRow(drawable.ph_books, "New chapters", "2 titles") {}
+        LinkRow(
+            drawable.solar_notebook_bookmark,
+            "New chapters",
+            "2 titles"
+        ) {}
     },
     Sample("IconCapsule", "Two separate actions share one edge.") {
         IconCapsule {
-            PlainIconButton(drawable.ph_bell, "News", {})
-            PlainIconButton(drawable.ph_magnifying_glass, "Search", {})
+            PlainIconButton(drawable.solar_bell, "News", {})
+            PlainIconButton(drawable.solar_magnifier, "Search", {})
         }
     },
     Sample("SettingsGear", "Open Settings from a tab's top strip.") {
         Row(Modifier, Arrangement.spacedBy(Dimens.spaceSm)) {
             SettingsGear({})
             IconCapsule {
-                PlainIconButton(drawable.ph_bell, "News", {})
+                PlainIconButton(drawable.solar_bell, "News", {})
                 SettingsGear({}, inCapsule = true)
             }
         }
@@ -184,7 +192,7 @@ private fun Buttons() {
             MomijiButton(onClick = null) { Text("Waiting") }
         }
         MomijiButton(onClick = { saved = !saved }) {
-            Icon(painterResource(drawable.ph_bookmark_simple), null)
+            Icon(painterResource(drawable.solar_bookmark), null)
             Text(if (saved) "Saved" else "Save")
         }
     }

@@ -31,7 +31,13 @@ import io.github.shuretokki.momiji.appearance.Style
 private const val PERCENT = 100f
 private val LocalColors = compositionLocalOf<MomijiColors?> { null }
 private val LocalText = compositionLocalOf<MomijiText?> { null }
-private val LocalKindLabel = compositionLocalOf { KindLabel.Above }
+
+internal data class TitleLabelStyle(
+    val look: KindLabel = KindLabel.Above,
+    val enabled: Boolean = false
+)
+
+internal val LocalKindLabel = compositionLocalOf { TitleLabelStyle() }
 
 object MomijiTheme {
     val colors
@@ -46,10 +52,6 @@ object MomijiTheme {
         @Composable
         @ReadOnlyComposable
         get() = checkNotNull(LocalText.current)
-    val kindLabel
-        @Composable
-        @ReadOnlyComposable
-        get() = LocalKindLabel.current
 }
 
 /**
@@ -59,11 +61,13 @@ object MomijiTheme {
  * when an activity is available.
  *
  * @param appearance User preferences for this part of Momiji.
+ * @param labelFormats Whether this theme shows format labels.
  * @param content Content that uses this theme.
  */
 @Composable
 fun MomijiTheme(
     appearance: Appearance = Appearance(),
+    labelFormats: Boolean = false,
     content: @Composable () -> Unit
 ) {
     val (mode, style, corners, scheme) = appearance
@@ -87,11 +91,12 @@ fun MomijiTheme(
     }
     val phone = LocalHapticFeedback.current
     val touch = if (appearance.vibration) phone else NoVibration
+    val label = TitleLabelStyle(appearance.kindLabel, labelFormats)
     BarColors(dark)
     CompositionLocalProvider(
         LocalColors provides colors,
         LocalText provides text,
-        LocalKindLabel provides appearance.kindLabel,
+        LocalKindLabel provides label,
         LocalContentColor provides colors.text,
         LocalHapticFeedback provides touch
     ) {

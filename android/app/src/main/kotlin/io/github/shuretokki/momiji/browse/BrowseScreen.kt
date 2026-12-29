@@ -53,7 +53,7 @@ internal fun BrowseScreen(
     action = {
         IconCapsule {
             PlainIconButton(
-                R.drawable.ph_puzzle_piece,
+                R.drawable.solar_puzzle,
                 stringResource(R.string.plugins),
                 callbacks.onPlugins
             )
@@ -80,7 +80,7 @@ internal fun BrowseScreen(
 @Composable
 private fun BrowseSetup(step: FirstStep, onPlugins: () -> Unit) =
     EmptyNotice(
-        R.drawable.ph_compass,
+        R.drawable.solar_compass,
         stringResource(R.string.browse_empty),
         stringResource(step.note)
     ) {
@@ -108,7 +108,7 @@ private fun SourceRow(plugin: InstalledPlugin) = PluginLine(
     plugin.iconUrl
 ) {
     Icon(
-        painterResource(R.drawable.ph_caret_right),
+        painterResource(R.drawable.solar_alt_arrow_right),
         null,
         Modifier.size(IconSize.medium).mirrorInRtl(),
         MomijiTheme.colors.textSoft

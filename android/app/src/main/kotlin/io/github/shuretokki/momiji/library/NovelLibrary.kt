@@ -9,12 +9,16 @@ import io.github.shuretokki.momiji.plugin.TitleKind
 import io.github.shuretokki.momiji.routes.NovelPage
 import io.github.shuretokki.momiji.storage.JsonSerializer
 import io.github.shuretokki.momiji.storage.recoveringDataStore
+import java.io.IOException
 import java.time.Clock
 import java.time.LocalDate
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.withContext
 
@@ -23,12 +27,38 @@ import kotlinx.coroutines.withContext
  *
  * @param store Persistent shelf that supplies and accepts edits.
  * @param clock Clock and time zone for reading days and check times.
+ * @param colorStore Device-only store, or null to omit saved colors.
  */
 internal class NovelLibrary(
     private val store: DataStore<NovelShelf>,
-    private val clock: Clock = Clock.systemDefaultZone()
+    private val clock: Clock = Clock.systemDefaultZone(),
+    private val colorStore: DataStore<CoverColors>? = null
 ) {
-    val shelf = store.data
+    private val shelvesWithKinds = store.data.map { shelf ->
+        shelf.copy(
+            novels = shelf.novels.map {
+                it.copy(sourceKind = shelf.sourceKind(it.key.source))
+            }
+        )
+    }
+    val shelf = colorStore?.let { local ->
+        val flow = local.data.catch {
+            if (it is IOException) emit(CoverColors()) else throw it
+        }
+        shelvesWithKinds.combine(flow) { shelf, saved ->
+            val byKey = saved.entries.associateBy { it.key }
+            shelf.copy(
+                novels = shelf.novels.map { novel ->
+                    val color = byKey[novel.key]?.color
+                    novel.copy(
+                        coverColor = color.takeIf {
+                            it?.address == novel.cover
+                        }
+                    )
+                }
+            )
+        }
+    } ?: shelvesWithKinds
     private val checkLock = Mutex()
 
     /**
@@ -110,6 +140,34 @@ internal class NovelLibrary(
     }
 
     /**
+     * Save samples whose addresses match covers on this shelf.
+     *
+     * Drop saved samples when covers change or records leave this shelf.
+     *
+     * @param samples Colors drawn from earlier shelf snapshots.
+     * @throws IOException If a local store read or write fails.
+     */
+    suspend fun saveCoverColors(
+        samples: Map<NovelKey, SavedCoverColor>
+    ) {
+        val local = colorStore ?: return
+        val _ = local.updateData { saved ->
+            val byKey = saved.entries.associate { it.key to it.color }
+            CoverColors(
+                store.data.first().novels.mapNotNull { novel ->
+                    val color = samples[novel.key].takeIf {
+                        it?.address == novel.cover
+                    }
+                        ?: byKey[novel.key].takeIf {
+                            it?.address == novel.cover
+                        }
+                    color?.let { CoverColorEntry(novel.key, it) }
+                }
+            )
+        }
+    }
+
+    /**
      * Save each answer before checking another novel.
      *
      * Skip this run if another check is active. A failed request still
@@ -179,7 +237,7 @@ internal fun NovelPage.record(sourceName: String) =
 /**
  * Build a novel route from shelf data without loading its source.
  *
- * @return Route with this title's source, path, cover, and known kind.
+ * @return Route with display data and any declared or learned format.
  */
 internal fun NovelRecord.page() =
-    NovelPage(key.source, key.path, name, cover, kind)
+    NovelPage(key.source, key.path, name, cover, knownKind)

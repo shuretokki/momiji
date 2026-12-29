@@ -19,20 +19,18 @@ private const val MAX_FILTERED_PAGE_REQUESTS = 3
 /**
  * Check whether to request a page near a grid's end.
  *
- * A format filter can request pages before any title matches.
- *
  * @param count Number of visible titles that match this filter.
  * @param last Index of last on-screen grid item, or zero if absent.
  * @param picked Selected kind, or null for All.
  * @param requests Automatic requests since visible title count changed.
- * @return True within prefetch range and below any filter request limit.
+ * @return True when visible titles are in range and paging can continue.
  */
 internal fun mayLoadAhead(
     count: Int,
     last: Int,
     picked: TitleKind?,
     requests: Int
-) = (count > 0 || picked != null) && last + ITEMS_AHEAD >= count &&
+) = count > 0 && last + ITEMS_AHEAD >= count &&
     (picked == null || requests < MAX_FILTERED_PAGE_REQUESTS)
 
 /**

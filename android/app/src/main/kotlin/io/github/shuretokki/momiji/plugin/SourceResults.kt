@@ -23,11 +23,13 @@ private val sizeSuffix = Regex(
  * @property address Web address or inline image data URL.
  * @property key Source that this picture belongs to.
  * @property spare Address to load when [address] fails, or null.
+ * @property loadingColor Opaque ARGB fill, or null for default fill.
  */
 internal data class SourcePicture(
     val address: String,
     val key: SourceKey,
-    val spare: String? = null
+    val spare: String? = null,
+    val loadingColor: Int? = null
 ) {
     /**
      * Ask for a full-size picture, and keep this one as a spare.

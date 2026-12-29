@@ -88,8 +88,8 @@ private fun Pick.description(label: String) = when (this) {
 private fun PickIcon(pick: Pick, tone: Color) {
     val icon = when (pick) {
         Pick.None -> return
-        Pick.Wanted -> R.drawable.ph_check
-        Pick.Avoided -> R.drawable.ph_minus
+        Pick.Wanted -> R.drawable.solar_check
+        Pick.Avoided -> R.drawable.solar_minus
     }
     Icon(
         painterResource(icon),

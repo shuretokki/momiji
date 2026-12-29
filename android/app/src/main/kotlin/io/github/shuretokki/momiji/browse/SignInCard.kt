@@ -103,7 +103,7 @@ private fun SignInActions(
     val on = plugin.hosts.signedIn
     Column(modifier) {
         ActionRow(
-            R.drawable.ph_sign_in,
+            R.drawable.solar_login_2,
             stringResource(
                 if (on) R.string.sign_in_page else R.string.sign_in
             ),
@@ -112,7 +112,7 @@ private fun SignInActions(
         )
         FoldRow(Unit.takeIf { on }) {
             ActionRow(
-                R.drawable.ph_sign_out,
+                R.drawable.solar_logout_2,
                 stringResource(R.string.sign_out),
                 onSignOut,
                 Modifier.cardRow(first = false, last = true)

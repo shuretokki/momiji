@@ -21,7 +21,6 @@ import io.github.shuretokki.momiji.plugin.TitleKind
 import io.github.shuretokki.momiji.shared.Dimens
 import io.github.shuretokki.momiji.source.FirstStep
 import io.github.shuretokki.momiji.source.ListCoverOptions
-import io.github.shuretokki.momiji.source.shownWhen
 
 private const val LIBRARY_ORIGIN = "library"
 
@@ -51,7 +50,7 @@ internal fun LazyListScope.searchRows(
     }
     val picked = choice?.picked
     val novels = state.shelf.matches(term, picked)
-    libraryRows(novels, callbacks.shelf, origin, choice != null)
+    libraryRows(novels, callbacks.shelf, origin)
 
     val remote = state.remote.takeIf { term == it.term }
     if (choice != null &&
@@ -62,7 +61,7 @@ internal fun LazyListScope.searchRows(
     if (remote != null) {
         val step =
             state.step.takeIf { picked == null && novels.isEmpty() }
-        remoteRows(remote, step, callbacks, origin, choice != null)
+        remoteRows(remote, step, callbacks, origin)
     }
 }
 
@@ -87,8 +86,7 @@ internal fun shouldShowEmptyKind(
 private fun LazyListScope.libraryRows(
     novels: List<NovelRecord>,
     callbacks: ShelfCallbacks,
-    origin: CoverOrigin,
-    showKindLabels: Boolean
+    origin: CoverOrigin
 ) {
     if (novels.isEmpty()) return
     item { SearchHeading(R.string.search_library) }
@@ -98,8 +96,7 @@ private fun LazyListScope.libraryRows(
             it,
             callbacks,
             ListCoverOptions(
-                key.takeIf { origin.isFrom(LIBRARY_ORIGIN) },
-                it.kind.shownWhen(showKindLabels)
+                key.takeIf { origin.isFrom(LIBRARY_ORIGIN) }
             )
         ) {
             origin.set(LIBRARY_ORIGIN)
@@ -112,20 +109,19 @@ private fun LazyListScope.remoteRows(
     remote: SearchState,
     step: FirstStep?,
     callbacks: SearchCallbacks,
-    origin: CoverOrigin,
-    showKindLabels: Boolean
+    origin: CoverOrigin
 ) {
     if (step != null) {
         item { EmptySearch(step, callbacks.onPlugins) }
     } else {
-        sourceResults(remote, callbacks, origin, showKindLabels)
+        sourceResults(remote, callbacks, origin)
     }
 }
 
 @Composable
 private fun EmptySearch(step: FirstStep, onPlugins: () -> Unit) =
     EmptyNotice(
-        R.drawable.ph_magnifying_glass,
+        R.drawable.solar_magnifier,
         stringResource(R.string.search_empty),
         stringResource(step.note)
     ) {

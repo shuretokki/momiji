@@ -63,7 +63,7 @@ private fun InstalledLine(row: PluginRow, actions: PluginActions) {
             )
         } else {
             Icon(
-                painterResource(R.drawable.ph_caret_right),
+                painterResource(R.drawable.solar_alt_arrow_right),
                 null,
                 Modifier.padding(end = Dimens.spaceXs)
                     .size(IconSize.medium).mirrorInRtl(),

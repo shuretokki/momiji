@@ -22,7 +22,8 @@ class AppearanceSerializerTest {
             start = StartPage.Library,
             lessMotion = true,
             vibration = false,
-            kindLabel = KindLabel.Icon
+            kindLabel = KindLabel.Icon,
+            homeTop = HomeTop.Card
         )
         val buf = ByteArrayOutputStream()
         AppearanceSerializer.writeTo(want, buf)
@@ -39,6 +40,19 @@ class AppearanceSerializerTest {
         )
         assertEquals(Appearance(), got)
         assertEquals(KindLabel.Above, got.kindLabel)
+        assertEquals(HomeTop.Cover, got.homeTop)
+        assertEquals(NavigationStyle.Split, got.navigation)
+    }
+
+    @Test
+    fun serializer_loadsLegacyNavigationNames() = runBlocking {
+        for (name in listOf("Label", "Dock", "Bar")) {
+            val json = """{"navigation":"$name"}"""
+            val got = AppearanceSerializer.readFrom(
+                json.byteInputStream()
+            )
+            assertEquals(NavigationStyle.valueOf(name), got.navigation)
+        }
     }
 
     @Test

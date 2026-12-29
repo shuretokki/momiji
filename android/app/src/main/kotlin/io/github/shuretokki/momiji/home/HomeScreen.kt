@@ -2,8 +2,13 @@ package io.github.shuretokki.momiji.home
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -14,6 +19,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import io.github.shuretokki.momiji.R
+import io.github.shuretokki.momiji.appearance.HomeTop
 import io.github.shuretokki.momiji.design.EmptyNotice
 import io.github.shuretokki.momiji.design.FoldRow
 import io.github.shuretokki.momiji.design.MomijiButton
@@ -26,8 +32,8 @@ import io.github.shuretokki.momiji.design.options
 import io.github.shuretokki.momiji.design.quickLook
 import io.github.shuretokki.momiji.design.tabScroll
 import io.github.shuretokki.momiji.library.CoverOrigin
+import io.github.shuretokki.momiji.library.KindFilter
 import io.github.shuretokki.momiji.library.NovelRecord
-import io.github.shuretokki.momiji.library.NovelShelf
 import io.github.shuretokki.momiji.library.RecordNote
 import io.github.shuretokki.momiji.library.Shelf
 import io.github.shuretokki.momiji.library.ShelfCallbacks
@@ -41,6 +47,7 @@ import io.github.shuretokki.momiji.routes.NovelPage
 import io.github.shuretokki.momiji.routes.page
 import io.github.shuretokki.momiji.shared.Dimens
 import io.github.shuretokki.momiji.source.FirstStep
+import io.github.shuretokki.momiji.source.ListCoverOptions
 
 /**
  * Show reading shortcuts and suggestions on a refreshable Home tab.
@@ -59,12 +66,19 @@ internal fun HomeScreen(
     modifier: Modifier = Modifier,
     frame: TabFrame = TabFrame()
 ) {
+    val cover = when (state.top) {
+        HomeTop.Cover -> state.shelf.latestHomeTitle(null) != null
+        HomeTop.Card -> false
+    }
     val origin = rememberCoverOrigin()
     val list = rememberLazyListState()
+    val reading = rememberHomeReading(state.shelf, list, cover)
+    TrackContinueCard(list, callbacks.pages.onContinueCardVisible)
     val busy = refresh is HomeRefreshState.Checking
     val pull = rememberHomePull(busy, callbacks.requests.refresh)
+    val hasHero = reading?.hero != null
     TabPage(
-        remember(list) { list.tabScroll() },
+        remember(list, cover) { list.tabScroll(cover) },
         modifier,
         frame,
         { HomeBar(state, callbacks, refreshPill(refresh, pull)) }
@@ -72,15 +86,19 @@ internal fun HomeScreen(
         LazyColumn(
             Modifier.fillMaxSize()
                 .homeRefresh(pull, busy, callbacks.requests.refresh)
-                .graphicsLayer { translationY = pull.offset },
+                .graphicsLayer {
+                    if (!hasHero) translationY = pull.offset
+                },
             list,
             contentPadding = PaddingValues(
                 bottom = frame.bottomPadding + Dimens.spaceSm
             )
         ) {
             val check = refresh as? HomeRefreshState.Checking
-            homeRows(state, callbacks, origin, check?.manual != true)
+            val wait = check?.manual != true
+            homeRows(state, callbacks, origin, reading, wait)
         }
+        if (cover) HomeCoverBar(list, hasHero)
     }
 }
 
@@ -90,27 +108,22 @@ private fun LazyListScope.homeRows(
     state: HomeState,
     callbacks: HomeCallbacks,
     origin: CoverOrigin,
+    reading: HomeReading?,
     showWaiting: Boolean
 ) {
-    val shelf = state.shelf
-    val current = shelf.current
-    val also = shelf.reading(state.today)
-        .filter { it.key != current?.key }
-        .distinctBy { it.key }.take(ALSO_READING_COUNT)
-    item { HomeTop(state) }
-    current?.let {
-        item("continue:${it.key}") {
-            ContinueCard(
-                it,
-                callbacks.shelf,
-                origin,
-                Modifier.animateItem()
-            )
-        }
+    if (reading == null) {
+        cardRows(state, callbacks.shelf, origin)
+    } else {
+        coverRows(state, callbacks.shelf, origin, reading)
     }
-    alsoReading(also, callbacks.shelf)
-    val prior = recordShelves(state, callbacks.shelf, origin)
-    suggestions(state.suggestions, callbacks, origin, prior)
+    val shown = state.forKind(reading?.choice?.picked)
+    val prior = recordShelves(
+        shown,
+        callbacks.shelf,
+        origin,
+        reading != null
+    )
+    suggestions(shown.suggestions, callbacks, origin, prior)
     sourceStatus(state, callbacks.requests.retry, prior, showWaiting)
     state.step?.let { step ->
         item("first-step:$step") {
@@ -123,18 +136,76 @@ private fun LazyListScope.homeRows(
     }
 }
 
+private fun LazyListScope.cardRows(
+    state: HomeState,
+    callbacks: ShelfCallbacks,
+    origin: CoverOrigin
+) {
+    val shelf = state.shelf
+    val current = shelf.current
+    val also = shelf.reading(state.today)
+        .filter { it.key != current?.key }
+        .distinctBy { it.key }.take(ALSO_READING_COUNT)
+    item { HomeGreeting(state) }
+    current?.let {
+        item("continue:${it.key}") {
+            ContinueCard(
+                it,
+                callbacks,
+                origin,
+                Modifier.animateItem()
+            )
+        }
+    }
+    alsoReading(also, callbacks)
+}
+
+private fun LazyListScope.coverRows(
+    state: HomeState,
+    callbacks: ShelfCallbacks,
+    origin: CoverOrigin,
+    reading: HomeReading
+) {
+    val hero = reading.hero
+    if (hero != null) homeCover(hero, callbacks, origin)
+    val choice = reading.choice
+    if (choice != null) {
+        item("home-kind-filter") {
+            val top = WindowInsets.safeDrawing
+                .only(WindowInsetsSides.Top)
+            val place = if (hero == null) {
+                Modifier.windowInsetsPadding(top)
+                    .padding(top = PageSize.strip)
+            } else {
+                Modifier.padding(top = Dimens.spaceSm)
+            }
+            KindFilter(
+                choice,
+                place.padding(horizontal = Dimens.spaceMd)
+            )
+        }
+    }
+    val novels = state.shelf.jumpBackTitles(
+        state.today,
+        hero,
+        choice?.picked
+    )
+    jumpBackGrid(novels, callbacks)
+}
+
 private const val MAX_UNREAD_TILES = 15
 
 private fun LazyListScope.recordShelves(
     state: HomeState,
     callbacks: ShelfCallbacks,
-    origin: CoverOrigin
+    origin: CoverOrigin,
+    afterContent: Boolean
 ): Boolean {
     val shelf = state.shelf
     val fresh = shelf.fresh
     val next = ShelfKind.Unread.pick(shelf, state.today)
         .take(MAX_UNREAD_TILES)
-    val read = shelf.current != null
+    val read = afterContent || shelf.current != null
     val shown = read || fresh.isNotEmpty()
     recordShelf(ShelfKind.New, fresh, callbacks, origin, read)
     recordShelf(ShelfKind.Unread, next, callbacks, origin, shown)
@@ -164,7 +235,12 @@ private fun LazyListScope.recordShelf(
                             origin.set(key)
                             callbacks.onNovel(it.page())
                         },
-                        shares = origin.isFrom(key),
+                        cover = ListCoverOptions(
+                            it.key.source.coverKey(it.key.path)
+                                .takeIf { origin.isFrom(key) },
+                            loadingColor = it.loadingColor,
+                            kind = it.kind
+                        ),
                         hold = options { callbacks.onHold(it) }
                     ) { RecordNote(it) }
                 }
@@ -269,7 +345,7 @@ private fun NextStep(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) = EmptyNotice(
-    R.drawable.ph_house,
+    R.drawable.solar_home_2,
     stringResource(R.string.home_empty),
     stringResource(step.note),
     modifier
@@ -286,28 +362,6 @@ private fun NextStep(
 internal fun Modifier.shelfGap(shown: Boolean) =
     padding(top = if (shown) PageSize.shelf else 0.dp)
 
-/**
- * Supply one snapshot for Home shelves and news.
- *
- * @property shelf Saved novels and reading history.
- * @property suggestions Ranked picks and popular rows to show.
- * @property today Local date in days since January 1, 1970.
- * @property step Setup action, or null if a plugin is installed.
- * @property offers What sources answered so far.
- * @property updates Plugins with a newer version in their list.
- */
-internal data class HomeState(
-    val shelf: NovelShelf,
-    val suggestions: Suggestions,
-    val today: Long,
-    val step: FirstStep?,
-    val offers: Offers,
-    val updates: List<InstalledPlugin>
-) {
-    val newsCount get() =
-        shelf.fresh.size + updates.size + offers.needsCheck.size
-}
-
 internal class HomeCallbacks(
     val shelf: ShelfCallbacks,
     val onSource: (InstalledPlugin) -> Unit,
@@ -323,5 +377,6 @@ internal class HomeRequests(
 
 internal class HomePageActions(
     val onPlugins: () -> Unit,
-    val onSettings: () -> Unit
+    val onSettings: () -> Unit,
+    val onContinueCardVisible: ((Boolean) -> Unit)? = null
 )

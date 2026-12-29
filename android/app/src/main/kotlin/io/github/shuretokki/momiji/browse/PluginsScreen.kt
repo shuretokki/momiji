@@ -112,7 +112,7 @@ internal fun PluginsScreen(
 
 @Composable
 private fun AddList(onAdd: () -> Unit) = MomijiIconButton(
-    R.drawable.ph_plus,
+    R.drawable.solar_add,
     stringResource(R.string.plugins_add_list),
     onAdd
 )
@@ -134,7 +134,7 @@ private fun LazyListScope.pluginRows(
     if (state.lists.isEmpty()) {
         item {
             EmptyNotice(
-                R.drawable.ph_plus,
+                R.drawable.solar_add,
                 stringResource(R.string.plugins_no_lists),
                 stringResource(R.string.plugins_address_note)
             ) {
@@ -293,7 +293,7 @@ private fun InstalledMark() {
         enter = fadeIn(menuFadeSpring) + scaleIn(menuSpring)
     ) {
         Icon(
-            painterResource(R.drawable.ph_check_circle),
+            painterResource(R.drawable.solar_check_circle),
             stringResource(R.string.plugins_installed),
             Modifier.padding(horizontal = Dimens.spaceMd).size(
                 IconSize.large

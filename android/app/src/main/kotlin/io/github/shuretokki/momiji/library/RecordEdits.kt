@@ -61,7 +61,7 @@ internal suspend fun NovelLibrary.clearHistoryAloud(notices: Notices) {
         notices.show(
             Notice(
                 R.string.history_cleared,
-                R.drawable.ph_clock_counter_clockwise,
+                R.drawable.solar_history,
                 News.Removed,
                 action = undo { restoreAloud(notices, edits) }
             )
@@ -89,19 +89,19 @@ private fun newsBetween(
     return when {
         now && !was -> Notice(
             R.string.added_saved,
-            R.drawable.ph_bookmark_simple_fill
+            R.drawable.solar_bookmark_fill
         )
 
         was && !now -> Notice(
             R.string.removed_saved,
-            R.drawable.ph_bookmark_simple,
+            R.drawable.solar_bookmark,
             News.Removed,
             action = undo(back)
         )
 
         old?.place != null && new.place == null -> Notice(
             R.string.removed_history,
-            R.drawable.ph_clock_counter_clockwise,
+            R.drawable.solar_history,
             News.Removed,
             action = undo(back)
         )
@@ -163,7 +163,7 @@ private class RecordUndo(val old: NovelRecord, val new: NovelRecord) {
 
 private fun saveFailed(again: suspend () -> Unit) = Notice(
     R.string.save_failed,
-    R.drawable.ph_warning_circle,
+    R.drawable.solar_danger_circle,
     News.Failed,
     action = NoticeAction(R.string.retry, run = again)
 )

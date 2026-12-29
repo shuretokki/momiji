@@ -11,20 +11,16 @@ class TitleLabelsTest {
     fun spokenKind_suppliesAtMostOneKindForEveryLookAndPlace() {
         for (look in KindLabel.entries) {
             for (place in TitleLabelPlace.entries) {
-                val labels = TitleLabels(look, ListedKind(null), place)
+                val labels = TitleLabels(look, null, place)
                 assertNull(labels.spokenKind)
-                val comic = ListedKind(TitleKind.Comic)
-                val novel = ListedKind(TitleKind.Novel)
                 assertEquals(
                     TitleKind.Comic,
-                    labels.copy(shownKind = comic).spokenKind
+                    labels.copy(kind = TitleKind.Comic).spokenKind
                 )
                 assertEquals(
                     TitleKind.Novel.takeIf { look == KindLabel.Above },
-                    labels.copy(shownKind = novel).spokenKind
+                    labels.copy(kind = TitleKind.Novel).spokenKind
                 )
-                val kind = TitleKind.Comic.shownWhen(false)
-                assertNull(labels.copy(shownKind = kind).spokenKind)
             }
         }
     }

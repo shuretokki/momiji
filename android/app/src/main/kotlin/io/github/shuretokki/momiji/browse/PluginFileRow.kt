@@ -34,7 +34,7 @@ internal fun PluginFileRow(
         }
     }
     ActionRow(
-        R.drawable.ph_file_plus,
+        R.drawable.solar_file_plus,
         stringResource(R.string.plugins_add_file),
         { picker.launch(fileTypes) },
         modifier.cardRow(first = true, last = true)
