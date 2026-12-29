@@ -22,8 +22,10 @@ internal fun FontSetting(
     stringResource(R.string.font),
     selected.displayName()
 ) { close ->
-    for (font in Typeface.entries) {
-        if (forInterface && !font.forInterface) continue
+    val fonts = Typeface.entries.filter {
+        !forInterface || it.forInterface
+    }
+    MenuRows(fonts) { font ->
         MenuRow(
             font.displayName(),
             {
@@ -38,10 +40,13 @@ internal fun FontSetting(
 
 @Composable
 @ReadOnlyComposable
-private fun Typeface.displayName() = label ?: stringResource(
-    if (this == Typeface.Serif) {
-        R.string.font_system_serif
-    } else {
-        R.string.font_system
+private fun Typeface.displayName() =
+    labelResource?.let { stringResource(it) } ?: label.orEmpty()
+
+internal val Typeface.labelResource: Int?
+    get() = when (this) {
+        Typeface.Inter -> R.string.font_default
+        Typeface.Serif -> R.string.font_system_serif
+        Typeface.System -> R.string.font_system
+        else -> null
     }
-)

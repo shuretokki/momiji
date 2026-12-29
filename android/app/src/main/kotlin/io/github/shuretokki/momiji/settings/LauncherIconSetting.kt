@@ -22,6 +22,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import io.github.shuretokki.momiji.R
 import io.github.shuretokki.momiji.design.MenuRow
+import io.github.shuretokki.momiji.design.MenuRows
 import io.github.shuretokki.momiji.design.MenuSetting
 import io.github.shuretokki.momiji.design.SettingNote
 import io.github.shuretokki.momiji.design.SpokenStatus
@@ -42,7 +43,7 @@ internal fun LauncherIconSetting() {
         stringResource(R.string.launcher_icon),
         stringResource(picked?.label ?: R.string.choose_launcher_icon)
     ) { close ->
-        for (icon in LauncherIcon.entries) {
+        MenuRows(LauncherIcon.entries) { icon ->
             MenuRow(
                 stringResource(icon.label),
                 onClick = {

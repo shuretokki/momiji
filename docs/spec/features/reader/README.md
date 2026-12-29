@@ -48,6 +48,12 @@ established reading progress until a reading action replaces it.
 Count time only while a resumed reader shows loaded text or rendered
 comic pixels. Exclude placeholders, headers, and time in other screens.
 
+#### REQ: reader-defaults
+
+Start novels in Web novel layout with Libron. Start both novels and
+comics with Pull as their next chapter action. Keep saved choices when
+an update changes defaults.
+
 ### Browser
 
 #### REQ: verification-sheet
@@ -90,6 +96,19 @@ Evidence: `KeepPlaceTest`.
 that reader, **then** count elapsed visible reading before pause only.
 
 Evidence: `ReadingDurationTest`.
+
+### AC: start-with-reader-defaults
+
+**Given** a fresh install, **when** someone opens reading settings,
+**then** show Web novel and Libron for novels and Pull for both
+novels and comics.
+
+### AC: keep-saved-reader-defaults
+
+**Given** a saved choice of Book, System serif, or Card, **when** an
+updated install loads reading settings, **then** keep each saved choice.
+
+Evidence: `ReaderSettingsSerializerTest` covers fresh and saved defaults.
 
 ### AC: verify-without-title
 

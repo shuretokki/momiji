@@ -6,6 +6,8 @@ import io.github.shuretokki.momiji.appearance.Appearance
 import io.github.shuretokki.momiji.appearance.Scheme
 import io.github.shuretokki.momiji.appearance.Style
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -66,18 +68,20 @@ class MomijiColorsTest {
     }
 
     @Test
-    fun flatChangesOnlyCrispDark() {
+    fun highlightChangesOnlyCrispDark() {
         for (style in Style.entries) {
             for (dark in listOf(false, true)) {
                 val look = Appearance(style = style)
-                val plain = momijiColors(look, dark)
-                val flat = momijiColors(look.copy(flat = true), dark)
+                val flat = momijiColors(look, dark)
+                val lit = momijiColors(look.copy(flat = false), dark)
                 if (style == Style.Crisp && dark) {
                     assertNull(flat.shine)
                     assertEquals(flat.outline.top, flat.outline.bottom)
                     assertTrue(flat.hasEdge)
+                    assertNotNull(lit.shine)
+                    assertNotEquals(lit.outline.top, lit.outline.bottom)
                 } else {
-                    assertEquals(plain, flat)
+                    assertEquals(flat, lit)
                 }
             }
         }

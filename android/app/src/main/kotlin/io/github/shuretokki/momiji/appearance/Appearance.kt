@@ -12,7 +12,7 @@ data class Appearance(
     val scheme: Scheme = Scheme.Brown,
     val navigation: NavigationStyle = NavigationStyle.Split,
     val black: Boolean = false,
-    val flat: Boolean = false,
+    val flat: Boolean = true,
     val font: Typeface? = null,
     val textPercent: Int = 100,
     val start: StartPage = StartPage.Home,

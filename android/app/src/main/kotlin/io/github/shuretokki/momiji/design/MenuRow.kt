@@ -2,8 +2,9 @@ package io.github.shuretokki.momiji.design
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -46,15 +47,6 @@ internal fun MenuRow(
 ) {
     val c = MomijiTheme.colors
     val active = selected == true
-    Box(Modifier.size(IconSize.medium)) {
-        if (active) {
-            Icon(
-                painterResource(R.drawable.solar_check),
-                null,
-                tint = c.action
-            )
-        }
-    }
     Text(
         label,
         Modifier.weight(1f),
@@ -65,6 +57,45 @@ internal fun MenuRow(
         style = MomijiTheme.text.name
     )
     content?.invoke()
+    when (selected) {
+        true -> Icon(
+            painterResource(R.drawable.solar_check),
+            null,
+            Modifier.size(IconSize.medium),
+            tint = c.action
+        )
+
+        false -> Spacer(Modifier.size(IconSize.medium))
+
+        null -> Unit
+    }
+}
+
+/**
+ * Separate rows in a menu with thin dividers.
+ *
+ * Call from a menu column.
+ *
+ * @param rows Provide entries in display order.
+ * @param content Draw one menu row for each entry.
+ */
+@Composable
+internal fun <T> MenuRows(
+    rows: Iterable<T>,
+    content: @Composable (T) -> Unit
+) {
+    val color = MomijiTheme.colors.text.copy(alpha = Fade.FAINT)
+    Column {
+        for ((idx, row) in rows.withIndex()) {
+            if (idx > 0) {
+                MomijiDivider(
+                    Modifier.padding(start = Dimens.spaceMd),
+                    color = color
+                )
+            }
+            content(row)
+        }
+    }
 }
 
 private fun Modifier.menuChoice(
