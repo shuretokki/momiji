@@ -100,6 +100,8 @@ Search open issues first. Then open a new one with a form that fits: bug report,
 
 - Run `just check` for standard checks or `just check full` to add dependency-cruiser, Semgrep and both unsigned Android builds. Use Linux for Nix checks. `just --list` shows each recipe.
 - Run `just android-release` to build and inspect both optimized APKs. Install Android SDK Command-line Tools (latest) for `apkanalyzer`.
+- Run `just sbom` from your checkout to validate both CycloneDX inventories in `android/app/build/reports/`. Each inventory combines one Gradle runtime configuration with production packages from `bun.lock`. It excludes downloaded language packs and plugins.
+- Release builds sign APKs first. GitHub then attests both APKs and inventories, binds each inventory to its APK and checks those signatures before publication.
 - Debug and offline builds use `android/app/src/translation/`. Standard release, preview and speed builds use `android/app/src/standard/`. Run translation tests with `just quick` and repeat Reader acceptance checks on a signed offline APK.
 - Run `just lint lint-ts test quick` to repeat our quick checks from your push hook.
 - `just lint` checks text, YAML and recipes. `just links` checks links offline.

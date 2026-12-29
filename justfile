@@ -316,6 +316,11 @@ android-release: plugin-host
     {{ gradle }} --quiet :app:assembleRelease :app:assembleOffline
     pwsh -NoProfile -File ../tools/check-apks.ps1
 
+# Validate Android and JavaScript inventories for both editions.
+[group("checks")]
+sbom:
+    pwsh -NoProfile -File tools/sbom.ps1
+
 # Start an Android emulator. MOMIJI_AVD names its device.
 [group("app")]
 emulator:

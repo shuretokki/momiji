@@ -71,6 +71,27 @@ anytime. Momiji shows your edition's download size and asks first. After
 verification, tap **Install** and confirm in Android. If Android asks
 for permission, allow installs from Momiji and tap **Install** again.
 
+<details>
+<summary>Verify a download and inspect its dependencies</summary>
+
+Each APK has a matching `.cdx.json` software bill of materials (SBOM).
+It lists Android runtime dependencies and JavaScript production packages.
+Downloaded plugins and language packs are separate. Each release also
+includes a signed provenance bundle and a signed SBOM for each APK.
+
+With GitHub CLI, set `apk` to your downloaded file and run both checks.
+These commands fetch proof from GitHub and verify its source workflow.
+
+```sh
+repo=shuretokki/momiji
+workflow="$repo/.github/workflows/release.yml"
+gh attestation verify "$apk" --repo "$repo" --signer-workflow "$workflow"
+gh attestation verify "$apk" --repo "$repo" --signer-workflow "$workflow" \
+  --predicate-type https://cyclonedx.org/bom
+```
+
+</details>
+
 To build Momiji yourself, follow [these setup steps](.github/CONTRIBUTING.md#set-up), connect a phone or start an emulator, then run:
 
 ```sh
