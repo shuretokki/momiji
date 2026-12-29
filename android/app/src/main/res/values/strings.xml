@@ -318,7 +318,6 @@
     <string name="full_screen">Full screen</string>
     <string name="bold_word_starts">Bold word starts</string>
     <string name="verify_open">Open site to verify</string>
-    <string name="verify_title">Browser check</string>
     <string name="verify_done">Done</string>
     <string name="clear_search">Clear search</string>
     <string name="plugins_no_lists">No plugin lists</string>
