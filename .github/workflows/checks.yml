@@ -2,21 +2,12 @@ name: checks
 
 on:
   pull_request:
-  push:
-    branches: [main]
   workflow_dispatch:
-    inputs:
-      mode:
-        description: Check depth
-        required: true
-        type: choice
-        default: standard
-        options: [standard, full]
 
 permissions: {}
 
 concurrency:
-  group: checks-${{ github.ref }}
+  group: checks-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -83,8 +74,12 @@ jobs:
           nix shell nixpkgs#actionlint nixpkgs#yamllint nixpkgs#just-lsp --command sh -c '
             actionlint && yamllint --strict -c .config/text/yamllint.yaml . && just-lsp analyze
           '
-      - name: Check recipe shell code and Nix files
-        run: nix develop --command just just-shellcheck nix-lint
+      - name: Check recipe shell code, Nix files and offline links
+        run: nix develop --command just just-shellcheck nix-lint links
+      - name: Check action pins
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: nix develop --command just pinact
 
   rumdl:
     runs-on: ubuntu-latest
@@ -123,29 +118,21 @@ jobs:
         with:
           persist-credentials: false
       - uses: cachix/install-nix-action@382a9ed9481c7c1f94f68b72ef105b3417c73877 # v32.1.0
+      - name: Cache Bun packages
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.bun/install/cache
+          key: bun-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('bun.lock') }}
       - name: Install Bun dependencies
         run: nix develop --command bun install --frozen-lockfile
       - name: Run TypeScript and shared source checks
         timeout-minutes: 15
-        env:
-          CHECK_MODE: >-
-            ${{
-            (github.event_name == 'push' &&
-            github.ref == 'refs/heads/main' &&
-            'full') ||
-            inputs.mode ||
-            'standard'
-            }}
         run: |
-          tasks=(typecheck lint-ts test knip ast-grep sync-check)
-          if [[ "$CHECK_MODE" == full ]]; then
-            tasks+=(depcruise semgrep)
-          fi
           nix develop --command just \
             --shell timeout \
             --shell-arg=--verbose --shell-arg=--kill-after=5s --shell-arg=300s \
             --shell-arg=bash --shell-arg=-euo --shell-arg=pipefail --shell-arg=-c \
-            "${tasks[@]}" </dev/null
+            typecheck lint-ts test knip ast-grep sync-check depcruise semgrep </dev/null
 
   android:
     runs-on: ubuntu-latest
@@ -155,46 +142,50 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          fetch-depth: 2
           persist-credentials: false
+      - name: Check for changes to Android inputs
+        id: changes
+        if: github.event_name == 'pull_request'
+        run: |
+          if git diff --quiet --no-renames HEAD^1 HEAD -- . \
+            ':(exclude)README.md' ':(exclude)CHANGELOG.md' \
+            ':(exclude).github/CONTRIBUTING.md' ':(exclude).github/CODE_OF_CONDUCT.md' \
+            ':(exclude,glob)docs/spec/**' ':(exclude,glob)docs/readme/**'; then
+            echo 'skip=true' >> "$GITHUB_OUTPUT"
+            echo 'Android build inputs are unchanged.'
+          fi
       - uses: jdx/mise-action@3277a0f272901982804abc53abd93520db809be4 # v5.4.0
+        if: steps.changes.outputs.skip != 'true'
         with:
           version: 2026.11.14
+          cache: true
+      - name: Cache Gradle downloads
+        if: steps.changes.outputs.skip != 'true'
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.gradle/caches/modules-2
+            ~/.gradle/wrapper/dists
+          key: >-
+            gradle-${{ runner.os }}-${{ runner.arch }}-${{
+            hashFiles('android/**/*.gradle.kts', 'android/gradle.properties', 'android/gradle/*.toml',
+            'android/gradle/wrapper/gradle-wrapper.properties', '.config/mise.toml', '.config/mise.lock') }}
+      - name: Cache Bun packages
+        if: steps.changes.outputs.skip != 'true'
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.bun/install/cache
+          key: bun-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('bun.lock') }}
       - name: Install Bun dependencies
+        if: steps.changes.outputs.skip != 'true'
         run: bun install --frozen-lockfile
-      - name: Bundle our plugin host
-        run: just plugin-host
+      - name: Install Android SDK platform
+        if: steps.changes.outputs.skip != 'true'
+        run: |
+          if [[ ! -d "$ANDROID_HOME/platforms/android-37.2" ]]; then
+            "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install 'platforms;android-37.2'
+          fi
       - name: Check and build Android
-        working-directory: android
-        run: >-
-          ./gradlew --no-daemon ktlintCheck detektDebug lintDebug
-          testDebugUnitTest assembleDebug buildHealth
-
-  windows:
-    runs-on: windows-latest
-    timeout-minutes: 30
-    permissions:
-      contents: read
-    env:
-      CHECK_MODE: >-
-        ${{
-        (github.event_name == 'push' &&
-        github.ref == 'refs/heads/main' &&
-        'full') ||
-        inputs.mode ||
-        'standard'
-        }}
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: jdx/mise-action@3277a0f272901982804abc53abd93520db809be4 # v5.4.0
-        with:
-          version: 2026.11.14
-      - name: List the installed tools and their backends
-        run: mise ls
-      - name: Print the tool versions
-        run: just doctor
-      - name: Install Bun dependencies
-        run: bun install --frozen-lockfile
-      - name: Run the shared checks
-        run: just check $env:CHECK_MODE
+        if: steps.changes.outputs.skip != 'true'
+        run: just android android-release

@@ -46,7 +46,7 @@ Leave generated files alone. `just sync` writes `web/generated/` and `android/ap
 1. Run `just quick` after each edit. It checks style and code rules, and runs unit tests.
 2. Run `just try`, then tap through your change.
 3. Run `just walk` to let Maestro open main pages and read a chapter. It needs an emulator and clears data of our test builds there.
-4. Run `just lint-app` before you push. It adds Android Lint and TypeScript lint.
+4. Run `just lint-app` if you want Android Lint and TypeScript lint during development.
 
 | Command | Use |
 | --- | --- |
@@ -83,10 +83,12 @@ A plugin may read only what a site shows its visitors. We accept no plugin that 
 
 1. Create a branch named after your change, such as `fix/broken-link`.
 2. Make one logical change per commit, with a [Conventional Commits](https://www.conventionalcommits.org/) message: `type(scope): summary`, imperative, lower case, 72 characters or fewer. Mark a breaking change with `!`.
-3. Run `just check`. It runs every check and takes a few minutes. Our push hook runs it too.
+3. Push your branch. Our push hook runs shared lint, TypeScript lint and unit tests, and Kotlin quick checks.
 4. Open a pull request, fill in its template and link an issue that it closes.
 
-Review happens in that pull request. Push follow-up commits to your branch. We merge each pull request as one commit once its checks pass.
+GitHub runs full checks on Linux for each pull request. For changes limited to known documentation paths, such as `docs/spec/`, Android reports success after skipping setup and builds. A manual Actions run includes Android even for documentation changes.
+
+Push follow-up commits to your branch. We merge each pull request as one commit once its checks pass.
 
 ## Report a problem or an idea
 
@@ -96,7 +98,8 @@ Search open issues first. Then open a new one with a form that fits: bug report,
 
 ### All checks
 
-- `just check` runs all project checks in parallel. `just --list` shows each one.
+- Run `just check` for standard checks or `just check full` to add dependency-cruiser, Semgrep and an unsigned Android release build. Use Linux for Nix checks. `just --list` shows each recipe.
+- Run `just lint lint-ts test quick` to repeat our quick checks from your push hook.
 - `just lint` checks text, YAML and recipes. `just links` checks links offline.
 - `just actions` checks GitHub workflows, and `just pin` pins their actions to commits.
 - `just knip` finds unused TypeScript. `just depcruise` checks TypeScript imports between folders. `just ast-grep` runs our own code rules.
