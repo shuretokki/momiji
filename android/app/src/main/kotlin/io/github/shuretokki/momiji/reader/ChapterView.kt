@@ -52,12 +52,10 @@ import io.github.shuretokki.momiji.reader.comic.comicGestures
 import io.github.shuretokki.momiji.reader.comic.endingPictureIndex
 import io.github.shuretokki.momiji.reader.comic.rememberComicEdge
 import io.github.shuretokki.momiji.shared.Dimens
-import io.github.shuretokki.momiji.source.LoadState
 
 private val FIRST_LINE_INSET = 116.dp
 private const val HUNDREDTHS = 100f
 private const val HEADING_SCALE = 1.3f
-private const val LOAD_AHEAD_SHARE = 0.8f
 
 internal data class ReadingText(
     val state: ReaderState,
@@ -139,7 +137,7 @@ private fun Modifier.chapterScroll(
 }
 
 /**
- * Prepare a next chapter when visible items pass 80% of a loaded strip.
+ * Prepare a next chapter at 80% of the last loaded chapter.
  *
  * @param state Current chapter, list status, and ending preference.
  * @param place Position of visible items in a strip.
@@ -156,11 +154,11 @@ internal fun LoadAhead(
     state.strip,
     state.settings?.ending
 ) {
-    if (state.blocks !is LoadState.Ready) return@LaunchedEffect
+    val strip = state.strip ?: return@LaunchedEffect
+    val start = strip.loadAheadIndex()
     snapshotFlow {
-        val info = place.layoutInfo
-        val last = info.visibleItemsInfo.lastOrNull()?.index ?: 0
-        last > info.totalItemsCount * LOAD_AHEAD_SHARE
+        val last = place.layoutInfo.visibleItemsInfo.lastOrNull()
+        last != null && last.index >= start
     }.collect { near ->
         when {
             !near -> Unit

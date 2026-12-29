@@ -24,6 +24,27 @@ class StripTest {
     )
 
     @Test
+    fun loadAhead_reachesShortChaptersBeforeTheirEnding() {
+        val expected = listOf(1, 1, 2, 3, 4, 4, 5)
+        for ((size, index) in expected.withIndex()) {
+            val pages = List(size) { page }
+            val chapter = ReadyChapter(ChapterPath("/1"), "", pages)
+            assertEquals(index, Strip(listOf(chapter)).loadAheadIndex())
+        }
+    }
+
+    @Test
+    fun loadAhead_countsOnlyFinalChapterContent() {
+        val pages = List(100) { page }
+        val text = List(11) { words(1) }
+        val first = ReadyChapter(ChapterPath("/1"), "", pages)
+        val next = ReadyChapter(ChapterPath("/2"), "", text)
+        assertEquals(80, Strip(listOf(first)).loadAheadIndex())
+        val strip = Strip(listOf(first, next))
+        assertEquals(first.itemCount + 9, strip.loadAheadIndex())
+    }
+
+    @Test
     fun chapterName_splitsNumberFromName() {
         val cases = mapOf(
             "3. The Bitter Truth" to
