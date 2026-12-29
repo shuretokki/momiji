@@ -10,12 +10,13 @@ appId: io.github.shuretokki.momiji.speed
 - assertVisible: "Sample paragraph 1\\..*"
 - scrollUntilVisible:
     element: "Up next.*"
+    centerElement: true
     speed: 90
     timeout: 60000
 - tapOn: "Up next.*"
-- assertVisible: "Sample paragraph 1\\..*"
-- assertVisible:
-    text: "Chapter 2"
+- extendedWaitUntil:
+    visible: "Chapter two starts at dawn\\."
+    timeout: 15000
     label: "Check novel chapter two opened"
 - back
 - assertVisible:

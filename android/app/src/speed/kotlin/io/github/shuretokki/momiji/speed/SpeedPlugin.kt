@@ -21,9 +21,8 @@ private const val POPULAR_TITLES = 60
 private const val INLINE_PICTURE_LIMIT_BYTES = 200_000
 
 internal fun speedPlugin(): String {
-    val pages = List(COMIC_PAGES, ::comicPage).joinToString(",") {
-        "\"$it\""
-    }
+    val pages = List(COMIC_PAGES, ::comicPage)
+        .joinToString(",") { "\"$it\"" }
     return """
         const links = Array.from(
           { length: $POPULAR_TITLES },
@@ -53,7 +52,9 @@ internal fun speedPlugin(): String {
             ? { pages: [$pages] }
             : Array.from({ length: path.startsWith("/text/")
               ? $TEXT_PARAGRAPHS : $NOVEL_PARAGRAPHS }, (_, i) =>
-                "<p>Sample paragraph " + (i + 1) + ". " +
+                i === 0 && path === "/long/2"
+                  ? "<p>Chapter two starts at dawn.</p>"
+                  : "<p>Sample paragraph " + (i + 1) + ". " +
                 "Sunlight crossed a quiet harbor.</p>"
               ).join(""),
         };
