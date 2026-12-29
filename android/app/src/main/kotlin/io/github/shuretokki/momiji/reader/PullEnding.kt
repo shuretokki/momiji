@@ -1,5 +1,7 @@
 package io.github.shuretokki.momiji.reader
 
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -15,8 +17,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.text
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import io.github.shuretokki.momiji.R
@@ -26,10 +32,13 @@ import io.github.shuretokki.momiji.design.PressRow
 import io.github.shuretokki.momiji.design.PressRowLayout
 import io.github.shuretokki.momiji.design.ProgressRing
 import io.github.shuretokki.momiji.design.RowPress
+import io.github.shuretokki.momiji.design.menuFadeSpring
+import io.github.shuretokki.momiji.design.menuSpring
 import io.github.shuretokki.momiji.shared.Dimens
 
 private val RING_SIZE_DP = 64.dp
 private const val COMIC_TRACK_ALPHA = 0.4f
+private const val FULL_RING_SCALE = 1.08f
 
 /**
  * Show pull progress and offer a tap to open a next chapter.
@@ -78,27 +87,66 @@ private fun PullContent(
     verticalArrangement = Arrangement.spacedBy(Dimens.spaceXs),
     horizontalAlignment = Alignment.CenterHorizontally
 ) {
-    Box(contentAlignment = Alignment.Center) {
-        ProgressRing(
-            { pull.share },
-            Modifier.size(RING_SIZE_DP),
-            color = ink.action,
-            trackColor = ink.track
-        )
-        Icon(
-            painterResource(R.drawable.solar_alt_arrow_down),
-            null,
-            Modifier.size(IconSize.large).scale(1f, -1f),
-            ink.action
-        )
-    }
-    val ready = pull.isFull
-    val label = if (ready) R.string.release_for else R.string.pull_for
-    EndNote(stringResource(label), ink.note)
+    PullMark(pull, ink)
+    PullNote(pull, ink.note)
     Text(
         next.name.ifEmpty { stringResource(R.string.next_chapter) },
         color = ink.title,
         textAlign = TextAlign.Center,
         style = MomijiTheme.text.heading
     )
+}
+
+@Composable
+private fun PullMark(pull: PullState, ink: PullColors) {
+    val ready = pull.isFull
+    val zoom = animateFloatAsState(
+        if (ready && pull.motionEnabled) FULL_RING_SCALE else 1f,
+        menuSpring,
+        label = "Pull ring scale"
+    )
+    Box(contentAlignment = Alignment.Center) {
+        ProgressRing(
+            { pull.share },
+            Modifier.size(RING_SIZE_DP).graphicsLayer {
+                scaleX = zoom.value
+                scaleY = zoom.value
+            },
+            color = ink.action,
+            trackColor = ink.track
+        )
+        val icon = if (ready) {
+            R.drawable.solar_check
+        } else {
+            R.drawable.solar_alt_arrow_down
+        }
+        Icon(
+            painterResource(icon),
+            null,
+            Modifier.size(IconSize.large).scale(
+                1f,
+                if (ready) 1f else -1f
+            ),
+            ink.action
+        )
+    }
+}
+
+@Composable
+private fun PullNote(pull: PullState, ink: Color) {
+    val label = stringResource(
+        if (pull.isFull) R.string.release_for else R.string.pull_for
+    )
+    if (pull.motionEnabled) {
+        Crossfade(
+            label,
+            Modifier.clearAndSetSemantics {
+                text = AnnotatedString(label)
+            },
+            menuFadeSpring,
+            label = "Pull instruction"
+        ) { EndNote(it, ink) }
+    } else {
+        EndNote(label, ink)
+    }
 }

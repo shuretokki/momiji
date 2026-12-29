@@ -167,8 +167,10 @@ chapter title. This count updates as soon as a different chapter shows.
 | Open All Reader Settings (R23) | Clear saved sheet state, then request a `MomijiSheet` exit as navigation starts | Timed motion should snap if host stays mounted | check |
 | Adjust reader size, font, background, or text color (R24–R26) | Text reflows or colors update directly | Same | instant — live reading preview |
 | Adjust comic pictures | None | Same | instant — live preview |
-| Ending switches between controls or a ring resets after an incomplete pull (R27, R31) | Controls or ring update at once | Same | gap |
-| Pull ring fills or reverses, or instruction changes to Release (R29–R30) | Progress follows drag. Label switches at threshold | Direct | instant — show drag progress immediately |
+| Ending switches between controls (R27) | Controls swap | Same | gap |
+| Pull beyond a novel or comic ending (R29) | Chapter follows with growing resistance. Ring tracks pull distance | Chapter stays still. Ring tracks distance | done |
+| Reach or retreat from a full pull ring (R30) | Ring grows to 108% with `menuSpring`. Arrow swaps with a check. `menuFadeSpring` crossfades instructions. With Vibration on, first full ring gives one haptic tick per gesture | Ring stays its usual size. Icon and label swap | done |
+| Release a pull (R31) | `pageMoveSpring` brings a ready next chapter up after a full pull. `menuSpring` returns chapter and ring after a short pull | Chapter switches and ring resets directly | done |
 | Inline picture loads or shows an error (R32, R34) | Picture or retry view swaps | Same | gap |
 | Loaded picture replaces reserved height or retry restores a placeholder (R33, R35) | Height or placeholder updates directly | Same | instant — limit text movement and confirm retry immediately |
 | Press next chapter card (R36) | `pressFeedback` shrinks on press. Comic controls start hidden on arrival | Shrink off | done |
