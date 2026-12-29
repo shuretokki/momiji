@@ -9,6 +9,16 @@ plugins {
     alias(libs.plugins.dependency.analysis)
 }
 
+val releaseVersion = providers.fileContents(
+    rootProject.layout.projectDirectory.file("../version.txt")
+).asText.get().trim()
+
+// Android refuses an update whose code is not higher than before.
+fun String.toVersionCode(): Int {
+    val (major, minor, patch) = split(".").map(String::toInt)
+    return major * 10_000 + minor * 100 + patch + 1
+}
+
 android {
     namespace = "io.github.shuretokki.momiji"
     compileSdk { version = release(37) { minorApiLevel = 2 } }
@@ -16,8 +26,8 @@ android {
         applicationId = "io.github.shuretokki.momiji"
         minSdk = 26
         targetSdk = 37
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = releaseVersion.toVersionCode()
+        versionName = releaseVersion
         testInstrumentationRunner =
             "androidx.test.runner.AndroidJUnitRunner"
     }

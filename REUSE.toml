@@ -39,6 +39,7 @@ path = [
   "flake.nix",
   "nix/packages.nix",
   "nix/pkgs/specscore.nix",
+  "nix/image.nix",
   "nix/pkgs/just-shellcheck.nix",
   "justfile",
   ".config/mise.toml",
@@ -66,6 +67,7 @@ path = [
   "shared/**",
   "tools/**",
 
+  "knope.toml",
   ".config/.copier.yml",
   "docs/.gitignore",
   "docs/android/design.md",
@@ -216,6 +218,8 @@ path = [
   "flake.lock",
   "bun.lock",
 
+  ".github/renovate.json",
+  "version.txt",
   ".config/mise.lock",
   ".mise/locks/**",
   ".beads/**",

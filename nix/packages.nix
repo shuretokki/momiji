@@ -29,5 +29,7 @@ pkgs:
   pkgs.bun
   pkgs.coreutils
   pkgs.nodejs
+  pkgs.jdk21
   pkgs.semgrep
+  pkgs.knope
 ]
