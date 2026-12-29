@@ -341,6 +341,17 @@
     <string name="about_fonts_license">Bundled fonts (OFL-1.1)</string>
     <string name="about_reuse">Full credits and licenses</string>
     <string name="version">Version</string>
+    <string name="update_check">Check for updates</string>
+    <string name="update_checking">Checking for updates…</string>
+    <string name="update_current">Momiji is up to date</string>
+    <string name="update_check_failed">Could not check for updates. Try again later.</string>
+    <string name="update_offer">Download %1$s from GitHub? You can keep reading while it downloads.</string>
+    <string name="update_download">Download</string>
+    <string name="update_cancel">Cancel update download</string>
+    <string name="update_downloading">Downloading update…</string>
+    <string name="update_download_failed">Could not download or verify this update. Try again in About.</string>
+    <string name="update_ready">Android will ask you to confirm. If prompted, allow installs from Momiji, then tap Install again.</string>
+    <string name="update_install_failed">Could not open this update. Try again in About.</string>
     <string name="check_rate">New chapter checks</string>
     <string name="clear">Clear</string>
     <string name="clear_pictures">Clear kept pictures</string>

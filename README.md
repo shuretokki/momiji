@@ -65,6 +65,12 @@ Both APKs update Momiji in place. To switch, install your preferred APK
 of that version or a newer one over your existing app. Keep Momiji installed
 to preserve your library.
 
+Momiji checks GitHub for a newer version when you open it, at most once
+every 24 hours. You can also tap **Settings → About → Check for updates**
+anytime. Momiji shows your edition's download size and asks first. After
+verification, tap **Install** and confirm in Android. If Android asks
+for permission, allow installs from Momiji and tap **Install** again.
+
 To build Momiji yourself, follow [these setup steps](.github/CONTRIBUTING.md#set-up), connect a phone or start an emulator, then run:
 
 ```sh

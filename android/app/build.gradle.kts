@@ -66,12 +66,18 @@ android {
     buildFeatures {
         compose = true
         aidl = false
-        buildConfig = false
+        buildConfig = true
         shaders = false
     }
 
     sourceSets["main"].kotlin.directories.add("src/generated/kotlin")
     sourceSets["main"].assets.directories.add("src/generated/assets")
+    listOf("release", "offline").forEach {
+        sourceSets[it].manifest.srcFile(
+            "src/updates/AndroidManifest.xml"
+        )
+        sourceSets[it].res.directories.add("src/updates/res")
+    }
     listOf("debug", "offline").forEach {
         sourceSets[it].kotlin.directories.add("src/translation/kotlin")
         sourceSets[it].res.directories.add("src/translation/res")

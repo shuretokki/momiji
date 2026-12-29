@@ -71,6 +71,7 @@ internal fun MomijiApp(
         shelf.map { it.hasBothKinds }.distinctUntilChanged()
     }.collectAsStateWithLifecycle(false)
     MomijiTheme(appearance, labelFormats = mixed) {
+        UpdatePrompt()
         AppShell(
             navigation.backStack(appearance.start),
             appearance,
