@@ -19,8 +19,6 @@ import io.github.shuretokki.momiji.design.MenuSetting
 import io.github.shuretokki.momiji.design.MomijiTheme
 import io.github.shuretokki.momiji.design.SearchField
 import io.github.shuretokki.momiji.design.SettingGroup
-import io.github.shuretokki.momiji.design.SettingNote
-import io.github.shuretokki.momiji.design.SettingRow
 import io.github.shuretokki.momiji.design.SubPage
 import io.github.shuretokki.momiji.library.CheckRate
 import io.github.shuretokki.momiji.reader.ReaderSettings
@@ -32,7 +30,7 @@ import io.github.shuretokki.momiji.shared.Dimens
  * A search replaces topic groups with matches. Selecting a match on
  * this page clears search and returns to topic groups.
  *
- * @param state Settings summaries, storage counts, and app version.
+ * @param state Settings summaries and storage counts.
  * @param callbacks Actions for opening topics and changing settings.
  * @param onBack Action when a person taps Back.
  */
@@ -75,18 +73,13 @@ private fun Topics(state: SettingsState, callbacks: SettingsCallbacks) {
             R.drawable.solar_puzzle,
             pluralStringResource(R.plurals.installed, plugins, plugins)
         )
+        LinkSetting(
+            stringResource(R.string.about),
+            { callbacks.onOpen(SettingsTopic.About) },
+            R.drawable.solar_info_circle
+        )
     }
     DataSettings(state.content, callbacks)
-    SettingGroup(stringResource(R.string.about)) {
-        SettingRow(
-            stringResource(R.string.version),
-            icon = R.drawable.solar_info_circle
-        ) { SettingNote(state.version) }
-        SettingRow(
-            stringResource(R.string.icons),
-            icon = R.drawable.solar_gallery_wide
-        ) { SettingNote(stringResource(R.string.icons_credit)) }
-    }
 }
 
 @Composable
@@ -163,8 +156,7 @@ internal data class SettingsState(
     val reader: ReaderSettings,
     val scheme: Scheme,
     val content: ContentSettings,
-    val pluginCount: Int,
-    val version: String
+    val pluginCount: Int
 )
 
 internal data class ContentSettings(
@@ -178,7 +170,8 @@ internal enum class SettingsTopic {
     Comics,
     Appearance,
     Plugins,
-    HiddenNovels
+    HiddenNovels,
+    About
 }
 
 internal class SettingsCallbacks(

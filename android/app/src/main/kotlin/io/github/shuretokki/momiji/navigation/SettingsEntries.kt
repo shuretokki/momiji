@@ -29,6 +29,7 @@ import io.github.shuretokki.momiji.reader.ReaderSettingsScreen
 import io.github.shuretokki.momiji.reader.readerSettings
 import io.github.shuretokki.momiji.reader.updateReaderSettings
 import io.github.shuretokki.momiji.runtime.MomijiApplication
+import io.github.shuretokki.momiji.settings.AboutScreen
 import io.github.shuretokki.momiji.settings.AppearanceScreen
 import io.github.shuretokki.momiji.settings.BackupSettings
 import io.github.shuretokki.momiji.settings.ContentSettings
@@ -65,6 +66,11 @@ internal fun EntryProviderScope<NavKey>.settingsEntries(
             val _ = stack.remove(AppearancePage)
         })
     }
+    entry<AboutPage> {
+        AboutScreen(rememberVersion()) {
+            val _ = stack.remove(AboutPage)
+        }
+    }
     entry<HiddenNovelsPage> {
         HiddenNovelsEntry { val _ = stack.remove(HiddenNovelsPage) }
     }
@@ -86,6 +92,9 @@ internal fun EntryProviderScope<NavKey>.settingsEntries(
 
 @Serializable
 private data object ComicSettingsPage : NavKey
+
+@Serializable
+private data object AboutPage : NavKey
 
 /**
  * Select a settings destination for an open chapter.
@@ -180,7 +189,6 @@ private fun settingsState(
     val flow = remember(app) { app.homeCache.homeCacheState }
     val cache = flow.collectAsStateWithLifecycle(null).value
     val plugins = installedPlugins()
-    val version = rememberVersion()
     if (reader == null || shelf == null || plugins == null) return null
     return cache?.let {
         SettingsState(
@@ -191,8 +199,7 @@ private fun settingsState(
                 it.hidden.size,
                 Formatter.formatShortFileSize(app, pictures.bytes)
             ),
-            plugins.installed.size,
-            version
+            plugins.installed.size
         )
     }
 }
@@ -204,6 +211,7 @@ private val SettingsTopic.page
         SettingsTopic.Appearance -> AppearancePage
         SettingsTopic.Plugins -> PluginsPage
         SettingsTopic.HiddenNovels -> HiddenNovelsPage
+        SettingsTopic.About -> AboutPage
     }
 
 @Composable

@@ -1,6 +1,5 @@
 package io.github.shuretokki.momiji.navigation
 
-import io.github.shuretokki.momiji.appearance.NavigationStyle
 import io.github.shuretokki.momiji.library.NovelKey
 import io.github.shuretokki.momiji.library.NovelRecord
 import io.github.shuretokki.momiji.library.NovelShelf
@@ -14,14 +13,6 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class SplitBarTest {
-    @Test
-    fun navigationStyle_enablesContinueOnlyForSplit() {
-        assertEquals(
-            listOf(NavigationStyle.Split),
-            NavigationStyle.entries.filter { it.hasContinue }
-        )
-    }
-
     @Test
     fun showContinue_requiresHistoryOnEveryTab() {
         for (tab in listOf(Home, Browse, Library, Search)) {
@@ -51,12 +42,17 @@ class SplitBarTest {
                 pinned = at == 1L
             )
         }
-        val novel = history.first().copy(place = null, readAtMs = 7)
+        val novel = history.first().copy(
+            key = NovelKey(src, NovelPath("/duration-only")),
+            place = null,
+            readAtMs = 7,
+            readingDurationMs = 1
+        )
         val shelf = NovelShelf(listOf(novel) + history)
         assertEquals(history.reversed().take(5), shelf.continueTitles())
         assertEquals(
             emptyList<NovelRecord>(),
-            NovelShelf().continueTitles()
+            NovelShelf(listOf(novel)).continueTitles()
         )
     }
 }

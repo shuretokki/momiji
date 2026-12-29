@@ -10,6 +10,7 @@ Feature specifications for this project.
 
 | Feature | Status | Description |
 |---------|--------|-------------|
+| [Reader](reader/README.md) | Draft | Read novels and comics on Android, resume from a saved place, and complete site verification when a source requests it. |
 
 ## Open Questions
 

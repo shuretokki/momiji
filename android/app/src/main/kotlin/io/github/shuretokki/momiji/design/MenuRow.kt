@@ -59,7 +59,7 @@ internal fun MenuRow(
         label,
         Modifier.weight(1f),
         color = if (active) c.action else c.text,
-        maxLines = 1,
+        maxLines = if (selected == null) 1 else Int.MAX_VALUE,
         overflow = TextOverflow.Ellipsis,
         fontFamily = family,
         style = MomijiTheme.text.name
