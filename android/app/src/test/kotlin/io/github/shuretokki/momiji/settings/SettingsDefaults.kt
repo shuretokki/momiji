@@ -22,6 +22,8 @@ internal fun settingsDefaults(
             "check_rates",
             NovelShelfSerializer.defaultValue.checks.ordinal
         ),
+        R.string.library_export to "—",
+        R.string.library_import to "—",
         R.string.clear_pictures to "—",
         R.string.clear_history to "—"
     ),
