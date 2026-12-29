@@ -366,6 +366,110 @@ sync:
 sync-check:
     bun tools/sync.ts --check
 
+# Build and load the dev image on Linux or WSL.
+[group("development")]
+[positional-arguments]
+[script("sh")]
+[unix]
+image *args:
+    # shellcheck disable=SC2015,SC2016 # -- fail exits, and nix expands these variables
+    # just-shellcheck: allow(manual-required-check, manual-os-detection) -- one script serves each platform
+    set -eu
+
+    fail() { printf '%s\n' "$*" >&2; exit 1; }
+
+    usage='Usage: CONTAINER_ENGINE=podman|docker just image [package] [context...]'
+    package=${1-image}
+    case $package in
+        -h|--help) printf '%s\n' "$usage"; exit 0 ;;
+        ''|-*) printf '%s\n' "$usage" >&2; exit 2 ;;
+    esac
+    [ "$#" -eq 0 ] || shift
+
+    if [ "$(uname -s)" != Linux ]; then
+        fail 'Run this recipe on Linux or in WSL.'
+    fi
+    root=$(pwd -P)
+    scratch=$(mktemp -d "${TMPDIR:-/tmp}/image.XXXXXXXX")
+    trap 'rm -rf -- "$scratch"' EXIT
+    trap 'exit 1' HUP INT TERM
+    context=$scratch/context
+    mkdir "$context"
+
+    for file in flake.nix flake.lock; do
+        [ -f "$root/$file" ] && [ ! -L "$root/$file" ] || fail "Expected a regular build input: $file"
+        cp "$root/$file" "$context/"
+    done
+    for path in nix "$@"; do
+        directory=${path#./}
+        directory=${directory%/}
+        case /$directory/ in
+            *//*|*/./*|*/../*) fail "Expected a project-relative build context directory: $path" ;;
+        esac
+        ancestor=$directory
+        while :; do
+            [ ! -L "$root/$ancestor" ] || fail "Refusing a symlinked $ancestor/ build context."
+            case $ancestor in */*) ancestor=${ancestor%/*} ;; *) break ;; esac
+        done
+        [ -d "$root/$directory" ] || fail "Missing $directory/ directory. Create it before running just image."
+        irregular=$(find "$root/$directory" ! -type d ! -type f -print -quit) || fail "Cannot inspect $directory/."
+        [ -z "$irregular" ] || fail "Expected regular files in $directory/."
+        mkdir -p "$context/$directory"
+        cp -R "$root/$directory/." "$context/$directory/"
+    done
+
+    engine=${CONTAINER_ENGINE:-}
+    if [ -z "$engine" ]; then
+        if command -v podman >/dev/null 2>&1; then engine=podman; else engine=docker; fi
+    fi
+    case $engine in podman|docker) ;; *) fail 'CONTAINER_ENGINE must be podman or docker.' ;; esac
+    command -v "$engine" >/dev/null 2>&1 || fail "Install or enable $engine to build the image."
+
+    "$engine" run --rm --pull=missing --security-opt=no-new-privileges \
+        --volume "$context:/build-context:ro,Z" \
+        docker.io/nixos/nix:2.28.5 sh -eu -c '
+            archive=$(nix --extra-experimental-features "nix-command flakes" \
+                --option sandbox false \
+                build --no-link --no-update-lock-file --print-out-paths "path:/build-context#$1")
+            exec cat "$archive"
+        ' sh "$package" > "$scratch/image.tar.gz"
+    "$engine" load -i "$scratch/image.tar.gz"
+
+# Build and load the dev image through WSL.
+[group("development")]
+[positional-arguments]
+[script("uv", "run", "--no-project", "--script")]
+[windows]
+image *args:
+    import os
+    import shutil
+    import subprocess
+    import sys
+
+    wsl = shutil.which("wsl.exe")
+    if wsl is None:
+        raise SystemExit("Install or enable WSL (wsl.exe) to build the image.")
+
+    distro = os.environ.get("IMAGE_WSL_DISTRO")
+    distribution = ["--distribution", distro] if distro else []
+    engine = os.environ.get("CONTAINER_ENGINE")
+    engine_env = [] if engine is None else [f"CONTAINER_ENGINE={engine}"]
+    dispatch = """
+        root=$(wslpath -u "$1")
+        shift
+        cd "$root"
+        if ! command -v just >/dev/null 2>&1; then
+            printf '%s\\n' 'Install just in WSL to build the image.' >&2
+            exit 1
+        fi
+        exec env "$@"
+    """
+    result = subprocess.run([
+        wsl, *distribution, "--exec", "sh", "-eu", "-c", dispatch,
+        "sh", os.getcwd(), *engine_env, "just", "image", *sys.argv[1:],
+    ])
+    raise SystemExit(result.returncode)
+
 [group("info")]
 fmt-check:
     just --unstable --fmt --check
