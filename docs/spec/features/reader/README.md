@@ -53,9 +53,9 @@ established reading progress until a reading action replaces it.
 
 In Pull mode, a novel or comic follows an upward drag past its end
 with growing resistance. After 150 dp of pull, its ring fills, grows,
-and shows a check. Its instruction crossfades to “Release for”.
+and turns its arrow into a check. Immediately show “Release for”.
 Give one threshold tick per gesture when Vibration is on. Restore
-its arrow and “Pull for” when a drag retreats below that distance.
+its arrow and “Keep pulling for” when a drag retreats below that distance.
 Release at full to open a next chapter and slide it up as it becomes
 ready. A short release springs its ring and chapter back. Tapping
 its ending also opens a next chapter. A pinch or zoomed comic pan
@@ -168,8 +168,8 @@ Evidence: `KeepPlaceTest`.
 
 **Given** a novel or unzoomed comic with a next chapter in Pull mode,
 **when** a reader drags past its end, **then** its ring follows touch
-while its chapter moves with growing resistance. At full, show a check,
-crossfade to “Release for”, and tick once when Vibration is on. A
+while its chapter moves with growing resistance. At full, turn the arrow
+into a check, switch directly to “Release for”, and tick once when Vibration is on. A
 retreat below full restores its arrow and instruction. Release below
 full to spring back, release at full to slide a next chapter into view,
 or tap to open it directly.
