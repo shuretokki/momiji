@@ -30,6 +30,15 @@ they are working with and finish its check inside Momiji.
 Applies to Android. A future reader can reuse these behavior rules and
 specify its platform interactions separately.
 
+#### REQ: translate-chapter
+
+Offer on-device translation of the visible novel chapter. Ask for two
+different languages and permission to download missing packs over Wi-Fi.
+Keep the original available and leave saved chapter content unchanged.
+Start with the full translation. Paragraph pairs place each original
+above its translation, showing pictures and dividers only once.
+Dismissal stops translation. Allow retry after a failure.
+
 #### REQ: saved-position
 
 Continue from its card, navigation button and long-press list, plus
@@ -137,6 +146,16 @@ value is missing, unknown, or invalid.
 ## Acceptance Criteria
 
 <!-- One or more Given/When/Then criteria per REQ. -->
+
+### AC: translate-chapter
+
+**Given** a novel chapter, **when** the reader chooses two languages
+and confirms translation, **then** translate its text on device in
+reading order, keeping pictures in place. Open in Full chapter view.
+Switch to Paragraph pairs and Original without losing the visible
+paragraph or starting another translation. Dismiss the sheet. With packs installed, repeat offline.
+With a missing pack, cancel while waiting for Wi-Fi and check that
+the original remains readable.
 
 ### AC: reopen-saved-chapter
 

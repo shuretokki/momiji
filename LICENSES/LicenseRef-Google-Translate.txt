@@ -1,0 +1,12 @@
+Google Translate attribution badge
+Copyright Google LLC.
+
+Use of this badge is subject to Google's attribution and branding terms.
+https://developers.google.com/ml-kit/language/translation/translation-terms
+https://docs.cloud.google.com/translate/attribution
+
+Source archive
+https://docs.cloud.google.com/static/translate/images/google-translate-attribution.zip
+
+Original file
+png/color-regular@3x.png

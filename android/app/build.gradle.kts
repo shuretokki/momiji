@@ -140,6 +140,8 @@ dependencies {
     implementation(libs.kotlinx.coroutines.guava)
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.okhttp)
+    implementation(libs.kotlinx.coroutines.play.services)
+    implementation(libs.mlkit.translate)
     lintChecks(libs.compose.lint.checks)
     detektPlugins(libs.compose.rules.detekt)
     testImplementation(libs.junit)

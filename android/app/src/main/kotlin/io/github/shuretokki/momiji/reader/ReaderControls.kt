@@ -155,6 +155,7 @@ private fun ControlCard(
             .surface(shape, MomijiTheme.colors.card)
             .padding(Dimens.spaceSm)
     ) {
+        TranslationControl(state, place)
         PlaceRow(state, place, actions::move)
         Row {
             SheetButton(
