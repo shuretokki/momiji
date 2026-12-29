@@ -41,7 +41,6 @@ import io.github.shuretokki.momiji.library.ShelfCallbacks
 import io.github.shuretokki.momiji.library.ShelfListScreen
 import io.github.shuretokki.momiji.library.details
 import io.github.shuretokki.momiji.library.editAloud
-import io.github.shuretokki.momiji.library.page
 import io.github.shuretokki.momiji.plugin.InstalledPlugin
 import io.github.shuretokki.momiji.plugin.PluginStore
 import io.github.shuretokki.momiji.plugin.SourceKey
@@ -293,15 +292,4 @@ internal fun WithShelf(
             }
         }
     }
-}
-
-/**
- * Open a title at its saved chapter and position.
- *
- * If a title has no saved place, keep this page on top.
- *
- * @param novel Title with a saved reading place, if any.
- */
-internal fun NavBackStack<NavKey>.resumeReading(novel: NovelRecord) {
-    novel.place?.let { open(ReadPage(novel.page(), it)) }
 }

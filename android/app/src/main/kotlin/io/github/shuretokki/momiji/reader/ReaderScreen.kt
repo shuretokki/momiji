@@ -17,6 +17,7 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -194,9 +195,7 @@ private fun Chapter(
 ) {
     val state = frame.state
     var list by rememberSaveable { mutableStateOf(false) }
-    var pull by remember { mutableStateOf<PullAdvance?>(null) }
-    val req = pull
-    if (req?.expired(state) == true) SideEffect { pull = null }
+    val pull = rememberAdvance(state)
     AnimatedContent(
         shownChapter(frame),
         Modifier.fillMaxSize(),
@@ -213,13 +212,15 @@ private fun Chapter(
             if (!shown) hideFromAccessibility()
         }
         Box(mod, Alignment.Center) {
+            val keep = live && isTopEntry
             val controls = ChapterControls(
                 live,
-                live && isTopEntry && !list,
+                keep,
+                keep && !list,
                 gestures,
-                req?.matches(chapter.state) == true,
+                pull.value?.matches(chapter.state) == true,
                 onPull = {
-                    pull = PullAdvance(state)
+                    pull.value = PullAdvance(state)
                     actions.move(1)
                 }
             ) {
@@ -230,6 +231,17 @@ private fun Chapter(
         }
     }
     if (list) ChapterSheet(state, actions) { list = false }
+}
+
+@Composable
+private fun rememberAdvance(
+    state: ReaderState
+): MutableState<PullAdvance?> {
+    val pull = remember { mutableStateOf<PullAdvance?>(null) }
+    if (pull.value?.expired(state) == true) {
+        SideEffect { pull.value = null }
+    }
+    return pull
 }
 
 private data class ChapterFrame(
@@ -262,6 +274,7 @@ private fun shownChapter(frame: ChapterFrame): ChapterFrame? {
 
 private data class ChapterControls(
     val active: Boolean,
+    val keepPlace: Boolean,
     val countTime: Boolean,
     val gestures: ComicGestures,
     val slideIn: Boolean,
@@ -303,7 +316,7 @@ private fun ReadyChapterView(
 ) {
     val (state, place, canZoom, bg) = frame
     val strip = state.strip ?: return
-    val (active, _, gestures, slide, onPull) = controls
+    val (active, _, _, gestures, slide) = controls
     val layout = remember(place) { { place.layoutInfo } }
     val pages = rememberComicPages(
         strip,
@@ -320,7 +333,7 @@ private fun ReadyChapterView(
             KeepDuration(strip, place, pics::containsKey, time)
         }
         val zoom = gestures.zoom
-        if (active) {
+        if (controls.keepPlace) {
             KeepPlace(state, place, actions, zoom.pageScale, sizes)
         }
         val text = ReadingText(
@@ -330,7 +343,7 @@ private fun ReadyChapterView(
             canZoom,
             ComicChapterLayout(pages, 0, zoom, bg, pics),
             slide,
-            onPull
+            controls.onPull
         )
         val end = if (active) {
             EndCallbacks(actions::move, controls.onList)

@@ -34,7 +34,9 @@ internal data class ReaderState(
     /** Keep a last saved place, or null when no place is available. */
     val from: ReadingPlace? = null,
     val finished: Set<ChapterPath> = emptySet(),
-    val allowsChapterPrefetch: Boolean = true
+    val allowsChapterPrefetch: Boolean = true,
+    /** If shelf progress is missing, use route position. */
+    val resumeFromShelf: Boolean = false
 ) {
     private val idx = openPage.chapters.indexOfFirst { it.path == path }
     val title = titleOf(path)

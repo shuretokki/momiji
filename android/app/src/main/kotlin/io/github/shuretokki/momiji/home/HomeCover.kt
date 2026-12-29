@@ -134,8 +134,8 @@ internal fun NovelRecord.homeCoverPage(): NovelPage =
 /**
  * Supply actions for a featured title and its reading controls.
  *
- * @property open Action for a tap on artwork, name, or Chapters.
- * @property read Action for Continue at a saved reading place.
+ * @property open Open chapter details from Chapters.
+ * @property read Resume saved progress from artwork or Continue.
  * @property hold Record options, or null to skip a long press.
  */
 internal class HomeCoverActions(
@@ -169,7 +169,7 @@ internal fun HomeCover(
         Modifier.fillMaxWidth()
             .featuredCover(key, FeaturedCoverSide.Home)
             .heightIn(min = min.coerceAtLeast(MIN_COVER))
-            .pressQuiet(hold = actions.hold, onClick = actions.open)
+            .pressQuiet(hold = actions.hold, onClick = actions.read)
     ) {
         CoverArtwork(
             novel,
