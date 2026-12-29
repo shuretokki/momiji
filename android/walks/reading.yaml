@@ -14,7 +14,13 @@ appId: io.github.shuretokki.momiji.speed
     timeout: 60000
 - tapOn: "Up next.*"
 - assertVisible: "Sample paragraph 1\\..*"
+- assertVisible:
+    text: "Chapter 2"
+    label: "Check novel chapter two opened"
 - back
+- assertVisible:
+    text: "Remove from library"
+    label: "Check novel details after Back"
 - extendedWaitUntil:
     label: "Check saved novel progress after Back"
     visible: "Continue.*"

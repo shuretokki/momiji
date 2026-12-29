@@ -46,5 +46,5 @@ jobs:
           shopt -s nullglob
           logs=("$HOME"/.maestro/tests/*/maestro.log)
           if (( ${#logs[@]} )); then
-            grep -E 'Check saved (novel|comic) progress after Back (RUNNING|COMPLETED|FAILED)$' "${logs[@]}" || true
+            grep -E 'Check (novel |saved (novel|comic) ).* (RUNNING|COMPLETED|FAILED)$' "${logs[@]}" || true
           fi
