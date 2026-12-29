@@ -547,4 +547,29 @@
         <item quantity="one">%1$d new</item>
         <item quantity="other">%1$d new</item>
     </plurals>
+    <string name="translate_chapter">Translate chapter</string>
+    <string name="translate_source">Translate from</string>
+    <string name="translate_target">Translate to</string>
+    <string name="translate_consent">
+        Google Translate runs on this device. Tap Translate to download
+        any missing language packs over Wi-Fi and translate this chapter.
+        Each pack is about 30 MB.
+    </string>
+    <string name="translate_action">Translate</string>
+    <string name="translate_wait">Waiting for language packs on Wi-Fi…</string>
+    <string name="translate_progress">Translating %1$d of %2$d…</string>
+    <string name="translate_error">
+        Translation failed. Check Wi-Fi and available storage, then retry.
+    </string>
+    <string name="translate_badge">Powered by Google Translate</string>
+    <string name="translate_layout">Reading view</string>
+    <string name="translate_full">Full chapter</string>
+    <string name="translate_pairs">Paragraph pairs</string>
+    <string name="translate_original">Original</string>
+    <string name="translate_terms" translatable="false">
+        THIS SERVICE MAY CONTAIN TRANSLATIONS POWERED BY GOOGLE. GOOGLE
+        DISCLAIMS ALL WARRANTIES RELATED TO THE TRANSLATIONS, EXPRESS OR IMPLIED,
+        INCLUDING ANY WARRANTIES OF ACCURACY, RELIABILITY, AND ANY IMPLIED WARRANTIES OF
+        MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
+    </string>
 </resources>

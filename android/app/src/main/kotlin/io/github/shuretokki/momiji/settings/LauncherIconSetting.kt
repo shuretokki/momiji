@@ -17,6 +17,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
+import androidx.core.content.res.ResourcesCompat
 import androidx.core.graphics.drawable.toBitmap
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
@@ -89,8 +90,8 @@ private fun LauncherIconPreview(icon: LauncherIcon) {
         Dimens.spaceXl.roundToPx()
     }
     val image = remember(res, icon, px) {
-        res.getDrawable(icon.icon, null)
-            .toBitmap(px, px).asImageBitmap()
+        val drawable = ResourcesCompat.getDrawable(res, icon.icon, null)
+        checkNotNull(drawable).toBitmap(px, px).asImageBitmap()
     }
     Image(image, null, Modifier.size(Dimens.spaceXl))
 }

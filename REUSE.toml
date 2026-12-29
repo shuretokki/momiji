@@ -240,3 +240,9 @@ path = [
 precedence = "aggregate"
 SPDX-FileCopyrightText = "Tri Rianto Utomo"
 SPDX-License-Identifier = "CC0-1.0"
+
+[[annotations]]
+path = ["android/app/src/main/res/drawable-nodpi/google_translate.png"]
+precedence = "override"
+SPDX-FileCopyrightText = "Google LLC"
+SPDX-License-Identifier = "LicenseRef-Google-Translate"

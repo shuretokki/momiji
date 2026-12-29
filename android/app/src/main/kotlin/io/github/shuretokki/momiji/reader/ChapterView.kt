@@ -252,12 +252,14 @@ private fun AfterChapter(
  * @param style Base typography for paragraphs, quotes, and headings.
  * @param comicLayout Comic page state and indices, or null to draw
  *     pictures without comic tiling.
+ * @param original Matching chapter to show above translated text.
  */
 internal fun LazyListScope.blocks(
     chapter: ReadyChapter,
     settings: ReaderSettings,
     style: TextStyle,
-    comicLayout: ComicChapterLayout? = null
+    comicLayout: ComicChapterLayout? = null,
+    original: ReadyChapter? = null
 ) {
     val list = chapter.blocks
     // pages of a comic join into one strip.
@@ -290,6 +292,8 @@ internal fun LazyListScope.blocks(
             }
             ChapterPicture(block, if (comic) Modifier else inset, shown)
         } else {
+            val source = original?.blocks?.getOrNull(i)
+            OriginalBlock(source, settings, style)
             Block(block, settings, style)
         }
     }
@@ -319,6 +323,17 @@ internal data class ComicChapterLayout(
                 }
             }
         }
+}
+
+@Composable
+private fun OriginalBlock(
+    source: ChapterBlock?,
+    settings: ReaderSettings,
+    style: TextStyle
+) {
+    if (source == null || source == ChapterBlock.Separator) return
+    val ink = MomijiTheme.colors.textSoft
+    Block(source, settings, style.copy(color = ink))
 }
 
 @Composable
@@ -362,16 +377,15 @@ private fun Block(
 @Composable
 private fun marked(text: AnnotatedString, settings: ReaderSettings) =
     remember(text, settings.boldWordStarts) {
-        if (settings.boldWordStarts) text.withBoldStarts() else text
+        if (!settings.boldWordStarts) return@remember text
+        buildAnnotatedString {
+            append(text)
+            val bold = SpanStyle(fontWeight = FontWeight.Bold)
+            for (part in wordStarts(text.text)) {
+                addStyle(bold, part.first, part.last + 1)
+            }
+        }
     }
-
-private fun AnnotatedString.withBoldStarts() = buildAnnotatedString {
-    append(this@withBoldStarts)
-    val bold = SpanStyle(fontWeight = FontWeight.Bold)
-    for (part in wordStarts(text)) {
-        addStyle(bold, part.first, part.last + 1)
-    }
-}
 
 /**
  * Build body typography from reader settings and active theme color.
