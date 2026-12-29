@@ -5,6 +5,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -17,10 +18,10 @@ import io.github.shuretokki.momiji.plugin.ChapterPath
 import io.github.shuretokki.momiji.plugin.SourcePicture
 import io.github.shuretokki.momiji.reader.comic.ComicSize
 import kotlin.math.roundToInt
-import kotlinx.coroutines.FlowPreview
-import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.conflate
 
-private const val KEEP_DELAY_MS = 300L
+private const val CHECKPOINT_INTERVAL_MS = 300L
 
 /**
  * Start a chapter at its top, or where reading stopped.
@@ -30,11 +31,14 @@ private const val KEEP_DELAY_MS = 300L
  *     restored scroll offset.
  */
 @Composable
-internal fun rememberPlace(state: ReaderState) =
-    rememberSaveable(state.opened.text, saver = LazyListState.Saver) {
-        val at = state.start?.takeIf { it.path == state.opened }
-        LazyListState(at?.item ?: 0, at?.offsetPx ?: 0)
+internal fun rememberPlace(state: ReaderState): LazyListState {
+    val at = state.start?.takeIf { it.path == state.opened }
+    return key(state.opened, at) {
+        rememberSaveable(saver = LazyListState.Saver) {
+            LazyListState(at?.item ?: 0, at?.offsetPx ?: 0)
+        }
     }
+}
 
 /**
  * Keep a comic position when its picture width changes.
@@ -113,10 +117,10 @@ internal fun restoreComicOffset(
 }
 
 /**
- * Save a visible reading position after scrolling settles or on pause.
+ * Save reading checkpoints during scrolling, on pause, and on exit.
  *
- * Wait for chapter content and any initial chapter list. Save comic
- * offsets in pixels at full width and base zoom.
+ * Wait for a chapter list before replacing progress in another chapter.
+ * Save comic offsets in pixels at full width and base zoom.
  *
  * @param state Loaded chapters and chapter-list status.
  * @param place List state that reports visible items and offsets.
@@ -124,7 +128,6 @@ internal fun restoreComicOffset(
  * @param zoomScale Comic scale relative to unzoomed full width.
  * @param readPictureSizes Supplies known picture dimensions.
  */
-@OptIn(FlowPreview::class)
 @Composable
 internal fun KeepPlace(
     state: ReaderState,
@@ -134,22 +137,33 @@ internal fun KeepPlace(
     readPictureSizes: () -> Map<SourcePicture, ComicSize>
 ) {
     val strip = state.strip ?: return
-    if (state.waitingForChapterList) return
-    val zoom by rememberUpdatedState(zoomScale)
-    val observe = {
-        place.visiblePlace(strip, zoom, readPictureSizes())
+    if (state.waitingForChapterList &&
+        state.from?.path != state.opened
+    ) {
+        return
+    }
+    var resumed by remember(place) { mutableStateOf(false) }
+    val read by rememberUpdatedState {
+        place.visiblePlace(strip, zoomScale, readPictureSizes())
     }
     val keep = { at: VisibleReadingPlace ->
         actions.keepPlace(at.spot, at.offsetPx, at.finished, at.sizes)
     }
-    LaunchedEffect(place, state.title, strip) {
-        snapshotFlow(observe).debounce(KEEP_DELAY_MS).collect {
-            if (it != null) keep(it)
-        }
+    LaunchedEffect(place, actions) {
+        snapshotFlow { if (resumed) read() else null }
+            .conflate().collect {
+                if (resumed && it != null) {
+                    read()?.let(keep)
+                    delay(CHECKPOINT_INTERVAL_MS)
+                }
+            }
     }
-    // leaving right after a scroll would miss that delayed save.
-    LifecycleResumeEffect(place, state.title, strip) {
-        onPauseOrDispose { observe()?.let(keep) }
+    LifecycleResumeEffect(place, actions) {
+        resumed = true
+        onPauseOrDispose {
+            resumed = false
+            read()?.let(keep)
+        }
     }
 }
 

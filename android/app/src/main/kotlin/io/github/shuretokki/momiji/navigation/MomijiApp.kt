@@ -18,7 +18,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
@@ -34,12 +33,10 @@ import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
-import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.scene.Scene
 import androidx.navigation3.ui.NavDisplay
 import io.github.shuretokki.momiji.appearance.Appearance
-import io.github.shuretokki.momiji.appearance.StartPage
 import io.github.shuretokki.momiji.appearance.appearanceStore
 import io.github.shuretokki.momiji.design.LocalNoticeBar
 import io.github.shuretokki.momiji.design.MomijiTheme
@@ -57,10 +54,14 @@ import kotlinx.coroutines.launch
 /**
  * Start Momiji's navigation after saved appearance options load.
  *
+ * @param navigation Task state that supplies a restored or fresh stack.
  * @param modifier Layout for this app's outer scaffold.
  */
 @Composable
-fun MomijiApp(modifier: Modifier = Modifier) {
+internal fun MomijiApp(
+    navigation: NavigationState,
+    modifier: Modifier = Modifier
+) {
     val store = LocalContext.current.appearanceStore
     val saved by store.data.collectAsStateWithLifecycle(null)
     val appearance = saved ?: return
@@ -71,6 +72,7 @@ fun MomijiApp(modifier: Modifier = Modifier) {
     }.collectAsStateWithLifecycle(false)
     MomijiTheme(appearance, labelFormats = mixed) {
         AppShell(
+            navigation.backStack(appearance.start),
             appearance,
             onChange = { edit ->
                 val _ = scope.launch {
@@ -84,11 +86,11 @@ fun MomijiApp(modifier: Modifier = Modifier) {
 
 @Composable
 private fun AppShell(
+    stack: NavBackStack<NavKey>,
     appearance: Appearance,
     onChange: ((Appearance) -> Appearance) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val stack = rememberStack(appearance.start)
     // a page change must not stop an undo that already began.
     val scope = rememberCoroutineScope()
     val capsule = remember(stack, scope) {
@@ -144,22 +146,6 @@ private fun AppScaffold(
         CoverTransitions(stack.last()) {
             AppDisplay(stack, bar, pages)
         }
-    }
-}
-
-/**
- * Start with Home at a stack's base and open any preferred tab above.
- *
- * @param start Start page preference used on initial composition.
- * @return Restorable stack with Home at its base.
- */
-@Composable
-private fun rememberStack(start: StartPage): NavBackStack<NavKey> {
-    val first = rememberSaveable { start }
-    return when (first) {
-        StartPage.Home -> rememberNavBackStack(Home)
-        StartPage.Browse -> rememberNavBackStack(Home, Browse)
-        StartPage.Library -> rememberNavBackStack(Home, Library)
     }
 }
 

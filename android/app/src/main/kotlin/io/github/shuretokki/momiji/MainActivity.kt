@@ -13,14 +13,24 @@ import io.github.shuretokki.momiji.appearance.Mode
 import io.github.shuretokki.momiji.appearance.appearanceStore
 import io.github.shuretokki.momiji.design.MotionChoice
 import io.github.shuretokki.momiji.navigation.MomijiApp
+import io.github.shuretokki.momiji.navigation.NavigationState
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
+
+private const val BACK_STACK_KEY = "navigation"
 
 @OptIn(InternalComposeUiApi::class)
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        val saved = savedStateRegistry.consumeRestoredStateForKey(
+            BACK_STACK_KEY
+        )
+        val nav = NavigationState(saved?.getString(BACK_STACK_KEY))
+        savedStateRegistry.registerSavedStateProvider(BACK_STACK_KEY) {
+            Bundle().apply { putString(BACK_STACK_KEY, nav.snapshot()) }
+        }
         enableEdgeToEdge()
         val motion = MotionChoice(contentResolver)
         val _ = lifecycleScope.launch {
@@ -37,7 +47,7 @@ class MainActivity : ComponentActivity() {
                 lifecycle
             )
         )
-        view.setContent { MomijiApp() }
+        view.setContent { MomijiApp(nav) }
         setContentView(view)
     }
 

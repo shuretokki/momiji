@@ -7,10 +7,12 @@ import io.github.shuretokki.momiji.plugin.SiteFailed
 import io.github.shuretokki.momiji.plugin.TitleKind
 import io.github.shuretokki.momiji.source.LoadState
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancelChildren
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.yield
 import org.junit.Assert.assertEquals
@@ -21,6 +23,8 @@ import org.junit.Test
 class ReaderViewModelTest {
     private val opened = mutableListOf<String>()
     private val broken = mutableSetOf<String>()
+    private var blocks: List<ChapterBlock> =
+        listOf(ChapterBlock.Separator)
     private val pages = mapOf(
         1 to listOf(
             ChapterLink("One", ChapterPath("/1")),
@@ -35,6 +39,7 @@ class ReaderViewModelTest {
     private val store = object : ReaderStore {
         override val settings = MutableStateFlow(ReaderSettings())
         var place: ReadingPlace? = null
+        var visiblePosition: ReadingPlace? = null
         var finished = emptySet<ChapterPath>()
 
         override suspend fun edit(
@@ -48,14 +53,65 @@ class ReaderViewModelTest {
 
         override suspend fun addDuration(elapsedMs: Long) = Unit
 
+        override fun keepVisiblePosition(place: ReadingPlace) {
+            visiblePosition = place
+        }
+
         override suspend fun keep(
             place: ReadingPlace,
             finished: Set<ChapterPath>,
             learned: TitleKind?
         ) {
+            yield()
             this.place = place
             this.finished += finished
         }
+    }
+
+    @Test(timeout = 5000)
+    fun keepPlace_writesPendingPositionWhenReaderCloses() = readerTest {
+        val vm = reader("/2")
+        val part = checkNotNull(vm.ready("/2").strip).chapters.single()
+        val spot = Spot(part, 0, FIRST_CHAPTER_BLOCK_INDEX)
+        vm.keepPlace(spot, 20, finished = false)
+
+        val jobs = checkNotNull(coroutineContext[Job]).children.toList()
+        coroutineContext.cancelChildren()
+        jobs.joinAll()
+
+        assertEquals(spot.item, store.place?.item)
+        assertEquals(20, store.place?.offsetPx)
+    }
+
+    @Test(timeout = 5000)
+    fun resume_usesLatestChapterAndLongChapterPosition() = readerTest {
+        val at = ReadingPlace(ChapterPath("/3"), "Three", 2, 450, 35)
+        blocks = List(500) { ChapterBlock.Separator }
+        store.place = at
+
+        val vm = reader("/2", resumeFromShelf = true)
+        val s = vm.ready("/3")
+
+        assertEquals(listOf("/3"), opened)
+        assertEquals(at, s.start)
+        assertEquals(2, s.openPage.page)
+    }
+
+    @Test(timeout = 5000)
+    fun keepPlace_reportsVisibleSampleForScreenRestore() = readerTest {
+        val old = ReadingPlace(ChapterPath("/3"), "Three", 2, 1, 25)
+        store.place = old
+        val vm = reader("/1")
+        val strip = checkNotNull(vm.ready("/1").strip)
+
+        vm.keepPlace(strip.spot(1), 10, finished = false)
+        yield()
+
+        assertEquals(
+            ReadingPlace(ChapterPath("/1"), "One", 1, 1, 10),
+            store.visiblePosition
+        )
+        assertEquals(old, store.place)
     }
 
     @Test(timeout = 5000)
@@ -182,17 +238,25 @@ class ReaderViewModelTest {
             coroutineContext.cancelChildren()
         }
 
-    private fun CoroutineScope.reader(path: String) = ReaderViewModel(
-        ReaderState("Source", ChapterPath(path), ChapterList(1)),
+    private fun CoroutineScope.reader(
+        path: String,
+        resumeFromShelf: Boolean = false
+    ) = ReaderViewModel(
+        ReaderState(
+            "Source",
+            ChapterPath(path),
+            ChapterList(1),
+            resumeFromShelf = resumeFromShelf
+        ),
         fetchBlocks = {
             val _ = opened.add(it.text)
             if (it.text in broken) throw SiteFailed("Down")
-            listOf(ChapterBlock.Separator)
+            blocks
         },
         fetchList = { ChapterList(it, 2, pages.getValue(it)) },
         saveHost = { _, _ -> },
         store,
-        this
+        scope = this
     )
 
     private suspend fun ReaderViewModel.ready(path: String) =

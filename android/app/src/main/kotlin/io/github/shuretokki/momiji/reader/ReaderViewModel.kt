@@ -64,16 +64,24 @@ internal class ReaderViewModel(
                 mutableState.update { it.copy(settings = new) }
             }
         }
-        open(initial.path, initial.openPage)
+        if (!initial.resumeFromShelf) {
+            open(initial.path, initial.openPage)
+        }
         val _ = viewModelScope.launch {
             val old = store.progress()
+            val at = old.place.takeIf { initial.resumeFromShelf }
+            val page = at?.let { ChapterList(it.listPage) }
             mutableState.update {
                 it.copy(
+                    list = page ?: it.list,
                     from = it.from ?: old.place,
                     finished = old.finished + it.finished
                 )
             }
-            loadList(initial.list.page)
+            if (initial.resumeFromShelf) {
+                open(at?.path ?: initial.path, page ?: initial.openPage)
+            }
+            loadList(page?.page ?: initial.list.page)
         }
     }
 
@@ -202,8 +210,9 @@ internal class ReaderViewModel(
         val read = finished && spot.chapter.hasAllComicSizes(sizes)
         val done = read || path != old.path
         val s = old.copy(path = path)
-        val place = s.resume?.takeUnless { done }
-            ?: s.placeAt(spot.item, offsetPx, done)
+        val at = s.placeAt(spot.item, offsetPx, done)
+        store.keepVisiblePosition(at)
+        val place = s.resume?.takeUnless { done } ?: at
         val paths = old.chaptersToFinishAbove(path, sizes) +
             listOfNotNull(path.takeIf { read })
         mutableState.update {
@@ -218,7 +227,14 @@ internal class ReaderViewModel(
             spot.chapter.isComic -> TitleKind.Comic
             else -> TitleKind.Novel
         }
-        val _ = viewModelScope.launch { store.keep(place, paths, kind) }
+        // start this write inline. Navigation can cancel this scope on exit.
+        val _ = viewModelScope.launch(
+            start = CoroutineStart.UNDISPATCHED
+        ) {
+            withContext(NonCancellable) {
+                store.keep(place, paths, kind)
+            }
+        }
     }
 
     private fun loadList(page: Int, then: (ChapterList) -> Unit = {}) {
@@ -352,6 +368,15 @@ internal interface ReaderStore {
      *     empty set when no progress has been kept.
      */
     suspend fun progress(): ReaderProgress
+
+    /**
+     * Save a visible chapter and position for Android task restoration.
+     *
+     * Stores without task state skip this write.
+     *
+     * @param place Visible position, including a sampled chapter.
+     */
+    fun keepVisiblePosition(place: ReadingPlace) = Unit
 
     /**
      * Keep a resume position and newly finished chapters for a title.

@@ -212,8 +212,13 @@ private fun Chapter(
             if (!shown) hideFromAccessibility()
         }
         Box(mod, Alignment.Center) {
-            val count = live && isTopEntry && !list
-            val controls = ChapterControls(live, count, gestures) {
+            val keep = live && isTopEntry
+            val controls = ChapterControls(
+                live,
+                keep,
+                keep && !list,
+                gestures
+            ) {
                 actions.showListPage(state.openPage.page)
                 list = true
             }
@@ -253,6 +258,7 @@ private fun shownChapter(frame: ChapterFrame): ChapterFrame? {
 
 private data class ChapterControls(
     val active: Boolean,
+    val keepPlace: Boolean,
     val countTime: Boolean,
     val gestures: ComicGestures,
     val onList: () -> Unit
@@ -293,7 +299,7 @@ private fun ReadyChapterView(
     val state = frame.state
     val strip = state.strip ?: return
     val place = frame.place
-    val (active, _, gestures, onList) = controls
+    val (active, _, _, gestures, onList) = controls
     val layout = remember(place) { { place.layoutInfo } }
     val pages = rememberComicPages(
         strip,
@@ -310,7 +316,7 @@ private fun ReadyChapterView(
             KeepDuration(strip, place, pics::containsKey, time)
         }
         val zoom = gestures.zoom
-        if (active) {
+        if (controls.keepPlace) {
             KeepPlace(state, place, actions, zoom.pageScale, sizes)
         }
         val bg = frame.comicBackground
