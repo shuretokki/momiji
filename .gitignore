@@ -247,3 +247,6 @@ reports/
 .beads-credential-key
 .beads/proxieddb/
 *.gate.lock*
+
+# signed files that our release job writes
+/release/

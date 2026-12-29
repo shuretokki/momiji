@@ -3,7 +3,7 @@
 project:
     title: "momiji"
     host: github.com
-    org: ""
+    org: "shuretokki"
     repo: "momiji"
 
 # Required before using Plan commands; may point to this repository.

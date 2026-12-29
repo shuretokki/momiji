@@ -13,10 +13,17 @@
       ];
 
       perSystem =
-        { pkgs, ... }:
+        { lib, pkgs, ... }:
         {
           devShells.default = pkgs.mkShell {
             packages = import ./nix/packages.nix pkgs;
+          };
+
+          packages = lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
+            image = import ./nix/image.nix {
+              inherit pkgs;
+              inherit (inputs) nixpkgs;
+            };
           };
         };
     };

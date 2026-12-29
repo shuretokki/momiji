@@ -113,6 +113,10 @@ Search open issues first. Then open a new one with a form that fits: bug report,
 
 Run `nix develop`, or `direnv allow` once with nix-direnv. Then run `just` without mise. Android work also needs JDK 21 and an Android SDK.
 
+### Development image
+
+`just image` builds a Linux image with our tools, through Docker or Podman. On Windows it runs in WSL. It covers every check except Android builds, which need an Android SDK.
+
 ### Recipes and tools
 
 Give each recipe a `[group]` and a one-line summary in a comment above it. Pin each new tool in `.config/mise.toml` and add it to `nix/packages.nix`.
@@ -122,6 +126,7 @@ Give each recipe a `[group]` and a one-line summary in a comment above it. Pin e
 - Tasks live in `.beads`. After cloning, run `just pm bootstrap`. Then `just pm ready` lists open work, `just pm close <id>` closes a task and `just pm sync` writes `.beads/issues.jsonl`.
 - After GitHub issues change, run `just pm triage`.
 - Write a spec in `docs/spec/` before you change tools, recipes or checks. `just pm validate` checks it.
+- Knope keeps one release pull request open and picks a version from pull request titles. Merging it builds, signs and publishes our app. Change `version.txt` and `CHANGELOG.md` only through Knope.
 - `just update` pulls changes from our project template. Keep this guide as it is when a template update offers its own.
 
 ## Licence
