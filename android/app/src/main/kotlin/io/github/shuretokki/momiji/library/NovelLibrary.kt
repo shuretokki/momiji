@@ -111,6 +111,19 @@ internal class NovelLibrary(
      */
     internal inner class ReadingSession(private val seed: NovelRecord) {
         val key get() = seed.key
+        private val registered get() =
+            readers.get().any { it.get() === this }
+
+        /**
+         * Read saved progress after any pending history clear finishes.
+         *
+         * @return Persisted record, or null when no record exists or
+         *     a history clear has invalidated this session.
+         * @throws IOException If a shelf read fails.
+         */
+        suspend fun progress(): NovelRecord? = historyLock.withLock {
+            if (registered) store.data.first().find(key) else null
+        }
 
         /**
          * Save progress and count today as a reading day.
@@ -144,7 +157,7 @@ internal class NovelLibrary(
 
         private suspend fun save(change: (NovelRecord) -> NovelRecord) {
             historyLock.withLock {
-                if (readers.get().any { it.get() === this }) {
+                if (registered) {
                     edit(seed, change)
                 }
             }

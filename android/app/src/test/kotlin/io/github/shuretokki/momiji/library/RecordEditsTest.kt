@@ -11,7 +11,8 @@ import io.github.shuretokki.momiji.plugin.TitleKind
 import java.io.ByteArrayOutputStream
 import java.io.IOException
 import kotlinx.coroutines.CompletableDeferred
-import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.CoroutineStart.UNDISPATCHED
+import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.flow.Flow
@@ -170,7 +171,7 @@ class RecordEditsTest {
         val shelf = NovelShelf(listOf(novel, other))
         val store = Memory(shelf)
         val lib = NovelLibrary(store)
-        val job = launch(start = CoroutineStart.UNDISPATCHED) {
+        val job = launch(start = UNDISPATCHED) {
             lib.check {
                 if (it == novel.key) {
                     NovelDetails(2, emptyList(), false, TitleKind.Comic)
@@ -214,43 +215,42 @@ class RecordEditsTest {
     fun clearHistoryAloud_rejectsStaleWrites() = runBlocking {
         val disk = Memory(NovelShelf())
         val lib = NovelLibrary(disk)
-        val seed = novel.copy(saved = false)
-        val old = lib.openReading(seed)
+        val old = lib.openReading(novel.copy(saved = false))
         val at = ReadingPlace(ChapterPath("/1"), "One", 1)
-        old.keep(at, emptySet(), null)
+        old.keep(at, setOf(at.path), null)
         old.addDuration(100)
         val stale = lib.shelf.first().novels.single()
-        val clearing = CompletableDeferred<Unit>()
         val commit = CompletableDeferred<Unit>()
-        disk.beforeWrite = {
-            val _ = clearing.complete(Unit)
-            commit.await()
+        disk.beforeWrite = { commit.await() }
+        val _ = launch(start = UNDISPATCHED) {
+            lib.clearHistoryAloud(Notices())
         }
-        val clear = launch { lib.clearHistoryAloud(Notices()) }
-        clearing.await()
         val fresh = lib.openReading(stale)
-        val write = launch(start = CoroutineStart.UNDISPATCHED) {
+        val load = async(start = UNDISPATCHED) { fresh.progress() }
+        val waits = !load.isCompleted
+        val write = launch(start = UNDISPATCHED) {
             old.addDuration(200)
             old.keep(at, emptySet(), null)
         }
         val _ = commit.complete(Unit)
-        clear.join()
         write.join()
+        assertEquals(true, waits)
+        assertNull(load.await())
         disk.beforeWrite = {}
-        assertNull(lib.shelf.first().find(seed.key))
         lib.editAloud(stale, Notices()) { it.copy(saved = true) }
         val saved = lib.shelf.first().novels.single()
         assertNull(saved.place)
         assertEquals(0L, saved.readingDurationMs)
-
         val next = at.copy(path = ChapterPath("/2"))
-        fresh.keep(next, emptySet(), null)
+        fresh.keep(next, setOf(next.path), null)
         fresh.addDuration(300)
         old.addDuration(400)
         old.keep(at, emptySet(), null)
-        val got = lib.shelf.first().novels.single()
+        val got = checkNotNull(fresh.progress())
         assertEquals(next, got.place)
+        assertEquals(setOf(next.path), got.finished)
         assertEquals(300L, got.readingDurationMs)
+        assertNull(old.progress())
     }
 
     @Test

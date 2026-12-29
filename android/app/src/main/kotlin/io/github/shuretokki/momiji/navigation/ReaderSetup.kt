@@ -25,7 +25,6 @@ import io.github.shuretokki.momiji.reader.updateReaderSettings
 import io.github.shuretokki.momiji.runtime.MomijiApplication
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 
 /**
@@ -110,7 +109,7 @@ private suspend fun SourceGateway.chapterList(
 
 private class NovelReaderStore(
     private val app: MomijiApplication,
-    private val seed: NovelRecord
+    seed: NovelRecord
 ) : ReaderStore {
     override val settings = app.readerSettings
     private val reading = app.novels.openReading(seed)
@@ -123,7 +122,7 @@ private class NovelReaderStore(
     ) = app.updateReaderSettings(change)
 
     override suspend fun progress(): ReaderProgress {
-        val old = app.novels.shelf.first().find(seed.key)
+        val old = reading.progress()
         return ReaderProgress(old?.place, old?.finished.orEmpty())
     }
 
