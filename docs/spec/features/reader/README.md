@@ -32,16 +32,28 @@ specify its platform interactions separately.
 
 #### REQ: saved-position
 
-Continue opens a saved chapter and restores its visible text block or
-comic picture. Momiji saves a position after scrolling settles or on
-pause. Momiji records a comic position at base zoom to account for display
-width changes. A title without saved progress offers Read.
+Continue from its card, navigation button and long-press list, plus
+Home's featured cover, open a saved chapter and restore its text block or
+comic picture after reopening Momiji. Title rows and tiles on Home and
+Library open details, where Continue resumes the same position.
+
+Momiji checkpoints visible progress as often as every 300 ms during
+scrolling and saves again on pause or when leaving with toolbar or system
+Back. If Android kills Momiji without a pause, reopening uses its latest
+completed save. Momiji records comic offsets at base zoom. A picture
+with unknown dimensions opens at its top.
 
 #### REQ: chapter-navigation
 
 Back returns to a previous chapter position when available. Leaving a
 reader returns to its entry screen. Sampling another chapter preserves
 established reading progress until a reading action replaces it.
+
+#### REQ: restore-background-screen
+
+When Android recreates a background task, restore its open screen and
+back stack. If a reader was open, restore its last visible chapter and
+position, including a chapter sampled outside saved shelf progress.
 
 #### REQ: reading-time
 
@@ -68,8 +80,6 @@ someone taps Done or dismisses this sheet, Momiji retries its source request.
 - Select novel text, copy it, or explicitly search for it on a web page.
 - Add a browser preference for eligible links. Document routing for
   each entry point and check that returning preserves reader progress.
-- Verify that Home, Library, and Continue reopen a title at its last
-  saved chapter and position after restarting.
 
 ## Acceptance Criteria
 
@@ -77,11 +87,26 @@ someone taps Done or dismisses this sheet, Momiji retries its source request.
 
 ### AC: reopen-saved-chapter
 
-**Given** a saved novel or comic position, **when** a reader taps
-Continue, **then** open its chapter and restore its saved content.
+**Given** a saved novel or comic position and a fresh app launch,
+**when** a reader taps Continue on its card, navigation button or details
+page, taps Home's featured cover, or selects a title from Continue's
+long-press list, **then** open its saved chapter and text block or comic
+picture. **Given** a title row or tile, **when** a reader taps it,
+**then** open its details.
 
-Evidence: `KeepPlaceTest`, `ComicStripTest`. Recheck process restart
-and entry-point consistency in a device walk.
+Check with `ReaderOpeningTest`, `ComicStripTest`, and a device walk for
+all entry points after process restart.
+
+### AC: save-before-leaving
+
+**Given** a reader scrolls in a loaded chapter, **when** they use toolbar
+or system Back within 300 ms or Android pauses Momiji, **then** save
+their visible position for reopening. **Given** Android kills Momiji
+without a pause, **when** a reader reopens that title, **then** restore
+its last completed checkpoint.
+
+Check with `KeepPlaceTest` and a device walk through a long novel chapter
+and a comic strip with uncached picture sizes.
 
 ### AC: return-to-previous-chapter
 
@@ -89,6 +114,16 @@ and entry-point consistency in a device walk.
 Back returns to that chapter, **then** restore its previous position.
 
 Evidence: `KeepPlaceTest`.
+
+### AC: return-after-background-process-death
+
+**Given** Android ends Momiji's process in a background task, **when** a
+reader returns to that task, **then** restore its previous screen and
+Back history. For an open reader, show its last visible chapter and
+position, including a sampled chapter.
+
+Check with `NavigationStateTest`, `ReaderViewModelTest`, and a device
+return through Recents after Android ends a background process.
 
 ### AC: count-visible-reading
 
