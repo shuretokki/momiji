@@ -46,7 +46,8 @@ internal class BarMotion {
             val page = if (pop) to else from
             val novel = if (pop) from else to
             return page.takeIf {
-                novel is NovelPage && isFadeMotion(from, to, pop)
+                novel is NovelPage && isFadeMotion(from, to, pop) &&
+                    !isFeaturedHomeMotion(page, novel)
             }
         }
 

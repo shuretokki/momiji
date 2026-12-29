@@ -18,6 +18,7 @@ import androidx.navigation3.runtime.NavKey
 import io.github.shuretokki.momiji.design.CoverStage
 import io.github.shuretokki.momiji.design.LocalSharedCover
 import io.github.shuretokki.momiji.design.Timing
+import io.github.shuretokki.momiji.design.dockFadeSpring
 import io.github.shuretokki.momiji.design.timedFade
 import io.github.shuretokki.momiji.routes.NovelPage
 import io.github.shuretokki.momiji.routes.SourcePage
@@ -52,17 +53,33 @@ private val Any?.isShelf
     get() = this == Home || this == Library || this is ShelfPage
 
 /**
+ * Identify navigation between Home and details opened from Home artwork.
+ *
+ * @param lower Route closer to stack root.
+ * @param upper Route farther from stack root.
+ * @return True if Home is below details opened from Home artwork.
+ */
+internal fun isFeaturedHomeMotion(lower: Any?, upper: Any?) =
+    lower == Home && (upper as? NovelPage)?.fromHomeCover == true
+
+/**
  * Fade an upper page in place while its lower page stays in view.
  *
  * @param pop True to fade out a closing upper page.
+ * @param featuredHome True for navigation from or back to Home artwork.
  * @return Enter and exit motion for this route change.
  */
 internal fun AnimatedContentTransitionScope<*>.routeFade(
-    pop: Boolean
+    pop: Boolean,
+    featuredHome: Boolean
 ): ContentTransform {
-    val fade = timedFade(
-        if (pop) Timing.PAGE_LEAVE_MS else Timing.PAGE_FADE_MS
-    )
+    val fade = if (featuredHome) {
+        dockFadeSpring
+    } else {
+        timedFade(
+            if (pop) Timing.PAGE_LEAVE_MS else Timing.PAGE_FADE_MS
+        )
+    }
     return if (pop) {
         EnterTransition.None togetherWith fadeOut(fade)
     } else {

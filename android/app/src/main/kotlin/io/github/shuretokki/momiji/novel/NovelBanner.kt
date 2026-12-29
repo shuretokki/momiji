@@ -1,6 +1,7 @@
 package io.github.shuretokki.momiji.novel
 
 import androidx.compose.animation.EnterExitState
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -11,14 +12,16 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -28,27 +31,34 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.zIndex
 import androidx.navigation3.ui.LocalNavAnimatedContentScope
+import coil3.SingletonImageLoader
 import coil3.compose.AsyncImage
+import coil3.memory.MemoryCache
 import coil3.request.ImageRequest
 import coil3.request.crossfade
 import coil3.request.transformations
+import io.github.shuretokki.momiji.design.FeaturedCoverSide
+import io.github.shuretokki.momiji.design.LocalSharedCover
 import io.github.shuretokki.momiji.design.MomijiTheme
 import io.github.shuretokki.momiji.design.coverTravel
+import io.github.shuretokki.momiji.design.dockFadeSpring
+import io.github.shuretokki.momiji.design.featuredCover
 import io.github.shuretokki.momiji.design.featuredCoverCrop
 import io.github.shuretokki.momiji.design.overCover
 import io.github.shuretokki.momiji.design.shapeHeight
 import io.github.shuretokki.momiji.design.sharedCover
 import io.github.shuretokki.momiji.design.titleBrush
 import io.github.shuretokki.momiji.plugin.picture
+import io.github.shuretokki.momiji.routes.NovelPage
 import io.github.shuretokki.momiji.shared.Dimens
 
 /**
  * Place novel details and actions over a full-width cover.
  *
- * Use a background based on a novel's title if its cover is absent
- * or fails to load. Prefer route artwork during entrance. Use source
- * artwork after entrance and when returning.
+ * Use a title gradient if cover artwork is unavailable.
+ * For a featured banner, show source artwork after travel and loading.
  *
  * @param state Cover, title, and reading state for this banner.
  * @param callbacks Actions for this novel and its author.
@@ -66,28 +76,36 @@ internal fun NovelBanner(
     textHeight: () -> Int,
     onTextHeightChange: (Int) -> Unit,
     opening: (() -> Float)?
-) = Box(Modifier.fillMaxWidth().heightIn(min = BANNER_HEIGHT)) {
-    val moves = state.route.fromHomeCover
-    BannerArtwork(
-        state,
-        opening,
-        textHeight,
-        Modifier.matchParentSize()
-    )
-    Column(
-        Modifier.align(Alignment.BottomStart)
-            .onSizeChanged { onTextHeightChange(it.height) }
-            .overCover(fadeOnEnter = moves, featured = moves)
-            .fillMaxWidth()
-            .padding(horizontal = Dimens.spaceMd),
-        Arrangement.spacedBy(Dimens.spaceXs)
+) {
+    val route = state.route
+    val home = route.fromHomeCover
+    val key = route.source.coverKey(route.path)
+    Box(
+        Modifier.fillMaxWidth()
+            .featuredCover(key.takeIf { home }, FeaturedCoverSide.Novel)
+            .heightIn(min = BANNER_HEIGHT)
     ) {
-        BannerText(state, opening, callbacks.onAuthor)
-        BannerButtons(
+        BannerArtwork(
             state,
-            callbacks,
-            Modifier.reveal(opening, Reveal.Actions)
+            opening,
+            textHeight,
+            Modifier.matchParentSize()
         )
+        val copy = Modifier.align(Alignment.BottomStart)
+            .onSizeChanged { onTextHeightChange(it.height) }
+        Column(
+            (if (home) copy else copy.overCover(fadeOnEnter = false))
+                .fillMaxWidth()
+                .padding(horizontal = Dimens.spaceMd),
+            Arrangement.spacedBy(Dimens.spaceXs)
+        ) {
+            BannerText(state, opening, callbacks.onAuthor)
+            BannerButtons(
+                state,
+                callbacks,
+                Modifier.reveal(opening, Reveal.Actions)
+            )
+        }
     }
 }
 
@@ -105,19 +123,18 @@ private fun BannerArtwork(
     val route = state.route
     val key = route.source.coverKey(route.path)
     val home = route.fromHomeCover
-    val stage = if (home) {
-        modifier.sharedCover(key, tile = false, featured = true)
-    } else {
-        modifier
-    }
-    Box(stage) {
+    Box(modifier) {
         val art = Modifier.fillMaxSize()
-        BannerCover(
-            state,
-            opening,
-            textHeight,
-            if (home) art else art.sharedCover(key, tile = false)
-        )
+        if (home) {
+            FeaturedBannerCover(state, textHeight, art)
+        } else {
+            BannerCover(
+                state,
+                opening,
+                textHeight,
+                art.sharedCover(key, tile = false)
+            )
+        }
         BannerShade(if (home) Modifier else Modifier.overCover())
     }
 }
@@ -145,7 +162,7 @@ private fun BannerCover(
     modifier: Modifier = Modifier
 ) {
     val route = state.route
-    val enter = (route.fromHomeCover || opening != null) &&
+    val enter = opening != null &&
         LocalNavAnimatedContentScope.current.transition.currentState ==
         EnterExitState.PreEnter
     val url = if (enter) {
@@ -157,18 +174,93 @@ private fun BannerCover(
     var missing by remember(req) { mutableStateOf(false) }
     val drawn = url == null || missing
     val paint = remember(route.name) { titleBrush(route.name) }
-    val crop = if (route.fromHomeCover) {
-        featuredCoverCrop
-    } else {
-        Alignment.TopCenter
-    }
     AsyncImage(
         req,
         contentDescription = null,
-        modifier.dissolveBelow(textHeight, route.fromHomeCover)
+        modifier.dissolveBelow(textHeight, coverTravel())
             .drawBehind { if (drawn) drawRect(paint) },
         onError = { missing = true },
-        alignment = crop,
+        alignment = Alignment.TopCenter,
+        contentScale = ContentScale.Crop
+    )
+}
+
+@Composable
+private fun FeaturedBannerCover(
+    state: NovelState,
+    textHeight: () -> Int,
+    modifier: Modifier = Modifier
+) {
+    val nav = LocalNavAnimatedContentScope.current.transition
+    val scope = LocalSharedCover.current
+    val atRest = {
+        nav.currentState == EnterExitState.Visible && !nav.isRunning &&
+            scope?.isTransitionActive != true
+    }
+    val req = bannerRequest(state, state.cover)
+    Box(modifier.dissolveBelow(textHeight)) {
+        val art = Modifier.matchParentSize()
+        val blend = key(req) { revealSourceCover(req, atRest, art) }
+        HomeCoverSeed(
+            state.route,
+            art.zIndex(-1f).graphicsLayer {
+                alpha = if (blend() < 1f) 1f else 0f
+            }
+        )
+    }
+}
+
+@Composable
+private fun revealSourceCover(
+    req: ImageRequest,
+    atRest: () -> Boolean,
+    modifier: Modifier = Modifier
+): () -> Float {
+    var ready by remember { mutableStateOf(false) }
+    var reveal by remember { mutableStateOf(false) }
+    if (!reveal && ready && atRest()) {
+        SideEffect { reveal = true }
+    }
+    val fade = animateFloatAsState(
+        if (reveal) 1f else 0f,
+        dockFadeSpring,
+        label = "Source cover"
+    )
+    AsyncImage(
+        req,
+        null,
+        modifier.graphicsLayer { alpha = fade.value },
+        onSuccess = { ready = true },
+        alignment = featuredCoverCrop,
+        contentScale = ContentScale.Crop
+    )
+    return { fade.value }
+}
+
+@Composable
+private fun HomeCoverSeed(
+    route: NovelPage,
+    modifier: Modifier = Modifier
+) {
+    val ctx = LocalContext.current
+    val req = remember(ctx, route) {
+        val ref = route.cover.picture(route.source)
+        val pic = ref?.original()
+        val cache = SingletonImageLoader.get(ctx).memoryCache
+        val key = pic?.cacheKey()?.takeIf {
+            cache?.get(MemoryCache.Key(it)) != null
+        }
+        ImageRequest.Builder(ctx).data(pic)
+            .placeholderMemoryCacheKey(key ?: ref?.cacheKey()).build()
+    }
+    var failed by remember(req) { mutableStateOf(false) }
+    val paint = remember(route.name) { titleBrush(route.name) }
+    AsyncImage(
+        req,
+        null,
+        modifier.drawBehind { if (failed) drawRect(paint) },
+        onError = { failed = true },
+        alignment = featuredCoverCrop,
         contentScale = ContentScale.Crop
     )
 }
@@ -182,11 +274,11 @@ private fun bannerRequest(
     val ctx = LocalContext.current
     return remember(ctx, url, route) {
         val pic = url.picture(route.source)?.original()
-        val seed = route.cover.picture(route.source)
-        val ref = if (route.fromHomeCover) seed?.original() else seed
+        val seed = route.cover.takeUnless { route.fromHomeCover }
+            .picture(route.source)
         ImageRequest.Builder(ctx).data(pic)
             .memoryCacheKey(pic?.let { "banner:${it.cacheKey()}" })
-            .placeholderMemoryCacheKey(ref?.cacheKey())
+            .placeholderMemoryCacheKey(seed?.cacheKey())
             .transformations(CoverSharpening)
             .crossfade(false).build()
     }
@@ -194,27 +286,25 @@ private fun bannerRequest(
 
 private const val COVER_BEHIND_TEXT_ALPHA = 0.12f
 
-@Composable
 private fun Modifier.dissolveBelow(
     textHeight: () -> Int,
-    featured: Boolean
-): Modifier {
-    val travel = if (featured) null else coverTravel()
-    return graphicsLayer {
-        compositingStrategy = CompositingStrategy.Offscreen
-    }.drawWithContent {
+    travel: () -> Float = { 1f }
+) = graphicsLayer {
+    compositingStrategy = CompositingStrategy.Offscreen
+}.drawWithCache {
+    val top = (size.height - textHeight()).coerceAtLeast(0f)
+    val h = size.height.coerceAtLeast(1f)
+    val start = (top - FADE_HEIGHT.toPx()).coerceAtLeast(0f) / h
+    val solid = 1f - travel()
+    val faint = maxOf(solid, COVER_BEHIND_TEXT_ALPHA)
+    val mask = Brush.verticalGradient(
+        0f to Color.Black,
+        start to Color.Black,
+        (top / h) to Color.Black.copy(alpha = faint),
+        1f to Color.Black.copy(alpha = solid)
+    )
+    onDrawWithContent {
         drawContent()
-        val top = size.height - textHeight()
-        val solid = 1f - (travel?.invoke() ?: 1f)
-        val faint = maxOf(solid, COVER_BEHIND_TEXT_ALPHA)
-        drawRect(
-            Brush.verticalGradient(
-                0f to Color.Black,
-                (top - FADE_HEIGHT.toPx()) / size.height to Color.Black,
-                top / size.height to Color.Black.copy(alpha = faint),
-                1f to Color.Black.copy(alpha = solid)
-            ),
-            blendMode = BlendMode.DstIn
-        )
+        drawRect(mask, blendMode = BlendMode.DstIn)
     }
 }

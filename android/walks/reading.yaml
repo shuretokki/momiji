@@ -8,14 +8,29 @@ appId: io.github.shuretokki.momiji.speed
 - tapOn: "A Long Novel"
 - tapOn: "Read.*"
 - assertVisible: "Sample paragraph 1\\..*"
+- tapOn: "Sample paragraph 1\\..*"
+- assertNotVisible: "Back"
 - scrollUntilVisible:
     element: "Up next.*"
+    centerElement: true
     speed: 90
     timeout: 60000
-- tapOn: "Up next.*"
-- assertVisible: "Sample paragraph 1\\..*"
+- tapOn:
+    text: "Chapter 2"
+    below: "Up next.*"
+    retryTapIfNoChange: true
+- extendedWaitUntil:
+    visible: "Chapter two starts at dawn\\."
+    timeout: 15000
+    label: "Check novel chapter two opened"
 - back
-- assertVisible: "Continue.*"
+- assertVisible:
+    text: "Remove from library"
+    label: "Check novel details after Back"
+- extendedWaitUntil:
+    label: "Check saved novel progress after Back"
+    visible: "Continue.*"
+    timeout: 15000
 - back
 - tapOn: "B Sample Comic"
 - tapOn: "Read.*"
@@ -27,7 +42,10 @@ appId: io.github.shuretokki.momiji.speed
     speed: 90
     timeout: 60000
 - back
-- assertVisible: "Continue.*"
+- extendedWaitUntil:
+    label: "Check saved comic progress after Back"
+    visible: "Continue.*"
+    timeout: 15000
 - back
 - back
 - tapOn: "Home"

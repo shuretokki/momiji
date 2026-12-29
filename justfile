@@ -258,7 +258,7 @@ knip:
 # Check the source and test dependency graph.
 [group("checks")]
 depcruise:
-    bunx --bun --no-install depcruise --config .config/lint/.dependency-cruiser.cjs --output-type 'plugin:file:///{{ replace(root, "\\", "/") }}/.config/lint/.dependency-cruiser-reporter.mjs' host sdk test
+    {{ if os_family() == "windows" { "mise exec -- node" } else { "node" } }} node_modules/dependency-cruiser/bin/dependency-cruiser.mjs --config .config/lint/.dependency-cruiser.cjs --output-type 'plugin:file:///{{ replace(root, "\\", "/") }}/.config/lint/.dependency-cruiser-reporter.mjs' host sdk test
 
 # Scan plugin host and Kotlin code, then test the ast-grep rules.
 [group("checks")]

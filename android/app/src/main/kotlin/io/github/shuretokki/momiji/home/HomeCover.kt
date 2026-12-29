@@ -1,6 +1,5 @@
 package io.github.shuretokki.momiji.home
 
-import androidx.compose.animation.SharedTransitionScope.PlaceholderSize
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -42,12 +41,14 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import io.github.shuretokki.momiji.R
+import io.github.shuretokki.momiji.design.FeaturedCoverSide
 import io.github.shuretokki.momiji.design.Hold
 import io.github.shuretokki.momiji.design.IconSize
 import io.github.shuretokki.momiji.design.MomijiButton
 import io.github.shuretokki.momiji.design.MomijiTheme
 import io.github.shuretokki.momiji.design.PageSize
 import io.github.shuretokki.momiji.design.PlainIconButton
+import io.github.shuretokki.momiji.design.featuredCover
 import io.github.shuretokki.momiji.design.featuredCoverCrop
 import io.github.shuretokki.momiji.design.options
 import io.github.shuretokki.momiji.design.overCover
@@ -74,7 +75,7 @@ private const val COVER_ORIGIN = "home-cover"
 private const val WINDOW_SHARE = 0.42f
 private val MIN_COVER = 320.dp
 private const val CLEAR_STOP = 0.3f
-private const val TOP_SHADE = 0.66f
+internal const val HOME_COVER_TOP_SHADE = 0.66f
 private const val NAME_SHADE = 0.66f
 private const val NOTE_SHADE = 0.92f
 
@@ -118,6 +119,7 @@ internal fun LazyListScope.homeCover(
         HomeCover(
             novel,
             actions,
+            pinnedBar = true,
             shareKey = key.takeIf { origin.isFrom(COVER_ORIGIN) }
         )
     }
@@ -150,7 +152,7 @@ internal class HomeCoverActions(
  *
  * @param novel Record with a name, picture, and reading place.
  * @param actions Open, resume, and long-press actions.
- * @param modifier Layout for this scrolling item.
+ * @param pinnedBar Whether a pinned header supplies top shading.
  * @param shareKey Shared cover key, or null for a standalone cover.
  * @param artwork Local gallery picture, or null to load record artwork.
  */
@@ -158,7 +160,7 @@ internal class HomeCoverActions(
 internal fun HomeCover(
     novel: NovelRecord,
     actions: HomeCoverActions,
-    modifier: Modifier = Modifier,
+    pinnedBar: Boolean = false,
     shareKey: String? = null,
     artwork: Painter? = null
 ) {
@@ -171,7 +173,9 @@ internal fun HomeCover(
     val inset = WindowInsets.safeDrawing.only(WindowInsetsSides.Top)
     val key = shareKey?.takeUnless { novel.cover.isNullOrBlank() }
     Box(
-        modifier.fillMaxWidth().homeCoverBounds(key).heightIn(min = min)
+        Modifier.fillMaxWidth()
+            .featuredCover(key, FeaturedCoverSide.Home)
+            .heightIn(min = min)
             .pressQuiet(hold = actions.hold, onClick = actions.open)
     ) {
         CoverArtwork(
@@ -180,17 +184,15 @@ internal fun HomeCover(
             shareKey.takeIf { key == null },
             Modifier.matchParentSize()
         )
-        val shade = Modifier.matchParentSize()
-        val layer = if (key == null) shade.overCover() else shade
-        val fade = layer.coverFade(page, coverShade(inset)) {
-            textHeight.intValue
-        }
-        Box(fade)
-        val copy = Modifier.align(Alignment.BottomStart)
+        val layer = if (key == null) Modifier.overCover() else Modifier
+        val shade = if (pinnedBar) null else coverShade(inset)
+        val fade = Modifier.matchParentSize().then(layer)
+        Box(fade.coverFade(page, shade) { textHeight.intValue })
         CoverCopy(
             novel,
             actions,
-            (if (key == null) copy.overCover() else copy)
+            Modifier.align(Alignment.BottomStart)
+                .then(layer)
                 .windowInsetsPadding(inset)
                 .padding(top = PageSize.strip + Dimens.spaceXl)
                 .padding(horizontal = Dimens.spaceMd)
@@ -198,19 +200,6 @@ internal fun HomeCover(
         )
     }
 }
-
-@Composable
-private fun Modifier.homeCoverBounds(key: String?): Modifier =
-    if (key == null) {
-        this
-    } else {
-        sharedCover(
-            key,
-            tile = false,
-            featured = true,
-            placeholderSize = PlaceholderSize.AnimatedSize
-        )
-    }
 
 @Composable
 @ReadOnlyComposable
@@ -258,19 +247,21 @@ private fun CoverArtwork(
 
 private fun Modifier.coverFade(
     page: Color,
-    shade: Float,
+    shade: Float?,
     copyHeight: () -> Int
 ) = drawWithCache {
     val nameTop = (size.height - copyHeight()).coerceAtLeast(1f)
     val clear = (size.height * CLEAR_STOP).coerceAtMost(nameTop - 1f)
-    val top = Brush.verticalGradient(
-        listOf(
-            Color.Black.copy(alpha = TOP_SHADE),
-            Color.Transparent
-        ),
-        startY = shade.coerceAtMost((clear - 1f).coerceAtLeast(0f)),
-        endY = clear.coerceAtLeast(1f)
-    )
+    val top = shade?.let {
+        Brush.verticalGradient(
+            listOf(
+                Color.Black.copy(alpha = HOME_COVER_TOP_SHADE),
+                Color.Transparent
+            ),
+            startY = it.coerceAtMost((clear - 1f).coerceAtLeast(0f)),
+            endY = clear.coerceAtLeast(1f)
+        )
+    }
     val copyTop = nameTop / size.height
     val lower = Brush.verticalGradient(
         clear / size.height to page.copy(alpha = 0f),
@@ -279,7 +270,7 @@ private fun Modifier.coverFade(
         1f to page
     )
     onDrawBehind {
-        drawRect(top)
+        if (top != null) drawRect(top)
         drawRect(lower)
     }
 }

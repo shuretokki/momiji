@@ -40,6 +40,9 @@ export default function report({ modules, summary }) {
     ({ rule, from, to }) =>
       `${rule.severity} ${rule.name}: ${from} → ${to}`,
   );
+  if (summary.totalCruised === 0) {
+    failures.push("error no modules scanned");
+  }
   const baseDir = summary.optionsUsed.baseDir ?? process.cwd();
   for (const { source, dependencies } of modules) {
     for (const dependency of dependencies) {

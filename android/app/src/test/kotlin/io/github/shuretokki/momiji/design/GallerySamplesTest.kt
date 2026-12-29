@@ -21,6 +21,7 @@ private val unseen = mapOf(
     "MainPage" to "a whole page",
     "SingleLineTextField" to "SearchField and EntryField hold it",
     "coverTravel" to "needs two pages",
+    "featuredCover" to "needs two pages",
     "overCover" to "needs two pages",
     "sharedCover" to "needs two pages",
     "keyedItemsIndexed" to "same as keyedItems",

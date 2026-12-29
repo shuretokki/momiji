@@ -84,7 +84,8 @@ internal fun NovelScreen(
             title.takeIf { state.novel != null },
             NOVEL_HEADER_COUNT,
             showEmpty = state.load is LoadState.Ready,
-            coverText
+            coverText,
+            fromHomeCover = state.route.fromHomeCover
         ),
         callbacks.onRead,
         callbacks.onBack
