@@ -4,14 +4,16 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.LazyListState
-import androidx.compose.foundation.lazy.grid.LazyGridState
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableIntStateOf
@@ -114,7 +116,8 @@ internal fun PageTitle(
  * @param scrollOffset Distance in pixels, from `headerOffset` for a
  *     lazy list.
  * @param action Button at strip end, or null to leave that end empty.
- * @param content Scrolling content. Pass its modifier to [PageTitle].
+ * @param content Scrolling content. Pass its modifier to [PageTitle]
+ *     at page start to leave room below pinned controls.
  */
 @Composable
 internal fun PinnedPage(
@@ -123,34 +126,43 @@ internal fun PinnedPage(
     scrollOffset: () -> Float,
     action: (@Composable () -> Unit)? = null,
     content: @Composable (Modifier) -> Unit
-) = Column(Modifier.fillMaxSize().safeDrawingPadding()) {
+) {
+    val top = WindowInsets.safeDrawing.only(WindowInsetsSides.Top)
+    val edges = WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom
     val titleHeight = remember { mutableIntStateOf(0) }
-    TopStrip(
-        Modifier.padding(horizontal = Dimens.spaceMd),
-        action,
-        navigation = {
-            MomijiIconButton(
-                R.drawable.solar_arrow_left,
-                stringResource(R.string.back),
-                onBack,
-                mirrorInRtl = true
+    Box(
+        Modifier.fillMaxSize()
+            .windowInsetsPadding(WindowInsets.safeDrawing.only(edges))
+    ) {
+        Box(Modifier.fillMaxSize().windowInsetsPadding(top)) {
+            content(
+                Modifier.padding(top = PageSize.strip)
+                    .scrollingTitle(scrollOffset) {
+                        titleHeight.intValue = it
+                    }
             )
         }
-    ) { SmallTitle(title, { titleHeight.intValue }, scrollOffset) }
-    Box(Modifier.weight(1f).softTopEdge(scrollOffset)) {
-        content(
-            // one title speaks for both, and it never scrolls away.
-            Modifier.clearAndSetSemantics {}
-                .onSizeChanged { titleHeight.intValue = it.height }
-                .graphicsLayer {
-                    val end = titleEnd(titleHeight.intValue)
-                    val height = end - TITLE_TOP.toPx()
-                    alpha = ((end - scrollOffset()) / height)
-                        .coerceIn(0f, 1f)
-                }
-        )
+        TopStrip(
+            Modifier.topBarShade(scrollOffset).windowInsetsPadding(top)
+                .padding(horizontal = Dimens.spaceMd),
+            action,
+            navigation = { BackButton(onBack) }
+        ) {
+            SmallTitle(title, { titleHeight.intValue }, scrollOffset)
+        }
     }
 }
+
+private fun Modifier.scrollingTitle(
+    pos: () -> Float,
+    save: (Int) -> Unit
+) = clearAndSetSemantics {}
+    .onSizeChanged { save(it.height) }
+    .graphicsLayer {
+        val end = titleEnd(size.height.toInt())
+        val height = end - TITLE_TOP.toPx()
+        alpha = ((end - pos()) / height).coerceIn(0f, 1f)
+    }
 
 @Composable
 private fun SmallTitle(
@@ -226,31 +238,18 @@ internal fun PageBack(
 ) = Box(
     modifier.padding(start = Dimens.spaceMd).height(PageSize.strip),
     Alignment.Center
+) { BackButton(onBack, Modifier.size(PageSize.button)) }
+
+@Composable
+private fun BackButton(
+    onBack: () -> Unit,
+    modifier: Modifier = Modifier
 ) {
     MomijiIconButton(
         R.drawable.solar_arrow_left,
         stringResource(R.string.back),
         onBack,
-        Modifier.size(PageSize.button),
+        modifier,
         mirrorInRtl = true
     )
 }
-
-/**
- * Track how far a lazy list has scrolled past its first item's top.
- *
- * @return Offset in pixels, or positive infinity past item zero.
- */
-internal fun LazyListState.headerOffset() =
-    headerOffset(firstVisibleItemIndex, firstVisibleItemScrollOffset)
-
-/**
- * Track how far a lazy grid has scrolled past its first item's top.
- *
- * @return Offset in pixels, or positive infinity past item zero.
- */
-internal fun LazyGridState.headerOffset() =
-    headerOffset(firstVisibleItemIndex, firstVisibleItemScrollOffset)
-
-private fun headerOffset(index: Int, offset: Int) =
-    if (index == 0) offset.toFloat() else Float.POSITIVE_INFINITY

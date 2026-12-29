@@ -23,7 +23,7 @@ import io.github.shuretokki.momiji.plugin.SourceKey
 import io.github.shuretokki.momiji.shared.Dimens
 
 internal val homeSamples = listOf(
-    Sample("Home cover", "Show reading actions over a cropped cover.") {
+    Sample("Home cover", "Keep a cropped cover clear at its top.") {
         CoverSample("Lanterns on a Winter Sea", WinterSea)
     },
     Sample("Home without artwork", "Use a title gradient.") {
