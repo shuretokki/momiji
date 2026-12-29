@@ -33,6 +33,7 @@ import kotlinx.coroutines.withContext
  * @param route Novel and reading place to open.
  * @param plugin Installed source metadata, or null when unavailable.
  * @param app Application that supplies storage and source access.
+ * @param onVisiblePosition Receives checkpoints during reading and sampling.
  * @param compute Dispatcher for preparing chapter content and lists.
  * @return Model that loads chapter content and keeps reading progress.
  */
@@ -40,6 +41,7 @@ internal fun readerViewModel(
     route: ReadPage,
     plugin: InstalledPlugin?,
     app: MomijiApplication,
+    onVisiblePosition: (ReadingPlace) -> Unit,
     compute: CoroutineDispatcher = Dispatchers.Default
 ): ReaderViewModel {
     val novel = route.novel
@@ -67,7 +69,11 @@ internal fun readerViewModel(
             gateway.chapterList(novel.path, it, compute)
         },
         saveHost = gateway::saveHost,
-        store = NovelReaderStore(app, novel.record(state.sourceName))
+        store = NovelReaderStore(
+            app,
+            novel.record(state.sourceName),
+            onVisiblePosition
+        )
     )
 }
 
@@ -86,7 +92,8 @@ internal fun readerState(route: ReadPage, plugin: InstalledPlugin?) =
         ChapterList(route.place.listPage),
         start = route.place,
         novelName = route.novel.name,
-        allowsChapterPrefetch = plugin?.allowsChapterPrefetch ?: true
+        allowsChapterPrefetch = plugin?.allowsChapterPrefetch ?: true,
+        resumeFromShelf = route.resumeFromShelf
     )
 
 private suspend fun SourceGateway.chapterList(
@@ -109,7 +116,8 @@ private suspend fun SourceGateway.chapterList(
 
 private class NovelReaderStore(
     private val app: MomijiApplication,
-    seed: NovelRecord
+    seed: NovelRecord,
+    private val onVisiblePosition: (ReadingPlace) -> Unit
 ) : ReaderStore {
     override val settings = app.readerSettings
     private val reading = app.novels.openReading(seed)
@@ -125,6 +133,9 @@ private class NovelReaderStore(
         val old = reading.progress()
         return ReaderProgress(old?.place, old?.finished.orEmpty())
     }
+
+    override fun keepVisiblePosition(place: ReadingPlace) =
+        onVisiblePosition(place)
 
     override suspend fun keep(
         place: ReadingPlace,

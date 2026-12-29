@@ -55,9 +55,11 @@ internal data class ShelfPage(val kind: ShelfKind) : NavKey
  *
  * @property novel Novel and source to load chapters from.
  * @property place Starting chapter, list page, and scroll position.
+ * @property resumeFromShelf If true, prefer saved shelf progress at startup.
  */
 @Serializable
 internal data class ReadPage(
     val novel: NovelPage,
-    val place: ReadingPlace
+    val place: ReadingPlace,
+    val resumeFromShelf: Boolean = false
 ) : NavKey

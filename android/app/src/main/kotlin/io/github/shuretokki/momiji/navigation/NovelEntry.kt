@@ -147,15 +147,14 @@ private fun novelCallbacks(
     val scope = rememberCoroutineScope()
     val app = momijiApp()
     val seed = state.seed()
-    val read = { place: ReadingPlace ->
-        stack.open(ReadPage(seed.page(), place))
-    }
+    val page = seed.page()
     return NovelCallbacks(
         onBack = onBack,
         onRead = {
-            read(ReadingPlace(it.path, it.name, state.pageOf(it)))
+            val at = ReadingPlace(it.path, it.name, state.pageOf(it))
+            stack.open(ReadPage(page, at))
         },
-        onContinue = read,
+        onContinue = { stack.resumeReading(page, it) },
         onAuthor = {
             stack.open(
                 SourcePage(
