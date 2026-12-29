@@ -39,6 +39,12 @@ android {
         release {
             optimization { enable = true }
         }
+        create("offline") {
+            initWith(getByName("release"))
+            optimization {
+                keepRules { files.add(file("translation.pro")) }
+            }
+        }
         create("preview") {
             initWith(getByName("release"))
             signingConfig = signingConfigs.getByName("debug")
@@ -66,6 +72,13 @@ android {
 
     sourceSets["main"].kotlin.directories.add("src/generated/kotlin")
     sourceSets["main"].assets.directories.add("src/generated/assets")
+    listOf("debug", "offline").forEach {
+        sourceSets[it].kotlin.directories.add("src/translation/kotlin")
+        sourceSets[it].res.directories.add("src/translation/res")
+    }
+    listOf("release", "preview", "speed").forEach {
+        sourceSets[it].kotlin.directories.add("src/standard/kotlin")
+    }
     listOf("debug", "preview").forEach {
         sourceSets[it].kotlin.directories.add("src/gallery/kotlin")
         sourceSets[it].manifest.srcFile(
@@ -140,8 +153,10 @@ dependencies {
     implementation(libs.kotlinx.coroutines.guava)
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.okhttp)
-    implementation(libs.kotlinx.coroutines.play.services)
-    implementation(libs.mlkit.translate)
+    listOf("debugImplementation", "offlineImplementation").forEach {
+        add(it, libs.kotlinx.coroutines.play.services)
+        add(it, libs.mlkit.translate)
+    }
     lintChecks(libs.compose.lint.checks)
     detektPlugins(libs.compose.rules.detekt)
     testImplementation(libs.junit)

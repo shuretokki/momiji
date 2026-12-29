@@ -32,7 +32,9 @@ specify its platform interactions separately.
 
 #### REQ: translate-chapter
 
-Offer on-device translation of the visible novel chapter. Ask for two
+Offer on-device chapter translation in an optional offline APK. Keep
+standard installs free of its controls, language engine and downloads.
+Both builds share one app identity and library. Ask for two
 different languages and permission to download missing packs over Wi-Fi.
 Keep the original available and leave saved chapter content unchanged.
 Start with the full translation. Paragraph pairs place each original
@@ -149,13 +151,17 @@ value is missing, unknown, or invalid.
 
 ### AC: translate-chapter
 
-**Given** a novel chapter, **when** the reader chooses two languages
+**Given** an optimized offline build and a novel chapter, **when** a reader chooses two languages
 and confirms translation, **then** translate its text on device in
 reading order, keeping pictures in place. Open in Full chapter view.
 Switch to Paragraph pairs and Original without losing the visible
 paragraph or starting another translation. Dismiss the sheet. With packs installed, repeat offline.
 With a missing pack, cancel while waiting for Wi-Fi and check that
 the original remains readable.
+
+Install a standard APK over an offline build of that version. Verify
+saved titles and progress remain available and translation controls
+disappear. Switch back and translate a chapter again.
 
 ### AC: reopen-saved-chapter
 

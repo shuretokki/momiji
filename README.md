@@ -10,7 +10,7 @@
 
 Momiji keeps your novels and comics in one place. Plugins bring in what you read, and you choose which plugins to add.
 
-Momiji is in development and has no release yet.
+Momiji is in development. Back up your library before updating.
 
 [Features](#features) · [Reading](#reading) · [Plugins](#plugins) · [Install](#install) · [Contribute](#contribute)
 
@@ -55,7 +55,15 @@ Momiji comes without any plugins. Its [example plugin](plugins/pepper-carrot/) r
   </picture>
 </h2>
 
-Download a signed APK from [Releases](https://github.com/shuretokki/momiji/releases) when available.
+Choose a signed APK from [Releases](https://github.com/shuretokki/momiji/releases).
+
+- `momiji-<version>.apk` keeps downloads small and omits chapter translation.
+- `momiji-<version>-offline.apk` includes on-device translation. On first use,
+  confirm a Wi-Fi download for any missing language packs.
+
+Both APKs update Momiji in place. To switch, install your preferred APK
+of that version or a newer one over your existing app. Keep Momiji installed
+to preserve your library.
 
 To build Momiji yourself, follow [these setup steps](.github/CONTRIBUTING.md#set-up), connect a phone or start an emulator, then run:
 

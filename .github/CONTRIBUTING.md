@@ -98,7 +98,9 @@ Search open issues first. Then open a new one with a form that fits: bug report,
 
 ### All checks
 
-- Run `just check` for standard checks or `just check full` to add dependency-cruiser, Semgrep and an unsigned Android release build. Use Linux for Nix checks. `just --list` shows each recipe.
+- Run `just check` for standard checks or `just check full` to add dependency-cruiser, Semgrep and both unsigned Android builds. Use Linux for Nix checks. `just --list` shows each recipe.
+- Run `just android-release` to build and inspect both optimized APKs. Install Android SDK Command-line Tools (latest) for `apkanalyzer`.
+- Debug and offline builds use `android/app/src/translation/`. Standard release, preview and speed builds use `android/app/src/standard/`. Run translation tests with `just quick` and repeat Reader acceptance checks on a signed offline APK.
 - Run `just lint lint-ts test quick` to repeat our quick checks from your push hook.
 - `just lint` checks text, YAML and recipes. `just links` checks links offline.
 - `just actions` checks GitHub workflows, and `just pin` pins their actions to commits.

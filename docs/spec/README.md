@@ -34,6 +34,14 @@ rules. With a valid tree, try a Reader path, a verification path, and a feature
 document. Each should run this hook. An ideas-only path should skip it. Remove a
 required section in a disposable copy and confirm that a matching path fails.
 
+### Change note for Android packages
+
+Build standard and offline APKs from one commit. Sign both with one key
+and keep their package name and version identical. Publish separate
+checksums and mapping files. Keep translation libraries out of standard
+builds. Inspect both optimized APKs before signing. Fail on a missing
+translation registrar constructor or a native translator in a standard APK.
+
 ## Open Questions
 
 None at this time.
