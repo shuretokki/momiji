@@ -1,5 +1,6 @@
 $ErrorActionPreference = 'Stop'
 $PSNativeCommandUseErrorActionPreference = $true
+$env:DOTNET_SYSTEM_GLOBALIZATION_INVARIANT = '1'
 $dir = "$PSScriptRoot/../android/app/build/reports"
 $null = New-Item -ItemType Directory -Force -Path $dir
 $version = (Get-Content "$PSScriptRoot/../version.txt" -Raw).Trim()
