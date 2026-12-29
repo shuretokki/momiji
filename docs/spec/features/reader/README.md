@@ -49,6 +49,10 @@ Back returns to a previous chapter position when available. Leaving a
 reader returns to its entry screen. Sampling another chapter preserves
 established reading progress until a reading action replaces it.
 
+When a source allows prefetching, prepare the next chapter once 80%
+of the last loaded chapter's content has come into view. Count text
+blocks and pictures. Skip headings, endings and earlier chapters.
+
 #### REQ: pull-to-next-chapter
 
 In Pull mode, a novel or comic follows an upward drag past its end

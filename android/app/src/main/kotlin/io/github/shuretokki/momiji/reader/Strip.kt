@@ -5,6 +5,7 @@ import io.github.shuretokki.momiji.plugin.ChapterPath
 import io.github.shuretokki.momiji.plugin.SourcePicture
 import io.github.shuretokki.momiji.reader.comic.ComicSize
 
+private const val LOAD_AHEAD_SHARE = 0.8
 private const val WORDS_PER_MIN = 230
 internal const val FIRST_CHAPTER_BLOCK_INDEX = 1
 
@@ -17,6 +18,19 @@ private val spaces = Regex("""\s+""")
 
 /** Hold at least one loaded chapter in a single scrolling list. */
 internal data class Strip(val chapters: List<ReadyChapter>) {
+    /**
+     * Find the preload point without counting headings or endings.
+     *
+     * @return Index at 80% of the last chapter or its empty ending.
+     */
+    fun loadAheadIndex(): Int {
+        val last = chapters.last()
+        val first = chapters.sumOf { it.itemCount } - last.itemCount
+        val blocks = last.blocks.size
+        val count = kotlin.math.ceil(blocks * LOAD_AHEAD_SHARE).toInt()
+        return first + count.coerceAtLeast(FIRST_CHAPTER_BLOCK_INDEX)
+    }
+
     /**
      * Locate a chapter and its item from a scrolling list index.
      *
