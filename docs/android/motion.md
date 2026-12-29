@@ -18,7 +18,7 @@ Each row describes a visible change or groups changes with matching motion. When
 | Open or close a standard page (N10) | `pageSlide` slides an incoming page and shifts its underlay | Snaps | done |
 | Open or close an eligible novel or reader page (N11) | Page fades with `timedFade`. A page behind a novel also blurs during cover travel. Featured Home uses its own transition below | Snaps, blur off | done |
 | Tap a tab that is already open (N14) | Page scrolls to its top. Search then focuses its field | Scroll snaps | done |
-| Content slides below a tab's buttons (N15) | `softTopEdge` shading grows with scroll distance | Follows scroll | done |
+| Content slides below a tab's buttons (N15) | `topBarShade` fades in and out with scroll distance | Follows scroll | done |
 | A matching cover travels with its text (N12–N13) | `sharedCover` moves and rounds a cover. `overCover` fades text | Off | done |
 
 ## Home
@@ -33,7 +33,7 @@ Each row describes a visible change or groups changes with matching motion. When
 | Recommendation placeholders come and go (H14) | Static placeholders fade with `menuFadeSpring` | Snaps | done |
 | Hide a pick or undo a hide | Keyed tiles and rows fade and move. `NoticeHost` offers Undo | Snaps | done |
 | Pull to refresh Home | With a cover, content stays in place. Other rows follow a resisted pull and spring back. `StatusPill` fades and slides into its fixed strip. Its ring follows pull distance | Pill snaps. Rows without a cover follow touch, then snap back | done |
-| Scroll Home's cover or choose a format | Header shade blends from first scroll until artwork meets its pinned strip. Reverse scroll reverses this blend. Mark and system icons switch for contrast. A format choice swaps in its cover and returns to top | Same | done |
+| Scroll Home's cover or choose a format | `topBarShade` follows scroll. Mark and system icons use white over artwork and return to theme colors as artwork moves away. A format choice swaps in its cover and returns to top | Follows scroll | done |
 | Open a title from Home's featured artwork or return with Back | Both banners share bounds and a crop anchor within their pages. One spring fades Novel's artwork, backdrop and controls together. Home's mark and controls stay above its artwork. Format filters and Jump back in follow Home's animated banner height | Snaps | done |
 | Home refresh checks and finishes | `StatusPill` changes width with its label. Automatic checks show after 1 s. A manual result stays for 2.5 s | Text swaps at once. Ring stays still | done |
 | Missing source warning, Retry, No News, fresh chapters, and update rows come and go (H15, H19–H21) | `FoldRow` folds and fades | Snaps | done |
@@ -242,7 +242,7 @@ chapter title. This count updates as soon as a different chapter shows.
 | Slider thumb or fill changes, or determinate `ProgressRing` changes (P11, P21) | Thumb, fill, or ring follows supplied value | Direct | instant — track supplied progress |
 | Step number changes or step control reaches a limit (P12–P13) | Number or tint swaps | Same | instant — give immediate feedback and show limits |
 | Row becomes first, last, or only (P14) | Corners, rim, and divider update | Same | instant — match card shape to its rows |
-| Large and compact titles trade places while scrolling (P15) | Opacity follows scroll offset | Direct | done |
+| Large and compact titles trade places while scrolling (P15) | Title opacity and `topBarShade` follow scroll offset | Direct | done |
 | A scrollable area coasts after release (P16) | Compose fling physics | Check fling with Less motion | done |
 | Shelf realigns at its start after data changes (P17) | Scroll position resets directly when idle at start | Same | instant — keep intended start position |
 | Skeletons, spinner, or loading bar show work (P18–P20) | `pulse`, `Spinner`, or `LoadingBar` moves while shown | Still expected | done |

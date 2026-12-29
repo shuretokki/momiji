@@ -1,8 +1,5 @@
 package io.github.shuretokki.momiji.home
 
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.compositeOver
-import androidx.compose.ui.graphics.luminance
 import io.github.shuretokki.momiji.library.NovelKey
 import io.github.shuretokki.momiji.library.NovelRecord
 import io.github.shuretokki.momiji.library.NovelShelf
@@ -25,40 +22,17 @@ import org.junit.Test
 
 class HomeReadingTest {
     @Test
-    fun coverBarBlend_followsCoverScrollInBothDirections() {
-        val stops = listOf(0, -8, -160, -319, -320, -400)
-        val want = listOf(0f, 0.025f, 0.5f, 319f / 320f, 1f, 1f)
-
-        assertEquals(want, stops.map { coverBarBlend(400, it, 80) })
-        assertEquals(
-            want.reversed(),
-            stops.reversed().map { coverBarBlend(400, it, 80) }
-        )
+    fun coverBehindBar_switchesForegroundAsCoverScrollsPastStrip() {
+        assertTrue(coverBehindBar(400, 0, 80))
+        assertTrue(coverBehindBar(400, -319, 80))
+        assertFalse(coverBehindBar(400, -320, 80))
+        assertFalse(coverBehindBar(400, -400, 80))
     }
 
     @Test
-    fun coverBarBlend_clampsOverscrollAndHandlesShortCovers() {
-        assertEquals(0f, coverBarBlend(400, 24, 80), 0f)
-        assertEquals(0.5f, coverBarBlend(400, -200, 0), 0f)
-        assertEquals(0f, coverBarBlend(80, 0, 80), 0f)
-        assertEquals(1f, coverBarBlend(80, -1, 80), 0f)
-        assertEquals(1f, coverBarBlend(40, -1, 80), 0f)
-    }
-
-    @Test
-    fun coverBarTint_keepsWhiteMarkReadableOverWhiteArtwork() {
-        for (i in 0..50) {
-            val mix = i / 100f
-            val bg =
-                coverBarTint(Color.White, mix).compositeOver(
-                    Color.White
-                )
-            val ratio = 1.05f / (bg.luminance() + 0.05f)
-            assertTrue(
-                "Contrast at scroll fraction $mix was $ratio",
-                ratio >= 4.5f
-            )
-        }
+    fun coverBehindBar_usesWhiteAtRestForShortCovers() {
+        assertTrue(coverBehindBar(40, 0, 80))
+        assertFalse(coverBehindBar(40, -1, 80))
     }
 
     @Test

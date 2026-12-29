@@ -1,42 +1,38 @@
 package io.github.shuretokki.momiji.design
 
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithCache
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import io.github.shuretokki.momiji.shared.Dimens
+
+private const val TOP_BAR_SHADE_ALPHA = 0.5f
 
 /**
- * Fade scrolling content into a strip at its top edge.
+ * Shade a pinned top bar in proportion to scroll distance.
  *
- * @param scrollOffset Distance in pixels. Shading grows with distance.
- * @param height Vertical fade length in dp.
- * @return Modifier that shades its content's top edge.
+ * Apply before inset padding to shade behind status icons.
+ *
+ * @param scrollOffset Distance from page start in pixels.
+ * @return Modifier that draws a gradient after content scrolls.
  */
 @Composable
-internal fun Modifier.softTopEdge(
-    scrollOffset: () -> Float,
-    height: Dp = Dimens.spaceSm
-): Modifier {
+internal fun Modifier.topBarShade(scrollOffset: () -> Float): Modifier {
     val page = MomijiTheme.colors.page
     return drawWithCache {
-        val edge = Size(size.width, height.toPx())
         val fade = Brush.verticalGradient(
-            listOf(page, page.copy(alpha = 0f)),
-            endY = edge.height
+            listOf(
+                page.copy(alpha = TOP_BAR_SHADE_ALPHA),
+                page.copy(alpha = 0f)
+            )
         )
-        onDrawWithContent {
-            drawContent()
-            val shade = (scrollOffset() / edge.height).coerceIn(0f, 1f)
-            drawRect(fade, size = edge, alpha = shade)
+        val span = PageSize.strip.toPx() // px
+        onDrawBehind {
+            val shade = (scrollOffset() / span).coerceIn(0f, 1f)
+            if (shade > 0f) drawRect(fade, alpha = shade)
         }
     }
 }

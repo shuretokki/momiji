@@ -21,7 +21,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -75,7 +74,6 @@ private const val COVER_ORIGIN = "home-cover"
 private const val WINDOW_SHARE = 0.42f
 private val MIN_COVER = 320.dp
 private const val CLEAR_STOP = 0.3f
-internal const val HOME_COVER_TOP_SHADE = 0.66f
 private const val NAME_SHADE = 0.66f
 private const val NOTE_SHADE = 0.92f
 
@@ -119,7 +117,6 @@ internal fun LazyListScope.homeCover(
         HomeCover(
             novel,
             actions,
-            pinnedBar = true,
             shareKey = key.takeIf { origin.isFrom(COVER_ORIGIN) }
         )
     }
@@ -152,7 +149,6 @@ internal class HomeCoverActions(
  *
  * @param novel Record with a name, picture, and reading place.
  * @param actions Open, resume, and long-press actions.
- * @param pinnedBar Whether a pinned header supplies top shading.
  * @param shareKey Shared cover key, or null for a standalone cover.
  * @param artwork Local gallery picture, or null to load record artwork.
  */
@@ -160,14 +156,11 @@ internal class HomeCoverActions(
 internal fun HomeCover(
     novel: NovelRecord,
     actions: HomeCoverActions,
-    pinnedBar: Boolean = false,
     shareKey: String? = null,
     artwork: Painter? = null
 ) {
     val h = LocalWindowInfo.current.containerSize.height
-    val min = with(LocalDensity.current) {
-        (h * WINDOW_SHARE).toDp().coerceAtLeast(MIN_COVER)
-    }
+    val min = with(LocalDensity.current) { (h * WINDOW_SHARE).toDp() }
     val textHeight = remember { mutableIntStateOf(0) }
     val page = MomijiTheme.colors.page
     val inset = WindowInsets.safeDrawing.only(WindowInsetsSides.Top)
@@ -175,7 +168,7 @@ internal fun HomeCover(
     Box(
         Modifier.fillMaxWidth()
             .featuredCover(key, FeaturedCoverSide.Home)
-            .heightIn(min = min)
+            .heightIn(min = min.coerceAtLeast(MIN_COVER))
             .pressQuiet(hold = actions.hold, onClick = actions.read)
     ) {
         CoverArtwork(
@@ -185,9 +178,8 @@ internal fun HomeCover(
             Modifier.matchParentSize()
         )
         val layer = if (key == null) Modifier.overCover() else Modifier
-        val shade = if (pinnedBar) null else coverShade(inset)
         val fade = Modifier.matchParentSize().then(layer)
-        Box(fade.coverFade(page, shade) { textHeight.intValue })
+        Box(fade.coverFade(page) { textHeight.intValue })
         CoverCopy(
             novel,
             actions,
@@ -200,13 +192,6 @@ internal fun HomeCover(
         )
     }
 }
-
-@Composable
-@ReadOnlyComposable
-private fun coverShade(inset: WindowInsets): Float =
-    with(LocalDensity.current) {
-        inset.getTop(this) + PageSize.strip.toPx() / 2
-    }
 
 @Composable
 private fun CoverArtwork(
@@ -245,35 +230,20 @@ private fun CoverArtwork(
     }
 }
 
-private fun Modifier.coverFade(
-    page: Color,
-    shade: Float?,
-    copyHeight: () -> Int
-) = drawWithCache {
-    val nameTop = (size.height - copyHeight()).coerceAtLeast(1f)
-    val clear = (size.height * CLEAR_STOP).coerceAtMost(nameTop - 1f)
-    val top = shade?.let {
-        Brush.verticalGradient(
-            listOf(
-                Color.Black.copy(alpha = HOME_COVER_TOP_SHADE),
-                Color.Transparent
-            ),
-            startY = it.coerceAtMost((clear - 1f).coerceAtLeast(0f)),
-            endY = clear.coerceAtLeast(1f)
+private fun Modifier.coverFade(page: Color, copyHeight: () -> Int) =
+    drawWithCache {
+        val nameTop = (size.height - copyHeight()).coerceAtLeast(1f)
+        val clear =
+            (size.height * CLEAR_STOP).coerceAtMost(nameTop - 1f)
+        val copyTop = nameTop / size.height
+        val lower = Brush.verticalGradient(
+            clear / size.height to page.copy(alpha = 0f),
+            copyTop to page.copy(alpha = NAME_SHADE),
+            (copyTop + 1f) / 2 to page.copy(alpha = NOTE_SHADE),
+            1f to page
         )
+        onDrawBehind { drawRect(lower) }
     }
-    val copyTop = nameTop / size.height
-    val lower = Brush.verticalGradient(
-        clear / size.height to page.copy(alpha = 0f),
-        copyTop to page.copy(alpha = NAME_SHADE),
-        (copyTop + 1f) / 2 to page.copy(alpha = NOTE_SHADE),
-        1f to page
-    )
-    onDrawBehind {
-        if (top != null) drawRect(top)
-        drawRect(lower)
-    }
-}
 
 @Composable
 private fun CoverCopy(

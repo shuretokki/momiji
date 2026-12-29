@@ -1,3 +1,16 @@
+## 0.0.2 (2026-12-29)
+
+### Features
+
+- save local reading duration (#94)
+- export and import reading history (#98)
+
+### Fixes
+
+- simplify verification and document behavior (#99)
+- separate continue and add about (#97)
+- fade top bar shade in on scroll (#100)
+
 ## 0.0.1 (2026-12-29)
 
 ### Features
