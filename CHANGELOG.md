@@ -1,3 +1,15 @@
+## 0.0.3 (2026-12-29)
+
+### Features
+
+- new reading defaults and clearer menus
+- smoother pull to next chapter
+- carry plugins and settings in backups
+
+### Fixes
+
+- return to your saved place and screen
+
 ## 0.0.2 (2026-12-29)
 
 ### Features
