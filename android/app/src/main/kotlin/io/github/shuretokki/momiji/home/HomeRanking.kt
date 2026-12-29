@@ -76,7 +76,7 @@ internal fun suggest(
     } else {
         MIXED_PER_SOURCE
     }
-    val mixed = if (shelf.history.isEmpty()) {
+    val mixed = if (shelf.current == null) {
         (0 until share).flatMap { turn ->
             covered.mapNotNull { it.getOrNull(turn) }
         }
@@ -106,7 +106,7 @@ private fun popularRails(
     val titles = open.filter { row -> row.none { it.link.hasCover } }
         .filter { it.isNotEmpty() }.map { it.take(MAX_TITLES) }
     val rails = (pictures + titles).map(::rail)
-    return if (shelf.history.isEmpty() || rails.isEmpty()) {
+    return if (shelf.current == null || rails.isEmpty()) {
         rails
     } else {
         // an order by reading would change this row within a day.

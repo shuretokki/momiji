@@ -38,7 +38,8 @@ internal fun EntryProviderScope<NavKey>.readerEntry(
                         stack.open(readingSettingsPage(comic))
                     },
                     onNovel = { stack.leaveFor(route) }
-                )
+                ),
+                isTopEntry = stack.lastOrNull() == route
             )
         }
     }

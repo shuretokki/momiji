@@ -68,7 +68,12 @@ internal fun TiledPicture(
     }
     val slot = Modifier.background(layout.background)
         .padding(bottom = gap)
-    ComicPicture(frame, { pages.retry(listIndex) }, slot)
+    ComicPicture(
+        frame,
+        { pages.retry(listIndex) },
+        layout.rememberPictureVisibility(listIndex),
+        slot
+    )
 }
 
 /**
@@ -78,12 +83,14 @@ internal fun TiledPicture(
  *
  * @param frame Picture, known dimensions, load state, and zoom.
  * @param onRetry Requests another load for this picture.
+ * @param onPixelsVisible Reports whether decoded pixels are visible.
  * @param modifier Layout for this slot and its trailing gap.
  */
 @Composable
 private fun ComicPicture(
     frame: ComicFrame,
     onRetry: () -> Unit,
+    onPixelsVisible: (Boolean) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val image = frame.page?.image
@@ -111,7 +118,13 @@ private fun ComicPicture(
                     .background(MomijiTheme.colors.raised)
                 ComicPlaceholder(loading, onRetry, panel)
             } else {
-                ComicPixels(shown, frame.zoom, frame.shadeOpacity, fill)
+                ComicPixels(
+                    shown,
+                    frame.zoom,
+                    frame.shadeOpacity,
+                    onPixelsVisible,
+                    fill
+                )
             }
         }
     }

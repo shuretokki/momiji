@@ -1,6 +1,8 @@
 package io.github.shuretokki.momiji.reader.comic
 
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.unit.IntRect
 import io.github.shuretokki.momiji.plugin.ChapterPath
 import io.github.shuretokki.momiji.plugin.SourceKey
 import io.github.shuretokki.momiji.plugin.SourcePicture
@@ -20,6 +22,23 @@ import org.junit.Test
 import org.junit.rules.TemporaryFolder
 
 class ComicStripTest {
+    @Test
+    fun hasVisibleComicTiles_usesOnlyPixelsInClippedCanvas() {
+        val view = Rect(0f, 80f, 100f, 160f)
+        val above = IntRect(0, 0, 80, 40)
+        val next = IntRect(0, 40, 80, 80)
+        assertFalse(
+            hasVisibleComicTiles(sequenceOf(above), 2f, 0f, view)
+        )
+        assertFalse(hasVisibleComicTiles(emptySequence(), 2f, 0f, view))
+        assertFalse(
+            hasVisibleComicTiles(sequenceOf(next), 2f, 160f, view)
+        )
+        assertTrue(
+            hasVisibleComicTiles(sequenceOf(next), 2f, 60f, view)
+        )
+    }
+
     @get:Rule
     val folder = TemporaryFolder()
 

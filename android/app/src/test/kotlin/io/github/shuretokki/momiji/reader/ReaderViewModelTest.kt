@@ -46,6 +46,8 @@ class ReaderViewModelTest {
         override suspend fun progress() =
             ReaderProgress(place, finished)
 
+        override suspend fun addDuration(elapsedMs: Long) = Unit
+
         override suspend fun keep(
             place: ReadingPlace,
             finished: Set<ChapterPath>,

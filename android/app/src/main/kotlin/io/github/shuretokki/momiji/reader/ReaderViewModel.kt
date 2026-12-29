@@ -1,5 +1,6 @@
 package io.github.shuretokki.momiji.reader
 
+import android.os.SystemClock
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import io.github.shuretokki.momiji.library.ReadingPlace
@@ -11,15 +12,19 @@ import io.github.shuretokki.momiji.reader.comic.ComicSize
 import io.github.shuretokki.momiji.source.LoadState
 import io.github.shuretokki.momiji.source.loadState
 import io.github.shuretokki.momiji.source.screenScope
+import java.io.IOException
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 internal class ReaderViewModel(
     initial: ReaderState,
@@ -37,6 +42,21 @@ internal class ReaderViewModel(
     private var listing: Job? = null
     private var extending: Job? = null
     private var ahead: Ahead? = null
+    override val duration = ReadingDuration(
+        SystemClock::elapsedRealtime
+    ) { span ->
+        val _ = viewModelScope.launch(
+            start = CoroutineStart.UNDISPATCHED
+        ) {
+            withContext(NonCancellable) {
+                try {
+                    store.addDuration(span)
+                } catch (_: IOException) {
+                    return@withContext
+                }
+            }
+        }
+    }
 
     init {
         val _ = viewModelScope.launch {
@@ -231,6 +251,8 @@ private class Ahead(
 )
 
 internal interface ReaderActions {
+    val duration: ReadingDuration
+
     /**
      * Open a chapter as a fresh strip, restoring its saved place
      * when available.
@@ -305,6 +327,16 @@ internal interface ReaderActions {
 /** Persist reading settings and progress across reader sessions. */
 internal interface ReaderStore {
     val settings: Flow<ReaderSettings>
+
+    /**
+     * Add an elapsed interval to local history for this title.
+     *
+     * If this reader's history was cleared, discard that interval.
+     *
+     * @param elapsedMs Interval length in milliseconds.
+     * @throws java.io.IOException If a history read or write fails.
+     */
+    suspend fun addDuration(elapsedMs: Long)
 
     /**
      * Apply a change to saved reading preferences.

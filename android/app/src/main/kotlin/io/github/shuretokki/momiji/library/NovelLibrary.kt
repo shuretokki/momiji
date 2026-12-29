@@ -10,8 +10,10 @@ import io.github.shuretokki.momiji.routes.NovelPage
 import io.github.shuretokki.momiji.storage.JsonSerializer
 import io.github.shuretokki.momiji.storage.recoveringDataStore
 import java.io.IOException
+import java.lang.ref.WeakReference
 import java.time.Clock
 import java.time.LocalDate
+import java.util.concurrent.atomic.AtomicReference
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
@@ -20,6 +22,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
 /**
@@ -60,6 +63,10 @@ internal class NovelLibrary(
         }
     } ?: shelvesWithKinds
     private val checkLock = Mutex()
+    private val historyLock = Mutex()
+    private val readers = AtomicReference(
+        emptyList<WeakReference<ReadingSession>>()
+    )
 
     /**
      * Find today's local date for counting and ranking reading days.
@@ -71,7 +78,7 @@ internal class NovelLibrary(
     /**
      * Save a single record edit against this library's latest shelf.
      *
-     * Drop records that have neither a bookmark nor a reading place.
+     * Drop records without a bookmark or reading history.
      *
      * @param seed Novel identity and fresh display data.
      * @param change Edit to apply to this novel's record.
@@ -83,21 +90,116 @@ internal class NovelLibrary(
     ) = updateShelf { it.edit(seed, change) }
 
     /**
-     * Save reading progress and count today as a reading day.
+     * Register a reader so a history clear can block later writes.
+     *
+     * Ignore prior history in seed records.
+     *
+     * @param seed Novel identity and display data.
+     * @return Session valid until a clear removes this title's history.
+     */
+    fun openReading(seed: NovelRecord): ReadingSession =
+        ReadingSession(seed.forgotten()).also { entry ->
+            val _ = readers.updateAndGet { refs ->
+                refs.filter { it.get() != null } + WeakReference(entry)
+            }
+        }
+
+    /**
+     * Ignore writes from an open reader after a history clear.
      *
      * @param seed Novel identity and fresh display data.
-     * @param at Chapter and position to resume from.
-     * @param finished Additional chapter paths read to completion.
-     * @param learned Format learned while reading, or null if unknown.
+     */
+    internal inner class ReadingSession(private val seed: NovelRecord) {
+        val key get() = seed.key
+        private val registered get() =
+            readers.get().any { it.get() === this }
+
+        /**
+         * Read saved progress after any pending history clear finishes.
+         *
+         * @return Persisted record, or null when no record exists or
+         *     a history clear has invalidated this session.
+         * @throws IOException If a shelf read fails.
+         */
+        suspend fun progress(): NovelRecord? = historyLock.withLock {
+            if (registered) store.data.first().find(key) else null
+        }
+
+        /**
+         * Save progress and count today as a reading day.
+         *
+         * @param at Chapter and position to resume from.
+         * @param finished Additional chapter paths read to completion.
+         * @param learned Observed format, or null if unknown.
+         * @throws java.io.IOException If a shelf read or write fails.
+         */
+        suspend fun keep(
+            at: ReadingPlace,
+            finished: Set<ChapterPath>,
+            learned: TitleKind?
+        ) = save {
+            it.read(at, clock.millis(), today(), finished, learned)
+        }
+
+        /**
+         * Add elapsed time without moving a saved reading place.
+         *
+         * @param elapsedMs Completed interval in milliseconds.
+         * @throws java.io.IOException If a shelf read or write fails.
+         */
+        suspend fun addDuration(elapsedMs: Long) {
+            if (elapsedMs <= 0) return
+            save {
+                val total = it.readingDurationMs + elapsedMs
+                it.copy(readingDurationMs = total)
+            }
+        }
+
+        private suspend fun save(change: (NovelRecord) -> NovelRecord) {
+            historyLock.withLock {
+                if (registered) {
+                    edit(seed, change)
+                }
+            }
+        }
+    }
+
+    /**
+     * Apply a shelf edit and block stale writes after a history clear.
+     *
+     * @param key Novel to edit, or null when clearing all history.
+     * @param change Edit to save against a shelf.
      * @throws java.io.IOException If a shelf read or write fails.
      */
-    suspend fun read(
-        seed: NovelRecord,
-        at: ReadingPlace,
-        finished: Set<ChapterPath>,
-        learned: TitleKind?
-    ) = edit(seed) {
-        it.read(at, clock.millis(), today(), finished, learned)
+    suspend fun editHistory(
+        key: NovelKey? = null,
+        change: (NovelShelf) -> NovelShelf
+    ) {
+        historyLock.withLock {
+            withContext(NonCancellable) {
+                val prior = readers.get().toSet()
+                var forgotten = false
+                updateShelf { old ->
+                    val next = change(old)
+                    forgotten = key == null ||
+                        old.find(key).lostHistoryIn(next.find(key))
+                    next
+                }
+                if (forgotten) invalidateReaders(key, prior)
+            }
+        }
+    }
+
+    private fun invalidateReaders(
+        key: NovelKey?,
+        prior: Set<WeakReference<ReadingSession>>
+    ) {
+        val _ = readers.updateAndGet { refs ->
+            refs.filter { ref ->
+                val novel = ref.get()?.key ?: return@filter false
+                ref !in prior || (key != null && novel != key)
+            }
+        }
     }
 
     /**
@@ -193,6 +295,14 @@ internal class NovelLibrary(
             checkLock.unlock()
         }
     }
+}
+
+private fun NovelRecord?.lostHistoryIn(next: NovelRecord?): Boolean {
+    if (this == null) return false
+    val lost = place != null && next?.place == null
+    val reset = readingDurationMs > 0 &&
+        (next?.readingDurationMs ?: 0) == 0L
+    return lost || reset
 }
 
 private fun NovelRecord.withDetails(info: NovelDetails) = copy(
