@@ -194,7 +194,7 @@ private fun ImportFollowUp(
         ) {
             DialogText(stringResource(R.string.library_imported), note)
             MomijiButton(
-                stringResource(R.string.library_import_done),
+                stringResource(R.string.verify_done),
                 { end {} },
                 Modifier.fillMaxWidth().padding(top = Dimens.spaceSm)
             )

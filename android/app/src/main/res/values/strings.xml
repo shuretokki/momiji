@@ -165,7 +165,6 @@
         Check your connection and import again to retry. If a plugin is
         unavailable, check its list in Plugins.
     </string>
-    <string name="library_import_done">Done</string>
     <string name="library_exported">Library exported</string>
     <string name="library_imported">Library imported</string>
     <string name="library_export_failed">Could not export your library. Choose a save location and try again.</string>
