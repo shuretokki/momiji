@@ -45,6 +45,8 @@ Walk through main tabs, find and change a setting, and verify that its value per
 
 Wait for “A Long Novel” on Speed Home before tapping Library. During startup, another app can still expose a Library label. Run this walk after changing a launcher icon to check that transition.
 
+After Back, wait up to 15 seconds for Continue on each title. Report whether a missing saved place affects text or comics.
+
 ## Not Doing (and Why)
 
 - Walks inside `just check` — they need a running device

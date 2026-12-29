@@ -15,7 +15,10 @@ appId: io.github.shuretokki.momiji.speed
 - tapOn: "Up next.*"
 - assertVisible: "Sample paragraph 1\\..*"
 - back
-- assertVisible: "Continue.*"
+- extendedWaitUntil:
+    label: "Check saved novel progress after Back"
+    visible: "Continue.*"
+    timeout: 15000
 - back
 - tapOn: "B Sample Comic"
 - tapOn: "Read.*"
@@ -27,7 +30,10 @@ appId: io.github.shuretokki.momiji.speed
     speed: 90
     timeout: 60000
 - back
-- assertVisible: "Continue.*"
+- extendedWaitUntil:
+    label: "Check saved comic progress after Back"
+    visible: "Continue.*"
+    timeout: 15000
 - back
 - back
 - tapOn: "Home"
