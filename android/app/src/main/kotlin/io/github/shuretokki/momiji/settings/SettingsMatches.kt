@@ -107,6 +107,8 @@ internal val topicSettings = mapOf<SettingsTopic?, List<Int>>(
     ),
     null to listOf(
         R.string.check_rate,
+        R.string.library_export,
+        R.string.library_import,
         R.string.clear_pictures,
         R.string.clear_history
     ),

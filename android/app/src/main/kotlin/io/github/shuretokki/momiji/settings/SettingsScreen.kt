@@ -142,6 +142,7 @@ private fun DataSettings(
     callbacks: SettingsCallbacks
 ) = Column {
     SettingGroup(stringResource(R.string.data)) {
+        callbacks.libraryTransfer()
         ClearSettings(content.picturesSize, callbacks)
         LinkSetting(
             stringResource(R.string.hidden_novels),
@@ -184,5 +185,6 @@ internal class SettingsCallbacks(
     val onOpen: (SettingsTopic) -> Unit,
     val onChecks: (CheckRate) -> Unit,
     val onClearHistory: () -> Unit,
-    val onClearPictures: () -> Unit
+    val onClearPictures: () -> Unit,
+    val libraryTransfer: @Composable () -> Unit
 )

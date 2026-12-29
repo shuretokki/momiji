@@ -48,6 +48,8 @@ you add or remove one. Each installed plugin defines its own options.
 | Less motion | Appearance | Off | `appearance.json` | Amount of app motion |
 | Vibration | Appearance | On | `appearance.json` | App touch feedback |
 | New chapter checks | Settings | Hourly | `novels.json` | Check frequency for saved titles |
+| Export library | Settings | — | — | Saves titles and reading history in one JSON file |
+| Import library | Settings | — | — | Merges saved titles and reading history after confirmation |
 | Clear kept pictures | Settings | — | — | Removes cached covers and chapter pictures |
 | Clear history | Settings | — | — | Clears reading history after confirmation |
 | Plugin lists | Plugins | Empty | `plugins.json` | Adds or removes plugin lists |

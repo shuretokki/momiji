@@ -33,7 +33,8 @@ class SettingsInventoryTest {
         val pages = mapOf(
             null to labels(
                 "settings/SettingsScreen",
-                "settings/ClearSettings"
+                "settings/ClearSettings",
+                "settings/BackupSettings"
             ) - setOf(
                 "reader",
                 "comics",

@@ -30,6 +30,7 @@ import io.github.shuretokki.momiji.reader.readerSettings
 import io.github.shuretokki.momiji.reader.updateReaderSettings
 import io.github.shuretokki.momiji.runtime.MomijiApplication
 import io.github.shuretokki.momiji.settings.AppearanceScreen
+import io.github.shuretokki.momiji.settings.BackupSettings
 import io.github.shuretokki.momiji.settings.ContentSettings
 import io.github.shuretokki.momiji.settings.HiddenNovelAction
 import io.github.shuretokki.momiji.settings.HiddenNovelsScreen
@@ -142,6 +143,9 @@ private fun SettingsList(
                         )
                     )
                 }
+            },
+            libraryTransfer = {
+                BackupSettings(app.novels, app.notices)
             }
         ),
         onBack = { val _ = stack.remove(Settings) }
