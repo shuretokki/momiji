@@ -169,7 +169,7 @@ chapter title. This count updates as soon as a different chapter shows.
 | Adjust comic pictures | None | Same | instant — live preview |
 | Ending switches between controls (R27) | Controls swap | Same | gap |
 | Pull beyond a novel or comic ending (R29) | Chapter follows with growing resistance. Ring tracks pull distance | Chapter stays still. Ring tracks distance | done |
-| Reach or retreat from a full pull ring (R30) | Ring grows to 108% with `menuSpring`. Arrow swaps with a check. `menuFadeSpring` crossfades instructions. With Vibration on, first full ring gives one haptic tick per gesture | Ring stays its usual size. Icon and label swap | done |
+| Reach or retreat from a full pull ring (R30) | Ring grows to 108% with `menuSpring`. The arrow turns and bends into a check with `menuSpring`. Instructions swap at once. With Vibration on, first full ring gives one haptic tick per gesture | Ring stays its usual size. Icon and label swap | done |
 | Release a pull (R31) | `pageMoveSpring` brings a ready next chapter up after a full pull. `menuSpring` returns chapter and ring after a short pull | Chapter switches and ring resets directly | done |
 | Inline picture loads or shows an error (R32, R34) | Picture or retry view swaps | Same | gap |
 | Loaded picture replaces reserved height or retry restores a placeholder (R33, R35) | Height or placeholder updates directly | Same | instant — limit text movement and confirm retry immediately |
