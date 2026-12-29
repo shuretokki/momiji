@@ -48,8 +48,8 @@ you add or remove one. Each installed plugin defines its own options.
 | Less motion | Appearance | Off | `appearance.json` | Amount of app motion |
 | Vibration | Appearance | On | `appearance.json` | App touch feedback |
 | New chapter checks | Settings | Hourly | `novels.json` | Check frequency for saved titles |
-| Export library | Settings | — | — | Saves titles and reading history in one JSON file |
-| Import library | Settings | — | — | Merges saved titles and reading history after confirmation |
+| Export library | Settings | — | — | Saves titles, reading history, app settings, plugin list addresses, and plugin IDs in one JSON file |
+| Import library | Settings | — | — | Merges your library, restores plugins, and can replace app settings after confirmation |
 | Clear kept pictures | Settings | — | — | Removes cached covers and chapter pictures |
 | Clear history | Settings | — | — | Clears reading history after confirmation |
 | Plugin lists | Plugins | Empty | `plugins.json` | Adds or removes plugin lists |
@@ -58,6 +58,34 @@ you add or remove one. Each installed plugin defines its own options.
 About is Data's last row in Settings and shows your installed version.
 Updates keep saved choices, including your previous layout, font, chapter
 ending, and Crisp surfaces.
+
+Library backups use JSON and have a 16 MiB limit. Version 2 adds plugin
+list addresses and installed plugin IDs. Each ID is paired with its list
+address or marked as coming from a file. Momiji copies each address as
+saved. Plugin code, per-plugin settings, host permissions, and sign-in
+data stay on your device. Version 1 files still import titles and
+history. Older Momiji versions reject version 2 files as invalid because
+their strict JSON reader rejects its `plugins` field.
+
+Version 3 also saves appearance, launcher icon, reader and comic settings,
+and new chapter check frequency. Caches, sign-ins, tokens, and
+per-plugin secrets stay on your device. A version 2 reader rejects
+version 3 because its strict JSON reader rejects its `settings` field.
+Backups without app settings still import and skip this choice.
+
+Turn on **Replace app settings** to restore preferences. This switch
+starts off each time. Import keeps each current value if its backup value
+is missing, unknown, or invalid. Your choice applies separately from
+your library and plugin restore.
+
+Import shows missing list addresses, plugins to install, and plugins to
+reinstall from your files. After you confirm, Momiji merges your library
+first and fetches missing plugins from their lists. If a plugin needs a
+list you removed on your old device, import offers to add that list too.
+New installations use normal checksum and host approval rules. If a
+list or plugin fails, Momiji reports which items still need attention and
+keeps your imported titles and history. Import again to retry missing
+items. Reinstall file plugins from your original plugin files.
 
 Navigation uses centered page tabs. Saved Split choices start with
 Continue on. Saved Pages, Bar, Label, and Dock choices start with Continue

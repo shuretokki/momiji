@@ -125,12 +125,47 @@
     <string name="removed_saved">Removed from library</string>
     <string name="removed_history">Removed from history</string>
     <string name="controls_hint">Tap a page to show controls</string>
-    <string name="backup_note">A library backup includes saved titles and reading history. Reinstall any missing plugins separately.</string>
+    <string name="backup_note">
+        A library backup includes saved titles, reading history, app
+        settings, plugin list addresses, and plugin IDs. Plugin files,
+        per-plugin settings, and sign-ins stay on this device.
+    </string>
     <string name="library_export">Export library</string>
     <string name="library_import">Import library</string>
     <string name="library_import_action">Import</string>
     <string name="library_import_question">Import library?</string>
-    <string name="library_import_note">Momiji will combine saved titles and reading history from this file with your library. Reinstall any missing plugins separately.</string>
+    <string name="library_replace_settings">Replace app settings</string>
+    <string name="library_settings_note">
+        Copy appearance, reading, comics, and new chapter check settings
+        from this backup.
+    </string>
+    <string name="library_import_settings_failed">
+        Could not save some app settings. Import again to retry them.
+    </string>
+    <string name="library_import_note">
+        Momiji will combine saved titles and reading history from this
+        file with your library.
+    </string>
+    <string name="library_import_lists">Plugin lists to add</string>
+    <string name="library_import_plugins">Plugins to install</string>
+    <string name="library_import_plugin_identity">
+        %1$s (%2$s)
+    </string>
+    <string name="library_import_files">
+        Plugins to reinstall from your files
+    </string>
+    <string name="library_import_restoring">Restoring plugins…</string>
+    <string name="library_import_failed_lists">
+        Could not add these plugin lists
+    </string>
+    <string name="library_import_failed_plugins">
+        Could not install these plugins
+    </string>
+    <string name="library_import_try_plugins">
+        Check your connection and import again to retry. If a plugin is
+        unavailable, check its list in Plugins.
+    </string>
+    <string name="library_import_done">Done</string>
     <string name="library_exported">Library exported</string>
     <string name="library_imported">Library imported</string>
     <string name="library_export_failed">Could not export your library. Choose a save location and try again.</string>

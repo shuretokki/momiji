@@ -189,7 +189,8 @@ chapter title. This count updates as soon as a different chapter shows.
 | Check frequency, interface font, or reader font menu opens or closes (T5, T17, T25) | `AnchoredMenu` fades and scales | Snaps expected in popup | done |
 | Pick check frequency or update stored picture size (T6–T7) | Text swaps | Same | instant — menu already confirms choice and size is compact metadata |
 | Clear History confirmation opens or closes (T8) | `MomijiDialog` uses an Android window | Check window transition | check |
-| Pick a library backup or confirm import | Android opens its file picker. `MomijiDialog` asks before a merge. `NoticeHost` shows each result | Check window transitions. Notices snap | check |
+| Pick a library backup or confirm import | Android opens its file picker. `MomijiDialog` previews import. `NoticeHost` shows success. `MomijiSheet` shows plugins that still need attention | Check window and sheet transitions. Notices snap | check |
+| Toggle Replace app settings | `SwitchSetting` uses Material switch motion | Check switch motion | check |
 | Clear history or pictures confirms or offers Undo (T9) | `NoticeHost` slides, fades, and scales a notice | Snaps | done |
 | Show a hidden title again or undo that change | Keyed rows fade and move. `NoticeHost` offers Undo | Snaps | done |
 | Pick mode, appearance style, start page, Home top, or reader alignment, layout, or ending (T10–T11, T19–T20, T27) | Theme, layout, or selector styling swaps | Same | gap |
