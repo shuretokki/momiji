@@ -40,3 +40,11 @@ jobs:
           arch: x86_64
           target: google_apis
           script: just walk
+      - name: Report saved progress steps
+        if: failure()
+        run: |
+          shopt -s nullglob
+          logs=("$HOME"/.maestro/tests/*/maestro.log)
+          if (( ${#logs[@]} )); then
+            grep -E 'Check saved (novel|comic) progress after Back (RUNNING|COMPLETED|FAILED)$' "${logs[@]}" || true
+          fi
