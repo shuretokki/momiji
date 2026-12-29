@@ -41,13 +41,12 @@ jobs:
           target: google_apis
           script: >-
             just walk || {
-              adb shell uiautomator dump /data/local/tmp/walk-state.xml &&
-              adb exec-out cat /data/local/tmp/walk-state.xml |
-              grep -oE \
-                -e '(text|content-desc)="(Chapter [12]|Chapter two starts at dawn\.|Up next)"' \
-                -e '(text|content-desc)="(Continue|Read|Back|Loading|Remove from library)"';
-              exit 1;
-            }
+            adb shell uiautomator dump /data/local/tmp/walk-state.xml &&
+            adb exec-out cat /data/local/tmp/walk-state.xml |
+            grep -oE
+            -e '(text|content-desc)="(Chapter [12]|Chapter two starts at dawn\.|Up next)"'
+            -e '(text|content-desc)="(Continue|Read|Back|Loading|Remove from library)"';
+            exit 1; }
       - name: Report saved progress steps
         if: failure()
         run: |
