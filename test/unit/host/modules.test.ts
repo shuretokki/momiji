@@ -2,18 +2,18 @@ import { expect, test } from "bun:test";
 import { PluginError } from "#host/errors.ts";
 import { createRequire } from "#host/modules.ts";
 
-const require = createRequire({ token: "saved", adult: false });
+const lookup = createRequire({ token: "saved", adult: false });
 
 function errorsModule() {
-  const lib = require("@libs/pluginError");
+  const lib = lookup("@libs/pluginError");
   if (!("httpError" in lib)) {
     throw new Error("Plugin error module is missing");
   }
   return lib;
 }
 
-function storageModule(load = require) {
-  const lib = load("@libs/storage");
+function storageModule(from = lookup) {
+  const lib = from("@libs/storage");
   if (!("sessionStorage" in lib)) {
     throw new Error("Storage module is missing");
   }
@@ -73,7 +73,7 @@ test.each([
   ["a/b", false],
   ["mailto:a@demo.test", false],
 ])("isUrlAbsolute reads %s", (url, want) => {
-  const lib = require("@libs/isAbsoluteUrl");
+  const lib = lookup("@libs/isAbsoluteUrl");
   if (!("isUrlAbsolute" in lib)) {
     throw new Error("URL module is missing");
   }
@@ -81,7 +81,7 @@ test.each([
 });
 
 test("urlencode round trips reserved characters", () => {
-  const lib = require("urlencode");
+  const lib = lookup("urlencode");
   if (!("encode" in lib)) {
     throw new Error("URL coding module is missing");
   }
