@@ -155,10 +155,9 @@ internal fun LoadAhead(
     state.settings?.ending
 ) {
     val strip = state.strip ?: return@LaunchedEffect
-    val start = strip.loadAheadIndex()
     snapshotFlow {
         val last = place.layoutInfo.visibleItemsInfo.lastOrNull()
-        last != null && last.index >= start
+        last != null && strip.reachesLoadAhead(last.index)
     }.collect { near ->
         when {
             !near -> Unit

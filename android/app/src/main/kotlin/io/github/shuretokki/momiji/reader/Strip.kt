@@ -32,6 +32,16 @@ internal data class Strip(val chapters: List<ReadyChapter>) {
     }
 
     /**
+     * Check whether reading is far enough to prepare a next chapter.
+     *
+     * @param lastVisibleIndex Zero-based list index of a final visible
+     *     item.
+     * @return True at or past 80% of the last chapter's content.
+     */
+    fun reachesLoadAhead(lastVisibleIndex: Int) =
+        lastVisibleIndex >= loadAheadIndex()
+
+    /**
      * Locate a chapter and its item from a scrolling list index.
      *
      * @param index Zero-based list index, including titles and endings.
