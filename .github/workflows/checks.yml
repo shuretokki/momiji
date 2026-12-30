@@ -3,7 +3,7 @@ name: checks
 on:
   pull_request:
   push:
-    branches: [test/reading-restore]
+    branches: [test/reading-restore, test/plugin-gate]
   workflow_dispatch:
 
 permissions: {}
@@ -134,7 +134,7 @@ jobs:
             --shell timeout \
             --shell-arg=--verbose --shell-arg=--kill-after=5s --shell-arg=300s \
             --shell-arg=bash --shell-arg=-euo --shell-arg=pipefail --shell-arg=-c \
-            typecheck lint-ts test knip ast-grep sync-check depcruise semgrep </dev/null
+            typecheck lint-ts test coverage knip ast-grep sync-check depcruise semgrep </dev/null
 
   android:
     runs-on: ubuntu-latest

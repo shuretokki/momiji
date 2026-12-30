@@ -76,6 +76,17 @@ they are. Drop this trigger once that branch merges.
 To verify this change, push to that branch and confirm that each job in
 `checks` starts.
 
+### Change note for TypeScript coverage
+
+Run `just coverage` in `checks` and in `just check`, because a limit in
+`bunfig.toml` does nothing until a check calls it. Keep its 90% line and
+function limit and its file list. Bun applies this limit to each file
+that a test under `test/unit` loads. Also run `checks` on each push to
+`test/plugin-gate` until that branch merges.
+
+To verify this change, delete `test/unit/host/modules.test.ts` in a
+disposable worktree and confirm that `just coverage` fails.
+
 ## Open Questions
 
 None at this time.

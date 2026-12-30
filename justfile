@@ -26,7 +26,7 @@ alias l := lint
 [arg("mode", pattern="standard|full")]
 [group("checks")]
 [parallel]
-check mode="standard": lint actions links typecheck lint-ts test knip ast-grep sync-check && android
+check mode="standard": lint actions links typecheck lint-ts test coverage knip ast-grep sync-check && android
     {{ if mode == "full" { "just depcruise semgrep android-release" } else { "" } }}
 
 # Run text, YAML and recipe linters.
