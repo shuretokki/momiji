@@ -87,6 +87,18 @@ that a test under `test/unit` loads. Also run `checks` on each push to
 To verify this change, delete `test/unit/host/modules.test.ts` in a
 disposable worktree and confirm that `just coverage` fails.
 
+### Change note for plugin fixture checks
+
+Check each folder under `plugins/` against its own `fixture.json`, with
+saved pages in place of live sites. A fixture covers popular titles,
+search, details, one title with its chapters and one chapter. Report each
+plugin and call by name, and fail on a missing fixture, a missing call or
+an empty `plugins/` folder. Make `run_realPlugins` fail when any chosen
+plugin fails.
+
+To verify this change, copy a plugin in a disposable worktree, reverse
+its picture order and confirm that only its chapter check fails.
+
 ## Open Questions
 
 None at this time.

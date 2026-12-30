@@ -77,6 +77,8 @@ Plugins are JavaScript files. Our host in `host/` gives them page requests, an H
 | `just format` | Fix TypeScript formatting |
 | `just plugin-host` | Bundle our host for Android |
 
+Each plugin folder holds `index.ts` and `fixture.json`, and `just test` runs one against another without any network. Copy `plugins/pepper-carrot/fixture.json` to start yours. Each case names a `call`, lists pages that your plugin requests in order, with their URL and HTML lines, and states an exact `value` that it returns. Include cases for `popularNovels`, `searchNovels`, `details`, `parseNovel` and `parseChapter`. Write expected values from your saved pages by hand.
+
 A plugin may read only what a site shows its visitors. We accept no plugin that gets around a login, a paywall or a bot check, and none for a site that shares works without permission.
 
 ## Open a pull request

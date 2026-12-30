@@ -1,0 +1,92 @@
+{
+  "cases": [
+    {
+      "call": { "name": "popularNovels", "page": 1, "latest": false },
+      "pages": [],
+      "value": [
+        {
+          "name": "Pepper&Carrot",
+          "path": "/en/webcomics/peppercarrot.html",
+          "cover": "https://www.peppercarrot.com/0_sources/ep01_Potion-of-Flight/low-res/en_Pepper-and-Carrot_by-David-Revoy_E01P00.jpg"
+        }
+      ]
+    },
+    {
+      "call": { "name": "searchNovels", "term": "Pepper & Carrot", "page": 1 },
+      "pages": [],
+      "value": [
+        {
+          "name": "Pepper&Carrot",
+          "path": "/en/webcomics/peppercarrot.html",
+          "cover": "https://www.peppercarrot.com/0_sources/ep01_Potion-of-Flight/low-res/en_Pepper-and-Carrot_by-David-Revoy_E01P00.jpg"
+        }
+      ]
+    },
+    {
+      "call": { "name": "details" },
+      "pages": [],
+      "value": { "hasAccounts": false, "kind": "comic" }
+    },
+    {
+      "call": {
+        "name": "parseNovel",
+        "path": "/en/webcomics/peppercarrot.html"
+      },
+      "pages": [
+        {
+          "url": "https://www.peppercarrot.com/en/webcomics/peppercarrot.html",
+          "body": [
+            "<figure class='thumbnail'>",
+            "  <figcaption><a href='/en/webcomic/ep02_Sample.html'>Episode 2: Sample</a></figcaption>",
+            "</figure>",
+            "<figure class='thumbnail'>",
+            "  <figcaption><a href='/en/webcomic/ep01_First.html'>Episode 1: First</a></figcaption>",
+            "</figure>"
+          ]
+        }
+      ],
+      "value": {
+        "name": "Pepper&Carrot",
+        "path": "/en/webcomics/peppercarrot.html",
+        "cover": "https://www.peppercarrot.com/0_sources/ep01_Potion-of-Flight/low-res/en_Pepper-and-Carrot_by-David-Revoy_E01P00.jpg",
+        "author": "David Revoy",
+        "summary": "Based on Pepper&Carrot by David Revoy, licensed under Creative Commons Attribution 4.0 International (CC BY 4.0).\nhttps://www.peppercarrot.com\nhttps://creativecommons.org/licenses/by/4.0/\nEpisode credits: https://www.peppercarrot.com/en/about/index.html#credits",
+        "chapters": [
+          {
+            "name": "Episode 1: First",
+            "path": "/en/webcomic/ep01_First.html",
+            "chapterNumber": 1
+          },
+          {
+            "name": "Episode 2: Sample",
+            "path": "/en/webcomic/ep02_Sample.html",
+            "chapterNumber": 2
+          }
+        ]
+      }
+    },
+    {
+      "call": {
+        "name": "parseChapter",
+        "path": "/en/webcomic/ep02_Sample.html"
+      },
+      "pages": [
+        {
+          "url": "https://www.peppercarrot.com/en/webcomic/ep02_Sample.html",
+          "body": [
+            "<img src='/cover.jpg' alt='Unrelated picture'>",
+            "<div class='webcomic-page'><img src='/0_sources/ep02_Sample/low-res/en_Test_P00.jpg'></div>",
+            "<div class='webcomic-page'><img src='/0_sources/ep02_Sample/low-res/en_Test_P01.jpg'></div>"
+          ]
+        }
+      ],
+      "value": {
+        "type": "pictures",
+        "urls": [
+          "https://www.peppercarrot.com/0_sources/ep02_Sample/low-res/en_Test_P00.jpg",
+          "https://www.peppercarrot.com/0_sources/ep02_Sample/low-res/en_Test_P01.jpg"
+        ]
+      }
+    }
+  ]
+}
