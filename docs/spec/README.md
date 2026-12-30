@@ -67,6 +67,15 @@ comic picture with its list row, which tells one picture from another.
 To verify this change, save every position as zero in a disposable
 worktree and confirm that both walk and `ReadingRestoreTest` fail.
 
+### Change note for checks on a test branch
+
+Run `checks` on each push to `test/reading-restore`, because that branch
+has no pull request to start it. Keep pull request and manual runs as
+they are. Drop this trigger once that branch merges.
+
+To verify this change, push to that branch and confirm that each job in
+`checks` starts.
+
 ## Open Questions
 
 None at this time.
