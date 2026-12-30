@@ -59,7 +59,7 @@ class ReadingRestoreTest {
             val vm = scope.reader(library.openReading(novel))
             val strip = checkNotNull(vm.ready().strip)
             vm.keepPlace(strip.spot(60), offsetPx = 20, finished = false)
-            // close at once, while that write is still pending.
+            // add no wait here. job must close while this write is pending.
             job.cancelAndJoin()
         }
 
@@ -75,7 +75,6 @@ class ReadingRestoreTest {
         assertEquals(want, start)
     }
 
-    /** Open a shelf on a file, then release that file. */
     private suspend fun <T> withLibrary(
         file: File,
         body: suspend CoroutineScope.(NovelLibrary) -> T
@@ -90,6 +89,7 @@ class ReadingRestoreTest {
                 body(NovelLibrary(store))
             }
         } finally {
+            // datastore allows one open store per file.
             io.coroutineContext.job.cancelAndJoin()
         }
     }

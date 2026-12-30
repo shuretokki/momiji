@@ -68,7 +68,7 @@ internal fun TiledPicture(
     } else {
         0.dp
     }
-    // device walks tell one picture from another by its list row.
+    // android/walks/restore.yaml finds pictures by this tag.
     val slot = Modifier.background(layout.background)
         .padding(bottom = gap)
         .semantics {

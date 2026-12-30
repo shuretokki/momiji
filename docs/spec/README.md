@@ -59,8 +59,8 @@ inventories alongside APKs. Stop publication if verification fails.
 
 ### Change note for reading restoration checks
 
-Prove that reopening restores a novel paragraph and a comic picture, not
-only that Continue appears. A device walk reads past an early position,
+Prove that reopening restores a novel paragraph and a comic picture. A
+Continue button alone proves neither. A device walk reads past an early position,
 restarts Momiji and checks that position before any scroll. Tag each
 comic picture with its list row, which tells one picture from another.
 

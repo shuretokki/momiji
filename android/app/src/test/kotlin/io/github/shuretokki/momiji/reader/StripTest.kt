@@ -49,7 +49,7 @@ class StripTest {
         val text = List(10) { words(1) }
         val chapter = ReadyChapter(ChapterPath("/1"), "", text)
         val strip = Strip(listOf(chapter))
-        // row 0 holds a title, which puts block 8 of 10 at index 8.
+        // row 0 holds a chapter title. block 8 of 10 sits at index 8.
         assertFalse(strip.reachesLoadAhead(7))
         assertTrue(strip.reachesLoadAhead(8))
         assertTrue(strip.reachesLoadAhead(9))

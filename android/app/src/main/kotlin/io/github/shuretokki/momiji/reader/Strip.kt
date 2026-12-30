@@ -36,7 +36,7 @@ internal data class Strip(val chapters: List<ReadyChapter>) {
      *
      * @param lastVisibleIndex Zero-based list index of a final visible
      *     item.
-     * @return True at or past 80% of the last chapter's content.
+     * @return True at or past 80% of content in a last loaded chapter.
      */
     fun reachesLoadAhead(lastVisibleIndex: Int) =
         lastVisibleIndex >= loadAheadIndex()

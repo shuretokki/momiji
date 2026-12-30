@@ -71,7 +71,7 @@ function installBuilds(device: string) {
 }
 
 /**
- * Run Maestro flows, then fail on any Momiji crash or ANR they caused.
+ * Run Maestro flows, then fail on any Momiji crash or ANR from a run.
  *
  * Installs test builds first and sets this process's exit code.
  *

@@ -15,7 +15,7 @@ const crash =
 const { spawnSync } = Bun;
 
 function fakeDevice(maestroExit: number, log: string) {
-  // Reflect.set, because no fake fits every overload of spawnSync.
+  // spyOn rejects a fake without all spawnSync overloads.
   Reflect.set(Bun, "spawnSync", (cmd: Array<string>) => {
     const exitCode = cmd.includes("maestro") ? maestroExit : 0;
     const out = cmd.includes("date")
