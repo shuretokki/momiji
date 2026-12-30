@@ -68,13 +68,17 @@ internal fun TiledPicture(
     } else {
         0.dp
     }
+    // device walks tell one picture from another by its list row.
     val slot = Modifier.background(layout.background)
         .padding(bottom = gap)
+        .semantics {
+            testTag = "comic-row-$listIndex"
+            testTagsAsResourceId = true
+        }
     ComicPicture(
         frame,
         { pages.retry(listIndex) },
         layout.rememberPictureVisibility(listIndex),
-        "comic-row-$listIndex",
         slot
     )
 }
@@ -87,7 +91,6 @@ internal fun TiledPicture(
  * @param frame Picture, known dimensions, load state, and zoom.
  * @param onRetry Requests another load for this picture.
  * @param onPixelsVisible Reports whether decoded pixels are visible.
- * @param tag Tells device tests which list row holds this picture.
  * @param modifier Layout for this slot and its trailing gap.
  */
 @Composable
@@ -95,7 +98,6 @@ private fun ComicPicture(
     frame: ComicFrame,
     onRetry: () -> Unit,
     onPixelsVisible: (Boolean) -> Unit,
-    tag: String,
     modifier: Modifier = Modifier
 ) {
     val image = frame.page?.image
@@ -114,11 +116,7 @@ private fun ComicPicture(
         Box(
             Modifier.fillMaxWidth().heightIn(h, h)
                 .clipToBounds()
-                .semantics {
-                    contentDescription = alt
-                    testTag = tag
-                    testTagsAsResourceId = true
-                }
+                .semantics { contentDescription = alt }
         ) {
             val fill = Modifier.matchParentSize()
             if (shown == null) {
