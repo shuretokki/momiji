@@ -57,6 +57,16 @@ Produce GitHub build provenance for signed APKs. Bind each inventory to
 its matching APK with a separate attestation. Publish proof bundles and
 inventories alongside APKs. Stop publication if verification fails.
 
+### Change note for reading restoration checks
+
+Prove that reopening restores a novel paragraph and a comic picture, not
+only that Continue appears. A device walk reads past an early position,
+restarts Momiji and checks that position before any scroll. Tag each
+comic picture with its list row, which tells one picture from another.
+
+To verify this change, save every position as zero in a disposable
+worktree and confirm that both walk and `ReadingRestoreTest` fail.
+
 ## Open Questions
 
 None at this time.

@@ -23,6 +23,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.testTag
+import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
@@ -72,6 +74,7 @@ internal fun TiledPicture(
         frame,
         { pages.retry(listIndex) },
         layout.rememberPictureVisibility(listIndex),
+        "comic-row-$listIndex",
         slot
     )
 }
@@ -84,6 +87,7 @@ internal fun TiledPicture(
  * @param frame Picture, known dimensions, load state, and zoom.
  * @param onRetry Requests another load for this picture.
  * @param onPixelsVisible Reports whether decoded pixels are visible.
+ * @param tag Tells device tests which list row holds this picture.
  * @param modifier Layout for this slot and its trailing gap.
  */
 @Composable
@@ -91,6 +95,7 @@ private fun ComicPicture(
     frame: ComicFrame,
     onRetry: () -> Unit,
     onPixelsVisible: (Boolean) -> Unit,
+    tag: String,
     modifier: Modifier = Modifier
 ) {
     val image = frame.page?.image
@@ -109,7 +114,11 @@ private fun ComicPicture(
         Box(
             Modifier.fillMaxWidth().heightIn(h, h)
                 .clipToBounds()
-                .semantics { contentDescription = alt }
+                .semantics {
+                    contentDescription = alt
+                    testTag = tag
+                    testTagsAsResourceId = true
+                }
         ) {
             val fill = Modifier.matchParentSize()
             if (shown == null) {
