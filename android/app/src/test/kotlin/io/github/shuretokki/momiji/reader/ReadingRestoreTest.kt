@@ -140,8 +140,7 @@ private class SessionStore(
     ) = session.keep(place, finished, learned)
 }
 
-private object ShelfCodec :
-    OkioSerializer<NovelShelf> {
+private object ShelfCodec : OkioSerializer<NovelShelf> {
     override val defaultValue = NovelShelfSerializer.defaultValue
 
     override suspend fun readFrom(source: BufferedSource) =
