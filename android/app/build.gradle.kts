@@ -166,6 +166,7 @@ dependencies {
     lintChecks(libs.compose.lint.checks)
     detektPlugins(libs.compose.rules.detekt)
     testImplementation(libs.junit)
+    testImplementation(libs.kotest.property)
     testImplementation(libs.mockwebserver)
     androidTestImplementation(libs.androidx.test.ext.junit)
     androidTestRuntimeOnly(libs.androidx.test.runner)

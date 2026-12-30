@@ -108,6 +108,19 @@ shortens a wait for results. Pull request and manual runs stay full.
 To verify this change, push to a listed branch and confirm that its
 `android` job runs `just quick` and skips both full steps.
 
+### Change note for generated backup and settings tests
+
+Generate libraries, backup files and settings, and check rules that hold
+for each one. Export then import keeps every portable field. Importing one
+file twice equals importing it once, and reading time never counts twice.
+Each valid backup setting applies, while junk keeps your current value.
+Reading time equals time with a chapter on screen. Add Kotest Property to
+JVM unit tests only, which keeps it out of every APK. A fixed seed gives
+one same set of cases on each run, and a failure prints its smallest one.
+
+To verify this change, add reading time on a repeat import in a disposable
+worktree and confirm that `BackupPropertyTest` fails.
+
 ## Open Questions
 
 None at this time.
