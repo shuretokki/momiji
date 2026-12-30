@@ -99,6 +99,15 @@ plugin fails.
 To verify this change, copy a plugin in a disposable worktree, reverse
 its picture order and confirm that only its chapter check fails.
 
+### Change note for quick push checks
+
+On a push, run `just quick` in place of a full Android check, APK builds
+and inventories. It keeps unit tests, ktlint, detekt and ast-grep, which
+shortens a wait for results. Pull request and manual runs stay full.
+
+To verify this change, push to a listed branch and confirm that its
+`android` job runs `just quick` and skips both full steps.
+
 ## Open Questions
 
 None at this time.

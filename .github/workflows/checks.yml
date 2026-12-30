@@ -188,9 +188,12 @@ jobs:
           if [[ ! -d "$ANDROID_HOME/platforms/android-37.2" ]]; then
             "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install 'platforms;android-37.2'
           fi
+      - name: Check Android quickly
+        if: github.event_name == 'push'
+        run: just quick
       - name: Check and build Android
-        if: steps.changes.outputs.skip != 'true'
+        if: github.event_name != 'push' && steps.changes.outputs.skip != 'true'
         run: just android android-release
       - name: Build and validate both inventories
         run: just sbom
-        if: steps.changes.outputs.skip != 'true'
+        if: github.event_name != 'push' && steps.changes.outputs.skip != 'true'
