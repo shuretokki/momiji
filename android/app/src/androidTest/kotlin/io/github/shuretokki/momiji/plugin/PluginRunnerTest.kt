@@ -82,11 +82,11 @@ class PluginRunnerTest {
                 test.targetContext,
                 PageLoader({ agent }, Dispatchers.IO)
             )
-        val passed =
+        val failed =
             sandbox.use {
-                ids.count { id ->
-                    val entry = index.first { it.id == id }
+                ids.filterNot { id ->
                     runCatching {
+                        val entry = index.first { it.id == id }
                         readApproving(it, entry, download(entry.url))
                     }
                         .onFailure { e ->
@@ -95,7 +95,7 @@ class PluginRunnerTest {
                         .isSuccess
                 }
             }
-        assertTrue("No plugin finished", passed > 0)
+        assertEquals("Plugins failed", emptyList<String>(), failed)
     }
 
     private suspend fun readApproving(
