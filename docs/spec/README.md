@@ -76,6 +76,15 @@ they are. Drop this trigger once that branch merges.
 To verify this change, push to that branch and confirm that each job in
 `checks` starts.
 
+### Change note for quick push checks
+
+On a push, run `just quick` in place of a full Android check, APK builds
+and inventories. It keeps unit tests, ktlint, detekt and ast-grep, which
+shortens a wait for results. Pull request and manual runs stay full.
+
+To verify this change, push to a listed branch and confirm that its
+`android` job runs `just quick` and skips both full steps.
+
 ## Open Questions
 
 None at this time.
