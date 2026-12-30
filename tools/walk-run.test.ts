@@ -12,10 +12,11 @@ const crash =
   "I/am_crash: [0,1830,io.github.shuretokki.momiji.speed,0," +
   "java.lang.IllegalStateException,Bad chapter,Reader.kt,42,0]";
 
+const { spawnSync } = Bun;
+
 function fakeDevice(maestroExit: number, log: string) {
-  spyOn(Bun, "spawnSync").mockImplementation(((
-    cmd: Array<string>,
-  ) => {
+  // Reflect.set, because no fake fits every overload of spawnSync.
+  Reflect.set(Bun, "spawnSync", (cmd: Array<string>) => {
     const exitCode = cmd.includes("maestro") ? maestroExit : 0;
     const out = cmd.includes("date")
       ? "1700000000.000000000"
@@ -27,10 +28,8 @@ function fakeDevice(maestroExit: number, log: string) {
       exitCode,
       stdout: Buffer.from(out),
     };
-  }) as unknown as typeof Bun.spawnSync);
-  return spyOn(process.stdout, "write").mockImplementation(
-    () => true,
-  );
+  });
+  return spyOn(process.stdout, "write").mockImplementation(() => true);
 }
 
 beforeEach(() => {
@@ -38,6 +37,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  Reflect.set(Bun, "spawnSync", spawnSync);
   mock.restore();
   process.exitCode = 0;
 });
