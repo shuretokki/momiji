@@ -108,6 +108,25 @@ shortens a wait for results. Pull request and manual runs stay full.
 To verify this change, push to a listed branch and confirm that its
 `android` job runs `just quick` and skips both full steps.
 
+### Change note for a test integrity gate
+
+A green job proves little when its tests never ran. After each test suite,
+check its JUnit reports in `reports/bun` or in Gradle's test results.
+Fail on a report that is missing, empty, cut short or older than its run,
+on any failure or skip, and on a test file with no test that ran. Upload
+each verdict and its reports, also after a failure.
+
+End `checks` with a `gate` job that always runs. It fails unless every
+other job succeeds and each suite has a passing verdict from that same run.
+A pull request that changes prose alone needs no Android verdict. Make
+`gate` a required check in repository settings. Screenshot and device tests
+have no verdict yet. Also run `checks` on each push to
+`test/integrity-gate` until that branch merges.
+
+To verify this change, run `bun test ./tools/gate.test.ts`. Then leave
+`./tools` out of `just test` in a disposable worktree and confirm that
+`bun tools/gate.ts check bun` fails and names each file left out.
+
 ## Open Questions
 
 None at this time.

@@ -240,10 +240,12 @@ lint-ts: (format "--check")
 format mode="--write":
     bunx --no-install oxfmt {{ mode }} host sdk test tools shared package.json tsconfig.json .config/text/commitlint.config.ts .config/lint/oxlint.config.ts .config/lint/oxlint-plugin.mjs .config/lint/.dependency-cruiser.cjs .config/lint/.dependency-cruiser-reporter.mjs .config/lint/knip.json
 
-# Run the Bun unit tests.
+junit := env("TEST_REPORT", "")
+
+# Run Bun unit tests. TEST_REPORT names a JUnit file to write.
 [group("checks")]
 test:
-    bun test ./test/unit ./tools
+    bun test ./test/unit ./tools {{ if junit == "" { "" } else { "--reporter=junit --reporter-outfile=" + junit } }}
 
 # Run the unit tests and enforce line and function coverage thresholds.
 [group("checks")]

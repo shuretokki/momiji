@@ -3,7 +3,10 @@ name: checks
 on:
   pull_request:
   push:
-    branches: [test/reading-restore, test/plugin-gate]
+    branches:
+      - test/reading-restore
+      - test/plugin-gate
+      - test/integrity-gate
   workflow_dispatch:
 
 permissions: {}
@@ -127,20 +130,37 @@ jobs:
           key: bun-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('bun.lock') }}
       - name: Install Bun dependencies
         run: nix develop --command bun install --frozen-lockfile
+      - name: Start TypeScript test evidence
+        run: nix develop --command bun tools/gate.ts start bun
       - name: Run TypeScript and shared source checks
         timeout-minutes: 15
+        env:
+          TEST_REPORT: reports/bun/junit.xml
         run: |
           nix develop --command just \
             --shell timeout \
             --shell-arg=--verbose --shell-arg=--kill-after=5s --shell-arg=300s \
             --shell-arg=bash --shell-arg=-euo --shell-arg=pipefail --shell-arg=-c \
             typecheck lint-ts test coverage knip ast-grep sync-check depcruise semgrep </dev/null
+      - name: Check TypeScript test reports
+        if: ${{ !cancelled() }}
+        run: nix develop --command bun tools/gate.ts check bun
+      - name: Publish TypeScript test evidence
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: evidence-bun
+          path: reports/gate/bun
+          if-no-files-found: error
+          overwrite: true
 
   android:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
       contents: read
+    outputs:
+      skip: ${{ steps.changes.outputs.skip }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -188,6 +208,9 @@ jobs:
           if [[ ! -d "$ANDROID_HOME/platforms/android-37.2" ]]; then
             "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install 'platforms;android-37.2'
           fi
+      - name: Start Android test evidence
+        if: steps.changes.outputs.skip != 'true'
+        run: bun tools/gate.ts start android
       - name: Check Android quickly
         if: github.event_name == 'push'
         run: just quick
@@ -197,3 +220,52 @@ jobs:
       - name: Build and validate both inventories
         run: just sbom
         if: github.event_name != 'push' && steps.changes.outputs.skip != 'true'
+      - name: Check Android test reports
+        if: ${{ !cancelled() && steps.changes.outputs.skip != 'true' }}
+        run: bun tools/gate.ts check android
+      - name: Publish Android test evidence
+        if: ${{ !cancelled() && steps.changes.outputs.skip != 'true' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: evidence-android
+          path: reports/gate/android
+          if-no-files-found: error
+          overwrite: true
+
+  gate:
+    if: always()
+    needs:
+      - reuse
+      - typos
+      - zizmor
+      - lychee
+      - lint
+      - rumdl
+      - gitleaks
+      - typescript
+      - android
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: jdx/mise-action@3277a0f272901982804abc53abd93520db809be4 # v5.4.0
+        with:
+          version: 2026.11.14
+          install_args: bun
+          cache: true
+      - name: Install Bun dependencies
+        run: bun install --frozen-lockfile
+      - name: Collect test evidence
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: evidence-*
+          path: reports/gate/all
+          merge-multiple: true
+      - name: Judge every job and test report
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+        run: bun tools/gate.ts verdict reports/gate/all
