@@ -70,7 +70,16 @@ function installBuilds(device: string) {
   }
 }
 
-function runWalk(flow: string, device: string) {
+/**
+ * Run Maestro flows, then fail on any Momiji crash or ANR they caused.
+ *
+ * Installs test builds first and sets this process's exit code.
+ *
+ * @param flow - Maestro flow file or folder.
+ * @param device - ADB serial of a disposable device.
+ * @throws Error if a build or an ADB command fails.
+ */
+export function runWalk(flow: string, device: string) {
   installBuilds(device);
   const win = process.platform === "win32";
   const cli = win ? "adb.exe" : "adb";
