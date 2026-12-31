@@ -10,11 +10,18 @@ appId: io.github.shuretokki.momiji.speed
 - assertVisible: "Sample paragraph 1\\..*"
 - tapOn: "Sample paragraph 1\\..*"
 - assertNotVisible: "Back"
-- scrollUntilVisible:
-    element: "Sample paragraph 60\\..*"
-    centerElement: true
-    speed: 60
-    timeout: 120000
+- repeat:
+    times: 40
+    while:
+      notVisible: "Sample paragraph 60\\..*"
+    commands:
+      - swipe:
+          start: "50%, 62%"
+          end: "50%, 37%"
+          duration: 1000
+- assertVisible:
+    text: "Sample paragraph 60\\..*"
+    label: "Reach novel paragraph before saving"
 - back
 - extendedWaitUntil:
     visible: "Remove from library"
@@ -53,7 +60,7 @@ appId: io.github.shuretokki.momiji.speed
 - launchApp
 - tapOn: "Library"
 - tapOn: "All titles"
-- tapOn: "B Sample Comic"
+- tapOn: "B Sample Comic, Comic"
 - tapOn: "Continue.*"
 - extendedWaitUntil:
     visible:
