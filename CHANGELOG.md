@@ -1,3 +1,22 @@
+## 0.0.6 (2026-12-31)
+
+### Features
+
+- redesign about and translation, and save illustrations
+- choose quality for expanded novel and comic covers
+- smooth cover transitions and follow back gestures
+
+### Fixes
+
+- Keep cached thumbnails from replacing full-size covers
+- Use less memory when sharpening opaque covers
+- Keep your translation view open when you rotate your phone
+
+#### Allow a language pack download over mobile data once
+
+See an estimated download size before you decide. If a download times out,
+try again from translation settings.
+
 ## 0.0.5 (2026-12-29)
 
 ### Fixes
