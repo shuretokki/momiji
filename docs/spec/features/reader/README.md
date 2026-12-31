@@ -30,15 +30,28 @@ they are working with and finish its check inside Momiji.
 Applies to Android. A future reader can reuse these behavior rules and
 specify its platform interactions separately.
 
+#### REQ: save-picture
+
+Long-press a loaded novel illustration to choose a destination in
+Android’s file picker. Save its original bytes, including embedded
+pictures. Keep normal taps, scrolling and comic gestures unchanged.
+Offer this action in original and translated chapters.
+
 #### REQ: translate-chapter
 
 Offer on-device chapter translation in an optional offline APK. Keep
 standard installs free of its controls, language engine and downloads.
-Both builds share one app identity and library. Ask for two
-different languages and permission to download missing packs over Wi-Fi.
+Both builds share one app identity and library. In chapters with prose,
+offer Translate chapter and Open title details in a reader control menu.
+Show From and To side by side. Require two different languages.
+Download missing packs over Wi-Fi by default.
+Show a size estimate before offering mobile data for one attempt.
+After two minutes waiting for packs, offer a retry. Each retry and
+new translation starts with mobile data off.
 Keep the original available and leave saved chapter content unchanged.
 Start with the full translation. Paragraph pairs place each original
 above its translation, showing pictures and dividers only once.
+Keep completed translations and reading views across rotation.
 Dismissal stops translation. Allow retry after a failure.
 
 #### REQ: saved-position
@@ -149,15 +162,30 @@ value is missing, unknown, or invalid.
 
 <!-- One or more Given/When/Then criteria per REQ. -->
 
+### AC: save-picture
+
+**Given** a novel with embedded and remote pictures, **when** a reader
+holds a loaded picture and chooses a file, **then** save matching bytes
+with a suitable extension and report success. Cancel without saving.
+Repeat in a translated chapter. Verify a quick tap toggles reader controls,
+scrolling opens no picker and comic pages keep their zoom gestures.
+
 ### AC: translate-chapter
 
-**Given** an optimized offline build and a novel chapter, **when** a reader chooses two languages
+**Given** an optimized offline build and a novel chapter, **when** a
+reader opens Menu → Translate chapter, chooses two languages
 and confirms translation, **then** translate its text on device in
 reading order, keeping pictures in place. Open in Full chapter view.
-Switch to Paragraph pairs and Original without losing the visible
-paragraph or starting another translation. Dismiss the sheet. With packs installed, repeat offline.
+Switch to Pairs and Original without losing your visible paragraph
+or starting another translation. Rotate your device and verify that
+your selected view stays open. Close this sheet. With packs installed,
+repeat offline.
 With a missing pack, cancel while waiting for Wi-Fi and check that
-the original remains readable.
+your original remains readable.
+
+Verify that mobile data starts off. Allow it for one translation.
+Check that a retry or new request needs fresh consent. Leave a pack
+unavailable for two minutes and verify that Retry appears.
 
 Install a standard APK over an offline build of that version. Verify
 saved titles and progress remain available and translation controls

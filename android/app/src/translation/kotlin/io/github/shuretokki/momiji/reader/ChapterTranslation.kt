@@ -9,8 +9,18 @@ import java.util.Locale
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.tasks.await
+import kotlinx.coroutines.withTimeoutOrNull
 
 private const val PASSAGE_LIMIT = 1_000
+private const val PACK_WAIT_MS = 120_000L
+
+internal val canTranslate: (ReadyChapter) -> Boolean = { chapter ->
+    chapter.blocks.any {
+        it is ChapterBlock.Paragraph ||
+            it is ChapterBlock.Heading ||
+            it is ChapterBlock.Quote
+    }
+}
 
 internal enum class PassageLanguage(val tag: String) {
     Chinese(TranslateLanguage.CHINESE),
@@ -29,23 +39,27 @@ internal enum class PassageLanguage(val tag: String) {
  * @param chapter Visible chapter to read without changing its source.
  * @param source Language the reader selected for this chapter.
  * @param target Language to display in the translation sheet.
- * @param progress Reports the current one-based block index.
- * @return A separate chapter with the original block indices.
+ * @param mobile Allow mobile data for this request only.
+ * @param progress Reports each one-based block index.
+ * @return A translated copy, or null if waiting for packs timed out.
  */
 internal suspend fun translateChapter(
     chapter: ReadyChapter,
     source: PassageLanguage,
     target: PassageLanguage,
+    mobile: Boolean,
     progress: (Int) -> Unit
-): ReadyChapter {
+): ReadyChapter? {
     require(source != target)
     val options = TranslatorOptions.Builder()
         .setSourceLanguage(source.tag)
         .setTargetLanguage(target.tag)
         .build()
-    val wifi = DownloadConditions.Builder().requireWifi().build()
     return Translation.getClient(options).use { client ->
-        client.downloadModelIfNeeded(wifi).await()
+        withTimeoutOrNull(PACK_WAIT_MS) {
+            client.downloadModelIfNeeded(packConditions(mobile)).await()
+            Unit
+        } ?: return null
         val translated = chapter.blocks.mapIndexed { index, block ->
             currentCoroutineContext().ensureActive()
             progress(index + 1)
@@ -53,6 +67,18 @@ internal suspend fun translateChapter(
         }
         chapter.copy(blocks = translated)
     }
+}
+
+/**
+ * Limit pack downloads to Wi-Fi unless a reader opts in.
+ *
+ * @param mobile Allow mobile data for this translation.
+ * @return Network requirements for ML Kit.
+ */
+internal fun packConditions(mobile: Boolean): DownloadConditions {
+    val builder = DownloadConditions.Builder()
+    if (!mobile) return builder.requireWifi().build()
+    return builder.build()
 }
 
 /**

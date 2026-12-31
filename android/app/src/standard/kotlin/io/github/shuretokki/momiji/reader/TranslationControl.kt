@@ -1,7 +1,9 @@
 package io.github.shuretokki.momiji.reader
 
-import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.runtime.Composable
 
+internal val canTranslate: (ReadyChapter) -> Boolean = { false }
+
 internal val TranslationControl:
-    @Composable (ReaderState, LazyListState) -> Unit = { _, _ -> }
+    @Composable (Spot, ReaderSettings, ReaderLinks) -> Unit =
+    { _, _, _ -> }

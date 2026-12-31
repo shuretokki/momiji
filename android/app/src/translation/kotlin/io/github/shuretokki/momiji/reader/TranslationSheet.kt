@@ -3,8 +3,12 @@ package io.github.shuretokki.momiji.reader
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
@@ -14,72 +18,90 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.google.mlkit.common.MlKitException
 import io.github.shuretokki.momiji.R
+import io.github.shuretokki.momiji.design.AnchoredMenu
 import io.github.shuretokki.momiji.design.ButtonLook
+import io.github.shuretokki.momiji.design.ButtonSize
 import io.github.shuretokki.momiji.design.MenuRow
 import io.github.shuretokki.momiji.design.MenuRows
 import io.github.shuretokki.momiji.design.MenuSetting
 import io.github.shuretokki.momiji.design.MomijiButton
 import io.github.shuretokki.momiji.design.MomijiSheet
 import io.github.shuretokki.momiji.design.MomijiTheme
+import io.github.shuretokki.momiji.design.PageChip
+import io.github.shuretokki.momiji.design.PlainIconButton
+import io.github.shuretokki.momiji.design.SettingGroup
+import io.github.shuretokki.momiji.design.Spinner
+import io.github.shuretokki.momiji.design.SpinnerSize
+import io.github.shuretokki.momiji.design.SwitchSetting
 import io.github.shuretokki.momiji.design.shapeHeight
 import io.github.shuretokki.momiji.shared.Dimens
 import java.util.Locale
 
 /**
- * Offer translation only for novel text in the visible chapter.
+ * Open chapter actions without changing reading position.
  *
- * @param state Loaded reader content and typography.
- * @param place Current position in a strip of chapters.
+ * @param spot Visible chapter and position at menu selection.
+ * @param settings Typography for translated text.
+ * @param links Open title details or save a novel illustration.
+ * @param session Keep this sheet in memory while a reader rotates.
  */
 @Composable
 internal fun TranslationControl(
-    state: ReaderState,
-    place: LazyListState
+    spot: Spot,
+    settings: ReaderSettings,
+    links: ReaderLinks,
+    session: TranslationSession = viewModel { TranslationSession() }
 ) {
-    val settings = state.settings
-    val strip = state.strip
-    if (settings == null || strip == null) return
-    val chapter by remember(strip, place) {
-        derivedStateOf {
-            strip.spot(place.firstVisibleItemIndex).chapter
+    AnchoredMenu({ open ->
+        MomijiButton(
+            stringResource(R.string.translate_menu),
+            open,
+            look = ButtonLook.Quiet,
+            size = ButtonSize.Compact
+        )
+    }, title = spot.chapter.title) { close ->
+        val translate = R.string.translate_chapter
+        MenuRows(listOf(translate, R.string.open_novel)) { id ->
+            MenuRow(stringResource(id), {
+                close()
+                if (id == translate) {
+                    session.shown = TranslationState(spot)
+                } else {
+                    links.onNovel()
+                }
+            })
         }
     }
-    val available = remember(chapter) {
-        chapter.blocks.any {
-            it is ChapterBlock.Paragraph ||
-                it is ChapterBlock.Heading ||
-                it is ChapterBlock.Quote
-        }
-    }
-    if (!available) return
-    var shown by remember(chapter.path) { mutableStateOf<Spot?>(null) }
-    MomijiButton(
-        stringResource(R.string.translate_chapter),
-        { shown = strip.spot(place.firstVisibleItemIndex) },
-        Modifier.fillMaxWidth(),
-        ButtonLook.Quiet
-    )
-    shown?.let { spot ->
-        MomijiSheet({ shown = null }) { end ->
-            TranslationSheet(spot, settings) { end {} }
+    val state = session.shown
+    if (state != null && state.spot.chapter.path == spot.chapter.path) {
+        MomijiSheet({ session.shown = null }) { end ->
+            TranslationSheet(state, settings, links.onSave) { end {} }
         }
     }
 }
 
-private class TranslationState {
+internal class TranslationSession : ViewModel() {
+    var shown by mutableStateOf<TranslationState?>(null)
+}
+
+internal class TranslationState(val spot: Spot) {
+    var view by mutableStateOf(TranslationView.Chapter)
     var target by mutableStateOf(
         PassageLanguage.entries.find {
             Locale.forLanguageTag(it.tag).language ==
@@ -93,21 +115,34 @@ private class TranslationState {
             PassageLanguage.English
         }
     )
+    val languages: String
+        get() = "${source.label} → ${target.label}"
     var working by mutableStateOf(false)
+    var mobile by mutableStateOf(false)
+    val packHint: Int
+        get() = if (mobile) {
+            R.string.translate_wait_mobile
+        } else {
+            R.string.translate_wait
+        }
     var failed by mutableStateOf(false)
     var progress by mutableIntStateOf(0)
     var result by mutableStateOf<ReadyChapter?>(null)
 
-    suspend fun start(chapter: ReadyChapter) {
+    /** Translate this chapter and reset mobile permission on exit. */
+    suspend fun start() {
+        val chapter = spot.chapter
         failed = false
         progress = 0
         try {
-            result = translateChapter(chapter, source, target) {
+            result = translateChapter(chapter, source, target, mobile) {
                 progress = it
             }
+            failed = result == null
         } catch (_: MlKitException) {
             failed = true
         } finally {
+            mobile = false
             working = false
         }
     }
@@ -115,38 +150,40 @@ private class TranslationState {
 
 @Composable
 private fun TranslationSheet(
-    spot: Spot,
+    state: TranslationState,
     settings: ReaderSettings,
+    onSave: SavePicture,
     close: () -> Unit
 ) {
-    val state = remember(spot.chapter.path) { TranslationState() }
-    val result = state.result
-    if (result != null) {
-        TranslationResult(spot, result, settings, close)
+    val spot = state.spot
+    if (state.result != null) {
+        TranslationResult(state, settings, onSave, close)
         return
     }
     Column(
-        Modifier.verticalScroll(rememberScrollState())
+        Modifier.fillMaxWidth().verticalScroll(rememberScrollState())
             .padding(Dimens.spaceMd),
-        Arrangement.spacedBy(Dimens.spaceSm),
-        Alignment.CenterHorizontally
+        Arrangement.spacedBy(Dimens.spaceTile)
     ) {
-        Text(spot.chapter.title, style = MomijiTheme.text.heading)
+        TranslationHeading(
+            stringResource(R.string.translate_chapter),
+            spot.chapter.title,
+            close
+        )
         if (state.working) {
-            LaunchedEffect(state) { state.start(spot.chapter) }
-            val total = spot.chapter.blocks.size
-            TranslationProgress(state.progress, total)
+            LaunchedEffect(state) { state.start() }
+            TranslationProgress(state, spot.chapter.blocks.size)
+            MomijiButton(
+                stringResource(R.string.plugins_cancel),
+                close,
+                Modifier.fillMaxWidth(),
+                ButtonLook.Quiet
+            )
         } else {
             TranslationOptions(state)
-        }
-        MomijiButton(
-            stringResource(R.string.plugins_cancel),
-            close,
-            look = ButtonLook.Plain
-        )
-        if (!state.working) {
             Text(
                 stringResource(R.string.translate_terms),
+                color = MomijiTheme.colors.textSoft,
                 style = MomijiTheme.text.label
             )
         }
@@ -154,53 +191,127 @@ private fun TranslationSheet(
 }
 
 @Composable
-private fun TranslationProgress(current: Int, total: Int) {
-    val message = if (current == 0) {
-        stringResource(R.string.translate_wait)
-    } else {
-        stringResource(R.string.translate_progress, current, total)
+private fun TranslationHeading(
+    title: String,
+    note: String,
+    close: () -> Unit
+) = Row(verticalAlignment = Alignment.CenterVertically) {
+    Column(Modifier.weight(1f)) {
+        Text(
+            title,
+            Modifier.semantics { heading() },
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+            style = MomijiTheme.text.heading
+        )
+        Text(
+            note,
+            color = MomijiTheme.colors.textSoft,
+            style = MomijiTheme.text.note
+        )
     }
-    Text(message)
+    PlainIconButton(
+        R.drawable.solar_close,
+        stringResource(R.string.translate_close),
+        close
+    )
 }
+
+@Composable
+private fun TranslationProgress(state: TranslationState, total: Int) =
+    Column(verticalArrangement = Arrangement.spacedBy(Dimens.spaceSm)) {
+        val done = state.progress
+        val packs = done == 0
+        val message = if (packs) {
+            stringResource(R.string.translate_preparing)
+        } else {
+            stringResource(R.string.translate_progress, done, total)
+        }
+        Row(
+            Modifier.fillMaxWidth().padding(vertical = Dimens.spaceMd),
+            Arrangement.spacedBy(Dimens.spaceMd),
+            Alignment.CenterVertically
+        ) {
+            Spinner(size = SpinnerSize.Page)
+            Column {
+                Text(message, style = MomijiTheme.text.name)
+                Text(
+                    state.languages,
+                    style = MomijiTheme.text.note,
+                    color = MomijiTheme.colors.textSoft
+                )
+            }
+        }
+        if (packs) {
+            Text(
+                stringResource(state.packHint),
+                style = MomijiTheme.text.note,
+                color = MomijiTheme.colors.textSoft
+            )
+        }
+    }
 
 @Composable
 private fun TranslationOptions(state: TranslationState) = Column(
     Modifier.fillMaxWidth(),
-    Arrangement.spacedBy(Dimens.spaceSm)
+    Arrangement.spacedBy(Dimens.spaceTile)
 ) {
-    val from = stringResource(R.string.translate_source)
-    val to = stringResource(R.string.translate_target)
-    LanguageMenu(from, state.source) {
-        state.source = it
+    Row(horizontalArrangement = Arrangement.spacedBy(Dimens.spaceSm)) {
+        SettingGroup(null, Modifier.weight(1f)) {
+            LanguageMenu(R.string.translate_source, state.source) {
+                state.source = it
+            }
+        }
+        SettingGroup(null, Modifier.weight(1f)) {
+            LanguageMenu(R.string.translate_target, state.target) {
+                state.target = it
+            }
+        }
     }
-    LanguageMenu(to, state.target) {
-        state.target = it
+    SettingGroup(null) {
+        SwitchSetting(
+            stringResource(R.string.translate_mobile),
+            state.mobile,
+            { state.mobile = it }
+        )
     }
-    Text(stringResource(R.string.translate_consent))
-    if (state.failed) Text(stringResource(R.string.translate_error))
-    val action = if (state.failed) {
-        R.string.retry
-    } else {
-        R.string.translate_action
+    Text(
+        stringResource(R.string.translate_consent),
+        color = MomijiTheme.colors.textSoft,
+        style = MomijiTheme.text.note
+    )
+    TranslationAction(state)
+}
+
+@Composable
+private fun TranslationAction(state: TranslationState) = Column(
+    verticalArrangement = Arrangement.spacedBy(Dimens.spaceSm)
+) {
+    if (state.failed) {
+        Text(
+            stringResource(R.string.translate_error),
+            color = MomijiTheme.colors.error
+        )
     }
-    MomijiButton(
-        if (state.source == state.target) {
-            null
-        } else {
-            { state.working = true }
-        },
-        Modifier.fillMaxWidth()
-    ) {
+    val action =
+        if (state.failed) R.string.retry else R.string.translate_action
+    val run = { state.working = true }
+    val start = run.takeUnless { state.source == state.target }
+    MomijiButton(start, Modifier.fillMaxWidth()) {
         Text(stringResource(action))
     }
 }
 
 @Composable
 private fun LanguageMenu(
-    title: String,
+    title: Int,
     selected: PassageLanguage,
     pick: (PassageLanguage) -> Unit
-) = MenuSetting(title, selected.label) { close ->
+) = MenuSetting(
+    stringResource(title),
+    selected.label,
+    pickedBelowLabel = true
+) { close ->
     MenuRows(PassageLanguage.entries) { language ->
         MenuRow(
             language.label,
@@ -213,67 +324,74 @@ private fun LanguageMenu(
     }
 }
 
-private enum class TranslationView(val label: Int) {
+internal enum class TranslationView(val label: Int) {
     Chapter(R.string.translate_full),
     Paired(R.string.translate_pairs),
     Original(R.string.translate_original)
 }
 
 @Composable
-private fun TranslationViewMenu(
-    view: TranslationView,
-    pick: (TranslationView) -> Unit
-) = MenuSetting(
-    stringResource(R.string.translate_layout),
-    stringResource(view.label)
-) { close ->
-    MenuRows(TranslationView.entries) { choice ->
-        MenuRow(
-            stringResource(choice.label),
-            {
-                pick(choice)
-                close()
-            },
-            choice == view
-        )
+private fun TranslationResult(
+    state: TranslationState,
+    settings: ReaderSettings,
+    onSave: SavePicture,
+    close: () -> Unit
+) {
+    val spot = state.spot
+    val view = state.view
+    val start = (spot.item - FIRST_CHAPTER_BLOCK_INDEX)
+        .coerceIn(0, spot.chapter.blocks.lastIndex)
+    val scroll = rememberLazyListState(start)
+    val style = readingStyle(settings)
+    val original = view == TranslationView.Original
+    val shown = if (original) spot.chapter else state.result ?: return
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        BoxWithConstraints {
+            Column(
+                Modifier.fillMaxWidth().heightIn(max = maxHeight / 2)
+                    .verticalScroll(rememberScrollState())
+                    .padding(Dimens.spaceMd),
+                Arrangement.spacedBy(Dimens.spaceTile),
+                Alignment.CenterHorizontally
+            ) {
+                val title = spot.chapter.title
+                TranslationHeading(title, state.languages, close)
+                TranslationViews(state, scroll)
+                if (!original) GoogleBadge()
+            }
+        }
+        LazyColumn(Modifier.weight(1f), scroll) {
+            val paired = view == TranslationView.Paired
+            val pair = spot.chapter.takeIf { paired }
+            val pics = ChapterPictures(onSave)
+            blocks(shown, settings, style, pics, pair)
+        }
     }
 }
 
 @Composable
-private fun TranslationResult(
-    spot: Spot,
-    translated: ReadyChapter,
-    settings: ReaderSettings,
-    close: () -> Unit
+private fun TranslationViews(
+    state: TranslationState,
+    scroll: LazyListState
+) = FlowRow(
+    Modifier.fillMaxWidth(),
+    horizontalArrangement = Arrangement.spacedBy(Dimens.spaceSm)
 ) {
-    var view by remember { mutableStateOf(TranslationView.Chapter) }
-    val original = view == TranslationView.Original
-    val start = (spot.item - FIRST_CHAPTER_BLOCK_INDEX)
-        .coerceIn(0, translated.blocks.lastIndex)
-    val scroll = rememberLazyListState(start)
-    val style = readingStyle(settings)
-    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        TranslationViewMenu(view) { next ->
-            if (next != view) {
+    for (choice in TranslationView.entries) {
+        val label = stringResource(choice.label)
+        PageChip(label, choice == state.view, {
+            if (choice != state.view) {
                 scroll.requestScrollToItem(scroll.firstVisibleItemIndex)
-                view = next
+                state.view = choice
             }
-        }
-        if (!original) {
-            Image(
-                painterResource(R.drawable.google_translate),
-                stringResource(R.string.translate_badge),
-                Modifier.background(Color.White).padding(Dimens.spaceXs)
-                    .shapeHeight(Dimens.spaceMd)
-            )
-        }
-        LazyColumn(Modifier.weight(1f), scroll) {
-            val shown = if (original) spot.chapter else translated
-            val pair = spot.chapter.takeIf {
-                view == TranslationView.Paired
-            }
-            blocks(shown, settings, style, original = pair)
-        }
-        MomijiButton(stringResource(R.string.verify_done), close)
+        })
     }
 }
+
+@Composable
+private fun GoogleBadge() = Image(
+    painterResource(R.drawable.google_translate),
+    stringResource(R.string.translate_badge),
+    Modifier.background(Color.White).padding(Dimens.spaceXs)
+        .shapeHeight(Dimens.spaceMd)
+)

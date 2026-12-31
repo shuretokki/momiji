@@ -140,12 +140,6 @@ private fun DataSettings(
             R.drawable.solar_notebook_bookmark,
             content.hiddenCount.toString()
         )
-        LinkSetting(
-            stringResource(R.string.about),
-            { callbacks.onOpen(SettingsTopic.About) },
-            R.drawable.solar_info_circle,
-            version
-        )
     }
     Text(
         stringResource(R.string.backup_note),
@@ -153,6 +147,14 @@ private fun DataSettings(
         color = MomijiTheme.colors.textSoft,
         style = MomijiTheme.text.label
     )
+    SettingGroup(null, Modifier.padding(top = Dimens.spaceSm)) {
+        LinkSetting(
+            stringResource(R.string.about),
+            { callbacks.onOpen(SettingsTopic.About) },
+            R.drawable.solar_info_circle,
+            version
+        )
+    }
 }
 
 internal data class SettingsState(
