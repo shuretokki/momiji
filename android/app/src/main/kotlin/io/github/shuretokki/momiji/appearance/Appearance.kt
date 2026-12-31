@@ -20,6 +20,7 @@ data class Appearance(
     val vibration: Boolean = true,
     val kindLabel: KindLabel = KindLabel.Above,
     val homeTop: HomeTop = HomeTop.Cover,
+    val coverQuality: CoverQuality = CoverQuality.Auto,
     val continueInNavigation: Boolean = navigation ==
         NavigationStyle.Split
 ) {
@@ -92,3 +93,6 @@ enum class KindLabel {
 
 @Serializable
 enum class HomeTop { Cover, Card }
+
+@Serializable
+enum class CoverQuality { Auto, High, Original }

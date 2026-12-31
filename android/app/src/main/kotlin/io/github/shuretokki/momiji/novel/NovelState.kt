@@ -1,5 +1,6 @@
 package io.github.shuretokki.momiji.novel
 
+import io.github.shuretokki.momiji.appearance.CoverQuality
 import io.github.shuretokki.momiji.content.FIRST_CHAPTER_PAGE
 import io.github.shuretokki.momiji.library.NovelRecord
 import io.github.shuretokki.momiji.plugin.ChapterLink
@@ -18,7 +19,8 @@ internal data class NovelState(
     val chapters: List<ChapterLink> = emptyList(),
     /** Local library record, or null when this device has none. */
     val record: NovelRecord? = null,
-    val sourceKind: TitleKind = TitleKind.Novel
+    val sourceKind: TitleKind = TitleKind.Novel,
+    val coverQuality: CoverQuality = CoverQuality.Auto
 ) {
     val title get() = novel?.name?.ifBlank { route.name } ?: route.name
     val kind get() = novel?.kind ?: route.kind ?: record?.knownKind

@@ -11,6 +11,7 @@ import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavKey
 import io.github.shuretokki.momiji.R
+import io.github.shuretokki.momiji.appearance.Appearance
 import io.github.shuretokki.momiji.browse.AuthorNovels
 import io.github.shuretokki.momiji.browse.BrowseCallbacks
 import io.github.shuretokki.momiji.browse.BrowseScreen
@@ -143,12 +144,14 @@ private fun knownGenres(plugins: PluginStore): GenreGroups {
  * Register source catalogs and full novel pages in one provider.
  *
  * @param stack Back stack for source links, novel pages, and Back.
+ * @param appearance Display preferences for expanded covers.
  */
 internal fun EntryProviderScope<NavKey>.novelEntries(
-    stack: NavBackStack<NavKey>
+    stack: NavBackStack<NavKey>,
+    appearance: State<Appearance>
 ) {
     sourceEntry(stack)
-    novelEntry(stack)
+    novelEntry(stack, appearance)
 }
 
 private fun EntryProviderScope<NavKey>.sourceEntry(

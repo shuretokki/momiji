@@ -61,6 +61,7 @@
     <string name="appearance_mode">Mode</string>
     <string name="appearance_style">Style</string>
     <string name="appearance_corners">Corners</string>
+    <string name="cover_quality">Cover quality</string>
     <string name="continue_in_navigation">Continue in navigation</string>
     <string name="back">Back</string>
     <string name="colour">Colour</string>
@@ -528,6 +529,11 @@
     <string-array name="corners">
         <item>Round</item>
         <item>Square</item>
+    </string-array>
+    <string-array name="cover_qualities">
+        <item>Auto</item>
+        <item>High</item>
+        <item>Original</item>
     </string-array>
     <string-array name="appearance_schemes">
         <item>Wallpaper</item>

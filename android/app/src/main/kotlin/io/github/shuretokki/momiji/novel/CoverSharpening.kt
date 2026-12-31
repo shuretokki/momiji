@@ -4,6 +4,7 @@ import android.graphics.Bitmap
 import coil3.size.Size
 import coil3.size.pxOrElse
 import coil3.transform.Transformation
+import io.github.shuretokki.momiji.appearance.CoverQuality
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.ceil
@@ -14,8 +15,9 @@ import kotlin.math.sin
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 
-internal object CoverSharpening : Transformation() {
-    override val cacheKey = "sharpened"
+internal class CoverSharpening(private val quality: CoverQuality) :
+    Transformation() {
+    override val cacheKey = "sharpened:$quality"
 
     override suspend fun transform(input: Bitmap, size: Size): Bitmap {
         val w = size.width.pxOrElse { 0 }
@@ -26,7 +28,12 @@ internal object CoverSharpening : Transformation() {
         val fill = ceil(h / ratio).toInt()
         val dst = maxOf(w, fill).coerceAtMost(MAX_WIDTH_PX)
         val area = dst * ceil(dst * ratio)
-        val skip = width >= dst * MIN_WIDTH_RATIO || area > MAX_AREA_PX2
+        val limit = when (quality) {
+            CoverQuality.Auto -> dst * MIN_WIDTH_RATIO
+            CoverQuality.High -> dst.toDouble()
+            CoverQuality.Original -> 0.0
+        }
+        val skip = width >= limit || area > MAX_AREA_PX2
         return if (skip) input else sharpenBitmap(input, dst)
     }
 }
@@ -77,20 +84,15 @@ internal fun enlargeCover(
 ): IntArray {
     val ratio = height.toDouble() / width
     val rows = (ratio * targetWidth).roundToInt().coerceAtLeast(1)
+    checkActive()
     val cover = IntArray(targetWidth * rows)
     val plane = FloatArray(cover.size)
     val scratch = FloatArray(cover.size)
-    val alpha = FloatArray(cover.size)
     val taps = LANCZOS_RADIUS_PX * 2
     val x = Kernel(width, targetWidth, taps, ::lanczos)
     val y = Kernel(height, rows, taps, ::lanczos)
-    for (i in pixels.indices) {
-        alpha[i] = (pixels[i] ushr ALPHA_SHIFT_BITS).toFloat()
-    }
-    filterPlane(alpha, scratch, x, y, checkActive)
-    for (i in cover.indices) {
-        cover[i] = clampByte(alpha[i].roundToInt()) shl ALPHA_SHIFT_BITS
-        alpha[i] = 1f / alpha[i].coerceAtLeast(HALF.toFloat())
+    val alpha = inverseAlpha(pixels, cover) {
+        filterPlane(it, scratch, x, y, checkActive)
     }
     for (bits in RED_SHIFT_BITS downTo 0 step CHANNEL_BITS) {
         for (i in pixels.indices) {
@@ -100,12 +102,34 @@ internal fun enlargeCover(
         }
         filterPlane(plane, scratch, x, y, checkActive)
         for (i in cover.indices) {
-            val c = clampByte((plane[i] * alpha[i]).roundToInt())
+            val scale = alpha?.get(i) ?: (1f / CHANNEL_MAX)
+            val c = clampByte((plane[i] * scale).roundToInt())
             cover[i] = cover[i] or (c shl bits)
         }
     }
     unsharp(cover, targetWidth, plane, scratch, checkActive)
     return cover
+}
+
+private inline fun inverseAlpha(
+    pixels: IntArray,
+    cover: IntArray,
+    filter: (FloatArray) -> Unit
+): FloatArray? {
+    if (pixels.all { it ushr ALPHA_SHIFT_BITS == CHANNEL_MAX }) {
+        cover.fill(CHANNEL_MAX shl ALPHA_SHIFT_BITS)
+        return null
+    }
+    val alpha = FloatArray(cover.size)
+    for (i in pixels.indices) {
+        alpha[i] = (pixels[i] ushr ALPHA_SHIFT_BITS).toFloat()
+    }
+    filter(alpha)
+    for (i in cover.indices) {
+        cover[i] = clampByte(alpha[i].roundToInt()) shl ALPHA_SHIFT_BITS
+        alpha[i] = 1f / alpha[i].coerceAtLeast(HALF.toFloat())
+    }
+    return alpha
 }
 
 private class Kernel(

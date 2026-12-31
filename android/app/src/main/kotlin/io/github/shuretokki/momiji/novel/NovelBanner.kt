@@ -39,6 +39,7 @@ import coil3.memory.MemoryCache
 import coil3.request.ImageRequest
 import coil3.request.crossfade
 import coil3.request.transformations
+import io.github.shuretokki.momiji.appearance.CoverQuality
 import io.github.shuretokki.momiji.design.FeaturedCoverSide
 import io.github.shuretokki.momiji.design.LocalSharedCover
 import io.github.shuretokki.momiji.design.MomijiTheme
@@ -272,15 +273,19 @@ private fun bannerRequest(
 ): ImageRequest {
     val route = state.route
     val ctx = LocalContext.current
-    return remember(ctx, url, route) {
+    val quality = state.coverQuality
+    return remember(ctx, url, route, quality) {
         val pic = url.picture(route.source)?.original()
         val seed = route.cover.takeUnless { route.fromHomeCover }
             .picture(route.source)
-        ImageRequest.Builder(ctx).data(pic)
-            .memoryCacheKey(pic?.let { "banner:${it.cacheKey()}" })
+        val req = ImageRequest.Builder(ctx).data(pic)
+            .memoryCacheKey("banner:$quality")
             .placeholderMemoryCacheKey(seed?.cacheKey())
-            .transformations(CoverSharpening)
-            .crossfade(false).build()
+            .crossfade(false)
+        if (quality != CoverQuality.Original) {
+            val _ = req.transformations(CoverSharpening(quality))
+        }
+        req.build()
     }
 }
 

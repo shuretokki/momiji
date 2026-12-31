@@ -40,6 +40,12 @@ fun AppearanceScreen(
 ) = SubPage(stringResource(R.string.appearance), onBack) {
     SettingGroup(stringResource(R.string.look), afterTitle = true) {
         Look(appearance, onChange)
+        ChoiceSetting(
+            R.string.cover_quality,
+            R.array.cover_qualities,
+            appearance.coverQuality
+        ) { picked -> onChange { it.copy(coverQuality = picked) } }
+        LauncherIconSetting()
     }
     SettingGroup(stringResource(R.string.text_and_navigation)) {
         TextAndNavigation(appearance, onChange)
@@ -96,7 +102,6 @@ private fun Look(appearance: Appearance, onChange: Edit) {
             onChange = { on -> onChange { it.copy(black = on) } }
         )
     }
-    LauncherIconSetting()
 }
 
 private const val TEXT_SCALE_STEP = 5

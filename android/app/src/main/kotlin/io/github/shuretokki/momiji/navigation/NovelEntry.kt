@@ -2,6 +2,7 @@ package io.github.shuretokki.momiji.navigation
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -12,6 +13,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavKey
+import io.github.shuretokki.momiji.appearance.Appearance
 import io.github.shuretokki.momiji.library.NovelKey
 import io.github.shuretokki.momiji.library.ReadingPlace
 import io.github.shuretokki.momiji.library.editAloud
@@ -34,16 +36,18 @@ import kotlinx.coroutines.launch
  * Register full novel pages that mark chapter lists as seen on visits.
  *
  * @param stack Back stack for leaving this novel or opening its links.
+ * @param appearance Display preferences for expanded covers.
  */
 internal fun EntryProviderScope<NavKey>.novelEntry(
-    stack: NavBackStack<NavKey>
+    stack: NavBackStack<NavKey>,
+    appearance: State<Appearance>
 ) = entry<NovelPage>(
     metadata = { mapOf(ROUTE_KEY to it) }
 ) { route ->
     WithNovel(route) { state, actions ->
         NoteVisit(state)
         NovelScreen(
-            state,
+            state.copy(coverQuality = appearance.value.coverQuality),
             actions,
             novelCallbacks(stack, state) {
                 val _ = stack.remove(route)
