@@ -55,7 +55,9 @@ you add or remove one. Each installed plugin defines its own options.
 | Plugin lists | Plugins | Empty | `plugins.json` | Adds or removes plugin lists |
 | Check all | Plugins | — | — | Checks installed plugins |
 
-About is Data's last row in Settings and shows your installed version.
+About sits in its own row below Data and shows your installed version.
+Open About to see your edition, visit GitHub or report a problem.
+Credits, Licenses and Privacy open in separate sheets.
 In published builds, **Check for updates** checks GitHub immediately.
 Momiji also checks when it opens if 24 hours have passed since its last
 attempt. Automatic failures stay quiet. Manual checks report a failure

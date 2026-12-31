@@ -10,6 +10,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavBackStack
@@ -17,6 +18,7 @@ import androidx.navigation3.runtime.NavKey
 import coil3.imageLoader
 import io.github.shuretokki.momiji.R
 import io.github.shuretokki.momiji.appearance.Appearance
+import io.github.shuretokki.momiji.design.News
 import io.github.shuretokki.momiji.design.Notice
 import io.github.shuretokki.momiji.home.homeCache
 import io.github.shuretokki.momiji.home.homeCacheState
@@ -67,7 +69,8 @@ internal fun EntryProviderScope<NavKey>.settingsEntries(
         })
     }
     entry<AboutPage> {
-        AboutScreen(rememberVersion(), { CheckForUpdates() }) {
+        val version = rememberVersion()
+        AboutScreen({ CheckForUpdates(version) }, aboutLinks()) {
             val _ = stack.remove(AboutPage)
         }
     }
@@ -218,6 +221,26 @@ private val SettingsTopic.page
         SettingsTopic.HiddenNovels -> HiddenNovelsPage
         SettingsTopic.About -> AboutPage
     }
+
+@Composable
+private fun aboutLinks(): (String) -> Unit {
+    val browser = LocalUriHandler.current
+    val notices = momijiApp().notices
+    val error = Notice(
+        R.string.about_link_failed,
+        R.drawable.solar_danger_circle,
+        News.Failed
+    )
+    return { url ->
+        try {
+            browser.openUri(url)
+        } catch (_: IllegalArgumentException) {
+            notices.show(error)
+        } catch (_: SecurityException) {
+            notices.show(error)
+        }
+    }
+}
 
 @Composable
 private fun rememberVersion(): String {

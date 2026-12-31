@@ -13,6 +13,8 @@ import io.github.shuretokki.momiji.design.DialogChoices
 import io.github.shuretokki.momiji.design.DialogText
 import io.github.shuretokki.momiji.design.LinkSetting
 import io.github.shuretokki.momiji.design.MomijiDialog
+import io.github.shuretokki.momiji.design.SettingNote
+import io.github.shuretokki.momiji.design.SettingRow
 import io.github.shuretokki.momiji.update.UpdateState
 
 /** Check on foreground entry and ask before both download and install. */
@@ -59,25 +61,42 @@ internal fun UpdatePrompt() {
     }
 }
 
-/** Let a reader bypass daily checks from About. */
+/**
+ * Show an installed version beside its manual check.
+ *
+ * @param version Version name from Android.
+ */
 @Composable
-internal fun CheckForUpdates() {
-    val updates = momijiApp().appUpdates ?: return
+internal fun CheckForUpdates(version: String) {
+    val updates = momijiApp().appUpdates
+    if (updates == null) {
+        SettingRow(stringResource(R.string.version)) {
+            SettingNote(version)
+        }
+        return
+    }
     val state by updates.state.collectAsStateWithLifecycle()
     when (val step = state) {
         UpdateState.Checking ->
-            LinkSetting(stringResource(R.string.update_checking), null)
+            LinkSetting(
+                stringResource(R.string.update_checking),
+                null,
+                R.drawable.solar_restart
+            )
 
         is UpdateState.Downloading -> LinkSetting(
             stringResource(R.string.update_cancel),
-            step.cancel
+            step.cancel,
+            R.drawable.solar_close
         )
 
         UpdateState.Idle,
         is UpdateState.Ready,
         is UpdateState.Offer -> LinkSetting(
             stringResource(R.string.update_check),
-            { updates.check(manual = true) }
+            { updates.check(manual = true) },
+            R.drawable.solar_restart,
+            stringResource(R.string.about_version, version)
         )
     }
 }
