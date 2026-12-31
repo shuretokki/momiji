@@ -4,11 +4,19 @@ import androidx.compose.ui.text.AnnotatedString
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class ChapterTranslationTest {
+    @Test
+    fun mobileConsentAppliesToOneRequest() {
+        assertTrue(packConditions(mobile = false).isWifiRequired)
+        assertFalse(packConditions(mobile = true).isWifiRequired)
+        assertTrue(packConditions(mobile = false).isWifiRequired)
+    }
+
     @Test
     fun retainsBlockRolesAndOriginalText() {
         val original = AnnotatedString("one")

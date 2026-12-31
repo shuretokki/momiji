@@ -64,7 +64,8 @@ internal data class ReadingText(
     val canZoomPictures: Boolean,
     val comic: ComicChapterLayout,
     val slideIn: Boolean,
-    val onPull: () -> Unit
+    val onPull: () -> Unit,
+    val onSave: SavePicture
 )
 
 /**
@@ -212,7 +213,8 @@ private fun LazyListScope.chapterItems(
             }
         }
         val layout = text.comic.copy(firstItemIndex = first)
-        blocks(chapter, settings, style, layout)
+        val pics = ChapterPictures(text.onSave, layout)
+        blocks(chapter, settings, style, pics)
         first += chapter.itemCount
         item("${chapter.path.text} end") {
             if (chapter.blocks.isEmpty()) EmptyChapter()
@@ -242,21 +244,25 @@ private fun AfterChapter(
     else -> ChapterJoin(next)
 }
 
+internal class ChapterPictures(
+    val save: SavePicture,
+    val layout: ComicChapterLayout? = null
+)
+
 /**
  * Add chapter body items with stable keys to a scrolling list.
  *
  * @param chapter Loaded chapter whose text and pictures to add.
  * @param settings Margins, spacing, and word emphasis for body text.
  * @param style Base typography for paragraphs, quotes, and headings.
- * @param comicLayout Comic page state and indices, or null to draw
- *     pictures without comic tiling.
+ * @param pictures Save action and optional comic page layout.
  * @param original Matching chapter to show above translated text.
  */
 internal fun LazyListScope.blocks(
     chapter: ReadyChapter,
     settings: ReaderSettings,
     style: TextStyle,
-    comicLayout: ComicChapterLayout? = null,
+    pictures: ChapterPictures,
     original: ReadyChapter? = null
 ) {
     val list = chapter.blocks
@@ -266,11 +272,12 @@ internal fun LazyListScope.blocks(
         list,
         { i, _ -> "${chapter.path.text} $i" }
     ) { i, block ->
+        val comicLayout = pictures.layout
+        val first = comicLayout?.firstItemIndex ?: 0
+        val idx = first + FIRST_CHAPTER_BLOCK_INDEX + i
         if (block is ChapterBlock.Picture && block.isComic &&
             comicLayout != null
         ) {
-            val first = comicLayout.firstItemIndex
-            val idx = first + FIRST_CHAPTER_BLOCK_INDEX + i
             TiledPicture(
                 block,
                 idx,
@@ -283,12 +290,12 @@ internal fun LazyListScope.blocks(
                 settings.marginDp.dp,
                 Dimens.spaceSm
             ).clip(MomijiTheme.shapes.medium)
-            val shown = comicLayout?.let { page ->
-                val idx = page.firstItemIndex +
-                    FIRST_CHAPTER_BLOCK_INDEX + i
-                page.rememberPictureVisibility(idx)
-            }
-            ChapterPicture(block, if (comic) Modifier else inset, shown)
+            ChapterPicture(
+                block,
+                pictures.save,
+                if (comic) Modifier else inset,
+                comicLayout?.rememberPictureVisibility(idx)
+            )
         } else {
             val source = original?.blocks?.getOrNull(i)
             OriginalBlock(source, settings, style)

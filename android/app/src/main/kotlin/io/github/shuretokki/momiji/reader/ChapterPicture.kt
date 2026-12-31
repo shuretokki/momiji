@@ -39,12 +39,14 @@ import io.github.shuretokki.momiji.shared.Dimens
  * Retry without reading a prior disk cache entry.
  *
  * @param block Picture source and optional accessibility text.
+ * @param onSave Open a destination picker for a novel illustration.
  * @param modifier Layout for this image or its retry row.
  * @param onPixelsVisible Receives true when a loaded image is in view.
  */
 @Composable
 internal fun ChapterPicture(
     block: ChapterBlock.Picture,
+    onSave: SavePicture,
     modifier: Modifier = Modifier,
     onPixelsVisible: ((Boolean) -> Unit)? = null
 ) {
@@ -78,7 +80,11 @@ internal fun ChapterPicture(
             contentDescription = block.alt.ifBlank {
                 stringResource(R.string.chapter_picture)
             },
-            modifier = frame,
+            modifier = if (ready && !block.isComic) {
+                frame.savePicture(block.picture, onSave)
+            } else {
+                frame
+            },
             contentScale = ContentScale.FillWidth,
             onSuccess = { ready = true },
             onError = { error = true }

@@ -86,7 +86,7 @@ internal fun ReaderScreen(
     val tint = settings.comic.color.shade
     val shade = tint.takeIf { chrome.isComic }
     val page = tint ?: app.page
-    val frame = ChapterFrame(state, place, chrome.canZoom, page)
+    val frame = ChapterFrame(state, place, chrome.canZoom, page, links)
     val gestures = rememberComicGestures(
         state.opened,
         settings.comic.widthFraction,
@@ -120,7 +120,8 @@ internal fun ReaderScreen(
 internal class ReaderLinks(
     val onBack: () -> Unit,
     val onSettings: (isComic: Boolean) -> Unit,
-    val onNovel: () -> Unit
+    val onNovel: () -> Unit,
+    val onSave: SavePicture
 )
 
 @Composable
@@ -248,7 +249,8 @@ private data class ChapterFrame(
     val state: ReaderState,
     val place: LazyListState,
     val canZoomPictures: Boolean,
-    val comicBackground: Color
+    val comicBackground: Color,
+    val links: ReaderLinks
 ) {
     val key: Any get() = when (state.blocks) {
         LoadState.Loading -> LoadState.Loading
@@ -318,12 +320,8 @@ private fun ReadyChapterView(
     val strip = state.strip ?: return
     val (active, _, _, gestures, slide) = controls
     val layout = remember(place) { { place.layoutInfo } }
-    val pages = rememberComicPages(
-        strip,
-        active,
-        layout,
-        gestures
-    ) ?: return
+    val pages = rememberComicPages(strip, active, layout, gestures)
+    if (pages == null) return
     val sizes = pages.readPictureSizes
     val width = settings.comic.widthFraction
     if (rememberComicRestoreReady(strip, place, sizes, width)) {
@@ -343,7 +341,8 @@ private fun ReadyChapterView(
             canZoom,
             ComicChapterLayout(pages, 0, zoom, bg, pics),
             slide,
-            controls.onPull
+            controls.onPull,
+            frame.links.onSave
         )
         val end = if (active) {
             EndCallbacks(actions::move, controls.onList)

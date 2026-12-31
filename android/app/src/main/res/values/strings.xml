@@ -432,6 +432,9 @@
     <string name="health_cover">Load a cover</string>
     <string name="health_last_check">%1$s · %2$s</string>
     <string name="chapter_picture">Chapter picture</string>
+    <string name="save_picture">Save picture</string>
+    <string name="picture_saved">Picture saved</string>
+    <string name="picture_failed">Could not save this picture. Check your storage and try again.</string>
     <string name="chapter_picture_failed">Could not load this picture</string>
     <string name="plugins_lists">Plugin lists</string>
     <string name="plugins_adding">Adding…</string>

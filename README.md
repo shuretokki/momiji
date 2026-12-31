@@ -36,6 +36,8 @@ Momiji is in development. Back up your library before updating.
 - **Novels:** pick a font, text size, spacing and background. Fonts include Literata, Libron, Atkinson Hyperlegible and OpenDyslexic.
 - **Comics:** scroll through pages as one long strip, zoom in, and set page width, gaps and dimming.
 - **Both** can fill your whole screen and keep it on.
+- **Save a novel illustration** by holding it and choosing a destination in Android’s file picker.
+- **Translate a chapter** in Offline via **Menu → Translate chapter**. Pick two languages, then tap **Translate**. Switch between **Full chapter**, **Pairs** and **Original** without starting over.
 
 <h2 id="plugins">
   <picture>
@@ -59,7 +61,8 @@ Choose a signed APK from [Releases](https://github.com/shuretokki/momiji/release
 
 - `momiji-<version>.apk` keeps downloads small and omits chapter translation.
 - `momiji-<version>-offline.apk` includes on-device translation. On first use,
-  confirm a Wi-Fi download for any missing language packs.
+  download missing language packs over Wi-Fi or allow mobile data once.
+  Each pack uses about 30 MB. After setup, translation works offline.
 
 Both APKs update Momiji in place. To switch, install your preferred APK
 of that version or a newer one over your existing app. Keep Momiji installed

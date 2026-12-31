@@ -64,7 +64,7 @@ private fun NovelPreview(
         )
     ) {
         item { ChapterTitle(chapter, "", settings, style) }
-        blocks(chapter, settings, style)
+        blocks(chapter, settings, style, ChapterPictures({}))
     }
 }
 

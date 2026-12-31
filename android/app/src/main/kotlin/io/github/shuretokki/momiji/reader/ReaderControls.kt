@@ -4,6 +4,7 @@ import androidx.annotation.DrawableRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -82,7 +83,7 @@ internal fun ReaderControls(
         FoldRow(state.resume) { at ->
             BackToPlace(at) { actions.open(at.path) }
         }
-        ControlCard(state, place, actions) { sheet = it }
+        ControlCard(state, place, actions, links) { sheet = it }
     }
     when (val shown = sheet ?: exit) {
         Sheet.Chapters -> ChapterSheet(state, actions) { sheet = null }
@@ -146,6 +147,7 @@ private fun ControlCard(
     state: ReaderState,
     place: LazyListState,
     actions: ReaderActions,
+    links: ReaderLinks,
     onSheet: (Sheet) -> Unit
 ) {
     val shape = MomijiTheme.shapes.large
@@ -155,27 +157,53 @@ private fun ControlCard(
             .surface(shape, MomijiTheme.colors.card)
             .padding(Dimens.spaceSm)
     ) {
-        TranslationControl(state, place)
-        PlaceRow(state, place, actions::move)
-        Row {
-            SheetButton(
-                R.drawable.solar_hamburger_menu,
-                R.string.chapters_title
-            ) {
-                actions.showListPage(state.openPage.page)
-                onSheet(Sheet.Chapters)
-            }
-            SheetButton(R.drawable.solar_text, R.string.settings) {
-                val idx = place.firstVisibleItemIndex
-                val comic = state.strip?.spot(idx)?.chapter?.isComic
-                val kind = if (comic == true) {
-                    Sheet.Comics
-                } else {
-                    Sheet.Settings
-                }
-                onSheet(kind)
-            }
+        val strip = state.strip
+        val spot by remember(place, strip) {
+            derivedStateOf { strip?.spot(place.firstVisibleItemIndex) }
         }
+        PlaceRow(state, place, spot, actions::move)
+        ControlActions(spot, state, links, actions, onSheet)
+    }
+}
+
+@Composable
+private fun ControlActions(
+    spot: Spot?,
+    state: ReaderState,
+    links: ReaderLinks,
+    actions: ReaderActions,
+    onSheet: (Sheet) -> Unit
+) = FlowRow(
+    Modifier.fillMaxWidth(),
+    Arrangement.SpaceBetween,
+    Arrangement.Center,
+    Alignment.CenterVertically
+) {
+    val settings = state.settings
+    val menu = remember(spot?.chapter) {
+        spot?.chapter?.let(canTranslate) == true
+    }
+    SheetButton(
+        R.drawable.solar_hamburger_menu.takeUnless { menu },
+        R.string.chapters_title
+    ) {
+        actions.showListPage(state.openPage.page)
+        onSheet(Sheet.Chapters)
+    }
+    SheetButton(
+        R.drawable.solar_text.takeUnless { menu },
+        R.string.settings
+    ) {
+        val comic = spot?.chapter?.isComic
+        val kind = if (comic == true) {
+            Sheet.Comics
+        } else {
+            Sheet.Settings
+        }
+        onSheet(kind)
+    }
+    if (menu && spot != null && settings != null) {
+        TranslationControl(spot, settings, links)
     }
 }
 
@@ -183,23 +211,16 @@ private fun ControlCard(
 private fun PlaceRow(
     state: ReaderState,
     place: LazyListState,
+    spot: Spot?,
     onMove: (Int) -> Unit
 ) = Row(verticalAlignment = Alignment.CenterVertically) {
     val scope = rememberCoroutineScope()
     val label = stringResource(R.string.place_in_chapter)
-    val strip = state.strip
-    val spot by remember(place, strip) {
-        derivedStateOf { strip?.spot(place.firstVisibleItemIndex) }
-    }
     val last = spot?.last ?: 0
-    val share by remember(place, strip) {
-        derivedStateOf {
-            when {
-                strip == null -> 0f
-                !place.canScrollForward -> 1f
-                else -> spot?.progress ?: 0f
-            }
-        }
+    val share = when {
+        spot == null -> 0f
+        !place.canScrollForward -> 1f
+        else -> spot.progress
     }
     val scale = SliderScale { frac -> (frac * last).roundToInt() }
     StepButton(state, -1, onMove)
@@ -242,15 +263,18 @@ private fun StepButton(
 
 @Composable
 private fun SheetButton(
-    @DrawableRes icon: Int,
+    @DrawableRes icon: Int?,
     label: Int,
     onClick: () -> Unit
 ) = MomijiButton(onClick, look = ButtonLook.Plain) {
-    Icon(painterResource(icon), null, Modifier.size(IconSize.large))
-    Text(
-        stringResource(label),
-        Modifier.padding(start = Dimens.spaceSm)
-    )
+    if (icon != null) {
+        Icon(
+            painterResource(icon),
+            null,
+            Modifier.padding(end = Dimens.spaceSm).size(IconSize.large)
+        )
+    }
+    Text(stringResource(label))
 }
 
 /**

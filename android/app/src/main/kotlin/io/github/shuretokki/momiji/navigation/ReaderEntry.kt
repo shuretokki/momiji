@@ -10,6 +10,7 @@ import androidx.navigation3.runtime.NavKey
 import io.github.shuretokki.momiji.library.ReadingPlace
 import io.github.shuretokki.momiji.reader.ReaderLinks
 import io.github.shuretokki.momiji.reader.ReaderScreen
+import io.github.shuretokki.momiji.reader.rememberPictureSave
 import io.github.shuretokki.momiji.routes.NovelPage
 import kotlinx.serialization.json.Json
 
@@ -51,7 +52,8 @@ internal fun EntryProviderScope<NavKey>.readerEntry(
                     onSettings = { comic ->
                         stack.open(readingSettingsPage(comic))
                     },
-                    onNovel = { stack.leaveFor(route) }
+                    onNovel = { stack.leaveFor(route) },
+                    onSave = rememberPictureSave(app.notices)
                 ),
                 isTopEntry = stack.lastOrNull() == route
             )
