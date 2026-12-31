@@ -66,34 +66,27 @@ internal val motionSamples = listOf(
     ) { SplitBarSample() },
     Sample(
         "Springs",
-        "Anything that moves or changes size. Each name says where."
+        "Watch cover opacity follow travel in pageSlideSpring."
     ) {
         MotionToggle { shown ->
             MotionBox("menuFadeSpring", shown, fadeIn(menuFadeSpring))
             MotionBox("dockFadeSpring", shown, fadeIn(dockFadeSpring))
             MotionBox("pageFadeSpring", shown, fadeIn(pageFadeSpring))
-            MotionBox(
-                "pageSlideSpring",
-                shown,
-                slideInHorizontally(pageSlideSpring) { it }
-            )
-            val fold = expandVertically(foldSpring)
-            MotionBox("foldSpring", shown, fold)
-        }
-    },
-    Sample("coverOpacity", "Reveal a title as its cover settles.") {
-        MotionToggle { shown ->
             val move = animateFloatAsState(
                 if (shown) 1f else 0f,
                 pageMoveSpring,
                 label = "Cover progress"
             )
-            Text(
-                "Title",
+            MotionBox(
+                "pageSlideSpring",
+                shown,
+                slideInHorizontally(pageSlideSpring) { it },
                 Modifier.graphicsLayer {
                     alpha = coverOpacity(move.value, COVER_TEXT_START)
                 }
             )
+            val fold = expandVertically(foldSpring)
+            MotionBox("foldSpring", shown, fold)
         }
     },
     Sample("timedFade", "Fades with a fixed length from Timing.") {
@@ -101,7 +94,8 @@ internal val motionSamples = listOf(
             val fades = listOf(
                 "PAGE_FADE_MS" to Timing.PAGE_FADE_MS,
                 "PAGE_LEAVE_MS" to Timing.PAGE_LEAVE_MS,
-                "COVER_FADE_MS" to Timing.COVER_FADE_MS
+                "COVER_FADE_MS" to Timing.COVER_FADE_MS,
+                "REVEAL_MS" to Timing.REVEAL_MS
             )
             for ((name, len) in fades) {
                 MotionBox(name, shown, fadeIn(timedFade(len)))
@@ -214,12 +208,13 @@ private fun MotionToggle(boxes: @Composable (Boolean) -> Unit) {
 private fun MotionBox(
     name: String,
     shown: Boolean,
-    enter: EnterTransition
+    enter: EnterTransition,
+    modifier: Modifier = Modifier
 ) {
     Text(name, color = MomijiTheme.colors.text)
     val exit = ExitTransition.None
     AnimatedVisibility(shown, enter = enter, exit = exit) {
-        MotionSwatch()
+        MotionSwatch(modifier)
     }
 }
 
