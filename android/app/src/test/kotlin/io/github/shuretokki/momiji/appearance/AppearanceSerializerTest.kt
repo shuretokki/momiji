@@ -28,6 +28,7 @@ class AppearanceSerializerTest {
             vibration = false,
             kindLabel = KindLabel.Icon,
             homeTop = HomeTop.Card,
+            coverQuality = CoverQuality.High,
             continueInNavigation = true
         )
         val buf = ByteArrayOutputStream()
@@ -42,6 +43,7 @@ class AppearanceSerializerTest {
     fun serializer_emptyObjectUsesDefaults() = runBlocking {
         val got = AppearanceSerializer.readFrom("{}".byteInputStream())
         assertEquals(Appearance(), got)
+        assertEquals(CoverQuality.Auto, got.coverQuality)
         assertEquals(Style.Crisp, got.style)
         assertEquals(true, got.flat)
         assertEquals(KindLabel.Above, got.kindLabel)

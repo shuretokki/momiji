@@ -205,7 +205,7 @@ private fun NavBackStack<NavKey>.screenEntries(
     }
     pluginEntries(this@screenEntries, frame)
     searchEntry(this@screenEntries, frame, scope)
-    novelEntries(this@screenEntries)
+    novelEntries(this@screenEntries, appearance)
     readerEntry(this@screenEntries)
     settingsEntries(
         this@screenEntries,

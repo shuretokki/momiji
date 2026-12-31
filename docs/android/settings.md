@@ -38,6 +38,7 @@ you add or remove one. Each installed plugin defines its own options.
 | Colour | Appearance | Brown | `appearance.json` | App colour scheme |
 | Highlight | Appearance | Off | `appearance.json` | Adds shine and a brighter top outline to cards and buttons in Crisp dark mode |
 | Black background | Appearance | Off | `appearance.json` | Black background in Soft dark mode |
+| Cover quality | Appearance | Auto | `appearance.json` | On novel and comic details, Auto sharpens covers below 80% of target width. High sharpens any undersized cover within memory limits. Original skips sharpening. |
 | App icon | Appearance | Glass | Android | Home screen and app drawer icon |
 | Font | Appearance | Default | `appearance.json` | Default uses Inter for app text and Libron for large title names |
 | Text size | Appearance | 100% | `appearance.json` | App text scale |

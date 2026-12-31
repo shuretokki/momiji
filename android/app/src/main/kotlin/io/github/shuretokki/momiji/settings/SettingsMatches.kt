@@ -95,6 +95,7 @@ internal val topicSettings = mapOf<SettingsTopic?, List<Int>>(
         R.string.colour,
         R.string.highlight_surfaces,
         R.string.black_background,
+        R.string.cover_quality,
         R.string.launcher_icon,
         R.string.font,
         R.string.text_size,

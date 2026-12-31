@@ -62,6 +62,10 @@ internal class SourcePictureLoader(
         val next = req.newBuilder()
             .memoryCacheKey(req.memoryCacheKey ?: key)
             .diskCacheKey(key)
+        if (req.memoryCacheKey != null) {
+            val _ = next.memoryCacheKeyExtra("picture", key)
+                .memoryCacheKeyExtra("size", chain.size.toString())
+        }
         if (addr.toHttpUrlOrNull() != null) {
             val _ = next.data(addr).fetcherFactory(
                 NetworkFetcher.Factory(
