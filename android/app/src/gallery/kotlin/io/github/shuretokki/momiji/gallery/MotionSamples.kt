@@ -4,6 +4,7 @@ import android.graphics.Bitmap
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.slideInHorizontally
@@ -23,9 +24,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalDensity
 import androidx.navigation3.runtime.NavKey
+import io.github.shuretokki.momiji.design.COVER_TEXT_START
 import io.github.shuretokki.momiji.design.FadeMark
 import io.github.shuretokki.momiji.design.FoldRow
 import io.github.shuretokki.momiji.design.MomijiButton
@@ -33,12 +36,14 @@ import io.github.shuretokki.momiji.design.MomijiTheme
 import io.github.shuretokki.momiji.design.PictureFade
 import io.github.shuretokki.momiji.design.Timing
 import io.github.shuretokki.momiji.design.TurnCaret
+import io.github.shuretokki.momiji.design.coverOpacity
 import io.github.shuretokki.momiji.design.dockFadeSpring
 import io.github.shuretokki.momiji.design.foldHeight
 import io.github.shuretokki.momiji.design.foldProgress
 import io.github.shuretokki.momiji.design.foldSpring
 import io.github.shuretokki.momiji.design.menuFadeSpring
 import io.github.shuretokki.momiji.design.pageFadeSpring
+import io.github.shuretokki.momiji.design.pageMoveSpring
 import io.github.shuretokki.momiji.design.pageSlideSpring
 import io.github.shuretokki.momiji.design.pulse
 import io.github.shuretokki.momiji.design.shapeHeight
@@ -61,16 +66,24 @@ internal val motionSamples = listOf(
     ) { SplitBarSample() },
     Sample(
         "Springs",
-        "Anything that moves or changes size. Each name says where."
+        "Watch cover opacity follow travel in pageSlideSpring."
     ) {
         MotionToggle { shown ->
             MotionBox("menuFadeSpring", shown, fadeIn(menuFadeSpring))
             MotionBox("dockFadeSpring", shown, fadeIn(dockFadeSpring))
             MotionBox("pageFadeSpring", shown, fadeIn(pageFadeSpring))
+            val move = animateFloatAsState(
+                if (shown) 1f else 0f,
+                pageMoveSpring,
+                label = "Cover progress"
+            )
             MotionBox(
                 "pageSlideSpring",
                 shown,
-                slideInHorizontally(pageSlideSpring) { it }
+                slideInHorizontally(pageSlideSpring) { it },
+                Modifier.graphicsLayer {
+                    alpha = coverOpacity(move.value, COVER_TEXT_START)
+                }
             )
             val fold = expandVertically(foldSpring)
             MotionBox("foldSpring", shown, fold)
@@ -195,12 +208,13 @@ private fun MotionToggle(boxes: @Composable (Boolean) -> Unit) {
 private fun MotionBox(
     name: String,
     shown: Boolean,
-    enter: EnterTransition
+    enter: EnterTransition,
+    modifier: Modifier = Modifier
 ) {
     Text(name, color = MomijiTheme.colors.text)
     val exit = ExitTransition.None
     AnimatedVisibility(shown, enter = enter, exit = exit) {
-        MotionSwatch()
+        MotionSwatch(modifier)
     }
 }
 

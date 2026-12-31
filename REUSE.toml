@@ -29,6 +29,7 @@ path = [
   "AGENTS.md",
   "README.md",
   "CHANGELOG.md",
+  ".changeset/**",
   ".envrc",
   ".editorconfig",
   ".config/prek.yaml",

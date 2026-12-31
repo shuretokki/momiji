@@ -16,10 +16,10 @@ Each row describes a visible change or groups changes with matching motion. When
 | Dock hides on subpages and comes back (N9) | Slides away with its fade by `pageMoveSpring` | Snaps | done |
 | Continue appears or hides beside page tabs | Tabs and Continue stay centered as a group. Continue expands or shrinks with `tabSizeSpring` and fades with `dockFadeSpring`. On Back, keep its previous Home visibility until layout measures again | Snaps | done |
 | Open or close a standard page (N10) | `pageSlide` slides an incoming page and shifts its underlay | Snaps | done |
-| Open or close an eligible novel or reader page (N11) | Page fades with `timedFade`. A page behind a novel also blurs during cover travel. Featured Home uses its own transition below | Snaps, blur off | done |
+| Open or close an eligible novel or reader page (N11) | Titles fade with cover motion. Android predictive Back previews a return to a shelf, Search or a matching source. Canceling keeps title details open. Reader pages keep `timedFade` | Snaps, blur off | done |
 | Tap a tab that is already open (N14) | Page scrolls to its top. Search then focuses its field | Scroll snaps | done |
 | Content slides below a tab's buttons (N15) | `topBarShade` fades in and out with scroll distance | Follows scroll | done |
-| A matching cover travels with its text (N12–N13) | `sharedCover` moves and rounds a cover. `overCover` fades text | Off | done |
+| A matching cover travels with its text (N12–N13) | Bounds, corners, text and shelf blur follow one slow spring profile. Text clears as artwork leaves and returns as artwork settles | Off | done |
 
 ## Home
 
@@ -109,7 +109,7 @@ Each row describes a visible change or groups changes with matching motion. When
 | Change | Moves by | Less motion | State |
 |---|---|---|---|
 | Novel page first receives plugin data (V1) | None | Same | instant — initial local data |
-| Backdrop, title, author, facts, actions, and description enter (V2–V4) | Each fades from blurred to sharp in a short sequence | Off | done |
+| Backdrop, title, author, facts, actions, and description enter (V2–V4) | Cover progress reveals backdrop, facts, title, actions and details in order. Each reaches full opacity at rest | Off | done |
 | About, chapters, author, or Read button show placeholders (V5, V26–V27) | Placeholders `pulse` while waiting | Still | done |
 | Author or facts arrive late (V7–V8) | Text fades in | Snaps | done |
 | Fetched title, or Quick Look description and genres arrive (V6, V10) | Text and placeholders swap or content inserts | Same | gap |

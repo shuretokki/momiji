@@ -18,7 +18,7 @@ import androidx.navigation3.runtime.NavKey
 import io.github.shuretokki.momiji.design.CoverStage
 import io.github.shuretokki.momiji.design.LocalSharedCover
 import io.github.shuretokki.momiji.design.Timing
-import io.github.shuretokki.momiji.design.dockFadeSpring
+import io.github.shuretokki.momiji.design.pageMoveSpring
 import io.github.shuretokki.momiji.design.timedFade
 import io.github.shuretokki.momiji.routes.NovelPage
 import io.github.shuretokki.momiji.routes.SourcePage
@@ -53,6 +53,16 @@ private val Any?.isShelf
     get() = this == Home || this == Library || this is ShelfPage
 
 /**
+ * Identify returns that can follow an Android Back gesture.
+ *
+ * @param top Page being closed.
+ * @param below Page behind it, or null at root.
+ * @return True for a title returning to its shelf or catalog.
+ */
+internal fun previewCover(top: NavKey, below: NavKey?) =
+    top is NovelPage && isFadeMotion(top, below, pop = true)
+
+/**
  * Identify navigation between Home and details opened from Home artwork.
  *
  * @param lower Route closer to stack root.
@@ -66,15 +76,15 @@ internal fun isFeaturedHomeMotion(lower: Any?, upper: Any?) =
  * Fade an upper page in place while its lower page stays in view.
  *
  * @param pop True to fade out a closing upper page.
- * @param featuredHome True for navigation from or back to Home artwork.
+ * @param cover True for a title opening or returning to its cover.
  * @return Enter and exit motion for this route change.
  */
 internal fun AnimatedContentTransitionScope<*>.routeFade(
     pop: Boolean,
-    featuredHome: Boolean
+    cover: Boolean
 ): ContentTransform {
-    val fade = if (featuredHome) {
-        dockFadeSpring
+    val fade = if (cover) {
+        pageMoveSpring
     } else {
         timedFade(
             if (pop) Timing.PAGE_LEAVE_MS else Timing.PAGE_FADE_MS

@@ -2,11 +2,8 @@ package io.github.shuretokki.momiji.novel
 
 import android.os.Build
 import androidx.compose.animation.EnterExitState
-import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.animateFloat
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -20,28 +17,26 @@ import androidx.compose.ui.graphics.TileMode
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
 import androidx.navigation3.ui.LocalNavAnimatedContentScope
+import io.github.shuretokki.momiji.design.COVER_TEXT_START
 import io.github.shuretokki.momiji.design.LocalSharedCover
-import io.github.shuretokki.momiji.design.Timing
-import io.github.shuretokki.momiji.design.timedFade
+import io.github.shuretokki.momiji.design.coverOpacity
+import io.github.shuretokki.momiji.design.pageMoveSpring
 
 /**
- * Start a clock for a novel page's first entrance.
+ * Follow cover motion on a title's first entrance.
  *
  * @param featured Whether artwork already drives this entrance.
- * @return A function that reads elapsed milliseconds, or null when
+ * @return A function that reads travel progress, or null when
  *     content appears at once.
  */
 @Composable
 internal fun rememberNovelReveal(featured: Boolean): (() -> Float)? {
     if (!novelOpening() || featured) return null
-    val clock = remember { Animatable(0f) }
-    LaunchedEffect(clock) {
-        val _ = clock.animateTo(
-            OPENING_DURATION_MS.toFloat(),
-            timedFade(OPENING_DURATION_MS, easing = LinearEasing)
-        )
+    val nav = LocalNavAnimatedContentScope.current.transition
+    val travel = nav.animateFloat({ pageMoveSpring }, "Title reveal") {
+        if (it == EnterExitState.PreEnter) 0f else 1f
     }
-    return { clock.value }
+    return { travel.value }
 }
 
 /**
@@ -66,7 +61,7 @@ private val REVEAL_RADIUS = 12.dp
 /**
  * Fade in and sharpen a part of a novel page on entry.
  *
- * @param opening Elapsed entrance time in milliseconds, or null to
+ * @param opening Entrance progress from zero to one, or null to
  *     leave appearance as-is.
  * @param part Page part that sets a delay before its reveal.
  * @return Modifier for this part, or original modifier without a clock.
@@ -77,8 +72,7 @@ internal fun Modifier.reveal(
 ): Modifier {
     if (opening == null) return this
     return graphicsLayer {
-        val ratio = (opening() - part.delayMs) / Timing.REVEAL_MS
-        alpha = FastOutSlowInEasing.transform(ratio.coerceIn(0f, 1f))
+        alpha = part.opacity(opening())
         val r = if (alpha > 0f) {
             REVEAL_RADIUS.toPx() * (1f - alpha)
         } else {
@@ -108,18 +102,22 @@ internal fun transitionBlur(
 internal val supportsBlurEffect
     get() = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
 
-private const val FACTS_DELAY_MS = 70
-private const val TITLE_DELAY_MS = 250
-private const val ACTIONS_DELAY_MS = 330
-private const val DETAILS_DELAY_MS =
-    ACTIONS_DELAY_MS + Timing.REVEAL_STEP_MS
-private const val OPENING_DURATION_MS =
-    DETAILS_DELAY_MS + Timing.REVEAL_MS
+private const val FACTS_START = 0.25f
+private const val ACTIONS_START = 0.6f
+private const val DETAILS_START = 0.7f
 
-internal enum class Reveal(val delayMs: Int) {
-    Backdrop(0),
-    Facts(FACTS_DELAY_MS),
-    Title(TITLE_DELAY_MS),
-    Actions(ACTIONS_DELAY_MS),
-    Details(DETAILS_DELAY_MS)
+internal enum class Reveal(private val start: Float) {
+    Backdrop(0f),
+    Facts(FACTS_START),
+    Title(COVER_TEXT_START),
+    Actions(ACTIONS_START),
+    Details(DETAILS_START);
+
+    /**
+     * Fade this part over its remaining travel.
+     *
+     * @param progress Cover progress from zero to one.
+     * @return Opacity clamped to zero through one.
+     */
+    fun opacity(progress: Float) = coverOpacity(progress, start)
 }

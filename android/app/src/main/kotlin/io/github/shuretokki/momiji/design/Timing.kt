@@ -12,7 +12,6 @@ internal object Timing {
     const val PAGE_LEAVE_MS = 120
     const val COVER_FADE_MS = 150
     const val REVEAL_MS = 180
-    const val REVEAL_STEP_MS = 40
 }
 
 /** Size of a part that folds open. */
