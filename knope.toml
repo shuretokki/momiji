@@ -3,6 +3,12 @@ assets = "release/*"
 changelog = "CHANGELOG.md"
 versioned_files = [{ path = "version.txt", regex = '(?<version>\d+\.\d+\.\d+)' }]
 
+[release_notes]
+change_templates = [
+    "### $summary\n\n$details\n\n[Commit `$commit_hash`](https://github.com/shuretokki/momiji/commit/$commit_hash)",
+    "- $summary ([`$commit_hash`](https://github.com/shuretokki/momiji/commit/$commit_hash))",
+]
+
 [[workflows]]
 name = "prepare-release"
 
