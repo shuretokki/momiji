@@ -7,7 +7,6 @@ import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.SharedTransitionScope.PlaceholderSize
 import androidx.compose.animation.SharedTransitionScope.ResizeMode
 import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.shape.CornerBasedShape
 import androidx.compose.foundation.shape.CornerSize
 import androidx.compose.runtime.Composable
@@ -54,7 +53,7 @@ private fun Modifier.sharedPicture(
 ): Modifier {
     val nav = LocalNavAnimatedContentScope.current
     val frac = nav.transition.animateFloat(
-        transitionSpec = { dockSpring },
+        transitionSpec = { pageMoveSpring },
         label = "Cover corners"
     ) { if ((it == EnterExitState.Visible) == tile) 1f else 0f }
     val morph = rememberCoverShape(MomijiTheme.shapes.medium) {
@@ -118,26 +117,45 @@ internal enum class FeaturedCoverSide(
 
 private data class FeaturedArtworkKey(val key: String)
 
-private const val TEXT_FADE_MS = 100
-private const val TRAVEL_MS = 160
+internal const val COVER_TEXT_START = 0.45f
+
+/**
+ * Fade content over its remaining cover travel.
+ *
+ * @param progress Visible fraction of this page.
+ * @param start Fraction below one where content starts to appear.
+ * @return Opacity clamped to zero through one.
+ */
+internal fun coverOpacity(progress: Float, start: Float) =
+    ((progress - start) / (1f - start)).coerceIn(0f, 1f)
 
 /**
  * Track how visible page content is while a cover travels.
  *
+ * @param fadeOnEnter False if title details handle their own entrance.
  * @return Reader of opacity, from 0 to 1. Always 1 at rest.
  */
 @Composable
-internal fun coverTravel(): () -> Float {
+internal fun coverTravel(fadeOnEnter: Boolean = true): () -> Float {
     val scope = LocalSharedCover.current ?: return { 1f }
     val fade = LocalNavAnimatedContentScope.current.transition
         .animateFloat(
-            transitionSpec = {
-                val enter = targetState == EnterExitState.Visible
-                tween(TEXT_FADE_MS, if (enter) TRAVEL_MS else 0)
-            },
+            transitionSpec = { pageMoveSpring },
             label = "Content over cover"
-        ) { if (it == EnterExitState.Visible) 1f else 0f }
-    return { if (scope.isTransitionActive) fade.value else 1f }
+        ) {
+            when (it) {
+                EnterExitState.PreEnter -> if (fadeOnEnter) 0f else 1f
+                EnterExitState.Visible -> 1f
+                EnterExitState.PostExit -> 0f
+            }
+        }
+    return {
+        if (scope.isTransitionActive) {
+            coverOpacity(fade.value, COVER_TEXT_START)
+        } else {
+            1f
+        }
+    }
 }
 
 /**
@@ -150,15 +168,11 @@ internal fun coverTravel(): () -> Float {
 @Composable
 internal fun Modifier.overCover(fadeOnEnter: Boolean = true): Modifier {
     val scope = LocalSharedCover.current ?: return this
-    val nav = LocalNavAnimatedContentScope.current
     val layer = with(scope) {
         renderInSharedTransitionScopeOverlay(zIndexInOverlay = 1f)
     }
-    val exits = nav.transition.targetState == EnterExitState.PostExit
-    val travel = coverTravel()
-    return layer.graphicsLayer {
-        if (fadeOnEnter || exits) alpha = travel()
-    }
+    val travel = coverTravel(fadeOnEnter)
+    return layer.graphicsLayer { alpha = travel() }
 }
 
 @Composable
@@ -168,7 +182,7 @@ private fun rememberCoverShape(
 ): State<CornerBasedShape> = remember(round, fraction) {
     derivedStateOf {
         // a spring can pass zero. Negative corners crash an outline.
-        val scale = fraction().coerceAtLeast(0f)
+        val scale = fraction().coerceIn(0f, 1f)
         round.copy(object : CornerSize {
             override fun toPx(
                 shapeSize: Size,
@@ -179,5 +193,5 @@ private fun rememberCoverShape(
 }
 
 private val coverBounds = BoundsTransform { _, _ ->
-    momijiMotion.defaultSpatialSpec<Rect>()
+    momijiMotion.slowSpatialSpec<Rect>()
 }

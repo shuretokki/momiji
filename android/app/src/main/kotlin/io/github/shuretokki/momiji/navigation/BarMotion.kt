@@ -21,11 +21,9 @@ import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.ui.LocalNavAnimatedContentScope
 import io.github.shuretokki.momiji.design.LocalSharedCover
 import io.github.shuretokki.momiji.design.MomijiTheme
-import io.github.shuretokki.momiji.design.Timing
 import io.github.shuretokki.momiji.design.dockFadeSpring
 import io.github.shuretokki.momiji.design.dockSpring
 import io.github.shuretokki.momiji.design.pageMoveSpring
-import io.github.shuretokki.momiji.design.timedFade
 import io.github.shuretokki.momiji.novel.supportsBlurEffect
 import io.github.shuretokki.momiji.novel.transitionBlur
 import io.github.shuretokki.momiji.routes.NovelPage
@@ -54,10 +52,15 @@ internal class BarMotion {
     /**
      * Keep both ends of a route change to find a novel page's underlay.
      *
-     * @param top New top route. Skip a repeat of this top route.
+     * @param top Top route after navigation.
+     * @param below Route a Back gesture would reveal, or null at root.
      */
-    fun recordTopPage(top: NavKey) {
-        if (ends.second != top) ends = ends.second to top
+    fun recordTopPage(top: NavKey, below: NavKey?) {
+        if (top is NovelPage) {
+            ends = below to top
+        } else if (ends.second != top) {
+            ends = ends.second to top
+        }
     }
 
     /**
@@ -152,7 +155,7 @@ private fun Modifier.underlayBlur(
     val cover = LocalSharedCover.current
     if (cover == null || !active || !supportsBlurEffect) return this
     val ratio by nav.animateFloat(
-        { timedFade(Timing.PAGE_FADE_MS) },
+        { pageMoveSpring },
         "Novel underlay"
     ) { if (it == EnterExitState.Visible) 0f else 1f }
     val back = nav.targetState == EnterExitState.Visible

@@ -36,15 +36,18 @@ import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.scene.Scene
 import androidx.navigation3.ui.NavDisplay
+import androidx.navigation3.ui.defaultPredictivePopTransitionSpec
 import io.github.shuretokki.momiji.appearance.Appearance
 import io.github.shuretokki.momiji.appearance.appearanceStore
 import io.github.shuretokki.momiji.design.LocalNoticeBar
+import io.github.shuretokki.momiji.design.LocalSharedCover
 import io.github.shuretokki.momiji.design.MomijiTheme
 import io.github.shuretokki.momiji.design.NoticeBar
 import io.github.shuretokki.momiji.design.NoticeHost
 import io.github.shuretokki.momiji.design.TabFrame
 import io.github.shuretokki.momiji.design.pageSlide
 import io.github.shuretokki.momiji.library.hasBothKinds
+import io.github.shuretokki.momiji.routes.NovelPage
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -222,7 +225,10 @@ private fun AppDisplay(
 ) {
     val ltr = LocalLayoutDirection.current == LayoutDirection.Ltr
     val endSign = if (ltr) 1 else -1
-    bar.recordTopPage(stack.last())
+    val below = stack.getOrNull(stack.lastIndex - 1)
+    bar.recordTopPage(stack.last(), below)
+    val preview = LocalSharedCover.current != null &&
+        previewCover(stack.last(), below)
     NavDisplay(
         stack,
         // keep black behind pages. A lighter fill can brighten pages.
@@ -234,6 +240,11 @@ private fun AppDisplay(
         ),
         transitionSpec = { pageMotion(endSign, isPop = false) },
         popTransitionSpec = { pageMotion(endSign, isPop = true) },
+        predictivePopTransitionSpec = if (preview) {
+            { pageMotion(endSign, isPop = true) }
+        } else {
+            defaultPredictivePopTransitionSpec()
+        },
         entryProvider = { key ->
             val entry = entries(key)
             val isTab = entry.contentKey in tabContentKeys
@@ -244,9 +255,7 @@ private fun AppDisplay(
             }
         }
     )
-    // call after NavDisplay. A swipe back then plays the same motion as
-    // a back button, without a preview under a finger.
-    BackHandler(stack.size > 1 && stack.last() != Search) {
+    BackHandler(!preview && stack.size > 1 && stack.last() != Search) {
         val _ = stack.removeLastOrNull()
     }
 }
@@ -258,11 +267,10 @@ private fun AnimatedContentTransitionScope<Scene<NavKey>>.pageMotion(
     val from = initialState.entries.last()
     val to = targetState.entries.last()
     val isTab = from.contentKey in tabContentKeys
-    val lower = if (isPop) to.route else from.route
     val upper = if (isPop) from.route else to.route
     return when {
         isFadeMotion(from.route, to.route, isPop) ->
-            routeFade(isPop, isFeaturedHomeMotion(lower, upper))
+            routeFade(isPop, upper is NovelPage)
 
         isTab && to.contentKey in tabContentKeys ->
             EnterTransition.None togetherWith ExitTransition.None

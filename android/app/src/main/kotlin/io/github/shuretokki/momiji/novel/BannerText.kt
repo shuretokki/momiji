@@ -35,7 +35,7 @@ import io.github.shuretokki.momiji.source.titleLabels
  * Show a novel title over its cover and place author details below.
  *
  * @param state Novel title, author, and facts available for display.
- * @param opening Elapsed entrance time in milliseconds, or null for
+ * @param opening Entrance progress from zero to one, or null for
  *     immediate display.
  * @param onAuthor Action that receives a tapped author's name.
  */

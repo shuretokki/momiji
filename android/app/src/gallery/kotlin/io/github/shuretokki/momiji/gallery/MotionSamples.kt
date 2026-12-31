@@ -4,6 +4,7 @@ import android.graphics.Bitmap
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.slideInHorizontally
@@ -23,9 +24,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalDensity
 import androidx.navigation3.runtime.NavKey
+import io.github.shuretokki.momiji.design.COVER_TEXT_START
 import io.github.shuretokki.momiji.design.FadeMark
 import io.github.shuretokki.momiji.design.FoldRow
 import io.github.shuretokki.momiji.design.MomijiButton
@@ -33,12 +36,14 @@ import io.github.shuretokki.momiji.design.MomijiTheme
 import io.github.shuretokki.momiji.design.PictureFade
 import io.github.shuretokki.momiji.design.Timing
 import io.github.shuretokki.momiji.design.TurnCaret
+import io.github.shuretokki.momiji.design.coverOpacity
 import io.github.shuretokki.momiji.design.dockFadeSpring
 import io.github.shuretokki.momiji.design.foldHeight
 import io.github.shuretokki.momiji.design.foldProgress
 import io.github.shuretokki.momiji.design.foldSpring
 import io.github.shuretokki.momiji.design.menuFadeSpring
 import io.github.shuretokki.momiji.design.pageFadeSpring
+import io.github.shuretokki.momiji.design.pageMoveSpring
 import io.github.shuretokki.momiji.design.pageSlideSpring
 import io.github.shuretokki.momiji.design.pulse
 import io.github.shuretokki.momiji.design.shapeHeight
@@ -76,13 +81,27 @@ internal val motionSamples = listOf(
             MotionBox("foldSpring", shown, fold)
         }
     },
+    Sample("coverOpacity", "Reveal a title as its cover settles.") {
+        MotionToggle { shown ->
+            val move = animateFloatAsState(
+                if (shown) 1f else 0f,
+                pageMoveSpring,
+                label = "Cover progress"
+            )
+            Text(
+                "Title",
+                Modifier.graphicsLayer {
+                    alpha = coverOpacity(move.value, COVER_TEXT_START)
+                }
+            )
+        }
+    },
     Sample("timedFade", "Fades with a fixed length from Timing.") {
         MotionToggle { shown ->
             val fades = listOf(
                 "PAGE_FADE_MS" to Timing.PAGE_FADE_MS,
                 "PAGE_LEAVE_MS" to Timing.PAGE_LEAVE_MS,
-                "COVER_FADE_MS" to Timing.COVER_FADE_MS,
-                "REVEAL_MS" to Timing.REVEAL_MS
+                "COVER_FADE_MS" to Timing.COVER_FADE_MS
             )
             for ((name, len) in fades) {
                 MotionBox(name, shown, fadeIn(timedFade(len)))

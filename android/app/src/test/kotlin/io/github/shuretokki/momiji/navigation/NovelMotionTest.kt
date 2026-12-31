@@ -8,6 +8,7 @@ import io.github.shuretokki.momiji.plugin.SourceKey
 import io.github.shuretokki.momiji.routes.NovelPage
 import io.github.shuretokki.momiji.routes.SourcePage
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -16,6 +17,25 @@ class NovelMotionTest {
     private val sourcePage = SourcePage(source, "Source")
     private val novel =
         NovelPage(source, NovelPath("/novel"), "Novel", null)
+
+    @Test
+    fun previewOnlyClosesEligibleTitles() {
+        assertTrue(previewCover(novel, Library))
+        assertTrue(previewCover(novel, sourcePage))
+        assertFalse(previewCover(novel, null))
+        assertFalse(previewCover(Search, novel))
+    }
+
+    @Test
+    fun returningFromReaderPreviewsShelfAgain() {
+        val bar = BarMotion()
+        val place = ReadingPlace(ChapterPath("/"), "", 1)
+        bar.recordTopPage(ReadPage(novel, place), novel)
+        bar.recordTopPage(novel, Library)
+        assertSame(Library, bar.novelUnderlay)
+        bar.recordTopPage(Library, Home)
+        assertSame(Library, bar.novelUnderlay)
+    }
 
     @Test
     fun isFadeMotion_opensNovelFromItsSourceList() {

@@ -66,7 +66,7 @@ import io.github.shuretokki.momiji.shared.Dimens
  *     used to position a cover fade.
  * @param onTextHeightChange Action that receives that combined height
  *     in pixels after layout.
- * @param opening Elapsed entrance time in milliseconds, or null for
+ * @param opening Entrance progress from zero to one, or null for
  *     immediate display.
  */
 @Composable
