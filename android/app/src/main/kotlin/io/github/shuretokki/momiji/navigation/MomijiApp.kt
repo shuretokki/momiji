@@ -47,7 +47,6 @@ import io.github.shuretokki.momiji.design.NoticeHost
 import io.github.shuretokki.momiji.design.TabFrame
 import io.github.shuretokki.momiji.design.pageSlide
 import io.github.shuretokki.momiji.library.hasBothKinds
-import io.github.shuretokki.momiji.routes.NovelPage
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -228,7 +227,7 @@ private fun AppDisplay(
     val below = stack.getOrNull(stack.lastIndex - 1)
     bar.recordTopPage(stack.last(), below)
     val preview = LocalSharedCover.current != null &&
-        previewCover(stack.last(), below)
+        isCoverReturn(stack.last(), below)
     NavDisplay(
         stack,
         // keep black behind pages. A lighter fill can brighten pages.
@@ -239,9 +238,11 @@ private fun AppDisplay(
             rememberViewModelStoreNavEntryDecorator()
         ),
         transitionSpec = { pageMotion(endSign, isPop = false) },
-        popTransitionSpec = { pageMotion(endSign, isPop = true) },
+        popTransitionSpec = {
+            pageMotion(endSign, isPop = true, bar.closingCover)
+        },
         predictivePopTransitionSpec = if (preview) {
-            { pageMotion(endSign, isPop = true) }
+            { routeFade(pop = true, cover = true) }
         } else {
             defaultPredictivePopTransitionSpec()
         },
@@ -262,15 +263,21 @@ private fun AppDisplay(
 
 private fun AnimatedContentTransitionScope<Scene<NavKey>>.pageMotion(
     endSign: Int,
-    isPop: Boolean
+    isPop: Boolean,
+    closingCover: Boolean = false
 ): ContentTransform {
     val from = initialState.entries.last()
     val to = targetState.entries.last()
     val isTab = from.contentKey in tabContentKeys
-    val upper = if (isPop) from.route else to.route
     return when {
+        closingCover || isCoverReturn(from.route, to.route) ->
+            routeFade(pop = true, cover = true)
+
+        isCoverReturn(to.route, from.route) ->
+            routeFade(pop = false, cover = true)
+
         isFadeMotion(from.route, to.route, isPop) ->
-            routeFade(isPop, upper is NovelPage)
+            routeFade(isPop, cover = false)
 
         isTab && to.contentKey in tabContentKeys ->
             EnterTransition.None togetherWith ExitTransition.None

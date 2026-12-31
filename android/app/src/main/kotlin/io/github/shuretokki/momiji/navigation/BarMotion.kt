@@ -37,6 +37,13 @@ internal class BarMotion {
     )
 
     val betweenTabs get() = others.isEmpty()
+
+    /**
+     * Track a cover return even before its opening scene settles.
+     */
+    val closingCover: Boolean
+        get() = isCoverReturn(ends.first, ends.second)
+
     val novelUnderlay: NavKey?
         get() {
             val (from, to) = ends

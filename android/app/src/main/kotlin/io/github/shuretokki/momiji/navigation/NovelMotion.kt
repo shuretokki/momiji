@@ -53,13 +53,13 @@ private val Any?.isShelf
     get() = this == Home || this == Library || this is ShelfPage
 
 /**
- * Identify returns that can follow an Android Back gesture.
+ * Identify cover returns independently of navigation phase.
  *
- * @param top Page being closed.
+ * @param top Page being closed, or null before navigation.
  * @param below Page behind it, or null at root.
  * @return True for a title returning to its shelf or catalog.
  */
-internal fun previewCover(top: NavKey, below: NavKey?) =
+internal fun isCoverReturn(top: Any?, below: Any?) =
     top is NovelPage && isFadeMotion(top, below, pop = true)
 
 /**

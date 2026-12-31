@@ -20,10 +20,33 @@ class NovelMotionTest {
 
     @Test
     fun previewOnlyClosesEligibleTitles() {
-        assertTrue(previewCover(novel, Library))
-        assertTrue(previewCover(novel, sourcePage))
-        assertFalse(previewCover(novel, null))
-        assertFalse(previewCover(Search, novel))
+        assertTrue(isCoverReturn(novel, Library))
+        assertTrue(isCoverReturn(novel, sourcePage))
+        assertFalse(isCoverReturn(novel, null))
+        assertFalse(isCoverReturn(Search, novel))
+    }
+
+    @Test
+    fun coverReturnKeepsItsOriginAcrossRepeatedUpdates() {
+        val bar = BarMotion()
+        bar.recordTopPage(Library, Home)
+        bar.recordTopPage(novel, Library)
+        assertFalse(bar.closingCover)
+        bar.recordTopPage(Library, Home)
+        assertTrue(bar.closingCover)
+        bar.recordTopPage(Library, Home)
+        assertTrue(bar.closingCover)
+        bar.recordTopPage(Home, null)
+        assertFalse(bar.closingCover)
+    }
+
+    @Test
+    fun returnToUnrelatedPageDoesNotOverrideItsSlide() {
+        val bar = BarMotion()
+        val other = sourcePage.copy(source = source.copy(id = "other"))
+        bar.recordTopPage(novel, other)
+        bar.recordTopPage(other, Browse)
+        assertFalse(bar.closingCover)
     }
 
     @Test
