@@ -58,7 +58,11 @@ class ReadingRestoreTest {
             val scope = CoroutineScope(coroutineContext + job)
             val vm = scope.reader(library.openReading(novel))
             val strip = checkNotNull(vm.ready().strip)
-            vm.keepPlace(strip.spot(60), offsetPx = 20, finished = false)
+            vm.keepPlace(
+                strip.spot(60),
+                offsetPx = 20,
+                finished = false
+            )
             // add no wait here. job must close while this write is pending.
             job.cancelAndJoin()
         }
@@ -146,8 +150,6 @@ private object ShelfCodec : OkioSerializer<NovelShelf> {
     override suspend fun readFrom(source: BufferedSource) =
         NovelShelfSerializer.readFrom(source.inputStream())
 
-    override suspend fun writeTo(
-        t: NovelShelf,
-        sink: BufferedSink
-    ) = NovelShelfSerializer.writeTo(t, sink.outputStream())
+    override suspend fun writeTo(t: NovelShelf, sink: BufferedSink) =
+        NovelShelfSerializer.writeTo(t, sink.outputStream())
 }
