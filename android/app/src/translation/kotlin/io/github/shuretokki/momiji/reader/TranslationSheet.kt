@@ -48,6 +48,7 @@ import io.github.shuretokki.momiji.design.PlainIconButton
 import io.github.shuretokki.momiji.design.SettingGroup
 import io.github.shuretokki.momiji.design.Spinner
 import io.github.shuretokki.momiji.design.SpinnerSize
+import io.github.shuretokki.momiji.design.SpokenStatus
 import io.github.shuretokki.momiji.design.SwitchSetting
 import io.github.shuretokki.momiji.design.shapeHeight
 import io.github.shuretokki.momiji.shared.Dimens
@@ -91,6 +92,8 @@ internal fun TranslationControl(
     val state = session.shown
     if (state != null && state.spot.chapter.path == spot.chapter.path) {
         MomijiSheet({ session.shown = null }) { end ->
+            val error = stringResource(R.string.translate_error)
+            SpokenStatus(error.takeIf { state.failed }.orEmpty())
             TranslationSheet(state, settings, links.onSave) { end {} }
         }
     }
