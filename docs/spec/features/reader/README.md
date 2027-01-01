@@ -52,7 +52,8 @@ Keep the original available and leave saved chapter content unchanged.
 Start with the full translation. Paragraph pairs place each original
 above its translation, showing pictures and dividers only once.
 Keep completed translations and reading views across rotation.
-Dismissal stops translation. Allow retry after a failure.
+Dismissal stops translation. After a failure, announce its error to
+screen readers and offer Retry.
 
 #### REQ: saved-position
 
@@ -186,6 +187,9 @@ your original remains readable.
 Verify that mobile data starts off. Allow it for one translation.
 Check that a retry or new request needs fresh consent. Leave a pack
 unavailable for two minutes and verify that Retry appears.
+With TalkBack on, verify that it reads this error as Retry appears,
+without moving focus to its text. Retry with that pack still
+unavailable and verify that TalkBack reads a new failure.
 
 Install a standard APK over an offline build of that version. Verify
 saved titles and progress remain available and translation controls
