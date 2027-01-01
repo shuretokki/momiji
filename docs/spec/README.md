@@ -57,6 +57,22 @@ Produce GitHub build provenance for signed APKs. Bind each inventory to
 its matching APK with a separate attestation. Publish proof bundles and
 inventories alongside APKs. Stop publication if verification fails.
 
+### Change note for reading restoration checks
+
+Check that a fresh store opens a saved later chapter at its recorded item
+and offset after reader cancellation. Pause a save at a controlled barrier
+before cancelling its reader scope. Removing write protection must fail
+this check at its expected chapter or position assertion.
+
+On a disposable emulator, acknowledge Android's one-time
+**Viewing full screen** tutorial before starting this walk. For headless
+runs, use `adb -s <serial> shell settings put secure
+immersive_mode_confirmations confirmed` on that emulator only. Then run
+`just walk android/walks/restore.yaml <serial>`. This command clears Speed
+app data at setup. Check paragraph 60 and comic row 5 after relaunch and
+before any scroll. Forcing either position to zero must fail its
+restoration assertion.
+
 ## Open Questions
 
 None at this time.

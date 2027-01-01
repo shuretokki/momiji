@@ -1,0 +1,71 @@
+appId: io.github.shuretokki.momiji.speed
+---
+- launchApp:
+    clearState: true
+- assertVisible: "A Long Novel"
+- tapOn: "Library"
+- tapOn: "All titles"
+- tapOn: "C Text Sample"
+- tapOn: "Read.*"
+- assertVisible: "Sample paragraph 1\\..*"
+- tapOn: "Sample paragraph 1\\..*"
+- assertNotVisible: "Back"
+- repeat:
+    times: 40
+    while:
+      notVisible: "Sample paragraph 60\\..*"
+    commands:
+      - swipe:
+          start: "50%, 62%"
+          end: "50%, 37%"
+          duration: 1000
+- assertVisible:
+    text: "Sample paragraph 60\\..*"
+    label: "Reach novel paragraph before saving"
+- back
+- extendedWaitUntil:
+    visible: "Remove from library"
+    timeout: 15000
+    label: "Check novel details after Back"
+- stopApp
+- launchApp
+- tapOn: "Continue"
+- extendedWaitUntil:
+    visible: "Sample paragraph 60\\..*"
+    timeout: 15000
+    label: "Check restored novel paragraph"
+- assertNotVisible: "Sample paragraph 1\\..*"
+- back
+- tapOn: "Library"
+- tapOn: "All titles"
+- tapOn: "B Sample Comic"
+- tapOn: "Read.*"
+- extendedWaitUntil:
+    visible:
+      id: "comic-row-1"
+    timeout: 10000
+- scrollUntilVisible:
+    element:
+      id: "comic-row-5"
+    visibilityPercentage: 20
+    centerElement: true
+    speed: 60
+    timeout: 120000
+- back
+- extendedWaitUntil:
+    visible: "Remove from library"
+    timeout: 15000
+    label: "Check comic details after Back"
+- stopApp
+- launchApp
+- tapOn: "Library"
+- tapOn: "All titles"
+- tapOn: "B Sample Comic, Comic"
+- tapOn: "Continue.*"
+- extendedWaitUntil:
+    visible:
+      id: "comic-row-5"
+    timeout: 15000
+    label: "Check restored comic picture"
+- assertNotVisible:
+    id: "comic-row-1"
