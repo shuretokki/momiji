@@ -6,11 +6,24 @@ Read the [contributor guide](.github/CONTRIBUTING.md) before making any change. 
 Tasks live in `.beads` and change specs in `docs/spec/`. Write a change spec before work that alters tools, recipes or checks. Use `docs/` as the SpecScore project root.
 Use `just pm` for issue and change commands.
 
-## Feature specifications
+## Feature checkpoint
 
-Before changing a feature, find its scope in our [feature index](docs/spec/features/README.md) and read its specification.
-Update requirements and acceptance criteria in that same change when behavior changes.
-Internal refactors that preserve documented behavior need no specification edit.
+Before editing or delegating feature work, write a short checkpoint in
+your plan or task notes. Find affected features in our
+[feature index](docs/spec/features/README.md) and read their specs.
+
+1. Name affected requirement and acceptance IDs. State what will change
+   and which existing behavior must stay intact.
+2. If a spec is missing or stale, verify current behavior in code and
+   tests. Record any gap. Confirm expected behavior if evidence conflicts.
+3. Share this checkpoint with each worker before work starts. At handoff,
+   link each affected requirement to a check result, or explain what you
+   could not verify. Use **Requirements and evidence** in pull requests.
+
+Update requirements and acceptance criteria when behavior changes or
+when this work confirms a gap in an affected spec. Track unrelated gaps
+separately. Internal refactors that preserve documented behavior need no
+specification edit.
 For future desktop reading, reuse shared Reader requirements and describe desktop interactions separately.
 Give future public site behavior its own feature specification.
 See our [specification guide](docs/spec/README.md) for pre-commit validation.

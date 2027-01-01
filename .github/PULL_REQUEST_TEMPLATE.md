@@ -4,6 +4,15 @@ Link the issue it closes, for example `Closes #123`.
 For a dependency update, link the changelog or describe breaking changes.
 -->
 
+## Requirements and evidence
+
+- Affected requirement and acceptance IDs:
+- Behavior changed or preserved:
+- Check result or reason it remains unverified:
+
+Use one entry per affected requirement. Link a test run when available.
+For work without an affected feature, say why this section does not apply.
+
 ## Things done
 
 <!--
