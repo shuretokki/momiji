@@ -32,6 +32,17 @@ internal data class Strip(val chapters: List<ReadyChapter>) {
     }
 
     /**
+     * Prepare a reusable check for the last loaded chapter.
+     *
+     * @return Predicate that accepts a visible index at or beyond the
+     *     preload point.
+     */
+    fun loadAheadCheck(): (Int) -> Boolean {
+        val start = loadAheadIndex()
+        return { it >= start }
+    }
+
+    /**
      * Locate a chapter and its item from a scrolling list index.
      *
      * @param index Zero-based list index, including titles and endings.

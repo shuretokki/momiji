@@ -45,6 +45,17 @@ class StripTest {
     }
 
     @Test
+    fun loadAhead_startsExactlyAtEightyPercent() {
+        val text = List(10) { words(1) }
+        val chapter = ReadyChapter(ChapterPath("/1"), "", text)
+        val reachesLoadAhead = Strip(listOf(chapter)).loadAheadCheck()
+        // row 0 holds a chapter title. block 8 of 10 sits at index 8.
+        assertFalse(reachesLoadAhead(7))
+        assertTrue(reachesLoadAhead(8))
+        assertTrue(reachesLoadAhead(9))
+    }
+
+    @Test
     fun chapterName_splitsNumberFromName() {
         val cases = mapOf(
             "3. The Bitter Truth" to
