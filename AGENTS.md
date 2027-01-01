@@ -16,7 +16,12 @@ your plan or task notes. Find affected features in our
    and which existing behavior must stay intact.
 2. If a spec is missing or stale, verify current behavior in code and
    tests. Record any gap. Confirm expected behavior if evidence conflicts.
-3. Share this checkpoint with each worker before work starts. At handoff,
+3. For interface work, follow
+   [Before building interface](#before-building-interface).
+   Name each shared part you will reuse and link its gallery example.
+   If no part fits, explain why and name your planned part and sample.
+   Record any missing gallery example.
+4. Share this checkpoint with each worker before work starts. At handoff,
    link each affected requirement to a check result, or explain what you
    could not verify. Use **Requirements and evidence** in pull requests.
 
