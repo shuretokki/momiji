@@ -78,12 +78,25 @@ under Jump back in. Switch back to see
 featured artwork and Jump back in. Verify resume and details routes with
 [Reader's reopen acceptance check](../reader/README.md#ac-reopen-saved-chapter).
 
+Tests: `HomeReadingTest`, `HomeNewsTest`, `android/walks/reading.yaml`
+
+Manual: Switch Cover → Card → Cover on Android and inspect both titles and
+their routes. Tests check title choice, greeting text by hour, and a Jump
+back in section, leaving presentation switching to a device check.
+
 ### AC: open-home-continue-menu
 
 **Given** saved places and Continue in navigation on, **when** you switch
 to Library and hold Continue, **then** see recent started titles in newest
 order. Select one to resume its place. In Card mode, return to Home and
 verify that its visible Continue card takes priority over this shortcut.
+
+Tests: `SplitBarTest`
+
+Manual: Hold Continue in Library, check menu order, and select a title to
+resume. Verify that this shortcut disappears as Home's Continue card
+scrolls into view. Unit tests check visibility rules and title order
+without driving navigation.
 
 ### AC: rank-home-recommendations
 
@@ -92,13 +105,25 @@ with six eligible covered titles each, **when** each source ranks four
 Fantasy titles ahead of two Poetry titles and Home loads these picks,
 **then** Picked for you shows 12 titles with Poetry picks in fifth and
 tenth place, labeled Surprise. No three consecutive picks share a source.
-This example uses cached genre tags from `HomeTasteTest`.
+
+Tests: `HomeTasteTest`
+
+Manual: Use cached genre tags from `HomeTasteTest`. Verify that Home shows
+12 picks and that its fifth and tenth titles have Poetry tags and Surprise
+labels. Tests check reason positions and source streaks without checking
+those titles' genres.
 
 ### AC: hide-and-restore-home-pick
 
 **Given** a title in Picked for you, **when** you hide it, **then** it leaves
 suggestions. Tap Undo to make it eligible again. Hide it again and restore it
 from Hidden titles.
+
+Tests: `HomeTasteTest`, `HomeCacheTest`
+
+Manual: Hide a recommendation, tap Undo, hide it again, and restore it
+from Hidden titles. Tests check eligibility and stored changes without
+operating these controls.
 
 ### AC: follow-home-news
 
@@ -107,6 +132,9 @@ each row in separate visits, **then** new chapters open their shelf, plugin
 updates open Plugins, and a verification row opens its source. With no
 news items, open this bell and verify that it shows Nothing new.
 
+Manual: Check News destinations and its empty message on Android. No test
+asserts these navigation outcomes or this empty message.
+
 ### AC: report-home-refresh-result
 
 **Given** a due saved title and selected sources, **when** you complete
@@ -114,9 +142,12 @@ a pull refresh that finds new chapters and a source failure, **then**
 see a new chapter result. Repeat with only a failure, then with neither
 change nor failure, and verify each result.
 
-`HomeTasteTest` covers genre ranking and hidden picks. `HomeRefreshTest`
-covers refresh state and result priority. `HomeNewsTest` checks greeting
-times. Verify News destinations and Continue visibility on Android.
+Tests: `HomeRefreshTest`, `StatusPillTest`
+
+Manual: Pull to refresh Home with a due saved title and selected sources.
+Check visible results for new chapters with a source failure, a failure
+alone, and no changes. Tests check pull callbacks and result priority
+separately.
 
 ## Open Questions
 

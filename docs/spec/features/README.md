@@ -6,6 +6,19 @@ format: https://specscore.md/features-index-specification
 
 Feature specifications for this project.
 
+Start each acceptance criterion with `### AC: slug`. Use a unique ID with
+lowercase letters, digits, and hyphens. End each criterion with `Tests:`,
+`Manual:`, or both. List comma-separated references in backticks after `Tests:`.
+Use a Kotlin test class name, an existing `*.test.ts` path from this
+repository's root, or an existing `android/walks/*.yaml` path other than
+`android/walks/config.yaml`.
+
+Use `Manual:` to say what to check and which behavior still needs a manual
+check. `just test` checks heading format, duplicate IDs, and test references.
+It rejects blank entries and requires at least three words after `Manual:`
+without a leading placeholder such as `TODO`, `TBD`, or `See above`.
+Keep evidence outside code fences, which this check skips.
+
 ## Index
 
 | Feature | Status | Description |

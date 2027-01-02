@@ -66,11 +66,17 @@ shows Standard, your library and reading place remain, and translation
 controls disappear. Install Offline over Standard and verify that its
 translation controls return.
 
+Manual: Switch both ways with signed packages on Android. Package inspection
+cannot check retained progress or which controls appear after installation.
+
 ### AC: open-android-about
 
 **Given** Momiji is installed, **when** you open Settings and tap About,
 **then** see your installed edition and version. Open and dismiss each
 information sheet and verify that About stays open.
+
+Manual: Open and dismiss each sheet on Android. No test asserts About's
+edition and version labels or its screen state after dismissal.
 
 ### AC: check-matching-android-update
 
@@ -80,6 +86,11 @@ information sheet and verify that About stays open.
 available for a newer stable version, verify that it offers your edition.
 Repeat with invalid metadata and verify that no download is offered.
 
+Tests: `UpdateTest`
+
+Manual: Observe release requests on foreground return and from About, then
+inspect which offer appears. Unit tests check timing and package selection.
+
 ### AC: verify-and-hand-off-android-update
 
 **Given** an update offer, **when** you dismiss it, **then** observe no APK
@@ -88,10 +99,15 @@ mismatched size, digest, ID, or version. Verify that Install stays unavailable.
 With a valid package and installer permission off, tap Install, grant
 permission, then tap Install again and verify that Android opens its installer.
 
-`UpdateTest` checks request timing, package selection, size, digest, and
-cancellation before writing. [Release checks](../../README.md#change-note-for-release-verification)
-verify artifacts separately. Use signed packages on Android to check prompt
-dismissal, installer permission, and in-place switching.
+Tests: `UpdateTest`
+
+Manual: Dismiss an offer on Android and verify that no APK request starts.
+Download signed test packages with mismatched size, digest, ID, and version
+separately. Verify that Install stays unavailable after each failure. Grant
+installer permission for a valid package and tap Install again. Unit tests
+check size, digest, and cancellation before writing.
+[Release checks](../../README.md#change-note-for-release-verification)
+verify artifacts separately.
 
 ## Open Questions
 

@@ -74,6 +74,12 @@ its address and install one entry, **then** see its source in Browse. Remove
 its list and verify that this source stays installed. Try adding an invalid
 list address and verify that it stays out of your saved lists.
 
+Tests: `PluginListTest`
+
+Manual: Add a list, install an entry, and remove its list on Android. Try
+an invalid address and inspect saved lists. Unit tests check URL validation
+and parsing without driving Plugins or Browse.
+
 ### AC: install-local-plugin-file
 
 **Given** a valid plugin file and an unrelated file, **when** you select
@@ -82,12 +88,28 @@ Replace it with a valid file for another site under its ID. Verify that it
 starts signed out and asks again before contacting a previously approved
 additional domain.
 
+Tests: `PluginFileTest`
+
+Manual: Select both files and check Browse. Sign in and approve an
+additional domain. Replace this plugin with one for another site under
+its ID. Verify signed-out access and a fresh prompt before contacting
+that domain. Tests check sign-in reset without seeding a previous domain
+approval.
+
 ### AC: update-and-uninstall-plugin
 
 **Given** an installed list plugin with another version available, **when**
 you update, **then** see that version in details. Choose its previous revision
 to return to verified prior code. Confirm uninstall and verify that its source
 leaves Browse. Tap Undo and verify that it returns signed out.
+
+Tests: `PluginUpdatesTest`, `PluginsStateTest`, `PluginStoreHealthTest`
+
+Manual: Check update availability, tap Update, and check its displayed
+version on Android. Restore prior code, then repeat with altered stored
+code and verify that verification fails. Confirm uninstall, check Browse,
+then tap Undo and verify signed-out access. Tests cover list refresh timing,
+revision changes, and restoration.
 
 ### AC: configure-and-check-plugin
 
@@ -97,12 +119,25 @@ choice. Run a health check and verify that it shows progress and a Cancel
 action while checking. Sign out after signing in and verify that sign-in is
 required again for account access.
 
+Tests: `SiteAccountTest`, `PluginHealthTest`
+
+Manual: Change a setting and reopen details to check persistence. Start a
+health check and verify progress and Cancel. Sign in, sign out, then request
+account access again. Tests check cookie removal and probe cancellation
+without operating these controls.
+
 ### AC: apply-plugin-host-decision
 
 **Given** a catalog call that needs a new public domain, **when** you open
 that catalog, **then** see a request for approval before contacting that
 domain. Approve and retry to allow access. Repeat with a denial and verify
 that this request stays blocked. Check redirects with a fixture.
+
+Tests: `SourceViewModelTest`, `HostRulesTest`, `PublicNetworkTest`
+
+Manual: Drive approval, retry, and denial for a catalog and its redirects
+on Android with a fixture and observe requests. Tests cover model retry,
+host decisions, and blocking an unknown redirect before contact.
 
 ### AC: validate-plugin-returns
 
@@ -111,11 +146,8 @@ result, **when** its host calls run, **then** search receives its term and
 page, and catalog validation reports its first malformed field. With a valid
 picture chapter response, verify that its URLs arrive in source order.
 
-`PluginFileTest` covers file validation and sign-in retention or removal.
-`PluginUpdatesTest` covers list refresh timing. `HostRulesTest` and
-`PublicNetworkTest` cover domain and request decisions. `test/unit/host/calls.test.ts`
-covers argument forwarding and validation. Check install, health, and
-approval controls on Android with fixtures.
+Tests: `test/unit/host/calls.test.ts`, `PluginRunnerTest`,
+`test/unit/pepper-carrot.test.ts`
 
 ## Open Questions
 

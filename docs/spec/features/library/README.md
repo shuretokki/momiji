@@ -97,11 +97,22 @@ with neither a place nor new chapters, **when** you open Library and each
 full shelf, **then** find those titles in Reading, New chapters, and Up next,
 respectively. Tap a title and verify that its details open.
 
+Tests: `NovelShelfTest`
+
+Manual: Open each full shelf and tap a title on Android. Unit tests assert
+Reading and New chapters membership, leaving Up next and navigation unchecked.
+
 ### AC: change-library-save-and-pin
 
 **Given** two saved titles with different names, one with history, **when**
 you pin that title, **then** see it first in All titles. Unpin to restore
 name order. Choose Remove from library and verify that it remains in History.
+
+Tests: `NovelShelfTest`
+
+Manual: Pin and unpin in All titles, check name order, then remove from
+Library and open History. Tests assert retention of reading progress after
+removal, leaving All titles order and visible History to a device check.
 
 ### AC: clear-and-restore-library-history
 
@@ -110,12 +121,25 @@ you confirm Clear history, **then** History empties and All titles keeps
 your saved title. Tap Undo to restore both histories. Repeat for one title
 with Remove from history and verify that other entries keep their places.
 
+Tests: `NovelShelfTest`, `RecordEditsTest`, `ChapterHistoryTest`
+
+Manual: Confirm Clear history and check that History empties and saved
+titles remain. Tap Undo and verify both reading places. Remove one history
+entry, check every other reading place, then undo that removal. Tests check
+record changes without operating these controls.
+
 ### AC: honor-library-check-frequency
 
 **Given** an unfinished saved title read recently and checked less than an
 hour ago, **when** you refresh Home with Hourly selected, **then** skip its
 check. Refresh after it is due and verify a check occurs. Repeat with Daily
 before a day passes, then with Off, and verify that both skip this title.
+
+Tests: `NovelShelfTest`
+
+Manual: Observe Home requests before and after each due time, including
+Daily and Off. Unit tests assert due selection for Hourly and Off without
+driving Home or changing its frequency setting.
 
 ### AC: count-library-chapter-updates
 
@@ -124,12 +148,24 @@ complete list with more chapters, **then** see its increase under New chapters.
 Open details with a complete list and verify that its badge clears. A check
 with a partial list leaves its prior count intact.
 
+Tests: `NovelShelfTest`, `RecordEditsTest`
+
+Manual: Start with known seen and new chapter counts. Check an increase
+after a complete response and badge removal after opening complete details.
+Return a partial list and verify that both prior counts remain. Tests check
+count arithmetic and storage separately.
+
 ### AC: validate-library-backup-before-import
 
 **Given** saved titles and history, **when** you export to an Android picker
 destination and open that file through Import library, **then** see a
 confirmation before changes. Open malformed, unsupported, and oversized
 files and verify that each fails before confirmation and leaves Library intact.
+
+Tests: `LibraryBackupTest`
+
+Manual: Use both Android pickers and check confirmation, rejection, and
+unchanged Library. Parser tests assert rejection before any app flow runs.
 
 ### AC: merge-library-backup-records
 
@@ -139,9 +175,11 @@ both titles appear and Continue uses that newer place. Check that pin and save
 flags survive from either copy, completed chapters combine, and repeated import
 keeps reading time steady.
 
-Evidence includes `NovelShelfTest`, `RecordEditsTest`, `ChapterHistoryTest`,
-and `LibraryBackupTest`. Check shelf controls, Home refresh timing, and Android
-file picker behavior on a device.
+Tests: `LibraryBackupTest`
+
+Manual: Confirm import on Android, inspect both titles in Library, and tap
+Continue. Unit tests assert merged records and repeat import stability,
+leaving screen updates and navigation unchecked.
 
 ## Open Questions
 
