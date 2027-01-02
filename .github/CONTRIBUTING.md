@@ -24,6 +24,8 @@ Put `mise exec --` before each `just` command below, unless your shell already a
 
 ## Where to make a change
 
+For feature work, follow our [feature lifecycle](../docs/spec/lifecycle.md).
+
 | Change | Edit |
 | --- | --- |
 | A page or its behavior | `android/app/src/main/kotlin/io/github/shuretokki/momiji/`, in that page's folder |
