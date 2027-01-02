@@ -77,6 +77,7 @@ function runWalk(flow: string, device: string) {
   const sdk = Bun.env["ANDROID_HOME"] ?? Bun.env["ANDROID_SDK_ROOT"];
   const adb =
     sdk === undefined ? cli : join(sdk, "platform-tools", cli);
+  acknowledgeFullscreenTutorial(adb, device);
   const time = readAdbOutput(adb, device, ["shell", "date", "+%s.%N"]);
   if (!/^\d+\.\d{9}$/u.test(time)) {
     throw new Error(`Could not read device time from ${device}.`);
@@ -112,6 +113,25 @@ function runWalk(flow: string, device: string) {
   }
   if (run.success && rows.length > 0) {
     process.exitCode = 1;
+  }
+}
+
+function acknowledgeFullscreenTutorial(adb: string, device: string) {
+  const qemu = readAdbOutput(adb, device, [
+    "shell",
+    "getprop",
+    "ro.boot.qemu",
+  ]);
+  // keep this system setting intact on personal devices
+  if (qemu === "1") {
+    readAdbOutput(adb, device, [
+      "shell",
+      "settings",
+      "put",
+      "secure",
+      "immersive_mode_confirmations",
+      "confirmed",
+    ]);
   }
 }
 
