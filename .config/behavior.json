@@ -1,0 +1,10 @@
+[
+  "android/app/src/main/",
+  "android/app/src/translation/",
+  "android/app/src/standard/",
+  "android/app/src/updates/",
+  "host/",
+  "sdk/",
+  "plugins/",
+  "shared/tokens/"
+]

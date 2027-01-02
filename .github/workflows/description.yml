@@ -1,0 +1,37 @@
+name: description
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened, labeled, unlabeled]
+
+permissions: {}
+
+concurrency:
+  group: description-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  description:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: jdx/mise-action@3277a0f272901982804abc53abd93520db809be4 # v5.4.0
+        with:
+          version: 2026.11.14
+          install_args: bun
+      - name: Check pull request description
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          NUMBER: ${{ github.event.pull_request.number }}
+          DESCRIPTION: ${{ github.event.pull_request.body }}
+          WAIVED: ${{ contains(github.event.pull_request.labels.*.name, 'description::waived') }}
+        run: |
+          gh api --paginate --slurp "repos/$REPO/pulls/$NUMBER/files" | env -u GH_TOKEN bun tools/description.ts
