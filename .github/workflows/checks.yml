@@ -192,3 +192,28 @@ jobs:
       - name: Build and validate both inventories
         run: just sbom
         if: steps.changes.outputs.skip != 'true'
+
+  complete:
+    name: complete
+    if: always()
+    needs:
+      - reuse
+      - typos
+      - zizmor
+      - lychee
+      - lint
+      - rumdl
+      - gitleaks
+      - typescript
+      - android
+    runs-on: ubuntu-latest
+    permissions: {}
+    timeout-minutes: 2
+    steps:
+      - name: Check job results
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          printf 'Job results: %s\n' "$RESULTS"
+          success_pattern='^success( success)*$'
+          [[ $RESULTS =~ $success_pattern ]] || exit 1
