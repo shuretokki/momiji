@@ -81,6 +81,10 @@ app data at setup. Check paragraph 60 and comic row 5 after relaunch and
 before any scroll. Forcing either position to zero must fail its
 restoration assertion.
 
+Hosted walks keep screenshots, step logs and device logs for 7 days.
+Open your `walks` run in GitHub Actions and download `walk-evidence` under
+**Artifacts** on its summary page.
+
 ### Change note for pull request descriptions
 
 Our pull request template uses field names that checkpoint checks read.

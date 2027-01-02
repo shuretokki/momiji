@@ -41,12 +41,23 @@ jobs:
           target: google_apis
           script: >-
             just walk || {
+            evidence="$HOME/.maestro/tests";
+            mkdir -p "$evidence" &&
+            adb logcat -d -b main,system,crash,events > "$evidence/device-logcat.txt";
             adb shell uiautomator dump /data/local/tmp/walk-state.xml &&
             adb exec-out cat /data/local/tmp/walk-state.xml |
             grep -oE
             -e '(text|content-desc)="(Chapter [12]|Chapter two starts at dawn\.|Up next)"'
             -e '(text|content-desc)="(Continue|Read|Back|Loading|Remove from library)"';
-            exit 1; }
+            exit 1;
+            }
+      - name: Upload walk evidence
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: walk-evidence
+          path: ~/.maestro/tests
+          retention-days: 7
       - name: Report saved progress steps
         if: failure()
         run: |
