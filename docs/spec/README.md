@@ -36,6 +36,13 @@ rules. With a valid tree, try a Reader path, a verification path, and a feature
 document. Each should run this hook. An ideas-only path should skip it. Remove a
 required section in a disposable copy and confirm that a matching path fails.
 
+### Change note for required checks
+
+In `checks.yml`, one summary job named `complete` fails if any other job fails,
+is cancelled, or is skipped. Add each new job ID to its `needs` list.
+Run `mise exec -- just test` to verify that `complete` depends on every other
+job and runs with `always()`.
+
 ### Change note for Android packages
 
 Build standard and offline APKs from one commit. Sign both with one key
