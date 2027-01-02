@@ -4,8 +4,9 @@ SpecScore uses `docs/` as this project's root.
 
 ## Contents
 
-| Directory | Purpose |
+| Page or directory | Purpose |
 |---|---|
+| [Roadmap](roadmap.md) | Current priorities and ideas for later |
 | [`features/`](features/README.md) | One specification per feature area |
 | [`ideas/`](ideas/README.md) | Proposals that may become feature specifications |
 

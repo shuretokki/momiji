@@ -12,7 +12,7 @@ Momiji keeps your novels and comics in one place. Plugins bring in what you read
 
 Momiji is in development. Back up your library before updating.
 
-[Features](#features) · [Reading](#reading) · [Plugins](#plugins) · [Install](#install) · [Contribute](#contribute)
+[Features](#features) · [Reading](#reading) · [Plugins](#plugins) · [Install](#install) · [Roadmap](docs/spec/roadmap.md) · [Contribute](#contribute)
 
 <h2 id="features">
   <picture>
