@@ -23,7 +23,7 @@ Example
 - AC: reopen-saved-chapter
 - Change: Reopen a saved chapter at its recorded position after relaunch.
 - Preserve: Keep chapter navigation and bookmarks intact.
-- Reuse/Gallery: This change affects only position restoration.
+- Reuse/Gallery: Reuses current reader views. No interface change needs a gallery sample.
 - Check: REQ: saved-position | Reader restoration test passed after relaunch.
 -->
 
