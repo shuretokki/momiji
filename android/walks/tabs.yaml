@@ -14,6 +14,8 @@ appId: io.github.shuretokki.momiji.debug
     above: "Search settings"
 - assertVisible: "Search titles"
 - tapOn:
+    # system Home also matches and sits below our tab bar.
     text: "Home"
     leftOf: "Browse"
+    index: 0
 - assertVisible: "Good .*"

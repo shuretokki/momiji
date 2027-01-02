@@ -55,6 +55,8 @@ appId: io.github.shuretokki.momiji.speed
 - back
 - back
 - tapOn:
+    # system Home also matches and sits below our tab bar.
     text: "Home"
     leftOf: "Browse"
+    index: 0
 - assertVisible: "Jump back in"
