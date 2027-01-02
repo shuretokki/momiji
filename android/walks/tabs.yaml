@@ -9,7 +9,11 @@ appId: io.github.shuretokki.momiji.debug
 - assertVisible: "Search titles"
 - tapOn: "Settings"
 - assertVisible: "Search settings"
-- tapOn: "Back"
+- tapOn:
+    text: "Back"
+    above: "Search settings"
 - assertVisible: "Search titles"
-- tapOn: "Home"
+- tapOn:
+    text: "Home"
+    leftOf: "Browse"
 - assertVisible: "Good .*"
