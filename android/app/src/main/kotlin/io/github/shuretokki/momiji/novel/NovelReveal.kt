@@ -23,21 +23,39 @@ import io.github.shuretokki.momiji.design.coverOpacity
 import io.github.shuretokki.momiji.design.pageMoveSpring
 
 /**
- * Follow cover motion on a title's first entrance.
+ * Reveal title details on opening and dissolve them on a cover return.
  *
- * @param featured Whether artwork already drives this entrance.
- * @return A function that reads travel progress, or null when
- *     content appears at once.
+ * @param featured Whether a featured banner drives its own blend.
+ * @return A reader of cover progress, or null without staged details.
  */
 @Composable
 internal fun rememberNovelReveal(featured: Boolean): (() -> Float)? {
-    if (!novelOpening() || featured) return null
+    val cover = LocalSharedCover.current.takeUnless { featured }
+        ?: return null
     val nav = LocalNavAnimatedContentScope.current.transition
+    val opening = novelOpening()
     val travel = nav.animateFloat({ pageMoveSpring }, "Title reveal") {
-        if (it == EnterExitState.PreEnter) 0f else 1f
+        revealTarget(it, opening)
     }
-    return { travel.value }
+    val closing = nav.targetState == EnterExitState.PostExit
+    return {
+        if (closing && !cover.isTransitionActive) 1f else travel.value
+    }.takeIf { opening || closing }
 }
+
+/**
+ * Set cover progress for each transition endpoint.
+ *
+ * @param state Visibility at a navigation endpoint.
+ * @param opening True when a title first opens from artwork.
+ * @return Zero for collapsed artwork or one for fully shown details.
+ */
+internal fun revealTarget(state: EnterExitState, opening: Boolean) =
+    when (state) {
+        EnterExitState.PreEnter -> if (opening) 0f else 1f
+        EnterExitState.Visible -> 1f
+        EnterExitState.PostExit -> 0f
+    }
 
 /**
  * Decide whether to animate details on first entry from a shared cover.
@@ -45,8 +63,7 @@ internal fun rememberNovelReveal(featured: Boolean): (() -> Float)? {
  * @return True for an initial navigation entrance with a shared cover.
  */
 @Composable
-internal fun novelOpening(): Boolean {
-    if (LocalSharedCover.current == null) return false
+private fun novelOpening(): Boolean {
     val nav = LocalNavAnimatedContentScope.current.transition
     var seen by rememberSaveable { mutableStateOf(false) }
     val enter = remember {
@@ -59,9 +76,9 @@ internal fun novelOpening(): Boolean {
 private val REVEAL_RADIUS = 12.dp
 
 /**
- * Fade in and sharpen a part of a novel page on entry.
+ * Fade and sharpen a part of a novel page as its cover moves.
  *
- * @param opening Entrance progress from zero to one, or null to
+ * @param opening Visible progress from zero to one, or null to
  *     leave appearance as-is.
  * @param part Page part that sets a delay before its reveal.
  * @return Modifier for this part, or original modifier without a clock.

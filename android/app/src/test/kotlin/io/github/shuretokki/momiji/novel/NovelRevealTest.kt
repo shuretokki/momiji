@@ -1,10 +1,25 @@
 package io.github.shuretokki.momiji.novel
 
+import androidx.compose.animation.EnterExitState
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class NovelRevealTest {
+    @Test
+    fun allPartsDisappearAtCoverReturnEndpoint() {
+        val end = revealTarget(EnterExitState.PostExit, opening = false)
+        for (part in Reveal.entries) {
+            assertEquals(0f, part.opacity(end))
+        }
+    }
+
+    @Test
+    fun returningFromAChapterDoesNotReplayTitleEntrance() {
+        assertEquals(1f, revealTarget(EnterExitState.PreEnter, false))
+        assertEquals(0f, revealTarget(EnterExitState.PreEnter, true))
+    }
+
     @Test
     fun partsStayOrderedAndLandAtFullOpacity() {
         for (part in Reveal.entries) {

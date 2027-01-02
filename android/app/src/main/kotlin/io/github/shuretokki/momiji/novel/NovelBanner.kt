@@ -67,8 +67,8 @@ import io.github.shuretokki.momiji.shared.Dimens
  *     used to position a cover fade.
  * @param onTextHeightChange Action that receives that combined height
  *     in pixels after layout.
- * @param opening Entrance progress from zero to one, or null for
- *     immediate display.
+ * @param opening Visible cover progress from zero to one, or null
+ *     when content appears at once.
  */
 @Composable
 internal fun NovelBanner(
@@ -199,9 +199,12 @@ private fun FeaturedBannerCover(
             scope?.isTransitionActive != true
     }
     val req = bannerRequest(state, state.cover)
+    val travel = coverTravel(fadeOnEnter = false)
     Box(modifier.dissolveBelow(textHeight)) {
         val art = Modifier.matchParentSize()
-        val blend = key(req) { revealSourceCover(req, atRest, art) }
+        val blend = key(req) {
+            revealSourceCover(req, atRest, travel, art)
+        }
         HomeCoverSeed(
             state.route,
             art.zIndex(-1f).graphicsLayer {
@@ -215,6 +218,7 @@ private fun FeaturedBannerCover(
 private fun revealSourceCover(
     req: ImageRequest,
     atRest: () -> Boolean,
+    travel: () -> Float,
     modifier: Modifier = Modifier
 ): () -> Float {
     var ready by remember { mutableStateOf(false) }
@@ -227,15 +231,16 @@ private fun revealSourceCover(
         dockFadeSpring,
         label = "Source cover"
     )
+    val blend = { fade.value * travel() }
     AsyncImage(
         req,
         null,
-        modifier.graphicsLayer { alpha = fade.value },
+        modifier.graphicsLayer { alpha = blend() },
         onSuccess = { ready = true },
         alignment = featuredCoverCrop,
         contentScale = ContentScale.Crop
     )
-    return { fade.value }
+    return blend
 }
 
 @Composable
