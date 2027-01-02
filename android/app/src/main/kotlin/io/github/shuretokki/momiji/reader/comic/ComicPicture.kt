@@ -23,6 +23,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.testTag
+import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
@@ -66,8 +68,13 @@ internal fun TiledPicture(
     } else {
         0.dp
     }
+    // android/walks/restore.yaml finds pictures by this tag.
     val slot = Modifier.background(layout.background)
         .padding(bottom = gap)
+        .semantics {
+            testTag = "comic-row-$listIndex"
+            testTagsAsResourceId = true
+        }
     ComicPicture(
         frame,
         { pages.retry(listIndex) },
