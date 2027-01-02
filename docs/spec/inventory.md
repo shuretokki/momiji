@@ -6,10 +6,11 @@ Use this inventory to find Android code, contracts, and checks. Start with
 Reader also lists planned changes separately. Linked tests, walks, and Gallery
 samples describe coverage. Device results require a run on Android.
 
-**Version baseline.** Release `v0.0.6` includes illustration saving, revised About
-and translation screens, and expanded cover quality. This inventory uses main's
-Android code at `dd933bf`. Its Reader translation failure announcement
-differs from `v0.0.6`. [Release notes][release] · [Translation sheet][sheet]
+**Version baseline.** Published release `v0.0.6` includes illustration saving,
+revised About and translation screens, and expanded cover quality. This
+inventory describes Android code in this checkout. Reader translation consent
+order and failure announcements differ from `v0.0.6`.
+[Release notes][release] · [Translation sheet][sheet]
 
 ## Resume reading and find Home news
 
@@ -121,22 +122,24 @@ Offline offers on-device translation for chapters with prose, with Full chapter,
 Pairs, and Original views. Standard omits translation. Debug uses Offline's
 translation sources. [Reading][reading] · [Build variants][variants]
 
-- **Contract and gap.** [Translate chapter][translate] and its [acceptance check][translate-ac]
+- **Contract.** [Translate chapter][translate] and its [acceptance check][translate-ac]
   cover pack downloads, reading views, rotation, retry, and edition switching.
-  In both baselines, consent copy estimates about 30 MB per pack and appears
-  below **Allow mobile data this time**, above Translate or Retry. Reader's
-  contract calls for an estimate before offering mobile data. Code resets
-  consent after each attempt and requests Wi-Fi when consent is off. [Consent copy][consent] ·
+  This checkout shows its estimate of about 30 MB per pack above
+  **Allow mobile data this time**. That switch appears above **Translate** or
+  **Retry**. Published `v0.0.6` shows its estimate below this switch. Code
+  resets consent after each attempt and requests Wi-Fi when consent is off.
+  [Consent copy][consent] ·
   [Sheet][sheet] · [Pack download code][packs]
-- **Release difference.** Both baselines show an error and Retry. Only main
-  wires failures into `SpokenStatus`, a polite Compose live region. First and
+- **Release difference.** Both baselines show an error and Retry. This checkout
+  adds `SpokenStatus`, a polite Compose live region for failures. First and
   repeated announcements without moving focus need a TalkBack check.
   [Sheet][sheet] · [Live region][spoken] · [Acceptance check][translate-ac]
 - **Checks.** [ChapterTranslationTest][translation-test] calls `packConditions`
   with false, true, then false and checks `isWifiRequired` each time. It also
   checks block roles, request splitting, and cancellation in block conversion.
-  Its Wi-Fi assertions cover flags only. Mobile data switch reset on retry,
-  pack downloads, timeout, rotation, and spoken output need Android checks.
+  Its Wi-Fi assertions cover flags only. [TranslationConsentTest][consent-test]
+  checks rendered order for initial and retry states. Mobile data switch reset
+  on retry, pack downloads, timeout, rotation, and spoken output need Android checks.
 
 ## Change appearance and find settings
 
@@ -314,6 +317,7 @@ result with its revision and scope. Use that result as evidence for that revisio
 [comic-test]: ../../android/app/src/test/kotlin/io/github/shuretokki/momiji/reader/comic/ComicStripTest.kt
 [variants]: ../../android/app/build.gradle.kts
 [consent]: ../../android/app/src/translation/res/values/strings.xml
+[consent-test]: ../../android/app/src/androidTest/kotlin/io/github/shuretokki/momiji/reader/TranslationConsentTest.kt
 [sheet]: ../../android/app/src/translation/kotlin/io/github/shuretokki/momiji/reader/TranslationSheet.kt
 [packs]: ../../android/app/src/translation/kotlin/io/github/shuretokki/momiji/reader/ChapterTranslation.kt
 [spoken]: ../../android/app/src/main/kotlin/io/github/shuretokki/momiji/design/SpokenStatus.kt

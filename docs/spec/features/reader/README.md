@@ -217,9 +217,13 @@ repeat offline.
 With a missing pack, cancel while waiting for Wi-Fi and check that
 your original remains readable.
 
-Verify that mobile data starts off. Allow it for one translation.
-Check that a retry or new request needs fresh consent. Leave a pack
-unavailable for two minutes and verify that Retry appears.
+On first opening Translate chapter, verify that its estimate of about
+30 MB per pack appears above **Allow mobile data this time**, and that
+this switch appears above **Translate**. Verify that mobile data starts
+off. Allow it for one translation. Check that a retry or new request
+needs fresh consent. Leave a pack unavailable for two minutes. When an
+error and **Retry** appear, verify that its estimate still appears above
+this switch, which now appears above **Retry**.
 With TalkBack on, verify that it reads this error as Retry appears,
 without moving focus to its text. Retry with that pack still
 unavailable and verify that TalkBack reads a new failure.
