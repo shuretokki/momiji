@@ -204,6 +204,14 @@ with a suitable extension and report success. Cancel without saving.
 Repeat in a translated chapter. Verify a quick tap toggles reader controls,
 scrolling opens no picker and comic pages keep their zoom gestures.
 
+Tests: `SourcePictureLoaderTest`, `SourcePictureTest`
+
+Manual: Save embedded and remote pictures from original and translated
+chapters. Compare bytes and check file extensions and success notices.
+Cancel a save and verify that no file remains. Check quick taps, scrolling,
+and comic zoom. Tests cover decoding and staging without using Android's
+picker.
+
 ### AC: translate-chapter
 
 **Given** an optimized offline build and a novel chapter, **when** a
@@ -232,6 +240,12 @@ Install a standard APK over an offline build of that version. Verify
 saved titles and progress remain available and translation controls
 disappear. Switch back and translate a chapter again.
 
+Tests: `TranslationConsentTest`
+
+Manual: Follow this scenario on signed builds, including pack downloads,
+consent reset, timeout, TalkBack, rotation, offline use, and edition switches.
+Instrumentation checks control order in preset initial and retry states.
+
 ### AC: reopen-saved-chapter
 
 **Given** a saved novel or comic position and a fresh app launch,
@@ -241,8 +255,20 @@ long-press list, **then** open its saved chapter and text block or comic
 picture. **Given** a title row or tile, **when** a reader taps it,
 **then** open its details.
 
-Check with `ReaderOpeningTest`, `ComicStripTest`, and a device walk for
-all entry points after process restart.
+Tests: `ReadingRestoreTest`, `ReaderViewModelTest`, `ComicStripTest`,
+`android/walks/restore.yaml`
+
+Manual: After process restart, check Continue from its card, navigation
+button, long-press list, and details. Check Home's featured cover. Verify
+exact novel and comic positions. Check that title rows and tiles on Home
+and Library open details. Our walk checks a novel Continue route and a
+comic details route.
+`ReaderOpeningTest` separately checks retained chapter metadata when a
+chapter disappears from its list.
+
+On a disposable emulator, run `just walk android/walks/restore.yaml <serial>`
+to check paragraph 60 and comic row 5 before scrolling. This walk clears
+Speed app data at setup.
 
 ### AC: save-before-leaving
 
@@ -252,15 +278,26 @@ their visible position for reopening. **Given** Android kills Momiji
 without a pause, **when** a reader reopens that title, **then** restore
 its last completed checkpoint.
 
-Check with `KeepPlaceTest` and a device walk through a long novel chapter
-and a comic strip with uncached picture sizes.
+Tests: `ReadingRestoreTest`, `ReaderViewModelTest`, `android/walks/restore.yaml`
+
+Manual: Use a long novel chapter and a comic strip with uncached picture
+sizes. Scroll and use toolbar Back within 300 ms, then repeat with system
+Back. Reopen after each exit and after Android pauses Momiji. Check your
+saved position each time. Kill without pause and verify that Reader restores
+its last completed checkpoint. Tests check pending saves and relaunch
+without measuring exit timing. `KeepPlaceTest` separately checks stale
+writes during chapter changes.
 
 ### AC: return-to-previous-chapter
 
 **Given** a reader moves from a saved chapter to another one, **when**
 Back returns to that chapter, **then** restore its previous position.
 
-Evidence: `KeepPlaceTest`.
+Tests: `KeepPlaceTest`
+
+Manual: Use Back between chapters on Android and inspect restored scroll
+position. This test asserts Reader's start position after opening a past
+chapter through its model.
 
 ### AC: release-chapter-pull
 
@@ -272,14 +309,23 @@ retreat below full restores its arrow and instruction. Release below
 full to spring back, release at full to slide a next chapter into view,
 or tap to open it directly.
 
+Tests: `PullStateTest`, `android/walks/reading.yaml`
+
+Manual: On Android, check ring, arrow, and label changes, actual vibration,
+chapter slide, and gesture handoff with comic zoom. State tests cover pull
+math and release callbacks, and our walk asserts a tap opens chapter two.
+
 ### AC: calm-chapter-pull
 
 **Given** Less motion is on, **when** a reader pulls and releases at a
 chapter ending, **then** show ring progress and swap its icon and
 instruction, with chapter movement and ring scaling off.
 
-Evidence: `PullStateTest` covers distance, threshold, release, and
-cancellation. Check visual motion, zoom, and vibration on Android.
+Tests: `PullStateTest`
+
+Manual: Enable Less motion in Android and inspect ring progress, icon,
+label, and scale during pull and release. This test supplies zero motion
+duration and asserts no chapter offset without rendering ring controls.
 
 ### AC: return-after-background-process-death
 
@@ -288,15 +334,24 @@ reader returns to that task, **then** restore its previous screen and
 Back history. For an open reader, show its last visible chapter and
 position, including a sampled chapter.
 
-Check with `NavigationStateTest`, `ReaderViewModelTest`, and a device
-return through Recents after Android ends a background process.
+Tests: `NavigationStateTest`, `ReaderViewModelTest`
+
+Manual: Return through Recents after Android ends a background process.
+Verify your previous screen and Back history. Repeat with an ordinary
+chapter and a sampled chapter, checking each visible chapter and scroll
+position. Tests check route snapshots and position reporting without ending
+a process.
 
 ### AC: count-visible-reading
 
 **Given** a reader displays loaded content, **when** Android pauses
 that reader, **then** count elapsed visible reading before pause only.
 
-Evidence: `ReadingDurationTest`.
+Tests: `ReadingDurationTest`
+
+Manual: Pause Android while loaded content is visible and inspect recorded
+time after leaving it paused. This test passes visibility changes directly
+to its timer, leaving Android lifecycle wiring unchecked.
 
 ### AC: start-with-reader-defaults
 
@@ -304,12 +359,20 @@ Evidence: `ReadingDurationTest`.
 **then** show Web novel and Libron for novels and Pull for both
 novels and comics.
 
+Tests: `ReaderSettingsSerializerTest`
+
+Manual: Open fresh novel and comic reading settings and inspect selected
+controls. This test asserts stored defaults without opening either screen.
+
 ### AC: keep-saved-reader-defaults
 
 **Given** a saved choice of Book, System serif, or Card, **when** an
 updated install loads reading settings, **then** keep each saved choice.
 
-Evidence: `ReaderSettingsSerializerTest` covers fresh and saved defaults.
+Tests: `ReaderSettingsSerializerTest`
+
+Manual: Install an update over saved choices and inspect controls. This
+test reads existing settings JSON without driving an Android update.
 
 ### AC: change-novel-presentation
 
@@ -318,12 +381,25 @@ and background settings, **then** see a centered chapter heading and updated
 prose. Return to Web novel and see its start-aligned heading and available
 reading details. Reopen this chapter to check your saved choices.
 
+Tests: `ReaderSettingsSerializerTest`
+
+Manual: Check Book's centered heading and updated prose. Switch to Web novel
+and check its start-aligned heading and available reading details. Reopen and
+verify text and background choices. Serializer tests check stored settings.
+`ReaderBackgroundTest` checks custom background contrast and limits separately.
+
 ### AC: load-and-retry-reader-illustration
 
 **Given** a novel with text around an illustration and a failing image
 request, **when** you reach that picture, **then** see an inline retry state.
 Tap Retry after restoring access and verify that this picture fills its
 place in reading order and exposes its supplied alternative text.
+
+Tests: `ChapterPictureTest`
+
+Manual: Fail and retry an inline illustration on Android and inspect
+picture placement and accessibility output. Parser tests check supplied
+alternative text in picture blocks without rendering them.
 
 ### AC: display-and-retry-comic-pages
 
@@ -333,6 +409,14 @@ place in reading order and exposes its supplied alternative text.
 in its failed slot. Retry after restoring access and verify that this page
 appears in order. Reveal controls to see its chapter page count.
 
+Tests: `ComicStripTest`, `StripTest`
+
+Manual: Change width, gap, background, and dimming. Check centering,
+spacing, color, and dimming. Verify that Retry appears in its failed slot
+and restores that page in order. Reveal controls and compare their count
+with known pages. Tests check geometry and counts without rendering this
+strip.
+
 ### AC: zoom-and-pan-comic-strip
 
 **Given** a displayed comic page, **when** you pinch and drag horizontally,
@@ -340,14 +424,19 @@ appears in order. Reveal controls to see its chapter page count.
 Double-tap at base zoom and again when enlarged to toggle 2× and base around
 your tap. Repeat with Less motion on and verify that zoom jumps to its target.
 
-`ReaderBackgroundTest`, `ChapterPictureTest`, and `ComicStripTest` cover
-background choices, picture metadata, and strip geometry. Verify presentation,
-image retry, zoom, and gesture handoff on Android.
+Tests: `ComicStripTest`, `ComicGlideTest`
+
+Manual: Pinch, pan, scroll, and double-tap on Android. Repeat with Less
+motion to check an immediate zoom. Tests check bounds, pivot math, and zoom
+and scroll offsets during a glide without driving Android gestures.
 
 ### AC: verify-without-title
 
 **Given** a source presents a browser check, **when** its sheet opens,
 **then** show one header with its host, loading state, Reload, and Done.
+
+Manual: Open this sheet on Android with a local verification fixture.
+Check its single header and controls. Cookie tests do not inspect rendering.
 
 ### AC: finish-site-verification
 
@@ -355,7 +444,11 @@ image retry, zoom, and gesture handoff on Android.
 someone taps Done or dismisses it, **then** close this sheet and retry with
 its site session.
 
-Check on Android with a local fixture that requests verification.
+Tests: `VerificationCheckTest`, `VerificationCookiesTest`
+
+Manual: Use a local Android verification fixture. Check sheet closure and
+inspect retry requests after success, Done, and dismissal. Tests assert
+completion callbacks and cookie forwarding without driving this sheet.
 
 ### AC: round-trip-plugin-identities
 
@@ -364,6 +457,12 @@ Check on Android with a local fixture that requests verification.
 carry its list addresses and plugin identities. Reject invalid addresses
 and read version 1 files with no plugin changes.
 
+Tests: `BackupPluginsTest`
+
+Manual: Open an exported version 3 file through Android's picker and check
+its plugin metadata. Unit assertions exercise version 2 metadata, invalid
+addresses, and version 1 parsing.
+
 ### AC: preview-restore
 
 **Given** a backup lists a new plugin list, a missing remote plugin, and
@@ -371,12 +470,24 @@ a missing file plugin, **when** someone opens it, **then** show each
 pending change and ask before applying it. Cancel leaves both stores
 untouched and starts no downloads.
 
+Tests: `BackupPluginsTest`
+
+Manual: Open and cancel a backup on Android. Check each preview entry,
+both stores, and requests. Plan tests assert pending items and no download
+before restore without testing cancellation in Android.
+
 ### AC: keep-library-on-plugin-failure
 
 **Given** a confirmed backup contains available and missing plugins,
 **when** Momiji imports it, **then** report missing or failed plugins
 and keep imported titles and history. A repeat import skips lists and
 plugins that succeeded. A restored plugin uses normal host approval.
+
+Tests: `BackupPluginsTest`
+
+Manual: Confirm and repeat a partial restore on Android, inspect its failure
+report and imported library, then trigger host approval. Plugin tests check
+failure results, skipped installs on repeat, and initial host decisions.
 
 ### AC: keep-or-replace-app-settings
 
@@ -386,6 +497,13 @@ someone enables this switch, apply valid backup values and keep current
 values for missing, unknown, or invalid fields. Library and plugin
 import run with either choice. When a backup has no app settings, omit
 this switch.
+
+Tests: `BackupPreferencesTest`, `LibraryBackupTest`
+
+Manual: Check switch visibility with and without backup settings. Import
+with each choice and inspect resulting settings, titles, and plugins. Tests
+check preference merges and library imports without driving confirmation
+or plugin installation.
 
 ## Open Questions
 

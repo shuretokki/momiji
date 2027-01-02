@@ -107,12 +107,25 @@ Browse → All sources and pick a source, **then** its catalog opens. Return
 to Browse and choose a genre to see titles with that tag. With no installed
 sources, open All sources and verify that setup guidance appears.
 
+Tests: `BrowseGenreTest`
+
+Manual: Check source and genre taps and empty setup guidance on Android.
+Unit tests verify genre membership and title identity.
+
 ### AC: change-catalog-query
 
 **Given** a catalog that supports Latest and filters, **when** you change
 ordering or apply filters, **then** see results for that choice from its
 first page. Submit a term and verify that results come from that source's
 search.
+
+Tests: `SourceViewModelTest`, `SourceFiltersTest`,
+`test/unit/host/filters.test.ts`
+
+Manual: Use a source that supports Latest and filters. Change each
+separately from a later page and verify matching first-page titles. Submit
+a term and verify that source search takes precedence. Tests check query
+state and argument forwarding without verifying filtered results.
 
 ### AC: append-and-retry-catalog-pages
 
@@ -121,11 +134,23 @@ search.
 still visible. Retry with a successful response and verify that only new
 paths append. A repeated page ends loading more.
 
+Tests: `SourceViewModelTest`
+
+Manual: Fail page two while scrolling. Check that Retry appears beside
+retained titles. Retry with overlapping paths and verify that only new
+titles append. Repeat a page and check that requests stop. Unit tests
+cover successful paging and its lookahead rule.
+
 ### AC: show-live-library-matches
 
 **Given** a kept title with a matching name, **when** you type a substring
 with different capitalization, **then** see it under Library before
 submitting. Tap its row to open details.
+
+Tests: `LibraryMatchesTest`
+
+Manual: Type without submitting and tap a Library match on Android. Unit
+tests check substring matching, with live display and navigation unchecked.
 
 ### AC: submit-and-clear-source-search
 
@@ -134,11 +159,22 @@ submitting. Tap its row to open details.
 separate rows for unsuccessful sources. Clear a search while a reply is
 pending and verify that its late reply stays out of view.
 
+Tests: `SearchViewModelTest`
+
+Manual: Check grouping and clearing on Android, including a fixture that
+can reply after cancellation. Unit tests assert result groups and clearing
+state with a cooperative request.
+
 ### AC: reopen-recent-search
 
 **Given** submitted search terms, **when** you clear your field, **then**
 see those terms newest first. Tap a recent term to submit it again, then
 verify that deleting one term or clearing all updates this list.
+
+Tests: `RecentSearchesTest`
+
+Manual: Check that clearing, tapping, and deleting terms update Search and
+that tapping resubmits. Unit tests check ordering and deletion in storage.
 
 ### AC: switch-discovery-formats
 
@@ -146,12 +182,24 @@ verify that deleting one term or clearing all updates this list.
 catalog or enter a Search term, **then** see All selected. Choose Comics
 to show matching comic titles. Return to All to include other formats.
 
+Tests: `NovelKindTest`, `LibraryMatchesTest`
+
+Manual: Check initial All selection and Comics-to-All switching in both
+catalog and Search. Unit tests exercise format eligibility and filtering
+without driving either screen's controls.
+
 ### AC: open-discovery-title-details
 
 **Given** a catalog title with a cover, author, long summary, and genres,
 **when** you open it, **then** see its name and cover while details load.
 When loading finishes, check its author, summary, and genres. Tap Read More
 to expand its summary. Repeat with a failed load and verify Retry appears.
+
+Tests: `NovelViewModelTest`
+
+Manual: Open a catalog title on Android and inspect loading and loaded
+content, summary expansion, and Retry. Tests assert initial name and cover
+in model state, leaving rendered details and controls unchecked.
 
 ### AC: use-discovery-title-actions
 
@@ -163,6 +211,14 @@ title. Choose Remove from library and verify that it leaves saved titles.
 Tap Website to open its link, and tap its author to open that source's
 author catalog.
 
+Tests: `NovelShelfTest`, `NovelViewModelTest`, `AuthorNovelsTest`,
+`ReadingRestoreTest`, `android/walks/reading.yaml`, `android/walks/restore.yaml`
+
+Manual: Check Read and Continue from details. Save and remove a title,
+checking Library after each action. Verify that Website opens its link and
+that tapping an author opens that source's author catalog. Tests cover
+reading routes, saved positions, shelf edits, and author queries separately.
+
 ### AC: select-discovery-chapter
 
 **Given** chapter 1 named Arrival and chapter 2 named Flight on page 1,
@@ -170,13 +226,12 @@ and Return on page 2, **when** you search for `2` on page 1, **then** see
 only Flight. Clear your search and switch order to reverse both rows.
 Choose page 2 and tap Return to open that chapter in Reader.
 
-`BrowseGenreTest` checks genre grouping and source eligibility.
-`SourceViewModelTest` checks repeated pages, order changes, and its lookahead
-predicate. `SearchViewModelTest` checks grouped results, blank queries, and
-cancellation. `NovelStateTest` checks format fallback and chapter page
-selection for Reader. `NovelViewModelTest` checks initial details, chapter
-search by number, and loading pages on selection. Check title actions,
-chapter row taps, catalog controls, and Search on Android.
+Tests: `NovelViewModelTest`, `NovelStateTest`
+
+Manual: Search for `2`, clear your search, and verify that switching order
+reverses Arrival and Flight. Select page two and tap Return to verify that
+Reader opens that chapter. Tests check filtering, page loading, and chapter
+page selection.
 
 ## Open Questions
 

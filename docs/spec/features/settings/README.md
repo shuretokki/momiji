@@ -69,11 +69,22 @@ Less motion grouped under Appearance. Pick it to open that page. Search
 for Clear history and pick its match to return to Settings groups. Enter an
 unmatched term to see an empty message.
 
+Tests: `SettingsInventoryTest`, `android/walks/settings-search.yaml`
+
+Manual: Search for `less MOTION` and check Appearance grouping and
+navigation. Select Clear history from search and verify that Settings
+groups return. Enter an unmatched term and check its empty message. Tests
+check index membership and one lowercase search.
+
 ### AC: clear-kept-pictures
 
 **Given** cached covers and chapter pictures, **when** you tap Clear kept
 pictures, **then** see a completion notice and an updated cache size. Open
 Library and verify that saved titles and history remain available.
+
+Manual: Clear a seeded picture cache on Android and inspect its size,
+completion notice, and Library. No test asserts these outcomes together
+after this action.
 
 ### AC: keep-appearance-choices
 
@@ -82,12 +93,26 @@ Library and verify that saved titles and history remain available.
 size, icon, start page, and Home top. Relaunch and verify each choice stays
 selected and your chosen start page opens.
 
+Tests: `AppearanceSerializerTest`, `LauncherIconsTest`,
+`android/walks/launcher-icon.yaml`
+
+Manual: Change Crisp to Soft and inspect dark controls, then relaunch
+after changing all listed choices. Inspect icon presentation in Android's
+launcher. Tests check stored values and icon persistence, leaving control
+visibility, launcher presentation, and start-page routing unchecked.
+
 ### AC: apply-expanded-cover-quality
 
 **Given** a cover whose source width is above 80% and below 100% of its target,
 **when** you open its details using Auto, High, and Original, **then** only
 High sharpens this cover when memory allows. Repeat below 80% and verify
 that Auto also sharpens it.
+
+Tests: `CoverQualityTest`, `CoverSharpeningTest`
+
+Manual: Compare expanded covers on Android at both source sizes across
+all modes. Tests check Auto versus High near target and sharpening itself,
+leaving Original, below-threshold Auto, and details wiring unchecked.
 
 ### AC: reduce-app-motion
 
@@ -96,10 +121,12 @@ and switch tabs or open a title with eligible cover motion, **then** see an
 immediate transition without cover travel. Scroll and verify that shading
 still tracks your scroll. Relaunch and verify that Less motion remains on.
 
-`SettingsInventoryTest` checks labels and defaults. `CoverSharpeningTest`
-checks image processing. `MotionPageTest` checks motion reference entries.
-Use `settings-search.yaml` for search and persistence. Check visual motion
-and launcher presentation on Android.
+Tests: `AppearanceSerializerTest`, `android/walks/settings-search.yaml`
+
+Manual: Enable Android animations and Less motion. Switch tabs, open an
+eligible title, and verify immediate transitions without cover travel.
+Check scroll shading. Tests verify persistence. `MotionPageTest` separately
+checks motion reference entries.
 
 ## Open Questions
 
