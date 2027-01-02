@@ -16,6 +16,8 @@ covers your change. Update its requirements and acceptance criteria when a chang
 affects what someone sees or does, or what Momiji saves or restores. Internal
 refactors that preserve documented behavior need no specification edit.
 
+Use our [feature inventory](inventory.md) to find implementation and checks.
+
 [Reader](features/reader/README.md) covers Android reading and site verification.
 When desktop reading is planned, reuse shared reading requirements and specify
 desktop interactions. Add a separate feature specification for public site
