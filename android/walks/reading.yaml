@@ -10,15 +10,21 @@ appId: io.github.shuretokki.momiji.speed
 - assertVisible: "Sample paragraph 1\\..*"
 - tapOn: "Sample paragraph 1\\..*"
 - assertNotVisible: "Back"
-- scrollUntilVisible:
-    element: "Up next.*"
-    centerElement: true
-    speed: 90
-    timeout: 60000
-- tapOn:
+- repeat:
+    times: 40
+    while:
+      notVisible:
+        text: "Keep pulling for"
+        above: "All chapters"
+    commands:
+      - swipe:
+          start: "50%, 55%"
+          end: "50%, 45%"
+          duration: 1000
+- assertVisible:
     text: "Chapter 2"
-    below: "Up next.*"
-    retryTapIfNoChange: true
+    below: "Keep pulling for"
+- tapOn: "Keep pulling for"
 - extendedWaitUntil:
     visible: "Chapter two starts at dawn\\."
     timeout: 15000
@@ -48,5 +54,9 @@ appId: io.github.shuretokki.momiji.speed
     timeout: 15000
 - back
 - back
-- tapOn: "Home"
+- tapOn:
+    # system Home also matches and sits below our tab bar.
+    text: "Home"
+    leftOf: "Browse"
+    index: 0
 - assertVisible: "Jump back in"

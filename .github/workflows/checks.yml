@@ -188,7 +188,53 @@ jobs:
           fi
       - name: Check and build Android
         if: steps.changes.outputs.skip != 'true'
-        run: just android android-release
+        env:
+          STALL_REPORT_SEC: 1260
+        run: |
+          # give diagnostics their own process group so cleanup also stops child processes
+          set -m
+          (
+            sleep "$STALL_REPORT_SEC" >/dev/null 2>&1
+            printf '\nMemory (MiB)\n'
+            free -m || true
+            printf '\nJava processes\n'
+            ps -C java -o pid,etime,time,rss,comm || true
+            while read -r pid; do
+              printf '\nJava %s threads\n' "$pid"
+              timeout --foreground --kill-after=2s 10s jcmd "$pid" Thread.print -l || true
+              printf '\nJava %s heap\n' "$pid"
+              timeout --foreground --kill-after=2s 10s jcmd "$pid" GC.heap_info || true
+            done < <(ps -C java -o pid=)
+          ) &
+          reporter=$!
+          set +m
+          trap 'kill -- "-$reporter" 2>/dev/null || true; wait "$reporter" 2>/dev/null || true' EXIT
+          just android android-release
       - name: Build and validate both inventories
         run: just sbom
         if: steps.changes.outputs.skip != 'true'
+
+  complete:
+    name: complete
+    if: always()
+    needs:
+      - reuse
+      - typos
+      - zizmor
+      - lychee
+      - lint
+      - rumdl
+      - gitleaks
+      - typescript
+      - android
+    runs-on: ubuntu-latest
+    permissions: {}
+    timeout-minutes: 2
+    steps:
+      - name: Check job results
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          printf 'Job results: %s\n' "$RESULTS"
+          success_pattern='^success( success)*$'
+          [[ $RESULTS =~ $success_pattern ]] || exit 1

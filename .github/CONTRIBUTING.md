@@ -24,6 +24,8 @@ Put `mise exec --` before each `just` command below, unless your shell already a
 
 ## Where to make a change
 
+For feature work, follow our [feature lifecycle](../docs/spec/lifecycle.md).
+
 | Change | Edit |
 | --- | --- |
 | A page or its behavior | `android/app/src/main/kotlin/io/github/shuretokki/momiji/`, in that page's folder |
@@ -85,6 +87,10 @@ A plugin may read only what a site shows its visitors. We accept no plugin that 
 2. Make one logical change per commit, with a [Conventional Commits](https://www.conventionalcommits.org/) message: `type(scope): summary`, imperative, lower case, 72 characters or fewer. Mark a breaking change with `!`.
 3. Push your branch. Our push hook runs shared lint, TypeScript lint and unit tests, and Kotlin quick checks.
 4. Open a pull request, fill in its template and link an issue that it closes.
+
+Small fixes outside app behavior paths can omit an evidence section. For
+app changes, fill in `Requirements and evidence`. Our `description` check
+lists missing fields, and a maintainer can waive it.
 
 GitHub runs full checks on Linux for each pull request. For changes limited to known documentation paths, such as `docs/spec/`, Android reports success after skipping setup and builds. A manual Actions run includes Android even for documentation changes.
 
