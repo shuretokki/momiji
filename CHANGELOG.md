@@ -1,3 +1,10 @@
+## 0.0.7 (2027-01-02)
+
+### Fixes
+
+- announce translation failures (#121)
+- show pack estimate before mobile consent (#127)
+
 ## 0.0.6 (2026-12-31)
 
 ### Features
