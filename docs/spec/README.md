@@ -81,6 +81,13 @@ Our pull request template uses field names that checkpoint checks read.
 Keep instructions and examples in HTML comments. Checks count only filled
 lines outside comments.
 
+Pull requests that touch paths in [`.config/behavior.json`](../../.config/behavior.json)
+need a visible `## Requirements and evidence` section with feature IDs and at
+least one check result or reason per requirement. Our `description` check ignores
+fenced examples and reports missing or invalid fields together. Small fixes
+outside these paths can omit an evidence section. A maintainer can apply
+`description::waived` to waive this check.
+
 ## Open Questions
 
 None at this time.

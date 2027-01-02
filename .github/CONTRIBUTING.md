@@ -88,6 +88,10 @@ A plugin may read only what a site shows its visitors. We accept no plugin that 
 3. Push your branch. Our push hook runs shared lint, TypeScript lint and unit tests, and Kotlin quick checks.
 4. Open a pull request, fill in its template and link an issue that it closes.
 
+Small fixes outside app behavior paths can omit an evidence section. For
+app changes, fill in `Requirements and evidence`. Our `description` check
+lists missing fields, and a maintainer can waive it.
+
 GitHub runs full checks on Linux for each pull request. For changes limited to known documentation paths, such as `docs/spec/`, Android reports success after skipping setup and builds. A manual Actions run includes Android even for documentation changes.
 
 Push follow-up commits to your branch. We merge each pull request as one commit once its checks pass.
