@@ -271,6 +271,11 @@ private fun TranslationOptions(state: TranslationState) = Column(
             }
         }
     }
+    Text(
+        stringResource(R.string.translate_consent),
+        color = MomijiTheme.colors.textSoft,
+        style = MomijiTheme.text.note
+    )
     SettingGroup(null) {
         SwitchSetting(
             stringResource(R.string.translate_mobile),
@@ -278,11 +283,6 @@ private fun TranslationOptions(state: TranslationState) = Column(
             { state.mobile = it }
         )
     }
-    Text(
-        stringResource(R.string.translate_consent),
-        color = MomijiTheme.colors.textSoft,
-        style = MomijiTheme.text.note
-    )
     TranslationAction(state)
 }
 
