@@ -2,14 +2,14 @@
 
 Use this inventory to find Android code, contracts, and checks. Start with
 [README features][features], [reading][reading], and [release notes][release].
-Reader is a draft and is our only [indexed feature specification][index]. Its
-requirements describe expected behavior. Linked tests, walks, and Gallery
+[Feature specifications][index] are Draft contracts for existing behavior.
+Reader also lists planned changes separately. Linked tests, walks, and Gallery
 samples describe coverage. Device results require a run on Android.
 
 **Version baseline.** Release `v0.0.6` includes illustration saving, revised About
-and translation screens, and expanded cover quality. Main at `dd933bf` adds a
-translation failure live region and updates its Reader contract. Those are
-its only changes since `v0.0.6`. [Release notes][release] · [Translation sheet][sheet]
+and translation screens, and expanded cover quality. This inventory uses main's
+Android code at `dd933bf`. Its Reader translation failure announcement
+differs from `v0.0.6`. [Release notes][release] · [Translation sheet][sheet]
 
 ## Resume reading and find Home news
 
@@ -19,9 +19,9 @@ long-press title switcher. News shows new chapters, plugin updates, and sources
 that need verification. [Settings][settings] · [Parts][parts] · [News code][news] ·
 [Home cover samples][home-gallery]
 
-- **Partial contract.** [Saved position][saved] and [reopen a saved chapter][reopen]
-  cover Continue entry points and title rows. Picks, news, and refresh have
-  no indexed contract.
+- **Contracts.** [Home reading choices][home-reading], [Continue shortcut][home-continue],
+  [recommendations][home-picks], [News][home-news], and [refresh][home-refresh].
+  Reader covers [saved position][saved] and [reopening a saved chapter][reopen].
 - **Checks.** [HomeTasteTest][taste-test] checks ranking and hiding picks.
   [HomeRefreshTest][refresh-test] checks refresh state and result priority.
   [HomeNewsTest][news-test] checks greeting times only. Gallery shows cover
@@ -35,11 +35,19 @@ recent terms, library matches, and submitted source results. See Settings for
 when Novels and Comics filters appear. [Browse][browse] · [Catalog][catalog] ·
 [Search][search] · [Format choices][settings]
 
-- **Contract gap.** Discovery, catalog paging, and Search have no indexed contract.
-- **Checks.** [SourceViewModelTest][source-test] checks repeat-page stopping,
+- **Contracts.** [Browse and genres][discover-browse], [catalog queries][discover-query],
+  [paging][discover-pages], [Library matches][discover-local], [source search][discover-search],
+  [recent terms][discover-recent], [format filters][discover-format],
+  [title details][discover-details], [title actions][discover-actions], and
+  [chapter selection][discover-chapters].
+- **Checks.** [BrowseGenreTest][genre-test] checks grouping and source eligibility.
+  [SourceViewModelTest][source-test] checks repeat-page stopping,
   lookahead limits, and ordering changes. [SearchViewModelTest][search-test]
-  checks result grouping, blank queries, and cancellation on clear. These
-  checks use test sources. Catalog and Search interactions need app checks.
+  checks result grouping, blank queries, and cancellation on clear.
+  [NovelStateTest][novel-state-test] checks format fallback and chapter page
+  selection for Reader. [NovelViewModelTest][novel-model-test] checks chapter
+  search and paging. Verify catalog, Search, title actions, and chapter row
+  taps on Android. See [Discovery's open questions][discover-open].
 
 ## Save titles, review history, and transfer a library
 
@@ -48,17 +56,23 @@ saved frequency. JSON backups carry titles and history, plugin identities from
 version 2, and settings you can opt to restore from version 3. [Library][library] ·
 [Backup reference][settings]
 
-- **Partial contract.** [Reading time][time] and [count visible reading][count]
-  cover history timing. For transfer, see [backup identities][backup] and
+- **Contracts.** [Shelves][library-shelves], [saving and pinning][library-pin],
+  [history][library-history], [check frequency][library-checks], and
+  [new chapter counts][library-counts]. [Reading time][time] and
+  [count visible reading][count] cover history timing. For transfer, see
+  [backup file handling][library-file], [record merging][library-merge],
+  [backup identities][backup] and
   [round trip][roundtrip], [confirm restore][confirm] and [preview][preview],
   [independent restore][independent] and [plugin failure][failure], and
-  [settings choice][choice] and [keep or replace settings][replace]. Shelf
-  management and chapter check scheduling have no indexed contract.
-- **Checks.** [ReadingDurationTest][time-test] checks resumed intervals and
+  [settings choice][choice] and [keep or replace settings][replace].
+- **Checks.** [NovelShelfTest][shelf-test] checks ranking and due checks.
+  [RecordEditsTest][record-test] checks Undo and partial chapter counts.
+  [ReadingDurationTest][time-test] checks resumed intervals and
   readable content. [LibraryBackupTest][backup-test] checks merge, legacy places,
   and invalid files. [BackupPluginsTest][restore-test] checks metadata and repeat
   and partial restores. [BackupPreferencesTest][pref-test] checks opt-in and
-  invalid values. File selection, confirmation, and host approval need app checks.
+  invalid values. Shelf actions, Home check timing, file selection, confirmation,
+  and host approval need app checks.
 
 ## Read novels and navigate chapters
 
@@ -71,10 +85,8 @@ bytes through Android's file picker, including in translated views.
   [saved position][saved] and [save before leaving][leaving],
   [pull to next chapter][pull] and [release a pull][release-pull],
   [background restore][background] and [return after process death][death], and
-  [save a picture][save] and its [acceptance check][save-ac].
-  If a source allows prefetching, Reader must prepare its next chapter once
-  80% of content in its last loaded chapter has come into view. Count text
-  blocks and pictures, skipping headings, endings, and earlier chapters.
+  [novel presentation][novel-presentation], [inline illustrations][illustrations],
+  and [save a picture][save] with its [acceptance check][save-ac].
 - **Checks.** [KeepPlaceTest][place-test] checks sampled chapters and chapter
   Back. [ReaderViewModelTest][reader-test] checks pending saves and restored
   positions. It also calls `loadAhead()` twice and checks that opening chapter 2
@@ -95,9 +107,9 @@ Comics scroll in a continuous strip with pinch and double-tap zoom and pan.
 Comic settings adjust width, gaps, background, and dimming. [Reading][reading] ·
 [Gestures][gestures] · [Comic settings samples][reader-gallery]
 
-- **Partial contract.** [Saved position][saved] and [reopen a saved chapter][reopen]
-  include comic offsets. [Pull to next chapter][pull] includes gesture handoff.
-  Detailed zoom, pan, and strip rendering have no indexed contract.
+- **Contracts.** [Strip rendering][comic-render] and [zoom and pan][comic-zoom].
+  [Saved position][saved] and [reopen a saved chapter][reopen] include comic
+  offsets. [Pull to next chapter][pull] includes gesture handoff.
 - **Checks.** [ComicStripTest][comic-test] checks zoom bounds and pivot,
   visible pixels, and offset fallback when dimensions are missing. Gallery
   shows default and adjusted settings. Pinch, pan, and pull interactions need
@@ -112,9 +124,9 @@ translation sources. [Reading][reading] · [Build variants][variants]
 - **Contract and gap.** [Translate chapter][translate] and its [acceptance check][translate-ac]
   cover pack downloads, reading views, rotation, retry, and edition switching.
   In both baselines, consent copy estimates about 30 MB per pack and appears
-  below **Allow mobile data this time**, above Translate or Retry. Reader calls
-  for an estimate before offering mobile data. Code resets consent after each
-  attempt and requests Wi-Fi when consent is off. [Consent copy][consent] ·
+  below **Allow mobile data this time**, above Translate or Retry. Reader's
+  contract calls for an estimate before offering mobile data. Code resets
+  consent after each attempt and requests Wi-Fi when consent is off. [Consent copy][consent] ·
   [Sheet][sheet] · [Pack download code][packs]
 - **Release difference.** Both baselines show an error and Retry. Only main
   wires failures into `SpokenStatus`, a polite Compose live region. First and
@@ -132,10 +144,10 @@ Appearance offers themes, styles, cover quality, text scale, and Less motion.
 Settings search links to matching rows. See [settings and defaults][settings],
 [motion by area][motion], [design rules][design], and [shared parts][parts].
 
-- **Partial contract.** [Reader defaults][defaults] covers [fresh][fresh] and
+- **Contracts.** [Search][settings-search], [appearance][settings-look],
+  [cover quality][settings-cover], [Less motion][settings-motion], and
+  [kept pictures][settings-cache]. [Reader defaults][defaults] covers [fresh][fresh] and
   [saved choices][kept]. [Pull to next chapter][pull] has a [Less motion check][calm].
-  General appearance, settings search, and Less motion across other screens
-  have no indexed contract.
 - **Checks.** [SettingsInventoryTest][settings-test] compares labels and defaults
   with search and settings references. [ReaderSettingsSerializerTest][defaults-test]
   checks fresh defaults and saved choices. [GallerySamplesTest][gallery-test]
@@ -149,10 +161,11 @@ offer settings and sign-in. Our JavaScript host handles calls and validates
 returned fields. Site verification opens an embedded browser sheet.
 [Plugins][plugins] · [Plugin controls][plugin-code] · [Host][host] · [Sheet][verification]
 
-- **Partial contract.** [Verification sheet][verify] covers [header controls][header]
+- **Contracts.** [Installation][plugin-install], [revisions and uninstall][plugin-revision],
+  [settings and checks][plugin-health], [host permissions][plugin-permissions],
+  and [host calls][plugin-interface]. [Verification sheet][verify] covers [header controls][header]
   and [retry with a site session][finish]. Backup covers [plugin identities][backup]
-  and [restore][independent]. General plugin management and host behavior have
-  no indexed feature contract.
+  and [restore][independent].
 - **Checks.** [Host call tests][host-test] check result validation and argument
   forwarding. [PluginFileTest][file-test] checks file handling and sign-in
   retention or removal. [VerificationCheckTest][verify-test] checks cookie
@@ -166,10 +179,10 @@ About checks manually. Published builds also check on foreground entry with a
 daily limit. Momiji offers a newer stable APK for your edition and verifies its
 download before handing off to Android. [Install guide][install] · [Updater][updater]
 
-- **Partial contract.** [Android package][packages] and [release verification][proof]
-  change notes describe updates and release checks. Reader's [translation acceptance check][translate-ac]
-  covers switching editions with progress intact. Installation and updates
-  have no indexed feature specification.
+- **Contracts.** [Edition installation][android-editions], [About][android-about],
+  [update checks][android-check], and [verified download and install][android-download].
+  See [Android packages][packages] and [release verification][proof] for release checks
+  and [translation acceptance][translate-ac] for switching editions with progress intact.
 - **Checks.** [UpdateTest][update-test] checks daily throttling, edition and
   asset selection, size and digest, and cancellation before writing.
   [APK inspection][apk-check] checks native translation library placement
@@ -194,6 +207,47 @@ result with its revision and scope. Use that result as evidence for that revisio
 [parts]: ../android/parts.md
 [design]: ../android/design.md
 [motion]: ../android/motion.md
+[home-reading]: features/home/README.md#req-home-reading-choices
+[home-continue]: features/home/README.md#req-home-continue-shortcut
+[home-picks]: features/home/README.md#req-home-recommendations
+[home-news]: features/home/README.md#req-home-news-destinations
+[home-refresh]: features/home/README.md#req-home-refresh-feedback
+[discover-browse]: features/discovery/README.md#req-discovery-browse
+[discover-query]: features/discovery/README.md#req-discovery-catalog-queries
+[discover-pages]: features/discovery/README.md#req-discovery-catalog-pages
+[discover-local]: features/discovery/README.md#req-discovery-library-matches
+[discover-search]: features/discovery/README.md#req-discovery-source-search
+[discover-recent]: features/discovery/README.md#req-discovery-recent-searches
+[discover-format]: features/discovery/README.md#req-discovery-format-filter
+[discover-details]: features/discovery/README.md#req-discovery-title-details
+[discover-actions]: features/discovery/README.md#req-discovery-title-actions
+[discover-chapters]: features/discovery/README.md#req-discovery-chapter-selection
+[discover-open]: features/discovery/README.md#open-questions
+[library-shelves]: features/library/README.md#req-library-shelves
+[library-pin]: features/library/README.md#req-library-save-and-pin
+[library-history]: features/library/README.md#req-library-history
+[library-checks]: features/library/README.md#req-library-chapter-checks
+[library-counts]: features/library/README.md#req-library-new-chapter-count
+[library-file]: features/library/README.md#req-library-backup-file
+[library-merge]: features/library/README.md#req-library-backup-merge
+[novel-presentation]: features/reader/README.md#req-reader-novel-presentation
+[illustrations]: features/reader/README.md#req-reader-inline-illustrations
+[comic-render]: features/reader/README.md#req-reader-comic-strip-rendering
+[comic-zoom]: features/reader/README.md#req-reader-comic-zoom-and-pan
+[settings-search]: features/settings/README.md#req-settings-search
+[settings-look]: features/settings/README.md#req-settings-appearance
+[settings-cover]: features/settings/README.md#req-settings-cover-quality
+[settings-motion]: features/settings/README.md#req-settings-less-motion
+[settings-cache]: features/settings/README.md#req-settings-picture-cache
+[plugin-install]: features/plugins/README.md#req-plugins-install-sources
+[plugin-revision]: features/plugins/README.md#req-plugins-change-revision
+[plugin-health]: features/plugins/README.md#req-plugins-settings-and-health
+[plugin-permissions]: features/plugins/README.md#req-plugins-host-permissions
+[plugin-interface]: features/plugins/README.md#req-plugins-host-interface
+[android-editions]: features/android-installation/README.md#req-android-install-editions
+[android-about]: features/android-installation/README.md#req-android-about-edition
+[android-check]: features/android-installation/README.md#req-android-check-for-updates
+[android-download]: features/android-installation/README.md#req-android-download-and-install-update
 [saved]: features/reader/README.md#req-saved-position
 [reopen]: features/reader/README.md#ac-reopen-saved-chapter
 [time]: features/reader/README.md#req-reading-time
@@ -234,9 +288,14 @@ result with its revision and scope. Use that result as evidence for that revisio
 [browse]: ../../android/app/src/main/kotlin/io/github/shuretokki/momiji/browse/BrowseScreen.kt
 [catalog]: ../../android/app/src/main/kotlin/io/github/shuretokki/momiji/browse/SourceScreen.kt
 [search]: ../../android/app/src/main/kotlin/io/github/shuretokki/momiji/browse/search/SearchTab.kt
+[genre-test]: ../../android/app/src/test/kotlin/io/github/shuretokki/momiji/browse/BrowseGenreTest.kt
 [source-test]: ../../android/app/src/test/kotlin/io/github/shuretokki/momiji/browse/SourceViewModelTest.kt
 [search-test]: ../../android/app/src/test/kotlin/io/github/shuretokki/momiji/browse/search/SearchViewModelTest.kt
+[novel-state-test]: ../../android/app/src/test/kotlin/io/github/shuretokki/momiji/novel/NovelStateTest.kt
+[novel-model-test]: ../../android/app/src/test/kotlin/io/github/shuretokki/momiji/novel/NovelViewModelTest.kt
 [library]: ../../android/app/src/main/kotlin/io/github/shuretokki/momiji/library/LibraryScreen.kt
+[shelf-test]: ../../android/app/src/test/kotlin/io/github/shuretokki/momiji/library/NovelShelfTest.kt
+[record-test]: ../../android/app/src/test/kotlin/io/github/shuretokki/momiji/library/RecordEditsTest.kt
 [time-test]: ../../android/app/src/test/kotlin/io/github/shuretokki/momiji/reader/ReadingDurationTest.kt
 [backup-test]: ../../android/app/src/test/kotlin/io/github/shuretokki/momiji/library/LibraryBackupTest.kt
 [restore-test]: ../../android/app/src/test/kotlin/io/github/shuretokki/momiji/library/BackupPluginsTest.kt
