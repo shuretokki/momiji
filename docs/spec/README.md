@@ -75,6 +75,12 @@ app data at setup. Check paragraph 60 and comic row 5 after relaunch and
 before any scroll. Forcing either position to zero must fail its
 restoration assertion.
 
+### Change note for pull request descriptions
+
+Our pull request template uses field names that checkpoint checks read.
+Keep instructions and examples in HTML comments. Checks count only filled
+lines outside comments.
+
 ## Open Questions
 
 None at this time.

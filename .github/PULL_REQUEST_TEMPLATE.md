@@ -6,14 +6,33 @@ For a dependency update, link the changelog or describe breaking changes.
 
 ## Requirements and evidence
 
-- Affected requirement and acceptance IDs:
-- Behavior changed or preserved:
-- Shared parts and gallery links for interface work:
-- Check result or reason it remains unverified:
+<!--
+List each affected requirement and acceptance criterion on its own line.
+Describe what changes and what stays intact. For interface work, name shared
+parts and link their gallery examples. Explain any missing part or example.
+Give one Check: or Unverified: line per requirement using
+`- Check: REQ: saved-position | actual result` or
+`- Unverified: REQ: saved-position | specific reason`.
+Link a test run when available.
 
-Use one entry per affected requirement. Link a test run when available.
-For interface work, explain any missing part or gallery example.
-For work without an affected feature, say why this section does not apply.
+For work without an affected feature, replace every field line with one line:
+Exception: <specific reason>
+
+Example
+- REQ: saved-position
+- AC: reopen-saved-chapter
+- Change: Reopen a saved chapter at its recorded position after relaunch.
+- Preserve: Keep chapter navigation and bookmarks intact.
+- Reuse/Gallery: This change affects only position restoration.
+- Check: REQ: saved-position | Reader restoration test passed after relaunch.
+-->
+
+- REQ:
+- AC:
+- Change:
+- Preserve:
+- Reuse/Gallery:
+- Check:
 
 ## Things done
 
