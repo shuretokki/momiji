@@ -108,6 +108,39 @@ Start novels in Web novel layout with Libron. Start both novels and
 comics with Pull as their next chapter action. Keep saved choices when
 an update changes defaults.
 
+### Present novels and comics
+
+#### REQ: reader-novel-presentation
+
+Show a centered chapter heading in Book layout and a start-aligned heading with
+available reading details in Web novel layout. Keep headings, quotes, and
+dividers in reading order. Save font, size, alignment, bold word starts,
+spacing, margins, and background choices. Full screen, Keep screen on, and
+Volume keys scroll apply to both formats. See [Android settings](../../../android/settings.md).
+
+#### REQ: reader-inline-illustrations
+
+Show novel illustrations in chapter order. Reserve space while an illustration
+loads. Use supplied alternative text or a generic picture description. If an
+illustration fails, show Retry in its place. Offer [saving](#req-save-picture)
+once it loads.
+
+#### REQ: reader-comic-strip-rendering
+
+Show comic pages as a vertical strip. Center pages at your chosen width and
+apply gaps between pages, background, and dimming. Use known dimensions to
+reserve page space and draw visible image regions. Keep available pixels
+visible while replacement tiles load. Show loading and retry states for pages
+without pixels. Show a page count with visible reader controls.
+
+#### REQ: reader-comic-zoom-and-pan
+
+Pinch around your fingers between 1× and 3× relative to your chosen page
+width. Double-tap to zoom to 2× from base or return to base when enlarged.
+Keep content anchored around your tap or pinch within scroll and pan bounds.
+Drag horizontally to pan an enlarged page and vertically to scroll. Touch
+interrupts a zoom glide. With Less motion, double-tap applies zoom at once.
+
 ### Browser
 
 #### REQ: verification-sheet
@@ -273,6 +306,39 @@ novels and comics.
 updated install loads reading settings, **then** keep each saved choice.
 
 Evidence: `ReaderSettingsSerializerTest` covers fresh and saved defaults.
+
+### AC: change-novel-presentation
+
+**Given** an open novel, **when** you change layout to Book and adjust text
+and background settings, **then** see a centered chapter heading and updated
+prose. Return to Web novel and see its start-aligned heading and available
+reading details. Reopen this chapter to check your saved choices.
+
+### AC: load-and-retry-reader-illustration
+
+**Given** a novel with text around an illustration and a failing image
+request, **when** you reach that picture, **then** see an inline retry state.
+Tap Retry after restoring access and verify that this picture fills its
+place in reading order and exposes its supplied alternative text.
+
+### AC: display-and-retry-comic-pages
+
+**Given** a multi-page comic with known dimensions and one unavailable page,
+**when** you read its strip and change width, gap, background, and dimming,
+**then** see centered pages, adjusted spacing and color, and a retry control
+in its failed slot. Retry after restoring access and verify that this page
+appears in order. Reveal controls to see its chapter page count.
+
+### AC: zoom-and-pan-comic-strip
+
+**Given** a displayed comic page, **when** you pinch and drag horizontally,
+**then** keep zoom and pan inside picture bounds and retain vertical scrolling.
+Double-tap at base zoom and again when enlarged to toggle 2× and base around
+your tap. Repeat with Less motion on and verify that zoom jumps to its target.
+
+`ReaderBackgroundTest`, `ChapterPictureTest`, and `ComicStripTest` cover
+background choices, picture metadata, and strip geometry. Verify presentation,
+image retry, zoom, and gesture handoff on Android.
 
 ### AC: verify-without-title
 
